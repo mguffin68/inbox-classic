@@ -67,6 +67,8 @@ public:
     void SetConversation(bool on) { conversation_ = on; }
     // the view shown is a conversation's
     bool ShowsConversation() const;
+    // a view asked for (a message's or a conversation's) and not here yet
+    bool WaitingForView() const { return viewRequest_ != 0; }
     // a reply, reply to all or forward of the message shown, made off the window thread (a message file's at once, from
     // `account`): `done` gets it, empty when the message is not here; false while no message is shown. A newer one
     // replaces one not done yet

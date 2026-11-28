@@ -1079,6 +1079,12 @@ impl Reader {
         self.view.borrow().as_ref().is_some_and(|v| v.conversation.is_some())
     }
 
+    /// A view asked for (a message's or a conversation's) and not here yet (the deep test's quiet waits for it)
+    #[cfg(feature = "e2e")]
+    pub fn waiting_for_view(&self) -> bool {
+        self.view_request.get() != 0
+    }
+
     /// The view of the message asked for, built on a worker, alone or in its conversation; [`Reader::show_view`]
     /// shows it when it comes
     fn start_view(&self) {

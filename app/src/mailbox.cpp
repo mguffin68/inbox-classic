@@ -4473,8 +4473,9 @@ LRESULT Mailbox::TestDeep(const std::wstring& request) {
     if (verb == L"quiet") {
         // the core quiet, no load of the list under way (it selects again), no search waiting for its moment after
         // the last key (the list it gives would take the place of what is selected meanwhile) and no read mark to
-        // come (a conversation's marks messages of other folders read)
-        return pe_quiet(core_) && !loadRequest_ && FindBoxWords() == find_ && !markReadPending_ ? 11 : 10;
+        // come (a conversation's marks messages of other folders read), also from a view still being made (a large
+        // conversation's takes a while)
+        return pe_quiet(core_) && !loadRequest_ && FindBoxWords() == find_ && !markReadPending_ && !reader_.WaitingForView() ? 11 : 10;
     }
     if (verb == L"current") {
         // the rows drawn the list as the store has it now: whatever is still on its way to the window (an event, a

@@ -1873,8 +1873,9 @@ public final class Mailbox: NSObject {
 
     /// the list is being read off the window thread
     var listLoading: Bool { listRequest != 0 }
-    /// The read mark of the message shown still to come (a moment after it is shown)
-    var markReadPending: Bool { markReadTimer?.isValid ?? false }
+    /// The read mark of the message shown still to come: a moment after it is shown, or once the view it waits for
+    /// comes (a large conversation's takes a while, and then marks messages of other folders read)
+    var markReadPending: Bool { markReadTimer?.isValid ?? false || reader.waitingForView }
 
     /// whether the list is the one before, dimmed while another loads
     var listCovered: Bool { !listCover.isHidden }
