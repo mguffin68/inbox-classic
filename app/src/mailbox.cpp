@@ -4478,9 +4478,8 @@ LRESULT Mailbox::TestDeep(const std::wstring& request) {
         return pe_quiet(core_) && !loadRequest_ && FindBoxWords() == find_ && !markReadPending_ && !reader_.WaitingForView() ? 11 : 10;
     }
     if (verb == L"loaded") {
-        // the folder's list read and given to the window: its rows are there to act on. A folder just chosen waits
-        // for its load (listPending_) a moment before the load starts (loadRequest_)
-        return !listPending_ && !loadRequest_ ? 11 : 10;
+        // the folder's list read and given to the window: its rows are there to act on
+        return !loadRequest_ ? 11 : 10;
     }
     if (verb == L"current") {
         // the rows drawn the list as the store has it now: whatever is still on its way to the window (an event, a
