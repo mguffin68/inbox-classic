@@ -2247,10 +2247,11 @@ impl Mailbox {
             || !self.actions.borrow().is_empty()
     }
 
-    /// The read mark of the message shown still to come (a moment after it is shown)
+    /// The read mark of the message shown still to come: a moment after it is shown, or once the view it waits for
+    /// comes (a large conversation's takes a while, and then marks messages of other folders read)
     #[cfg(feature = "e2e")]
     pub fn mark_read_pending(&self) -> bool {
-        self.mark_read.borrow().is_some()
+        self.mark_read.borrow().is_some() || self.reader.waiting_for_view()
     }
 
     /// Whether the list drawn is the one before, dimmed while the list chosen is read
