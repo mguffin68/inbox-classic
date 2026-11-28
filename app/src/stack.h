@@ -185,6 +185,14 @@ private:
     bool conversation_ = false;
     std::wstring subject_, summary_;
     std::map<Key, Frame> frames_;
+    // bodies let go, kept for the next frame to show its message in: a WebView2 closed while the app runs crashed it
+    // now and then in EmbeddedBrowserWebView, on a message to the window it had subclassed, whether that window was
+    // destroyed then or later (the deep test of 0.23.0); a body reused is closed only with the stack
+    struct Spare {
+        HWND host = nullptr;
+        std::unique_ptr<Preview> body;
+    };
+    std::vector<Spare> spares_;
     std::vector<Row> rows_;
     std::vector<Gap> gaps_;
     // the order of what is shown: a frame's key, or a row's or gap's place in rows_ or gaps_

@@ -4475,12 +4475,11 @@ LRESULT Mailbox::TestDeep(const std::wstring& request) {
         // the last key (the list it gives would take the place of what is selected meanwhile) and no read mark to
         // come (a conversation's marks messages of other folders read), also from a view still being made (a large
         // conversation's takes a while)
-        return pe_quiet(core_) && !loadRequest_ && FindBoxWords() == find_ && !markReadPending_ && !reader_.WaitingForView() ? 11 : 10;
-    }
-    if (verb == L"loaded") {
-        // the folder's list read and given to the window: its rows are there to act on. A folder just chosen waits
-        // for its load (listPending_) a moment before the load starts (loadRequest_)
-        return !listPending_ && !loadRequest_ ? 11 : 10;
+        // A folder just chosen waits for its load a moment before the load starts (listPending_)
+        return pe_quiet(core_) && !listPending_ && !loadRequest_ && FindBoxWords() == find_ && !markReadPending_ &&
+                       !reader_.WaitingForView()
+                   ? 11
+                   : 10;
     }
     if (verb == L"current") {
         // the rows drawn the list as the store has it now: whatever is still on its way to the window (an event, a

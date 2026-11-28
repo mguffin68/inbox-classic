@@ -502,19 +502,28 @@ void ConversationStack::MakeBody(Frame& frame) {
     if (!info) {
         return;
     }
-    frame.host = CreateChild(hwnd_, L"STATIC", nullptr, WS_CLIPCHILDREN | WS_CLIPSIBLINGS, 0, {});
-    frame.body = std::make_unique<Preview>();
-    frame.body->ServePreviews(core_);
-    // Alt and a letter from the message reach its window's buttons (the security bar's Details), as from the pane's
-    frame.body->TakeMnemonics();
-    HWND host = frame.host;
-    frame.body->Create(host, [host](const std::wstring& error) { SetWindowTextW(host, error.c_str()); }, GetAncestor(hwnd_, GA_ROOT),
-                       hooks_.findTimer);
-    if (hooks_.links) {
-        frame.body->SetLinks(hooks_.links);
-    }
-    if (hooks_.keys) {
-        frame.body->SetKeys(hooks_.keys);
+    if (!spares_.empty()) {
+        // a body let go before, its window shown again where Layout places it
+        frame.host = spares_.back().host;
+        frame.body = std::move(spares_.back().body);
+        spares_.pop_back();
+        SetWindowTextW(frame.host, L"");
+        ShowWindow(frame.host, SW_SHOWNA);
+    } else {
+        frame.host = CreateChild(hwnd_, L"STATIC", nullptr, WS_CLIPCHILDREN | WS_CLIPSIBLINGS, 0, {});
+        frame.body = std::make_unique<Preview>();
+        frame.body->ServePreviews(core_);
+        // Alt and a letter from the message reach its window's buttons (the security bar's Details), as from the pane's
+        frame.body->TakeMnemonics();
+        HWND host = frame.host;
+        frame.body->Create(host, [host](const std::wstring& error) { SetWindowTextW(host, error.c_str()); }, GetAncestor(hwnd_, GA_ROOT),
+                           hooks_.findTimer);
+        if (hooks_.links) {
+            frame.body->SetLinks(hooks_.links);
+        }
+        if (hooks_.keys) {
+            frame.body->SetKeys(hooks_.keys);
+        }
     }
     // a click in the body (it takes the keyboard): its message selected
     Key key{frame.entry.folder, frame.entry.uid};
@@ -553,14 +562,16 @@ void ConversationStack::Unsettle(Frame& frame) {
 }
 
 void ConversationStack::LetGo(Frame& frame) {
-    if (frame.body) {
-        frame.body->Close();
-        frame.body.reset();
+    if (!frame.body || !frame.host) {
+        return;
     }
-    if (frame.host) {
-        DestroyWindow(frame.host);
-        frame.host = nullptr;
-    }
+    // kept for the next body (spares_): out of sight, its document and pictures let go, nothing it says reaching the
+    // frame it showed
+    ShowWindow(frame.host, SW_HIDE);
+    frame.body->OnFocus(nullptr);
+    frame.body->OnZoom(nullptr);
+    frame.body->Clear();
+    spares_.push_back({std::exchange(frame.host, nullptr), std::move(frame.body)});
 }
 
 void ConversationStack::MeasureBodies() {

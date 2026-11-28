@@ -142,10 +142,6 @@ function ListWords($list) {
 }
 
 function Act($request) {
-    # the list of a folder just opened is read off the window thread: its rows are there once it is loaded, as a user
-    # sees them before clicking one
-    $until = (Get-Date).AddSeconds(10)
-    while ((Ask 'loaded') -ne 11 -and (Get-Date) -lt $until) { Start-Sleep -Milliseconds 50 }
     $rows = Rows
     $last = [Math]::Max($rows - 1, 0)
     switch ($request.act) {
