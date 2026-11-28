@@ -118,7 +118,16 @@ function AnswerYes {
 function Settle([int]$seconds) {
     foreach ($round in 1..2) {
         $until = (Get-Date).AddSeconds($seconds)
-        while ((Ask 'quiet') -ne 11) {
+        # quiet for 1.5 s running: the window's short timers (the list's load, the selection, the read mark) leave
+        # moments between them with nothing under way, after which more comes
+        $since = $null
+        while ($true) {
+            if ((Ask 'quiet') -eq 11) {
+                if (-not $since) { $since = Get-Date }
+                if (((Get-Date) - $since).TotalMilliseconds -ge 1500) { break }
+            } else {
+                $since = $null
+            }
             if ((Get-Date) -gt $until) { throw "still busy after $seconds s" }
             Start-Sleep -Milliseconds 100
         }
