@@ -284,7 +284,7 @@ void DrawFile(const Compose* state, const DRAWITEMSTRUCT& item) {
         return;
     }
     bool selected = (item.itemState & ODS_SELECTED) != 0;
-    FillRect(item.hDC, &item.rcItem, GetSysColorBrush(selected ? COLOR_HIGHLIGHT : COLOR_WINDOW));
+    FillRect(item.hDC, &item.rcItem, look::Brush(selected ? look::Role::Selected : look::Role::Window));
     size_t length = static_cast<size_t>(SendMessageW(item.hwndItem, LB_GETTEXTLEN, item.itemID, 0));
     std::wstring label(length + 1, L'\0');
     SendMessageW(item.hwndItem, LB_GETTEXT, item.itemID, reinterpret_cast<LPARAM>(label.data()));
@@ -295,7 +295,7 @@ void DrawFile(const Compose* state, const DRAWITEMSTRUCT& item) {
     SendMessageW(state->subject, EM_GETRECT, 0, reinterpret_cast<LPARAM>(&field));
     text.left += field.left;
     SetBkMode(item.hDC, TRANSPARENT);
-    SetTextColor(item.hDC, GetSysColor(selected ? COLOR_HIGHLIGHTTEXT : COLOR_WINDOWTEXT));
+    SetTextColor(item.hDC, look::Color(selected ? look::Role::SelectedText : look::Role::Text));
     DrawTextW(item.hDC, label.c_str(), -1, &text, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
     if (item.itemState & ODS_FOCUS) {
         DrawFocusRect(item.hDC, &item.rcItem);
@@ -583,19 +583,19 @@ int PlaceSecurityLine(Compose* state, int left, int top, int right) {
 
 constexpr UINT kNoteWords = DT_WORDBREAK | DT_NOPREFIX | DT_LEFT;
 
-// how a note line looks: its fill and words (system colours), a frame around it, and how far in its picture and words
+// how a note line looks: its fill and words (roles of look.h), a frame around it, and how far in its picture and words
 // are from its edges
 struct NoteLook {
-    int fill;
-    int ink;
+    look::Role fill;
+    look::Role ink;
     bool frame;
     int insetX;
     int insetY;
 };
 // as a dialog's warning note: on the window's own background
-constexpr NoteLook kAccountNoteLook = {COLOR_BTNFACE, COLOR_BTNTEXT, false, 0, 0};
+constexpr NoteLook kAccountNoteLook = {look::Role::Face, look::Role::FaceText, false, 0, 0};
 // the information bar's colors of the Windows scheme, as the reading pane's bars have them
-constexpr NoteLook kAgentLineLook = {COLOR_INFOBK, COLOR_INFOTEXT, true, 8, 5};
+constexpr NoteLook kAgentLineLook = {look::Role::Note, look::Role::NoteText, true, 8, 5};
 
 // where the words go in the line `area` of `look`: after its picture (`icon` square)
 RECT NoteWordsArea(const RECT& area, const NoteLook& look, int icon) {
@@ -628,9 +628,9 @@ int PlaceNoteLine(HWND line, const NoteLook& look, int icon, int left, int top, 
 // of them in the middle of the picture's height
 void DrawNoteLine(const DRAWITEMSTRUCT& item, const NoteLook& look, int icon, const std::function<void(HDC, int, int)>& picture) {
     RECT area = item.rcItem;
-    FillRect(item.hDC, &area, GetSysColorBrush(look.fill));
+    FillRect(item.hDC, &area, look::Brush(look.fill));
     if (look.frame) {
-        FrameRect(item.hDC, &area, GetSysColorBrush(COLOR_BTNSHADOW));
+        FrameRect(item.hDC, &area, look::Brush(look::Role::Line));
     }
     picture(item.hDC, area.left + Scale(look.insetX), area.top + Scale(look.insetY));
     RECT words = NoteWordsArea(area, look, icon);
@@ -642,7 +642,7 @@ void DrawNoteLine(const DRAWITEMSTRUCT& item, const NoteLook& look, int icon, co
         words.top += (icon - (measured.bottom - measured.top)) / 2;
     }
     SetBkMode(item.hDC, TRANSPARENT);
-    SetTextColor(item.hDC, GetSysColor(look.ink));
+    SetTextColor(item.hDC, look::Color(look.ink));
     DrawTextW(item.hDC, text.c_str(), -1, &words, kNoteWords);
     SelectObject(item.hDC, old);
 }
@@ -780,7 +780,7 @@ void DrawChip(HDC dc, const RECT& box, PeProtectionTone tone, IconSet set, int p
 }
 
 void DrawChips(const Compose* state, const DRAWITEMSTRUCT& item) {
-    FillRect(item.hDC, &item.rcItem, GetSysColorBrush(COLOR_BTNFACE));
+    FillRect(item.hDC, &item.rcItem, look::Brush(look::Role::Face));
     HGDIOBJ old = SelectObject(item.hDC, UiFont());
     for (const Chip& chip : LayChips(state, item.hDC, item.rcItem.right - item.rcItem.left, item.rcItem.bottom - item.rcItem.top)) {
         if (chip.count > 1) {
@@ -1980,7 +1980,7 @@ HWND OpenCompose(HWND main, PeCore* core, int64_t account, const PeDraftInfo* dr
         windowClass.hInstance = GetModuleHandleW(nullptr);
         windowClass.hCursor = LoadCursorW(nullptr, IDC_ARROW);
         SetAppIcons(windowClass);
-        windowClass.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_BTNFACE + 1);
+        windowClass.hbrBackground = look::ClassBackground(look::Role::Face);
         windowClass.lpszClassName = kComposeClass;
         RegisterClassExW(&windowClass);
         registered = true;

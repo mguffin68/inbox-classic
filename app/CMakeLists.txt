@@ -65,6 +65,7 @@ add_executable(InboxClassic WIN32
     src/columnrow.cpp
     src/dragdrop.cpp
     src/ui.cpp
+    src/look.cpp
     src/preview.cpp
     src/print.cpp
     src/webview.cpp

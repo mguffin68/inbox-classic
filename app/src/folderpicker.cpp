@@ -229,7 +229,7 @@ LRESULT CALLBACK PickerProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPara
                 // a folder that can not be chosen (the one they are in, one that holds no messages) in grey
                 if (index < state->rows.size() && state->rows[index].kind == PE_TARGET_KIND_FOLDER &&
                     !state->rows[index].choosable && !(draw->nmcd.uItemState & CDIS_SELECTED)) {
-                    draw->clrText = GetSysColor(COLOR_GRAYTEXT);
+                    draw->clrText = look::Color(look::Role::GrayText);
                 }
                 return CDRF_DODEFAULT;
             }
