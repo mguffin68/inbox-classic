@@ -61,16 +61,12 @@ cmd-find-in-message = Find in &This Message...
 ui-go-to-prompt = Go to the folder:
 ui-find-in-message-hint = Find in this message
 ui-find-not-found = “{ $words }” is not in this message
-cmd-expand-all-threads = &Expand All Conversations
-cmd-collapse-all-threads = C&ollapse All Conversations
 # The conversation shown in the reading pane: its next or previous message, and all of its messages open or folded
 cmd-next-in-conversation = Ne&xt Message in Conversation
 cmd-previous-in-conversation = Previous Message &in Conversation
 cmd-open-all-messages = Open &All Messages
 cmd-fold-all-messages = Fol&d All Messages
 ui-group-by-conversation = &Group messages by conversation
-ui-show-whole-conversation = Show the &whole conversation in the reading pane
-ui-show-whole-conversation-note = Open a conversation’s messages together, including your replies, drafts and messages in other folders. Read messages are usually folded to a row. Use each message’s arrow to open or fold it.
 ui-conversation-order = Conversation &order:
 ui-conversation-oldest-first = Oldest first
 ui-conversation-newest-first = Newest first

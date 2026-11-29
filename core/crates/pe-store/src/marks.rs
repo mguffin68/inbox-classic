@@ -450,38 +450,32 @@ mod tests {
             "an ignored conversation's rows grey"
         );
 
-        // grouped by conversation, collapsed and expanded
-        let grouped = |hide_ignored: bool, open: Vec<i64>| Search {
-            threads: Some(open),
+        // grouped by conversation
+        let grouped = |hide_ignored: bool| Search {
+            grouped: true,
             hide_ignored,
             ..Search::folder(inbox)
         };
-        assert_eq!(subjects(&grouped(false, vec![])), ["d@x", "c@x", "a@x"]);
-        assert_eq!(subjects(&grouped(true, vec![])), ["d@x", "c@x"]);
-        assert_eq!(store.count_rows(&grouped(false, vec![a, d])).unwrap(), 5);
-        assert_eq!(store.count_rows(&grouped(true, vec![a, d])).unwrap(), 3);
-        assert_eq!(subjects(&grouped(true, vec![a, d])), ["d@x", "e@x", "c@x"]);
+        assert_eq!(subjects(&grouped(false)), ["d@x", "c@x", "a@x"]);
+        assert_eq!(subjects(&grouped(true)), ["d@x", "c@x"]);
+        assert_eq!(store.count_rows(&grouped(false)).unwrap(), 3);
+        assert_eq!(store.count_rows(&grouped(true)).unwrap(), 2);
+        assert_eq!(store.search_index(&grouped(true), newest, inbox, 3).unwrap(), Some(1));
         assert_eq!(
-            store
-                .search_index(&grouped(true, vec![a, d]), newest, inbox, 3)
-                .unwrap(),
-            Some(2)
+            store.search_index(&grouped(true), newest, inbox, 1).unwrap(),
+            None,
+            "ignored, hidden"
         );
         assert_eq!(
-            store.search_index(&grouped(true, vec![d]), newest, inbox, 1).unwrap(),
-            None
-        );
-        assert_eq!(
-            store.refs_in_ranges(&grouped(true, vec![]), newest, &[(0, 2)]).unwrap(),
+            store.refs_in_ranges(&grouped(true), newest, &[(0, 2)]).unwrap(),
             [at(inbox, 4), at(inbox, 5), at(inbox, 3)]
         );
-        let rows = store.search(&grouped(false, vec![]), newest, 0, 10).unwrap();
+        let rows = store.search(&grouped(false), newest, 0, 10).unwrap();
         assert_eq!(
             rows[2].mark,
             ThreadMark::Ignore,
             "a collapsed row carries its conversation's mark"
         );
-        assert!(store.threads_with_replies(&grouped(true, vec![])).unwrap() == [d]);
     }
 
     #[test]

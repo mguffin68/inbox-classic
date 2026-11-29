@@ -2113,8 +2113,9 @@ fn codes_follow_notify(d: &Driver, root: &gtk::Widget) {
 }
 
 /// Conversations: three messages of one conversation are one row of the Inbox, with their count, bold while one is
-/// unread; expanded, the replies are under it, indented; Mark Read on the collapsed row marks all three; with Group
-/// messages by conversation off they are three rows
+/// unread; the row never expands (its triangle is a mark, Right and Enter do not open it), and a message of it shown
+/// from elsewhere selects the row and that message in the reading pane; Mark Read on the row marks all three; with
+/// Group messages by conversation off they are three rows
 pub async fn conversations(d: &Driver) {
     d.step("conversations");
     let main = shell().main();
@@ -2231,7 +2232,7 @@ pub async fn conversations(d: &Driver) {
     let collapsed_rows = rows();
     let listed = main.list_view().row_count(core).unwrap_or(0);
     d.check(
-        place.depth == 0 && !place.expanded && u64::from(collapsed_rows) == listed,
+        place.collapsed() && u64::from(collapsed_rows) == listed,
         &format!("the Inbox lists the conversation once, on its first message ({collapsed_rows} rows)"),
     );
     let counted = format!("{subject} {}", pe_core::thread_count(3, 2));
@@ -2300,7 +2301,12 @@ pub async fn conversations(d: &Driver) {
                 .is_some_and(|b| b.shown_with_parts().contains("Tickets bought."))
     })
     .await;
-    d.check(bodies, "each frame shows its own message");
+    let frames: Vec<(String, usize)> = stack
+        .frames()
+        .iter()
+        .map(|f| (f.0.from.clone(), f.1.as_ref().map_or(0, |b| b.shown_with_parts().len())))
+        .collect();
+    d.check(bodies, &format!("each frame shows its own message ({frames:?})"));
     let (title, summary) = stack.title();
     d.check(
         title == "Plans for the trip" && summary.contains('3'),
@@ -2403,43 +2409,67 @@ pub async fn conversations(d: &Driver) {
     }
     wait_until(10, || crate::reader::printing().is_none()).await;
 
-    // what a click on its triangle does
-    main.set_thread_expanded(place.thread, true);
-    let opened = wait_until(5, || rows() == collapsed_rows + 2).await;
-    let replies = main.list_view().rows(core, at as u64 + 1, 2).unwrap_or_default();
-    let under = replies.len() == 2
-        && replies
-            .iter()
-            .all(|m| m.thread.is_some_and(|t| t.depth == 1 && t.thread == place.thread));
-    let indented = wait_until(5, || {
-        let labels = subject_labels(&format!("Re: {subject}"));
-        labels.len() == 2
-            && labels.iter().all(|l| {
-                // read by now: the conversation showed them open
-                l.parent().is_some_and(|cell| cell.margin_start() > 0)
+    // the row stays one row: its triangle is a mark a click goes through to the row, and Right and Enter do not open it
+    select_row(at as u32).await;
+    let marks: Vec<gtk::Image> = named("message-list")
+        .map(|list| descendants::<gtk::Image>(&list))
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|image| image.is_mapped() && image.widget_name() == "thread-mark")
+        .collect();
+    let keys_taken = main.list.views().iter().any(|view| {
+        let controllers = view.observe_controllers();
+        (0..controllers.n_items())
+            .filter_map(|i| controllers.item(i).and_downcast::<gtk::EventControllerKey>())
+            .any(|keys| {
+                [gdk::Key::Right, gdk::Key::Return].iter().any(|key| {
+                    keys.emit_by_name::<bool>(
+                        "key-pressed",
+                        &[&glib::translate::IntoGlib::into_glib(*key), &0u32, &gdk::ModifierType::empty()],
+                    )
+                })
             })
+    });
+    let still_one = wait_until(2, || rows() != collapsed_rows).await;
+    d.check(
+        !marks.is_empty() && marks.iter().all(|m| !m.can_target()) && !keys_taken && !still_one,
+        &format!(
+            "its triangle is a mark, not a control, and Right and Enter leave it one row ({} marks, keys taken {keys_taken}, {} rows)",
+            marks.len(),
+            rows()
+        ),
+    );
+    let all_three = wait_until(15, || main.reader.shows_conversation() && main.reader.stack.shown().len() == 3).await;
+    d.check(all_three, "the reading pane shows every message of the conversation");
+    d.shot(main.window(), "threads-2-one-row").await;
+
+    // a reply shown from elsewhere (as Next Unread, a notification or the bounce link do): the conversation's row
+    // selected, and that reply in the reading pane's stack
+    if let Some(other) = main
+        .list_view()
+        .rows(core, 0, 100)
+        .unwrap_or_default()
+        .iter()
+        .position(|m| m.info.subject != subject && !m.info.subject.ends_with(subject))
+    {
+        select_row(other as u32).await;
+    }
+    let reply = message.info.uid + 2;
+    main.show_message(message.folder_id, reply);
+    let chosen = wait_until(15, || {
+        main.list.selected().is_some_and(|(row, _)| row as usize == at)
+            && main.reader.shows(message.folder_id, reply)
+            && main.reader.shows_conversation()
+            && main.reader.stack.shown().iter().filter(|s| s.2).count() == 1
+            && main.reader.stack.frames().iter().any(|f| f.0.selected && f.0.at.uid == reply)
     })
     .await;
     d.check(
-        opened && under && indented,
-        &format!(
-            "expanding it shows its replies under it, indented (opened {opened}, under {under}, indented {indented})"
-        ),
-    );
-    d.check(
-        main.list
-            .selected()
-            .is_some_and(|(row, m)| row as usize == at && m.info.uid == message.info.uid),
-        "the first message stays selected",
-    );
-    d.shot(main.window(), "threads-2-expanded").await;
-    main.set_thread_expanded(place.thread, false);
-    d.check(
-        wait_until(5, || rows() == collapsed_rows).await,
-        "collapsing it hides them again",
+        chosen && rows() == collapsed_rows,
+        "a reply shown from elsewhere selects the conversation's row and that reply in the reading pane",
     );
 
-    // Mark Read on the collapsed row: all three
+    // Mark Read on the conversation's row: all three
     select_row(at as u32).await;
     run_command(Command::MarkRead);
     let all_read = wait_until(20, || {
@@ -2450,27 +2480,8 @@ pub async fn conversations(d: &Driver) {
     .await;
     d.check(
         all_read,
-        "Mark Read on the collapsed row marks all three read on the server",
+        "Mark Read on the conversation's row marks all three read on the server",
     );
-
-    // Show the whole conversation off: the row opens its message alone
-    shell()
-        .settings
-        .set_bool(crate::settings::SHOW_WHOLE_CONVERSATION, false);
-    main.reopen_shown();
-    select_row(at as u32).await;
-    let alone = wait_until(15, || {
-        main.reader.has_view() && !main.reader.shows_conversation() && main.reader.message().is_some()
-    })
-    .await;
-    d.check(
-        alone,
-        "with Show the whole conversation off, the row opens one message alone",
-    );
-    shell()
-        .settings
-        .set_bool(crate::settings::SHOW_WHOLE_CONVERSATION, true);
-    main.reopen_shown();
 
     group_by_conversation(d, false).await;
     let apart = wait_until(10, || {

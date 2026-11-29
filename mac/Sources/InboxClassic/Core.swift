@@ -329,18 +329,6 @@ final class Core {
         pe_list_view_stale(handle, view.handle)
     }
 
-    /// the conversation that hides the message `uid` of `folder` in the list opened, to show or select the message;
-    /// false when it has a row of its own already (the list is the same)
-    func reveal(_ view: ListView, folder: Int64, uid: UInt64) -> Bool {
-        pe_list_view_reveal(handle, view.handle, folder, uid)
-    }
-
-    /// View > Expand All Conversations: every conversation of the list with more than one message there opened; false
-    /// when that changed nothing
-    func expandAll(_ view: ListView) -> Bool {
-        pe_list_view_expand_all(handle, view.handle)
-    }
-
     func messages(_ view: ListView, offset: UInt64, limit: UInt64) -> [Message] {
         messages(of: pe_list_view_messages(handle, view.handle, offset, limit))
     }
@@ -874,11 +862,6 @@ final class ListView {
         pe_list_view_set_grouped(handle, grouped)
     }
 
-    /// Conversation order: an expanded conversation's other messages newest first
-    func setNewestFirst(_ newestFirst: Bool) {
-        pe_list_view_set_newest_first(handle, newestFirst)
-    }
-
     func setHideIgnored(_ hide: Bool) {
         pe_list_view_set_hide_ignored(handle, hide)
     }
@@ -901,25 +884,6 @@ final class ListView {
     /// a folder, All Inboxes or words: not an account's own item
     var active: Bool { pe_list_view_active(handle) }
     var grouped: Bool { pe_list_view_grouped(handle) }
-
-    func isExpanded(_ thread: Int64) -> Bool {
-        pe_list_view_is_expanded(handle, thread)
-    }
-
-    /// the conversation `thread` opened; false when it was open or the list is not grouped
-    func expand(_ thread: Int64) -> Bool {
-        pe_list_view_expand(handle, thread)
-    }
-
-    /// the conversation `thread` closed; false when it was not open
-    func collapse(_ thread: Int64) -> Bool {
-        pe_list_view_collapse(handle, thread)
-    }
-
-    /// View > Collapse All Conversations; false when none was open
-    func collapseAll() -> Bool {
-        pe_list_view_collapse_all(handle)
-    }
 
     /// whether `action` (to `to`) on the messages of `summary` takes them out of the list
     func leavesList(_ summary: PeSelectionSummary, _ action: PeAction, to: Int64 = 0) -> Bool {
@@ -1136,24 +1100,19 @@ struct Message {
     let protection: PeProtection
     /// bold: unread, or a collapsed conversation's row with an unread message (the core decides)
     let bold: Bool
-    /// its place in a list grouped by conversation: the conversation (0 when not grouped), 0 for the conversation's
-    /// row and 1 for a message under it, how many messages the conversation has there and how many are unread, and
-    /// whether it is open
+    /// its place in a list grouped by conversation (one row a conversation, never expanded): the conversation (0 when
+    /// not grouped), how many messages it has there and how many are unread
     let thread: Int64
-    let threadDepth: UInt32
     let threadCount: UInt32
     let threadUnread: UInt32
-    let threadExpanded: Bool
-    /// the row opens and closes its conversation (a disclosure triangle)
-    let opens: Bool
-    /// the row stands for all of its conversation's messages, not shown under it
+    /// the row stands for a conversation of several messages (its mark and count), an action on it acting on them all
     let collapsed: Bool
-    /// what the row says after its subject when it opens and closes its conversation: "(3, 1 new)"; empty otherwise
+    /// what the row says after its subject when it stands for several messages: "(3, 1 new)"; empty otherwise
     let threadLabel: String
-    /// the message selecting the row opens: a collapsed conversation's oldest unread, else its newest; else its own
+    /// the message selecting the row opens: a conversation's oldest unread, else its newest; else its own
     let openFolder: Int64
     let openUid: UInt64
-    /// with Show the whole conversation on, the row shows its conversation in the reading pane
+    /// the row shows its whole conversation in the reading pane (a list grouped by conversation)
     let showsConversation: Bool
     /// a notice that a message was not delivered, or not yet: its mark in the attachment column's place
     let bounce: Bool
@@ -1193,12 +1152,9 @@ struct Message {
         hasAttachments = message.has_attachments
         protection = message.protection
         thread = message.thread
-        threadDepth = message.thread_depth
         threadCount = message.thread_count
         threadUnread = message.thread_unread
-        threadExpanded = message.thread_expanded
         bold = message.bold
-        opens = message.thread_opens
         collapsed = message.thread_collapsed
         threadLabel = text(message.thread_label)
         openFolder = message.open_folder

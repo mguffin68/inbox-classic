@@ -1304,8 +1304,8 @@ extension UITest {
         let headCell = subjectCell(tripHead.index)
         let counted = tripHead.message.threadLabel
         check(headCell?.textField?.stringValue == "Plans for the trip \(counted)" && counted.contains("2")
-              && headCell?.disclosure.isHidden == false,
-              "with the count of its messages and of the new ones, and a triangle to open it (\(headCell?.textField?.stringValue ?? ""))")
+              && headCell?.mark.isHidden == false,
+              "with the count of its messages and of the new ones, and its mark (\(headCell?.textField?.stringValue ?? ""))")
         check(headCell?.textField?.font?.fontDescriptor.symbolicTraits.contains(.bold) == true,
               "bold while one is unread, though the first is read")
         check(tripHead.message.from.contains("Carol") && tripHead.message.openUid != tripHead.message.uid,
@@ -1390,42 +1390,38 @@ extension UITest {
         let paper = (PDFDocument(url: pdf)?.string ?? "").replacingOccurrences(of: "\n", with: " ")
         check(printed && ["Where do we go?", "The lake.", "The lake it is."].allSatisfy { paper.contains($0) },
               "Print Conversation prints all three messages (printed \(printed), \(paper.prefix(200)))")
-        // Show the whole conversation off: the row opens one message alone
-        AppDelegate.shared.wholeConversation = false
-        await selectRow(tripRows().first?.index ?? 0)
-        check(await waitUntil(15) { !main.mailbox.reader.showsConversation && main.mailbox.reader.uid != 0 && !main.mailbox.reader.waitingForView },
-              "with Show the whole conversation off, the row opens one message alone")
-        AppDelegate.shared.wholeConversation = true
-
-        press(subjectCell(tripHead.index)?.disclosure)
-        check(await waitUntil(5) { tripRows().count == 3 }, "the triangle opens it: its replies under it")
-        let opened = tripRows()
-        check(opened.map(\.index) == [tripHead.index, tripHead.index + 1, tripHead.index + 2]
-              && opened.dropFirst().allSatisfy { $0.message.threadDepth == 1 && $0.message.subject == "Re: Plans for the trip" },
-              "right under it, oldest first")
-        // where the subjects start, as the cells lay them out now (a cell made for the check has had no pass yet)
-        let left = { (row: Int) -> CGFloat in
-            guard let cell = self.subjectCell(row) else { return 0 }
-            cell.layoutSubtreeIfNeeded()
-            return cell.textField?.frame.minX ?? 0
+        // the row stays one row: its chevron is a mark, not a control (a click there selects the row), and Right and
+        // Left leave it as it is
+        await selectRow(tripHead.index)
+        let mark = subjectCell(tripHead.index)?.mark
+        let hit: NSView? = mark.flatMap { mark in
+            guard let host = list.superview else { return nil }
+            return host.hitTest(mark.convert(NSPoint(x: mark.bounds.midX, y: mark.bounds.midY), to: host))
         }
-        check(left(tripHead.index + 1) > left(tripHead.index), "indented (\(left(tripHead.index)) and \(left(tripHead.index + 1)))")
-        check(subjectCell(tripHead.index)?.textField?.font?.fontDescriptor.symbolicTraits.contains(.bold) == false,
-              "the open conversation's first row in bold only when it is unread itself")
-        await selectRow(tripHead.index + 1)
-        await shot(main.window, "threads-2-expanded")
-
-        arrowKey(123)
-        check(await waitUntil(5) { tripRows().count == 1 && list.selectedRow == tripHead.index },
-              "Left on a reply closes it, its row selected")
+        check(mark != nil && !(hit is NSControl) && mark?.isAccessibilityElement() == false,
+              "its chevron is a mark, not a control (a click there hits \(hit.map { $0.className } ?? "nothing"))")
         arrowKey(124)
-        check(await waitUntil(5) { tripRows().count == 3 }, "Right opens it again")
-        command(.collapseAllThreads)
-        check(await waitUntil(5) { tripRows().count == 1 }, "Collapse All Conversations closes it")
-        command(.expandAllThreads)
-        check(await waitUntil(5) { tripRows().count == 3 }, "Expand All Conversations opens it")
-        command(.collapseAllThreads)
-        _ = await waitUntil(5) { tripRows().count == 1 }
+        arrowKey(123)
+        check(await waitUntil(2) { tripRows().count != 1 } == false && list.selectedRow == tripHead.index,
+              "Right and Left leave it one row, still selected (\(tripRows().count) rows)")
+        check(await waitUntil(15) { main.mailbox.reader.showsConversation && stack.shown.count == 3 },
+              "the reading pane shows every message of the conversation (\(stack.shown))")
+        await shot(main.window, "threads-2-one-row")
+
+        // a reply shown from elsewhere (as Next Unread, a notification or the bounce link do): the conversation's row
+        // selected, and that reply in the reading pane's stack
+        let bob = main.mailbox.reader.messageView?.entries.first { $0.from == "Bob Harris" }
+        if let other = (0..<list.numberOfRows).first(where: { !(main.mailbox.row($0)?.subject.hasSuffix("Plans for the trip") ?? true) }) {
+            await selectRow(other)
+        }
+        if let bob {
+            onMain { self.main.mailbox.showMessage(folder: bob.folder, uid: bob.uid) }
+        }
+        check(await waitUntil(15) {
+            bob != nil && list.selectedRow == tripHead.index && main.mailbox.reader.showsConversation
+                && main.mailbox.reader.uid == bob?.uid && stack.shown.map(\.selected) == [false, false, true]
+        } && tripRows().count == 1,
+              "a reply shown from elsewhere selects the conversation's row and that reply in the reading pane (\(stack.shown))")
 
         await selectRow(tripRows().first?.index ?? 0)
         command(.markRead)
@@ -1579,16 +1575,13 @@ extension UITest {
         check(announced.all.first { $0.title == Text.uiWatchedConversation.text }?.text == "Carol\nRe: Plans for the trip",
               "the notification says who wrote and the subject under its title")
         _ = await waitUntil(20) { tripRows().first?.message.threadCount == 4 }
-        // opened, every message of it is watched; the new reply selected
-        command(.expandAllThreads)
+        // its one row watched, with the new reply in it
         check(await waitUntil(5) {
             let rows = tripRows()
-            return rows.count == 4 && rows.allSatisfy { $0.message.mark == PE_THREAD_MARK_WATCH }
-        }, "every message of the watched conversation is watched")
-        if let newest = tripRows().last { await selectRow(newest.index) }
+            return rows.count == 1 && rows[0].message.threadCount == 4 && rows[0].message.mark == PE_THREAD_MARK_WATCH
+        }, "the watched conversation's row, with the new reply in it, is watched")
+        if let head = tripRows().first { await selectRow(head.index) }
         await shot(main.window, "threads-4-watch")
-        command(.collapseAllThreads)
-        _ = await waitUntil(5) { tripRows().count == 1 }
         await selectRow(tripRows().first?.index ?? 0)
         // read as the others are, for the steps after
         command(.markRead)
@@ -1645,21 +1638,15 @@ extension UITest {
         await pause(1)
         check(partyArrived && announced.all.isEmpty,
               "A new reply to the ignored conversation arrives read, without a notification (\(announced.all.map(\.text)))")
-        // opened, its messages grey with the sign; the newest selected, the others' grey showing
-        command(.expandAllThreads)
-        _ = await waitUntil(5) {
-            (0..<self.list.numberOfRows).filter { self.main.mailbox.row($0)?.subject.hasSuffix(partySubject) == true }.count == 3
-        }
+        // its one row grey with the sign, the new reply in it
         let partyRows = (0..<list.numberOfRows).filter { main.mailbox.row($0)?.subject.hasSuffix(partySubject) == true }
-        check(partyRows.count == 3 && partyRows.allSatisfy { fromGrey($0) },
-              "every message of the ignored conversation is grey")
-        if let newest = partyRows.last {
-            await selectRow(newest)
-            onMain { self.list.scrollRowToVisible(newest) }
+        check(partyRows.count == 1 && partyRow()?.message.threadCount == 3 && partyRows.allSatisfy { fromGrey($0) },
+              "the ignored conversation's row is grey")
+        if let row = partyRows.first {
+            await selectRow(row)
+            onMain { self.list.scrollRowToVisible(row) }
         }
         await shot(main.window, "threads-5-ignore")
-        command(.collapseAllThreads)
-        _ = await waitUntil(5) { partyRow()?.message.opens == true && tripRows().count == 1 }
 
         // View > Hide Ignored Conversations leaves it out, and back when turned off
         check(menuItem(.hideIgnored)?.state == .off, "View > Hide Ignored Conversations is off at first")

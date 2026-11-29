@@ -455,19 +455,6 @@ key = "Mod+U"
 mac = ""
 one = true
 
-# every conversation of the list open (its other messages under its first), and every one closed again
-[[command]]
-id = "expand_all_threads"
-windows = 145
-menu = "view"
-list = true
-
-[[command]]
-id = "collapse_all_threads"
-windows = 146
-menu = "view"
-list = true
-
 # the conversation in the reading pane (docs/conversation-view-plan.md): its next or previous message opened and
 # selected (Alt+Down and Alt+Up, Option on the Mac), and every message of it open, or every one folded but the
 # selected one

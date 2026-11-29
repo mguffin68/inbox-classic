@@ -122,7 +122,7 @@ fn the_list_orders_dotted_and_dotless_i_together() {
     let threads = |field: SortField| -> Vec<u64> {
         let search = Search {
             scope: Scope::Folder(inbox),
-            threads: Some(Vec::new()),
+            grouped: true,
             ..Default::default()
         };
         store
@@ -158,10 +158,10 @@ fn the_list_orders_every_capital_with_its_small_letter() {
     }
     store.add_messages(inbox, &messages).unwrap();
     for field in [SortField::Subject, SortField::From] {
-        for threads in [None, Some(Vec::new())] {
+        for grouped in [false, true] {
             let search = Search {
                 scope: Scope::Folder(inbox),
-                threads: threads.clone(),
+                grouped,
                 ..Default::default()
             };
             let order: Vec<u64> = store
@@ -177,7 +177,7 @@ fn the_list_orders_every_capital_with_its_small_letter() {
                     place(uid).abs_diff(place(uid + 1)),
                     1,
                     "{field:?} {:?}: a capital beside its small letter: {order:?}",
-                    threads.is_some()
+                    grouped
                 );
             }
         }

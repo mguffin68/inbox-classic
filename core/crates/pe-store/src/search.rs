@@ -101,12 +101,9 @@ pub struct Search {
     pub show: Show,
     /// The words searched for, as typed; empty for none
     pub text: String,
-    /// Grouped by conversation, with these conversations expanded (any number, see `selection::id_list`); None for one
-    /// row a message
-    pub threads: Option<Vec<i64>>,
-    /// An expanded conversation lists its other messages under its first one newest first (the reading pane's
-    /// Conversation order); false: in the order they arrived
-    pub newest_first: bool,
+    /// Grouped by conversation: one row a conversation, which stands for all of its messages in the list; false for
+    /// one row a message
+    pub grouped: bool,
     /// View > Hide Ignored Conversations: the messages of ignored conversations left out
     pub hide_ignored: bool,
     /// Only these messages of the folder of `scope` (the new mail a message rule looks at); None for all
@@ -245,7 +242,7 @@ impl Search {
     /// The same list, one row a message
     pub fn ungrouped(&self) -> Search {
         Search {
-            threads: None,
+            grouped: false,
             ..self.clone()
         }
     }
@@ -461,8 +458,8 @@ pub struct IndexText {
 impl Store {
     /// A page of what `search` finds, in the order of `sort`
     pub fn search(&self, search: &Search, sort: Sort, offset: u64, limit: u64) -> Result<Vec<Message>> {
-        if let Some(expanded) = &search.threads {
-            return self.thread_rows(search, sort, expanded, offset, limit);
+        if search.grouped {
+            return self.thread_rows(search, sort, offset, limit);
         }
         let (condition, mut values) = search.condition(walks_index(sort));
         let at = values.len();
@@ -488,10 +485,10 @@ impl Store {
         limit: u64,
         anchor: Anchor,
     ) -> Result<Vec<Message>> {
-        if let Some(expanded) = &search.threads {
+        if search.grouped {
             return match search.kept_conversations() {
-                Some(kept) if expanded.is_empty() => self.kept_rows_from(search, &kept, sort, offset, limit, anchor),
-                _ => self.search(search, sort, offset, limit),
+                Some(kept) => self.kept_rows_from(search, &kept, sort, offset, limit, anchor),
+                None => self.search(search, sort, offset, limit),
             };
         }
         let place = |at: MessageRef| self.message_place(search, sort, at.folder, at.uid);
@@ -536,8 +533,7 @@ impl Store {
     pub fn found_after(&self, search: &Search, id: i64) -> Result<bool> {
         let unbounded = Search {
             up_to: None,
-            threads: None,
-            ..search.clone()
+            ..search.ungrouped()
         };
         let (condition, mut values) = unbounded.condition(false);
         values.push(Value::Integer(id));
@@ -561,19 +557,19 @@ impl Store {
         statement.query_row(params_from_iter(values), |row| Ok((row.get(0)?, row.get(1)?)))
     }
 
-    /// How many rows the list of `search` has: grouped by conversation one a conversation, and under each expanded
-    /// one its other messages; otherwise one a message, as [`Store::count_search`] counts
+    /// How many rows the list of `search` has: grouped by conversation one a conversation; otherwise one a message, as
+    /// [`Store::count_search`] counts
     pub fn count_rows(&self, search: &Search) -> Result<u64> {
-        match &search.threads {
-            Some(expanded) => self.count_thread_rows(search, expanded),
-            None => Ok(self.count_search(search)?.0),
+        if search.grouped {
+            return self.count_thread_rows(search);
         }
+        Ok(self.count_search(search)?.0)
     }
 
     /// Where the message `uid` of `folder` is in what `search` finds in the order of `sort`; None when it is not there
     pub fn search_index(&self, search: &Search, sort: Sort, folder: FolderId, uid: u64) -> Result<Option<u64>> {
-        if let Some(expanded) = &search.threads {
-            return self.thread_row_index(search, sort, expanded, folder, uid);
+        if search.grouped {
+            return self.thread_row_index(search, sort, folder, uid);
         }
         if !search.places_by_key() {
             let (positioned, mut values) = search.positioned(sort);
@@ -625,7 +621,7 @@ impl Store {
         folder: FolderId,
         uid: u64,
     ) -> Result<Option<(Option<MessageRef>, Option<MessageRef>)>> {
-        if search.threads.is_some() {
+        if search.grouped {
             // the rows above and below its row, read as one page from the row above (from its own at the top)
             let Some(at) = self.search_index(search, sort, folder, uid)? else {
                 return Ok(None);
@@ -657,7 +653,7 @@ impl Store {
     /// The first unread message after message `uid` of `folder` in what `search` finds in the order of `sort` (from the
     /// top when it is not in that list, or `uid` is 0): what Next Unread opens
     pub fn next_unread(&self, search: &Search, sort: Sort, folder: FolderId, uid: u64) -> Result<Option<MessageRef>> {
-        if search.threads.is_some() {
+        if search.grouped {
             return self.next_unread_in_threads(search, sort, folder, uid);
         }
         let mut rows = message_rows(search, walks_index(sort));
@@ -1336,7 +1332,7 @@ mod tests {
             scope: Scope::Everywhere,
             show: Show::Unread,
             text: "old".into(),
-            threads: None,
+            grouped: false,
             hide_ignored: false,
             read_since: None,
             ..Default::default()

@@ -50,7 +50,7 @@ pub(super) fn list_messages(call: &Call, args: &Args) -> Outcome {
         } else {
             Show::All
         },
-        threads: grouped.then(Vec::new),
+        grouped,
         // only what this agent may see, counted in the store
         ..everywhere(&call.host)
     };

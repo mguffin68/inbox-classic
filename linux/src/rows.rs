@@ -1,7 +1,7 @@
 //! The message list of the Columns layout: a list of rows of three lines over the same model and selection as the
 //! column view of the Classic layout. A row: a dot while it is unread; who and when; the subject with the marks the
 //! classic row has; the first words of the message (the core's snippet), and on a conversation's row its count and its
-//! expander. Every string comes from the core as it decoded it, shown as text.
+//! mark. Every string comes from the core as it decoded it, shown as text.
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -13,11 +13,8 @@ use pe_store::Message;
 
 use crate::app::shell;
 use crate::commands::Command;
-use crate::messages::{MessageRow, attachment_icon, bind_flag, security_icon, security_tip, thread_expander};
+use crate::messages::{MessageRow, attachment_icon, bind_flag, security_icon, security_tip, thread_mark};
 use crate::ui::set_class;
-
-/// How far the rows of an opened conversation are indented under its first, as the other apps' Columns rows
-const REPLY_INDENT: i32 = 16;
 
 /// Now, and the local time zone's offset from UTC in seconds: what the dates of the rows are written against, read once
 /// for a refresh of the list rather than for each row
@@ -94,7 +91,7 @@ struct Parts {
     flag: gtk::DrawingArea,
     snippet: gtk::Label,
     count: gtk::Label,
-    expander: gtk::Image,
+    mark: gtk::Image,
     picture: crate::row_pictures::RowPicture,
 }
 
@@ -123,8 +120,8 @@ fn small_dim(label: &gtk::Label) {
 }
 
 impl Parts {
-    fn new(item: &gtk::ListItem) -> (RowWidget, Parts) {
-        let expander = thread_expander(item);
+    fn new() -> (RowWidget, Parts) {
+        let mark = thread_mark();
         let dot = gtk::Box::new(gtk::Orientation::Horizontal, 0);
         dot.add_css_class("unread-dot");
         dot.set_valign(gtk::Align::Center);
@@ -169,7 +166,7 @@ impl Parts {
         text.append(&line(&[
             snippet.upcast_ref(),
             count.upcast_ref(),
-            expander.upcast_ref(),
+            mark.upcast_ref(),
         ]));
         let row: RowWidget = glib::Object::builder()
             .property("orientation", gtk::Orientation::Horizontal)
@@ -197,7 +194,7 @@ impl Parts {
             flag,
             snippet,
             count,
-            expander,
+            mark,
             picture,
         };
         (row, parts)
@@ -211,7 +208,7 @@ pub fn factory(context: RowContext) -> gtk::SignalListItemFactory {
         let Some(item) = item.downcast_ref::<gtk::ListItem>() else {
             return;
         };
-        let (row, parts) = Parts::new(item);
+        let (row, parts) = Parts::new();
         crate::messages::add_drag_source(&row, item);
         *row.imp().parts.borrow_mut() = Some(parts);
         item.set_child(Some(&row));
@@ -354,25 +351,15 @@ fn bind_marks(parts: &Parts, m: &Message) {
     bind_flag(&parts.flag, color);
 }
 
-/// A conversation's row: its count and expander; an opened one's other rows indented under it
+/// A conversation's row: its count and its mark
 fn bind_thread(parts: &Parts, m: &Message) {
-    let place = m.thread;
-    let opens = place.is_some_and(|p| p.opens());
-    parts.count.set_visible(opens);
-    parts.expander.set_visible(opens);
-    if let Some(place) = place.filter(|p| p.opens()) {
+    let place = m.thread.filter(|p| p.collapsed());
+    parts.count.set_visible(place.is_some());
+    parts.mark.set_visible(place.is_some());
+    if let Some(place) = place {
         parts.count.set_text(&pe_core::thread_count(place.count, place.unread));
-        crate::icons::set(
-            &parts.expander,
-            Some(if place.collapsed() {
-                "pan-end-symbolic"
-            } else {
-                "pan-down-symbolic"
-            }),
-        );
+        crate::icons::set(&parts.mark, Some("pan-end-symbolic"));
     }
-    let depth = place.map_or(0, |p| p.depth);
-    parts.text.set_margin_start(if depth > 0 { REPLY_INDENT } else { 0 });
 }
 
 /// Whether a row on screen shows the watched conversation's glasses, for the UI test

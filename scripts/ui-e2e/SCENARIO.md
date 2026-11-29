@@ -777,7 +777,7 @@ Screenshots: `read-17-find`, `read-18-go-to`
 
 ## 34e. Conversations
 
-Screenshots: `threads-1-collapsed`, `threads-6-conversation-line`, `threads-2-expanded`, `threads-3-options-off`
+Screenshots: `threads-1-collapsed`, `threads-6-conversation-line`, `threads-2-one-row`, `threads-3-options-off`
 
 - three messages of one conversation (replies naming the first in References) are put into the Inbox on the server, the first read
 - the Inbox lists the conversation once, with the count of its messages and of the new ones ("(3, 2 new)"), bold while one is unread
@@ -789,10 +789,9 @@ Screenshots: `threads-1-collapsed`, `threads-6-conversation-line`, `threads-2-ex
 - a click on an open message selects it and folds nothing; its arrow folds a message, the selection staying (or moving to the nearest open one when it was the selected one)
 - a frame's own Reply selects its message and opens the reply to it
 - File > Print Conversation prints all three messages
-- with Show the whole conversation off (Options, Reading page), the row opens one message alone
-- expanding it shows its replies under it, indented
-- collapsing it hides them again
-- Mark Read on the collapsed row marks all three read on the server
+- the row never expands: its + box (Windows) or chevron (the Mac, Linux) is a mark, not a control, and a click on it, Right and Left leave it one row, selected (`threads-2-one-row`); the reading pane shows every message of the conversation
+- a reply of it shown from elsewhere (Next Unread on Windows, Show Message on the Mac and Linux, as a notification or the bounce link does) selects the conversation's row, and that reply in the reading pane's stack
+- Mark Read on the conversation's row marks all three read on the server
 - with Group messages by conversation (Options, Reading page) turned off, the list has the three messages each on a row of its own
 - turned on again, the conversation is one row again
 
