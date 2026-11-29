@@ -94,6 +94,16 @@ pub async fn long_conversation(d: &Driver) {
         live > 0 && live < COUNT,
         &format!("only the bodies near what is seen are made ({live} of {COUNT})"),
     );
+    // the first message's text in its body before the picture, so it shows the conversation as one reads it
+    let first_shown = wait_until(15, || {
+        stack
+            .frames()
+            .first()
+            .and_then(|f| f.1.as_ref())
+            .is_some_and(|body| super::steps::document_text(&body.shown()).contains("Number 1 on the budget"))
+    })
+    .await;
+    d.check(first_shown, "the first message's body shows its text");
     d.shot(main.window(), "threads-7-long").await;
     // the previous message selected, then the next one again, then every one folded but it
     let selected = main.reader.message();
