@@ -97,6 +97,10 @@ ui-conversation-hidden = { $count ->
 }
 ui-conversation-open-message = Atvērt ziņojumu
 ui-conversation-fold-message = Sakļaut ziņojumu
+# review: new
+ui-conversation-show-details = Rādīt informāciju
+# review: new
+ui-conversation-hide-details = Paslēpt informāciju
 ui-conversation-more = Vairāk
 ui-conversation-edit = Rediģēt
 ui-conversation-elsewhere = { $count ->

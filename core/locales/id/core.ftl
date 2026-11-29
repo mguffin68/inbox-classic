@@ -55,12 +55,27 @@ header-from = Dari
 header-date = Tanggal
 header-to = Kepada
 header-cc = Cc
+# review: new
+header-reply-to = Balas ke
 header-sent = Terkirim
 header-subject = Subjek
 header-security = Keamanan
 header-part = Bagian { $number }
 quote-original = ----- Pesan Asli -----
 fold-show-earlier = Tampilkan pesan sebelumnya
+
+## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
+
+# review: new
+details-transit = Pengiriman
+# review: new
+details-transit-tls-version = Terenkripsi selama pengiriman (TLS { $version })
+# review: new
+details-transit-tls = Terenkripsi selama pengiriman (TLS)
+# review: new
+details-transit-plain = Tidak terenkripsi selama pengiriman
+# review: new
+details-signed-by = Ditandatangani oleh
 
 ## Bounces: the card at the top of a notice that a message was not delivered
 

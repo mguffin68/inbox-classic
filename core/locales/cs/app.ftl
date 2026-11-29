@@ -94,6 +94,10 @@ ui-conversation-hidden = { $count ->
 }
 ui-conversation-open-message = Otevřít zprávu
 ui-conversation-fold-message = Sbalit zprávu
+# review: new
+ui-conversation-show-details = Zobrazit podrobnosti
+# review: new
+ui-conversation-hide-details = Skrýt podrobnosti
 ui-conversation-more = Další
 ui-conversation-edit = Upravit
 ui-conversation-elsewhere = { $count ->

@@ -6188,6 +6188,68 @@ public static class Dragger {
     }
     Command $main $IDM_SYNC
     [void](WaitFor { (@(SubjectRows $budget).Count + @(SubjectRows "Re: $budget").Count) -eq 0 } 20)
+    # ---- a message's details ----
+
+    Step "a message's details"
+    $kTestStack = 0x5354434B
+    $stackAsk = { param($what) [Native.Win]::SendText($main, $kTestStack, $what) }
+    # the shop's message to eight people with long names, over TLS 1.3 as the provider's Received line says, its domain's
+    # signature passed by the provider; dated in 2025, so it lists below the others
+    $shopMessage = {
+        param($subject, $id, $replyTo, $date)
+        $names = 'Annabel Fairweather-Lindqvist', 'Bartholomew Okonkwo-Raskin', 'Cordelia Vanterpool', 'Dashiell Montgomery-Ashby',
+            'Evangelina Throckmorton', 'Florentyna Wojciechowska', 'Gwendolyn Abernathy-Pryce'
+        $to = @($names | ForEach-Object { "$_ <$($_.Split(' ')[0].ToLower())@shop.example>" }) +
+            @('Hieronymus Featherstonehaugh <hieronymus.featherstonehaugh@shop.example>', 'testuser@inboxclassic.test')
+        $thread = if ($replyTo) { "In-Reply-To: <$replyTo>`r`nReferences: <$replyTo>`r`n" } else { '' }
+        "Received: from mail.shop.example (mail.shop.example. [192.0.2.10]) by mx.inboxclassic.test with ESMTPS id d1 " +
+            "(version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384); $date`r`n" +
+            "Authentication-Results: mx.inboxclassic.test; dkim=pass header.d=shop.example; spf=pass`r`n" +
+            "From: Shop Team <team@shop.example>`r`nTo: $($to -join ', ')`r`nSubject: $subject`r`nDate: $date`r`n" +
+            "Message-ID: <$id>`r`n$($thread)MIME-Version: 1.0`r`nContent-Type: text/plain; charset=utf-8`r`n`r`nThe shop opens at nine tomorrow.`r`n"
+    }
+    $shop = 'Everyone at the shop'
+    AddMessage (& $shopMessage $shop 'everyone@shop.example' $null 'Mon, 8 Sep 2025 11:00:00 +0000')
+    Command $main $IDM_SYNC
+    $shopRow = WaitFor { $r = @(SubjectRows $shop); if ($r.Count -eq 1) { [int]$r[0] } } 30
+    if ($null -ne $shopRow) {
+        SelectRow $shopRow
+        # detailstate: the details' rows * 100, 10 while open, 1 while the folded line is cut short
+        Check ([bool](WaitFor { (& $stackAsk 'detailstate 0') -eq 1 } 20)) "the line under its sender is cut short ($(& $stackAsk 'detailstate 0'))"
+        Shot $main 'read-header-details-folded'
+        Check ((& $stackAsk 'details 0') -eq 1) 'the line can be clicked'
+        Check ([bool](WaitFor { (& $stackAsk 'detailstate 0') -ge 510 } 10)) "clicked, the header shows the details ($(& $stackAsk 'detailstate 0'))"
+        Check ((& $stackAsk "detail 0 $($en['header-to'])|hieronymus.featherstonehaugh@shop.example") -eq 1) 'everyone it is to, in full'
+        Check ((& $stackAsk "detail 0 $($en['details-transit'])|$($en['details-transit-tls-version'].Replace('{ $version }', '1.3'))") -eq 1) 'that it came in over TLS 1.3'
+        Check ((& $stackAsk "detail 0 $($en['details-signed-by'])|shop.example") -eq 1) "and that the shop's domain signed it"
+        Shot $main 'read-header-details'
+        Check ((& $stackAsk 'details 0') -eq 1 -and [bool](WaitFor { (& $stackAsk 'detailstate 0') -eq 1 } 10)) "clicked again, the details fold back into the line ($(& $stackAsk 'detailstate 0'))"
+        # a reply: the conversation's frames, the details of the one not selected
+        AddMessage (& $shopMessage "Re: $shop" 'everyone-2@shop.example' 'everyone@shop.example' 'Mon, 8 Sep 2025 11:10:00 +0000')
+        Command $main $IDM_SYNC
+        $threaded = WaitFor { $r = @(SubjectRows $shop); if ($r.Count -eq 1 -and @(SubjectRows "Re: $shop").Count -eq 0) { [int]$r[0] } } 30
+        if ($null -ne $threaded) {
+            # shown alone before: another row first, so selecting it shows it anew, as a conversation
+            SelectRow ([int](@(0..([math]::Max(0, (Rows) - 1))) | Where-Object { $_ -ne $threaded } | Select-Object -First 1))
+            SelectRow $threaded
+            Command $main $IDM_OPEN_ALL_MESSAGES
+            Check ([bool](WaitFor { (& $stackAsk 'frames') -eq 2 } 20)) "both messages of the conversation open ($(& $stackAsk 'frames'))"
+            $other = if ((& $stackAsk 'selected') -eq 1) { 1 } else { 0 }
+            Check ((& $stackAsk "details $other") -eq 1 -and [bool](WaitFor { (& $stackAsk "detail $other $($en['details-signed-by'])|shop.example") -eq 1 } 10)) "in a conversation, a frame not selected opens its details too ($(& $stackAsk "detailstate $other"))"
+            Check ([bool](WaitFor { [Native.Win]::SendText($main, $kTestPreviews, 'placed') -eq 1 } 10)) "the bodies and buttons follow the taller header ($([Native.Win]::SendText($main, $kTestPreviews, 'placed')))"
+            Shot $main 'read-header-details-conversation'
+            Check ((& $stackAsk "details $other") -eq 1 -and [bool](WaitFor { [Native.Win]::SendText($main, $kTestPreviews, 'placed') -eq 1 } 10)) 'folded again, they stand where their frames are drawn'
+        } else {
+            Check $false 'the reply comes into the conversation'
+        }
+    } else {
+        Check $false "the shop's message is listed"
+    }
+    foreach ($m in @(Messages 'INBOX')) {
+        if ((RawText $m) -match 'Message-ID: <everyone(-2)?@shop\.example>') { [void](Invoke-RestMethod -Method Delete "$rest/INBOX/messages/$($m.uid)") }
+    }
+    Command $main $IDM_SYNC
+    [void](WaitFor { (@(SubjectRows $shop).Count + @(SubjectRows "Re: $shop").Count) -eq 0 } 20)
     # ---- watch and ignore conversation ----
 
     Step 'watch and ignore conversation'

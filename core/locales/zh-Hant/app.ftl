@@ -82,6 +82,10 @@ ui-conversation-found-in = 在「{ $folder }」中找到
 ui-conversation-hidden = 另外{ $count }封郵件
 ui-conversation-open-message = 展開郵件
 ui-conversation-fold-message = 收合郵件
+# review: new
+ui-conversation-show-details = 顯示詳細資料
+# review: new
+ui-conversation-hide-details = 隱藏詳細資料
 ui-conversation-more = 更多
 ui-conversation-edit = 編輯
 ui-conversation-elsewhere = { $count ->

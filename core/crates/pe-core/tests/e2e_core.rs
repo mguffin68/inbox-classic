@@ -3774,6 +3774,49 @@ fn folder_at(s: &Setup, account: pe_store::AccountId, path: &str) -> pe_store::F
         .id
 }
 
+/// A message's details name everyone it is to in full, and what the provider (example.com, the test account's) wrote
+/// on top of it: that it came in over TLS 1.3 and that the sender's domain signed it
+#[test]
+fn details_name_everyone_and_what_the_provider_found() {
+    let Some(s) = setup() else { return };
+    let to: Vec<String> = (1..=8)
+        .map(|n| format!("Person {n} <person{n}@shop.example>"))
+        .collect();
+    let raw = format!(
+        "Received: from mail.shop.example (mail.shop.example. [192.0.2.10]) by mx.example.com with ESMTPS id x1 \
+         (version=TLS1_3 cipher=TLS_AES_256_GCM_SHA384); Sun, 29 Nov 2026 07:12:44 +0000\r\n\
+         Authentication-Results: mx.example.com; dkim=pass header.d=shop.example; spf=pass\r\n\
+         From: Shop <news@shop.example>\r\nTo: {}\r\nSubject: Everyone\r\n\r\nHello all.\r\n",
+        to.join(", ")
+    );
+    let uid = s.server.add_message("INBOX", &raw, &[]);
+    let account = s.core.add_account(&settings(&s.server), PASSWORD).unwrap();
+    s.core.sync(account).unwrap();
+    s.wait(|e| *e == Event::SyncFinished { account, failure: None });
+    let inbox = folder_at(&s, account, "INBOX");
+    s.core.open_message(inbox, uid).unwrap();
+    s.wait(|e| *e == Event::MessageReady { folder: inbox, uid });
+    let view = s.core.message_view(inbox, uid, false).unwrap().unwrap();
+    let row = |text: pe_i18n::Text| {
+        let label = pe_i18n::tr(text);
+        view.details
+            .iter()
+            .find(|d| d.label == label)
+            .map(|d| d.value.clone())
+            .unwrap_or_default()
+    };
+    assert!(
+        row(pe_i18n::Text::HeaderTo).contains("Person 8 <person8@shop.example>"),
+        "{:?}",
+        view.details
+    );
+    assert_eq!(
+        row(pe_i18n::Text::DetailsTransit),
+        pe_i18n::tr_args(pe_i18n::Text::DetailsTransitTlsVersion, &[("version", "1.3".into())])
+    );
+    assert_eq!(row(pe_i18n::Text::DetailsSignedBy), "shop.example");
+}
+
 #[test]
 fn unsubscribes_with_one_click() {
     let Some(s) = setup() else { return };

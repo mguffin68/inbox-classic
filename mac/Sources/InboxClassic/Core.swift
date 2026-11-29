@@ -1237,6 +1237,16 @@ final class MessageView {
     var attachments: [Attachment] {
         (0..<(info?.pointee.attachment_count ?? 0)).compactMap { attachment($0) }
     }
+
+    /// its details, as its header shows them clicked open: each row's label ("To") and value, in order (From, To, Cc,
+    /// Reply-To, Date, how it came in, who signed it, its OpenPGP state, each only when the core has something to say)
+    var details: [(label: String, value: String)] {
+        var rows: [(label: String, value: String)] = []
+        while let row = pe_message_view_detail(handle, rows.count)?.pointee {
+            rows.append((text(row.label), text(row.value)))
+        }
+        return rows
+    }
 }
 
 /// A file attached to a message, as the core describes it: its name for display, its size in bytes and in words, its
