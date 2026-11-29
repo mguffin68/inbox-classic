@@ -75,6 +75,16 @@ struct Provider {
     hosts: &'static [&'static str],
     names: &'static [&'static str],
     rule: Rule,
+    /// The domains its receiving servers are under where its names do not say (Gmail's `mx.google.com` hands mail on
+    /// between hosts under `google.com`), for its Received lines ([`crate::transit`])
+    relays: &'static [&'static str],
+}
+
+impl Provider {
+    const fn relaying(mut self, relays: &'static [&'static str]) -> Provider {
+        self.relays = relays;
+        self
+    }
 }
 
 const fn named(hosts: &'static [&'static str], names: &'static [&'static str]) -> Provider {
@@ -82,6 +92,7 @@ const fn named(hosts: &'static [&'static str], names: &'static [&'static str]) -
         hosts,
         names,
         rule: Rule::Named,
+        relays: &[],
     }
 }
 
@@ -90,6 +101,7 @@ const fn per_check(hosts: &'static [&'static str], names: &'static [&'static str
         hosts,
         names,
         rule: Rule::PerCheck,
+        relays: &[],
     }
 }
 
@@ -98,19 +110,21 @@ const fn zoho(hosts: &'static [&'static str], seals: &'static [&'static str]) ->
         hosts,
         names: hosts,
         rule: Rule::Arc(seals),
+        relays: &[],
     }
 }
 
 /// The providers whose verdicts carry other names than their accounts' domains. Seen in their mail on 23 November
 /// 2026, but for Zoho's regions other than the EU, which follow Zoho's documentation, and AOL, Yandex and Lark.
 const PROVIDERS: &[Provider] = &[
-    named(&["gmail.com", "googlemail.com"], &["mx.google.com"]),
+    named(&["gmail.com", "googlemail.com"], &["mx.google.com"]).relaying(&["google.com"]),
     Provider {
         hosts: &["outlook.com", "hotmail.com", "live.com", "msn.com", "office365.com"],
         names: &["microsoft.com"],
         rule: Rule::Nameless,
+        relays: &["outlook.com", "office365.com"],
     },
-    per_check(&["icloud.com", "me.com", "mac.com"], &["icloud.com"]),
+    per_check(&["icloud.com", "me.com", "mac.com"], &["icloud.com"]).relaying(&["apple.com"]),
     named(
         &["yahoo.com", "ymail.com", "rocketmail.com", "aol.com"],
         &["yahoo.com", "aol.com"],
@@ -183,6 +197,9 @@ pub struct Verifiers {
     names: Vec<String>,
     /// Where the provider puts its verdict
     rule: Rule,
+    /// The organizational domains of the provider's receiving servers: those of its names, its accounts' and its
+    /// relays ([`Verifiers::relays`])
+    relays: Vec<String>,
 }
 
 impl Verifiers {
@@ -194,10 +211,21 @@ impl Verifiers {
         let names = custom
             .map(parse_names)
             .filter(|names| !names.is_empty())
-            .unwrap_or_else(|| defaults_of(found, domains));
+            .unwrap_or_else(|| defaults_of(found, domains.clone()));
+        let mut relays: Vec<String> = names
+            .iter()
+            .filter(|n| n.as_str() != "*")
+            .map(|n| organizational(n))
+            .collect();
+        relays.extend(domains);
+        relays.extend(found.into_iter().flat_map(|p| p.relays.iter().map(|r| r.to_string())));
+        relays.retain(|r| r.contains('.'));
+        relays.sort();
+        relays.dedup();
         Verifiers {
             names,
             rule: found.map(|p| p.rule).unwrap_or_default(),
+            relays,
         }
     }
 
@@ -221,6 +249,13 @@ impl Verifiers {
         self.names.join(", ")
     }
 
+    /// Whether `host` is one of the provider's own servers: under the organizational domain of one of its names, of
+    /// the account's server or address, or of a relay the provider table names
+    pub(crate) fn relays(&self, host: &str) -> bool {
+        let host = domain_of(host);
+        host.contains('.') && self.relays.iter().any(|r| under(&host, r))
+    }
+
     /// Whether a verdict of the authserv-id `id` (None: a verdict without one) is the provider's
     fn trusts(&self, id: Option<&str>) -> bool {
         let Some(id) = id else {
@@ -235,6 +270,7 @@ impl Verifiers {
 pub static NONE: Verifiers = Verifiers {
     names: Vec::new(),
     rule: Rule::Named,
+    relays: Vec::new(),
 };
 
 impl Default for &Verifiers {

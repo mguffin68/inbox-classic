@@ -96,6 +96,10 @@ ui-conversation-hidden = { $count ->
 }
 ui-conversation-open-message = Άνοιγμα μηνύματος
 ui-conversation-fold-message = Σύμπτυξη μηνύματος
+# review: new
+ui-conversation-show-details = Εμφάνιση λεπτομερειών
+# review: new
+ui-conversation-hide-details = Απόκρυψη λεπτομερειών
 ui-conversation-more = Περισσότερα
 ui-conversation-edit = Επεξεργασία
 ui-conversation-elsewhere = { $count ->

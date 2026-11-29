@@ -808,6 +808,17 @@ Screenshot: `threads-7-long`
 - View > Fold All Messages folds every message but the selected one
 - the messages are taken away from the server again
 
+## 34e3. A message's details
+
+Screenshots: `read-header-details-folded`, `read-header-details`, `read-header-details-conversation`
+
+- a message "Everyone at the shop" to eight people with long names, a Received line of the provider (`by mx.inboxclassic.test with ESMTPS`, TLS 1.3) and its verdict that `shop.example` signed it, is put into the Inbox on the server
+- opened, the line under its sender (to whom and when) is cut short
+- a click on the line opens the details in the header: everyone it is to in full (the last recipient's address shown), Delivery "Encrypted in transit (TLS 1.3)" and Signed by `shop.example`; the line says Hide Details
+- clicked again, the details fold back into the line
+- a reply comes into its conversation; with every message open, the line of the frame that is not selected opens its details too
+- the messages are taken away from the server again (Windows)
+
 ## 34f. A message that bounced
 
 Screenshots: `bounce-1-failed`, `bounce-2-delayed`, `bounce-3-list`

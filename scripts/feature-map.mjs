@@ -769,6 +769,18 @@ const sections = [
                 ]
             },
             {
+                shot: 'read-header-details',
+                name: "A message's details",
+                what: "The line under a message's sender (to whom and when) is cut short when it names many people; a click opens the message's details in its header: everyone it is from, to and copied to, in full, Reply-To when it differs, the date, whether it came to your mail provider encrypted (Delivery) and the sender's domains whose signatures the provider checked (Signed by), the last two only when the provider's own lines say so. A click on Hide Details folds them again. It works in a message alone, in every open message of a conversation and in a message's own window.",
+                how: "Click the line under the sender's name.",
+                checked: [
+                    'The line is cut short for eight recipients',
+                    "A click shows everyone in full, Delivery over TLS 1.3 and Signed by the sender's domain",
+                    'A click on Hide Details folds them again',
+                    'A frame of a conversation that is not selected opens its details too'
+                ]
+            },
+            {
                 shot: 'threads-2-expanded',
                 name: 'Expanding a conversation',
                 what: 'The + in front of a conversation (a triangle on the Mac and Linux) or the Right key shows its other messages under it, indented, oldest first; the - (or Left) hides them. View > Expand All Conversations and Collapse All Conversations do it for every conversation of the list.',

@@ -285,6 +285,9 @@ final class ConversationStack: NSScrollView {
 
     /// the frame scrolled to its top; the title kept in view when the frame starts on the first screen
     private func scrollTo(_ frame: NSView) {
+        // laid out first: a frame's place from the stack shown before (a conversation, a message's details open) would
+        // scroll the next message alone away from its top
+        layoutSubtreeIfNeeded()
         let place = frame.convert(frame.bounds, to: column).minY
         let top = place < contentView.bounds.height ? 0 : place - 8
         let room = max(0, column.bounds.height - contentView.bounds.height)
@@ -349,7 +352,8 @@ final class ConversationStack: NSScrollView {
 // ---- an open message ----
 
 /// An open message: a strip saying where it is filed (when not here), its header (the arrow, the sender's picture and
-/// name, to whom and when, its buttons), its body as tall as its document, its files
+/// name, to whom and when, its buttons, and its details when that line is clicked open), its body as tall as its
+/// document, its files
 @MainActor
 final class StackFrame: NSView {
     private(set) var entry: ConversationEntry?
@@ -361,7 +365,15 @@ final class StackFrame: NSView {
     private let arrow = NSButton()
     private let face = SenderPicture()
     private let name = NSTextField(labelWithString: "")
-    private let detail = NSTextField(labelWithString: "")
+    /// to whom and when; a click opens the details under it, and it says Hide Details while they are open
+    private let detail = DetailsLine()
+    private let details = NSGridView()
+    /// the details shown, the view's: another message's (the next one alone) fold them again
+    private var detailRows: [(label: String, value: String)] = []
+    private var line = ""
+    private(set) var expanded = false
+    private var foldedBottom: NSLayoutConstraint!
+    private var openBottom: NSLayoutConstraint!
     private let buttons = NSStackView()
     private let headerBox = NSView()
     private let content = NSStackView()
@@ -409,10 +421,16 @@ final class StackFrame: NSView {
         name.textColor = .labelColor
         name.lineBreakMode = .byTruncatingTail
         name.setAccessibilityIdentifier("frame.name")
-        detail.font = .systemFont(ofSize: 12)
-        detail.textColor = .secondaryLabelColor
-        detail.lineBreakMode = .byTruncatingTail
+        detail.target = self
+        detail.action = #selector(detailsClicked)
+        detail.doubleClicked = { [weak self] in self?.detailsDoubleClicked() }
         detail.setAccessibilityIdentifier("frame.detail")
+        details.columnSpacing = 8
+        details.rowSpacing = 3
+        details.rowAlignment = .firstBaseline
+        details.isHidden = true
+        details.translatesAutoresizingMaskIntoConstraints = false
+        details.setAccessibilityIdentifier("frame.details")
         for label in [name, detail] {
             label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         }
@@ -434,11 +452,18 @@ final class StackFrame: NSView {
         header.edgeInsets = NSEdgeInsets(top: 8, left: 6, bottom: 8, right: 8)
         header.translatesAutoresizingMaskIntoConstraints = false
         headerBox.addSubview(header)
+        headerBox.addSubview(details)
+        // the details under the name, as wide as the header after the picture, as Mail's
+        foldedBottom = header.bottomAnchor.constraint(equalTo: headerBox.bottomAnchor)
+        openBottom = details.bottomAnchor.constraint(equalTo: headerBox.bottomAnchor, constant: -10)
         NSLayoutConstraint.activate([
             header.leadingAnchor.constraint(equalTo: headerBox.leadingAnchor),
             header.trailingAnchor.constraint(equalTo: headerBox.trailingAnchor),
             header.topAnchor.constraint(equalTo: headerBox.topAnchor),
-            header.bottomAnchor.constraint(equalTo: headerBox.bottomAnchor),
+            foldedBottom,
+            details.topAnchor.constraint(equalTo: header.bottomAnchor, constant: -4),
+            details.leadingAnchor.constraint(equalTo: who.leadingAnchor),
+            details.trailingAnchor.constraint(lessThanOrEqualTo: headerBox.trailingAnchor, constant: -12),
         ])
         bodyHeight = bodyBox.heightAnchor.constraint(equalToConstant: height)
         bodyHeight.isActive = true
@@ -480,7 +505,8 @@ final class StackFrame: NSView {
         name.stringValue = entry.from
         name.toolTip = entry.address.isEmpty ? nil : entry.address
         let when = entry.when
-        detail.stringValue = [entry.to, when].filter { !$0.isEmpty }.joined(separator: " · ")
+        line = [entry.to, when].filter { !$0.isEmpty }.joined(separator: " · ")
+        setDetails(view?.details ?? [])
         face.image = picture.image
         face.initials = picture.initials
         arrow.isHidden = !conversation
@@ -536,6 +562,66 @@ final class StackFrame: NSView {
         if documentChanged, let body {
             load(body)
         }
+    }
+
+    /// `rows` the details under the line: another message's folded at first
+    private func setDetails(_ rows: [(label: String, value: String)]) {
+        if !rows.elementsEqual(detailRows, by: { $0 == $1 }) {
+            expanded = false
+            detailRows = rows
+            // a grid's row removed keeps its views: they go too
+            while details.numberOfRows > 0 {
+                let row = details.row(at: 0)
+                let views = (0..<row.numberOfCells).compactMap { row.cell(at: $0).contentView }
+                details.removeRow(at: 0)
+                views.forEach { $0.removeFromSuperview() }
+            }
+            for row in rows {
+                let label = NSTextField(labelWithString: row.label)
+                label.font = .systemFont(ofSize: 12)
+                label.textColor = .secondaryLabelColor
+                label.alignment = .right
+                let value = WrappingLabel(wrappingLabelWithString: row.value)
+                value.font = .systemFont(ofSize: 12)
+                value.textColor = .labelColor
+                value.isSelectable = true
+                value.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+                value.setAccessibilityIdentifier("frame.detailValue")
+                value.setAccessibilityLabel("\(row.label): \(row.value)")
+                details.addRow(with: [label, value])
+            }
+            if details.numberOfColumns > 0 {
+                details.column(at: 0).xPlacement = .trailing
+            }
+        }
+        showDetails()
+    }
+
+    /// the line and the details as open or folded: open, the line says Hide Details over the rows
+    private func showDetails() {
+        let any = !detailRows.isEmpty
+        let open = any && expanded
+        detail.show(open ? Text.uiConversationHideDetails.text : line, open: open, clickable: any)
+        detail.toolTip = any ? (open ? Text.uiConversationHideDetails.text : Text.uiConversationShowDetails.text) : nil
+        detail.setAccessibilityLabel(open ? Text.uiConversationHideDetails.text
+                                          : any ? "\(Text.uiConversationShowDetails.text): \(line)" : line)
+        details.isHidden = !open
+        foldedBottom.isActive = !open
+        openBottom.isActive = open
+    }
+
+    @objc private func detailsClicked() {
+        guard detail.clickable else { return }
+        expanded.toggle()
+        showDetails()
+    }
+
+    /// a double-click on the line opens the window as on the rest of the header, the details as its first click left
+    /// them folded back
+    private func detailsDoubleClicked() {
+        guard let entry else { return }
+        detailsClicked()
+        actions.openWindow(entry)
     }
 
     /// whether `a` and `b` show the same document under the same preview token, compared where the core keeps them
@@ -682,6 +768,31 @@ final class StackFrame: NSView {
 
     var arrowForTest: NSButton { arrow }
 
+    /// the line under the sender: its words, whether they are cut short, and the details' rows while open
+    var detailsForTest: (line: String, cut: Bool, rows: [(label: String, value: String)]) {
+        layoutSubtreeIfNeeded()
+        let rows: [(label: String, value: String)] = details.isHidden ? [] : (0..<details.numberOfRows).compactMap { at in
+            let row = details.row(at: at)
+            guard row.numberOfCells == 2, let label = row.cell(at: 0).contentView as? NSTextField,
+                  let value = row.cell(at: 1).contentView as? NSTextField else { return nil }
+            return (label.stringValue, value.stringValue)
+        }
+        return (detail.title, detail.cut, rows)
+    }
+
+    /// the views in the details' grid: two a row, none left of another message's
+    var detailViewsForTest: Int { details.subviews.count }
+
+    /// the line under the sender clicked
+    func pressDetailsForTest() {
+        detail.performClick(nil)
+    }
+
+    /// the line under the sender pressed as VoiceOver presses it
+    func accessibilityPressDetailsForTest() -> Bool {
+        detail.accessibilityPerformPress()
+    }
+
     /// whether its body was measured once (it keeps its height when let go)
     var fittedForTest: Bool { fitted }
 
@@ -724,6 +835,75 @@ final class StackFrame: NSView {
             return
         }
         clicked()
+    }
+}
+
+/// The line under a message's sender: to whom and when in the secondary color, cut short at its end, with a chevron
+/// that says a click opens the details under it; the pointer a hand over it
+final class DetailsLine: NSButton {
+    init() {
+        super.init(frame: .zero)
+        isBordered = false
+        imagePosition = .imageTrailing
+        imageHugsTitle = true
+        alignment = .left
+        lineBreakMode = .byTruncatingTail
+        contentTintColor = .secondaryLabelColor
+        setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+    }
+
+    required init?(coder: NSCoder) { fatalError() }
+
+    /// `words` shown, the chevron down (folded) or up (open), or none when there are no details to open
+    func show(_ words: String, open: Bool, clickable: Bool) {
+        attributedTitle = NSAttributedString(string: words, attributes: [
+            .font: NSFont.systemFont(ofSize: 12), .foregroundColor: NSColor.secondaryLabelColor,
+        ])
+        let symbol = NSImage(systemSymbolName: open ? "chevron.up" : "chevron.down", accessibilityDescription: nil)?
+            .withSymbolConfiguration(.init(pointSize: 9, weight: .semibold))
+        image = clickable ? symbol : nil
+        self.clickable = clickable
+        window?.invalidateCursorRects(for: self)
+    }
+
+    /// whether it has details to open (a message still downloading has none)
+    private(set) var clickable = false
+
+    /// the second click of a double-click, which the button's action does not see
+    var doubleClicked: (() -> Void)?
+
+    // VoiceOver's press, as a click
+    override func accessibilityPerformPress() -> Bool {
+        performClick(nil)
+        return true
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        if event.clickCount >= 2 {
+            doubleClicked?()
+            return
+        }
+        super.mouseDown(with: event)
+    }
+
+    /// whether the words are wider than the line has room for
+    var cut: Bool { cell.map { $0.cellSize.width > bounds.width + 0.5 } ?? false }
+
+    override func resetCursorRects() {
+        if clickable {
+            addCursorRect(bounds, cursor: .pointingHand)
+        }
+    }
+}
+
+/// A wrapping label as tall as its words at the width it is given
+final class WrappingLabel: NSTextField {
+    override func layout() {
+        super.layout()
+        if bounds.width > 0, abs(preferredMaxLayoutWidth - bounds.width) > 0.5 {
+            preferredMaxLayoutWidth = bounds.width
+            invalidateIntrinsicContentSize()
+        }
     }
 }
 

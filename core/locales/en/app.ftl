@@ -102,6 +102,9 @@ ui-conversation-hidden = { $count ->
 # The arrow at the start of a message's row in a conversation, for screen readers
 ui-conversation-open-message = Open message
 ui-conversation-fold-message = Fold message
+# The line under a message's sender (to whom, when), and the same line once it is clicked open: the message's details (everyone it is to, how it came in, who signed it) shown in full under it, or folded again
+ui-conversation-show-details = Show Details
+ui-conversation-hide-details = Hide Details
 # A message's own button in a conversation: a menu of what else can be done with that message
 ui-conversation-more = More
 # A draft's own button in a conversation: opens it to go on writing

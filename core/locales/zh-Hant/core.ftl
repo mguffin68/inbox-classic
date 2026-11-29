@@ -52,12 +52,27 @@ header-from = 寄件者
 header-date = 日期
 header-to = 收件者
 header-cc = 副本
+# review: new
+header-reply-to = 回覆地址
 header-sent = 寄件日期
 header-subject = 主旨
 header-security = 安全性
 header-part = 第{ $number }部分
 quote-original = ----- 原始郵件 -----
 fold-show-earlier = 顯示較早的郵件
+
+## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
+
+# review: new
+details-transit = 傳遞
+# review: new
+details-transit-tls-version = 傳輸中已加密（TLS { $version }）
+# review: new
+details-transit-tls = 傳輸中已加密（TLS）
+# review: new
+details-transit-plain = 傳輸中未加密
+# review: new
+details-signed-by = 簽署者
 
 ## 退信：未送達通知最上方的卡片
 

@@ -11,6 +11,7 @@
 #include <cstdint>
 #include <functional>
 #include <map>
+#include <optional>
 #include <memory>
 #include <string>
 #include <vector>
@@ -76,7 +77,10 @@ public:
     // the UI test (kTestStack): "shown" says what the stack shows (frames * 100 + rows * 10 + the selected one's place
     // among the frames, 1000 more when every frame's body is as tall as its message), "select N", "toggle N" and
     // "button N name" act on the Nth message of the stack as a click does, "middle" clicks the folded middle's row,
-    // "text N words" says whether message N's document has them; -1 for nothing to act on
+    // "text N words" says whether message N's document has them, "details N" clicks message N's line under its sender,
+    // "detailstate N" says what it shows (its details' rows * 100, 10 when open, 1 when its folded line is cut short),
+    // "detail N label|words" whether its open details have a row `label` with `words` in its value; -1 for nothing to
+    // act on
     int64_t Test(const std::wstring& ask);
 
 private:
@@ -114,11 +118,22 @@ private:
         bool settled = false;
         // its buttons, in order, and the commands they are
         std::vector<std::pair<HWND, WORD>> buttons;
+        // its details (pe_message_view_detail), each row's label and value; opened under its header by a click on the
+        // line under its sender (`line`, as Layout placed it), whose words are cut short when `cut`; each row's value
+        // where Layout placed it, the labels `labelWidth` wide before them
+        std::vector<std::pair<std::wstring, std::wstring>> details;
+        bool expanded = false;
+        bool cut = false;
+        RECT line = {};
+        std::vector<RECT> detailRects;
+        int labelWidth = 0;
         // where it is in the stack (its top at 0 of the stack's whole height), its header's top and height, and where
         // its body is, as Layout placed them
         RECT rect = {};
         int headerTop = 0;
         int header = 0;
+        // the top of its name's band (under the line saying where it is filed), where its buttons are centered
+        int band = 0;
         RECT bodyRect = {};
     };
     struct Row {
@@ -138,6 +153,7 @@ private:
         int64_t folder;
         uint64_t uid;
         bool operator<(const Key& other) const { return folder != other.folder ? folder < other.folder : uid < other.uid; }
+        bool operator==(const Key& other) const = default;
     };
 
     static LRESULT CALLBACK Proc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam);
@@ -169,9 +185,21 @@ private:
     void Unsettle(Frame& frame);
     // the hovered row `row` (-1 for none) drawn again
     void InvalidateRow(int row);
+    // the line under the sender of the frame `key` (none for nullopt) drawn again, as the mouse comes or goes
+    void InvalidateLine(const std::optional<Key>& key);
     Frame* SelectedFrame();
     // what is at `point` of the client area: the frame or row, and whether it is its arrow; NULL for none
     const Entry* Hit(POINT point, bool* arrow, bool* gap = nullptr);
+    // the frame whose line under its sender (with details to open) is at `point` of the client area; NULL for none
+    Frame* LineAt(POINT point);
+    // the line under the frame's sender and its details placed: `textLeft` to `lineRight` the line's room under the
+    // name, whose band starts at `band`; the rows from `textLeft` to `rowsRight` under it; the details' height, 0
+    // folded
+    int LayoutDetails(Frame& frame, int textLeft, int lineRight, int rowsRight, int band);
+    // the words of the line under the frame's sender: to whom and when, or Hide Details while its details are open
+    std::wstring LineWords(const Frame& frame) const;
+    // a right-click on a detail's value: a menu with Copy, which copies it
+    bool CopyDetail(POINT screen);
     void Click(POINT point, bool twice);
     static Entry Copy(const PeConversationEntry& entry);
 
@@ -180,6 +208,10 @@ private:
     Hooks hooks_;
     HFONT bold_ = nullptr;
     HFONT title_ = nullptr;
+    // the line under a sender as the mouse is over it
+    HFONT underline_ = nullptr;
+    // the frame whose line the mouse is over
+    std::optional<Key> hotLine_;
     PeMessageView* view_ = nullptr;
     // whether `view_` is a conversation's (not a message alone, which has no arrows)
     bool conversation_ = false;

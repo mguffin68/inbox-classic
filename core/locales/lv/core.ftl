@@ -65,12 +65,27 @@ header-from = No
 header-date = Datums
 header-to = Kam
 header-cc = Kopija
+# review: new
+header-reply-to = Atbildēt uz
 header-sent = Nosūtīts
 header-subject = Temats
 header-security = Drošība
 header-part = { $number }. daļa
 quote-original = ----- Sākotnējais ziņojums -----
 fold-show-earlier = Rādīt iepriekšējos ziņojumus
+
+## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
+
+# review: new
+details-transit = Piegāde
+# review: new
+details-transit-tls-version = Pārsūtīšanas laikā šifrēts (TLS { $version })
+# review: new
+details-transit-tls = Pārsūtīšanas laikā šifrēts (TLS)
+# review: new
+details-transit-plain = Pārsūtīšanas laikā nešifrēts
+# review: new
+details-signed-by = Parakstītājs
 
 ## Bounces: the card at the top of a notice that a message was not delivered
 
