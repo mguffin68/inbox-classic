@@ -1757,6 +1757,12 @@ typedef struct PeAttachment {
   bool is_key;
 } PeAttachment;
 
+// One line of a message's details (`pe_message_view_detail`): its label ("To") and its value, owned by the view
+typedef struct PeDetail {
+  const char *label;
+  const char *value;
+} PeDetail;
+
 // A picture of a preview, to answer a web view with, owned by its `PePreviewAnswer`
 typedef struct PePreviewPicture {
   // `image/png` or `image/jpeg` (the core's own encode, never the sender's bytes)
@@ -3734,6 +3740,15 @@ const struct PeMessageInfo *pe_message_view_info(const struct PeMessageView *vie
 // `view` must be NULL or live.
 const struct PeAttachment *pe_message_view_attachment(const struct PeMessageView *view,
                                                       size_t index);
+
+// Line `index` of the message's details, as its header shows them clicked open (From, To, Cc, Reply-To, Date, how
+// it came in, who signed it, its OpenPGP state, each only when there is something to say), owned by the view; NULL
+// past the end
+//
+// # Safety
+// `view` must be NULL or live.
+const struct PeDetail *pe_message_view_detail(const struct PeMessageView *view,
+                                              size_t index);
 
 // The document of part `index` of a signed or encrypted message, owned by the view; NULL past the end. Empty for a
 // part with nothing to show (its frame is not in the page).

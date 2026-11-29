@@ -8,6 +8,7 @@
 use adw::prelude::*;
 use gtk::{gdk, glib};
 use pe_core::conversation::Entry;
+use pe_core::details::DetailRow;
 use pe_core::{MessageRef, MessageView};
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
@@ -54,6 +55,9 @@ pub enum Ask {
     OpenWindow(MessageRef),
 }
 
+/// A frame's line under its sender, whether it is cut short, and its details' rows while open (the UI test)
+#[cfg(feature = "e2e")]
+pub type ShownDetails = (String, bool, Vec<(String, String)>);
 type Asked = Rc<RefCell<Option<Rc<dyn Fn(Ask)>>>>;
 type Bodies = Rc<RefCell<Option<Rc<dyn Fn(&webkit::WebView)>>>>;
 type Links = Rc<RefCell<Option<Rc<dyn Fn(&str) -> bool>>>>;
@@ -475,6 +479,35 @@ impl Stack {
         frames.get(n).cloned()
     }
 
+    /// Frame `n`'s line under its sender: its words, whether they are cut short, and its details' rows while open
+    #[cfg(feature = "e2e")]
+    pub fn details(&self, n: usize) -> Option<ShownDetails> {
+        let frame = self.frame_at(n)?;
+        let mut rows = Vec::new();
+        if frame.details.is_visible() {
+            let mut child = frame.details.first_child();
+            while let Some(label) = child {
+                let value = label.next_sibling()?;
+                let text = |w: &gtk::Widget| w.downcast_ref::<gtk::Label>().map(|l| l.text().to_string());
+                rows.push((text(&label)?, text(&value)?));
+                child = value.next_sibling();
+            }
+        }
+        Some((
+            frame.detail.text().to_string(),
+            frame.detail.layout().is_ellipsized(),
+            rows,
+        ))
+    }
+
+    /// Frame `n`'s line under its sender clicked: its details opened or folded
+    #[cfg(feature = "e2e")]
+    pub fn press_details(&self, n: usize) {
+        if let Some(frame) = self.frame_at(n) {
+            frame.toggle.emit_clicked();
+        }
+    }
+
     /// The words over the stack: its subject and summary
     #[cfg(feature = "e2e")]
     pub fn title(&self) -> (String, String) {
@@ -575,17 +608,27 @@ fn folded_row(entry: &Entry, asked: &Asked) -> gtk::ListBoxRow {
 // ---- an open message ----
 
 /// An open message: a strip saying where it is filed (when not here), its header (the arrow, the sender's picture and
-/// name, to whom and when, its buttons), the reactions row and the files when it is the selected one, its body as tall
-/// as its document
+/// name, to whom and when, its buttons, and its details when that line is clicked open), the reactions row and the
+/// files when it is the selected one, its body as tall as its document
 struct Frame {
     widget: gtk::Box,
     found_in: gtk::Label,
-    header: gtk::Box,
+    header: gtk::Grid,
     rule: gtk::Separator,
     arrow: gtk::Button,
     picture: RowPicture,
     name: gtk::Label,
+    /// To whom and when, or Hide Details while the details are open: the button that opens and folds them
+    toggle: gtk::Button,
     detail: gtk::Label,
+    chevron: gtk::Image,
+    /// The words of the line folded
+    line: RefCell<String>,
+    /// The details' rows under the line, shown while open
+    details: gtk::Grid,
+    /// The rows shown, the view's: another message's (the next one alone) folds them again
+    rows: RefCell<Vec<DetailRow>>,
+    expanded: Cell<bool>,
     buttons: gtk::Box,
     body_box: gtk::Box,
     body: RefCell<Option<DocumentView>>,
@@ -640,22 +683,42 @@ impl Frame {
         detail.add_css_class("dim-label");
         detail.add_css_class("caption");
         detail.set_widget_name("frame-detail");
+        let chevron = crate::icons::image("pan-down-symbolic");
+        chevron.add_css_class("dim-label");
+        let line = gtk::Box::new(gtk::Orientation::Horizontal, 2);
+        line.append(&detail);
+        line.append(&chevron);
+        // a flat button as wide as its words, so the pointer over it shows it opens something
+        let toggle = gtk::Button::builder().child(&line).halign(gtk::Align::Start).build();
+        toggle.add_css_class("flat");
+        toggle.add_css_class("details-toggle");
+        toggle.set_widget_name("frame-details-toggle");
+        let details = gtk::Grid::builder()
+            .column_spacing(12)
+            .row_spacing(3)
+            .margin_top(4)
+            .margin_bottom(2)
+            .visible(false)
+            .build();
+        details.set_widget_name("frame-details");
         let who = gtk::Box::new(gtk::Orientation::Vertical, 1);
         who.set_hexpand(true);
         who.set_valign(gtk::Align::Center);
         who.append(&name);
-        who.append(&detail);
+        who.append(&toggle);
         let buttons = gtk::Box::new(gtk::Orientation::Horizontal, 2);
         buttons.set_valign(gtk::Align::Center);
-        let header = gtk::Box::new(gtk::Orientation::Horizontal, 8);
+        // the details under the name, as wide as the header beside the picture
+        let header = gtk::Grid::builder().column_spacing(8).build();
         header.set_margin_start(4);
         header.set_margin_end(8);
         header.set_margin_top(6);
         header.set_margin_bottom(6);
-        header.append(&arrow);
-        header.append(&picture.widget);
-        header.append(&who);
-        header.append(&buttons);
+        header.attach(&arrow, 0, 0, 1, 1);
+        header.attach(&picture.widget, 1, 0, 1, 1);
+        header.attach(&who, 2, 0, 1, 1);
+        header.attach(&buttons, 3, 0, 1, 1);
+        header.attach(&details, 2, 1, 2, 1);
         // the line between the header and what the message holds
         let rule = gtk::Separator::new(gtk::Orientation::Horizontal);
         rule.set_margin_start(12);
@@ -676,7 +739,13 @@ impl Frame {
             arrow,
             picture,
             name,
+            toggle,
             detail,
+            chevron,
+            line: RefCell::default(),
+            details,
+            rows: RefCell::default(),
+            expanded: Cell::new(false),
             buttons,
             body_box,
             body: RefCell::default(),
@@ -696,6 +765,13 @@ impl Frame {
         frame.arrow.connect_clicked(move |_| {
             if let Some(frame) = weak.upgrade() {
                 frame.click(Click::Toggle);
+            }
+        });
+        let weak = Rc::downgrade(&frame);
+        frame.toggle.connect_clicked(move |_| {
+            if let Some(frame) = weak.upgrade() {
+                frame.expanded.set(!frame.expanded.get());
+                frame.show_details();
             }
         });
         let weak = Rc::downgrade(&frame);
@@ -754,7 +830,8 @@ impl Frame {
             .into_iter()
             .filter(|w| !w.is_empty())
             .collect();
-        self.detail.set_text(&detail.join(" · "));
+        *self.line.borrow_mut() = detail.join(" · ");
+        self.set_details(view.as_ref().map_or(&[][..], |v| &v.details));
         self.picture.show(entry.picture, &entry.initials);
         self.arrow.set_visible(conversation);
         self.widget.update_property(&[gtk::accessible::Property::Label(&format!(
@@ -823,6 +900,71 @@ impl Frame {
             self.load(&body);
             self.measure();
         }
+    }
+
+    /// `rows` the details under the line: another message's folded at first
+    fn set_details(&self, rows: &[DetailRow]) {
+        if *self.rows.borrow() != rows {
+            self.expanded.set(false);
+            while let Some(child) = self.details.first_child() {
+                self.details.remove(&child);
+            }
+            for (at, row) in rows.iter().enumerate() {
+                let label = gtk::Label::builder()
+                    .label(&row.label)
+                    .xalign(1.0)
+                    .yalign(0.0)
+                    .valign(gtk::Align::Start)
+                    .build();
+                label.add_css_class("dim-label");
+                label.add_css_class("caption");
+                let value = gtk::Label::builder()
+                    .label(&row.value)
+                    .xalign(0.0)
+                    .hexpand(true)
+                    .wrap(true)
+                    .wrap_mode(gtk::pango::WrapMode::WordChar)
+                    .selectable(true)
+                    .build();
+                value.add_css_class("caption");
+                value.update_property(&[gtk::accessible::Property::Label(&format!(
+                    "{}: {}",
+                    row.label, row.value
+                ))]);
+                let at = at as i32;
+                self.details.attach(&label, 0, at, 1, 1);
+                self.details.attach(&value, 1, at, 1, 1);
+            }
+            *self.rows.borrow_mut() = rows.to_vec();
+        }
+        self.show_details();
+    }
+
+    /// The line and the details as open or folded: open, the line says Hide Details over the rows
+    fn show_details(&self) {
+        let any = !self.rows.borrow().is_empty();
+        let open = any && self.expanded.get();
+        let line = self.line.borrow();
+        let tip = if open {
+            t!(UiConversationHideDetails)
+        } else {
+            t!(UiConversationShowDetails)
+        };
+        self.detail.set_text(if open { &tip } else { &line });
+        crate::icons::set(
+            &self.chevron,
+            Some(if open { "pan-up-symbolic" } else { "pan-down-symbolic" }),
+        );
+        self.chevron.set_visible(any);
+        self.details.set_visible(open);
+        // without details (a message still downloading) the line is only words
+        self.toggle.set_can_target(any);
+        self.toggle.set_focusable(any);
+        self.toggle.set_tooltip_text(any.then_some(tip.as_str()));
+        let label = if open { tip.clone() } else { format!("{tip}: {line}") };
+        self.toggle.update_property(&[gtk::accessible::Property::Label(&label)]);
+        self.toggle
+            .update_state(&[gtk::accessible::State::Expanded(Some(open))]);
     }
 
     /// The document of the frame's view loaded into `body`

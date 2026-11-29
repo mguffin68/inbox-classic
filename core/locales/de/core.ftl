@@ -56,12 +56,27 @@ header-from = Von
 header-date = Datum
 header-to = An
 header-cc = Cc
+# review: new
+header-reply-to = Antwort an
 header-sent = Gesendet
 header-subject = Betreff
 header-security = Sicherheit
 header-part = Teil { $number }
 quote-original = ----- Ursprüngliche Nachricht -----
 fold-show-earlier = Frühere Nachrichten anzeigen
+
+## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
+
+# review: new
+details-transit = Zustellung
+# review: new
+details-transit-tls-version = Bei der Übertragung verschlüsselt (TLS { $version })
+# review: new
+details-transit-tls = Bei der Übertragung verschlüsselt (TLS)
+# review: new
+details-transit-plain = Bei der Übertragung nicht verschlüsselt
+# review: new
+details-signed-by = Signiert von
 
 ## Unzustellbarkeitsberichte: die Karte über einer Nachricht, die nicht zugestellt wurde
 

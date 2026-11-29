@@ -82,12 +82,27 @@ header-from = Από
 header-date = Ημερομηνία
 header-to = Προς
 header-cc = Κοιν.
+# review: new
+header-reply-to = Απάντηση σε
 header-sent = Στάλθηκε
 header-subject = Θέμα
 header-security = Ασφάλεια
 header-part = Τμήμα { $number }
 quote-original = ----- Αρχικό μήνυμα -----
 fold-show-earlier = Εμφάνιση των προηγούμενων μηνυμάτων
+
+## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
+
+# review: new
+details-transit = Παράδοση
+# review: new
+details-transit-tls-version = Κρυπτογραφημένο κατά τη μεταφορά (TLS { $version })
+# review: new
+details-transit-tls = Κρυπτογραφημένο κατά τη μεταφορά (TLS)
+# review: new
+details-transit-plain = Μη κρυπτογραφημένο κατά τη μεταφορά
+# review: new
+details-signed-by = Υπογραφή από
 
 ## Bounces: the card at the top of a notice that a message was not delivered
 

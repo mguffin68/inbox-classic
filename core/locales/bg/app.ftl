@@ -97,6 +97,10 @@ ui-conversation-hidden = { $count ->
 }
 ui-conversation-open-message = Отваряне на съобщението
 ui-conversation-fold-message = Свиване на съобщението
+# review: new
+ui-conversation-show-details = Показване на подробностите
+# review: new
+ui-conversation-hide-details = Скриване на подробностите
 ui-conversation-more = Още
 ui-conversation-edit = Редактиране
 ui-conversation-elsewhere = { $count ->

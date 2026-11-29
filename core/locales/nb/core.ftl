@@ -61,12 +61,27 @@ header-from = Fra
 header-date = Dato
 header-to = Til
 header-cc = Kopi
+# review: new
+header-reply-to = Svar til
 header-sent = Sendt
 header-subject = Emne
 header-security = Sikkerhet
 header-part = Del { $number }
 quote-original = ----- Opprinnelig melding -----
 fold-show-earlier = Vis de tidligere meldingene
+
+## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
+
+# review: new
+details-transit = Levering
+# review: new
+details-transit-tls-version = Kryptert under overføring (TLS { $version })
+# review: new
+details-transit-tls = Kryptert under overføring (TLS)
+# review: new
+details-transit-plain = Ikke kryptert under overføring
+# review: new
+details-signed-by = Signert av
 
 ## Bounces: the card at the top of a notice that a message was not delivered
 

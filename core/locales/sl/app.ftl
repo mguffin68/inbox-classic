@@ -103,6 +103,10 @@ ui-conversation-hidden = { $count ->
 }
 ui-conversation-open-message = Odpri sporočilo
 ui-conversation-fold-message = Strni sporočilo
+# review: new
+ui-conversation-show-details = Pokaži podrobnosti
+# review: new
+ui-conversation-hide-details = Skrij podrobnosti
 ui-conversation-more = Več
 ui-conversation-edit = Uredi
 ui-conversation-elsewhere = { $count ->
