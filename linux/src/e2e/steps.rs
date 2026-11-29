@@ -2119,6 +2119,13 @@ pub async fn conversations(d: &Driver) {
     d.step("conversations");
     let main = shell().main();
     let core = &shell().core;
+    // a frame's More menu: its labels as words, no catalog access-key mark ("&Open") left in them
+    let more = gtk::PopoverMenu::from_model(Some(&crate::reader::Reader::more_menu_model()));
+    let labels = menu_labels(Some(&more));
+    d.check(
+        labels.len() == 5 && labels.iter().all(|l| !l.contains('&')) && labels.iter().any(|l| l == "Open"),
+        &format!("a message's More menu has its labels without access-key marks ({labels:?})"),
+    );
     let subject = "Plans for the trip";
     let first = format!(
         "From: Pat Doe <pat@example.com>\r\nTo: testuser@inboxclassic.test\r\nSubject: {subject}\r\n\

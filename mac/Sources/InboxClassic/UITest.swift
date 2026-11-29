@@ -673,60 +673,71 @@ final class UITest {
         // a message sent goes at once, but in the step of Undo Send
         onMain { pe_set_send_delay_index(self.main.core.handle, 0) }
         try await addAccount()
-        try await reading()
-        try await openingAttachments()
-        try await previewsInMessages()
-        try await previewTilesAndPrint()
-        try await writing()
-        try await notDownloaded()
-        try await largeMessage()
-        try await tallMessage()
-        // before the Drafts step, whose Send/Recv brings the newest message the organizing step starts from
-        try await undoSend()
-        try await attachmentReminder()
-        try await otherAddresses()
-        try await senderChecks()
-        try await messageRules()
-        try await encryptionKeys()
-        try await secureMail()
-        try await encryptedAttachment()
-        try await securePreviews()
-        try await composeKeys()
-        try await findingKeys()
-        try await outboxAndDrafts()
-        try await draftsSavedAutomatically()
-        try await textSize()
-        try await searching()
-        try await wordsWithoutSpaces()
-        try await files()
-        try await organizing()
-        try await flaggedFolder()
-        try await folderOpensMessage()
-        try await listMail()
-        try await folders()
-        try await writingMore()
-        try await signature()
-        try await addressBook()
-        try await accountTrouble()
-        try await allInboxes()
-        try await allInboxesByAccount()
-        try await accountOrder()
-        try await allSentAndDrafts()
-        try await betweenAccounts()
-        try await unreadOnly()
-        try await folderList()
-        try await columnLayout()
-        try await listPictures()
-        try await contactPicture()
-        try await trustedPictures()
-        try await openEml()
-        try await darkMessages()
-        try await bigActions()
-        try await accountsAndHelp()
-        try await setupFile()
-        try await settingsSync()
-        try await languages()
-        try await openedFromStore()
+        // every step after the account, in order; PE_UI_ONLY=<step>,<step> (the names below) runs only those, to rerun
+        // a step that failed without the whole run
+        let steps: [(String, () async throws -> Void)] = [
+            ("reading", { try await self.reading() }),
+            ("openingAttachments", { try await self.openingAttachments() }),
+            ("previewsInMessages", { try await self.previewsInMessages() }),
+            ("previewTilesAndPrint", { try await self.previewTilesAndPrint() }),
+            ("writing", { try await self.writing() }),
+            ("notDownloaded", { try await self.notDownloaded() }),
+            ("largeMessage", { try await self.largeMessage() }),
+            ("tallMessage", { try await self.tallMessage() }),
+            // before the Drafts step, whose Send/Recv brings the newest message the organizing step starts from
+            ("undoSend", { try await self.undoSend() }),
+            ("attachmentReminder", { try await self.attachmentReminder() }),
+            ("otherAddresses", { try await self.otherAddresses() }),
+            ("senderChecks", { try await self.senderChecks() }),
+            ("messageRules", { try await self.messageRules() }),
+            ("encryptionKeys", { try await self.encryptionKeys() }),
+            ("secureMail", { try await self.secureMail() }),
+            ("encryptedAttachment", { try await self.encryptedAttachment() }),
+            ("securePreviews", { try await self.securePreviews() }),
+            ("composeKeys", { try await self.composeKeys() }),
+            ("findingKeys", { try await self.findingKeys() }),
+            ("outboxAndDrafts", { try await self.outboxAndDrafts() }),
+            ("draftsSavedAutomatically", { try await self.draftsSavedAutomatically() }),
+            ("textSize", { try await self.textSize() }),
+            ("searching", { try await self.searching() }),
+            ("wordsWithoutSpaces", { try await self.wordsWithoutSpaces() }),
+            ("files", { try await self.files() }),
+            ("organizing", { try await self.organizing() }),
+            ("flaggedFolder", { try await self.flaggedFolder() }),
+            ("folderOpensMessage", { try await self.folderOpensMessage() }),
+            ("listMail", { try await self.listMail() }),
+            ("folders", { try await self.folders() }),
+            ("writingMore", { try await self.writingMore() }),
+            ("signature", { try await self.signature() }),
+            ("addressBook", { try await self.addressBook() }),
+            ("accountTrouble", { try await self.accountTrouble() }),
+            ("allInboxes", { try await self.allInboxes() }),
+            ("allInboxesByAccount", { try await self.allInboxesByAccount() }),
+            ("accountOrder", { try await self.accountOrder() }),
+            ("allSentAndDrafts", { try await self.allSentAndDrafts() }),
+            ("betweenAccounts", { try await self.betweenAccounts() }),
+            ("unreadOnly", { try await self.unreadOnly() }),
+            ("folderList", { try await self.folderList() }),
+            ("columnLayout", { try await self.columnLayout() }),
+            ("listPictures", { try await self.listPictures() }),
+            ("contactPicture", { try await self.contactPicture() }),
+            ("trustedPictures", { try await self.trustedPictures() }),
+            ("openEml", { try await self.openEml() }),
+            ("darkMessages", { try await self.darkMessages() }),
+            ("bigActions", { try await self.bigActions() }),
+            ("accountsAndHelp", { try await self.accountsAndHelp() }),
+            ("setupFile", { try await self.setupFile() }),
+            ("settingsSync", { try await self.settingsSync() }),
+            ("languages", { try await self.languages() }),
+            ("openedFromStore", { try await self.openedFromStore() }),
+        ]
+        let only = ProcessInfo.processInfo.environment["PE_UI_ONLY"].map { Set($0.split(separator: ",").map(String.init)) }
+        if let only, case let unknown = only.subtracting(steps.map(\.0)), !unknown.isEmpty {
+            throw Failed(description: "PE_UI_ONLY names no step: \(unknown.sorted().joined(separator: ", "))")
+        }
+        for (name, run) in steps where only?.contains(name) ?? true {
+            try await run()
+        }
     }
 
     func addAccount() async throws {
