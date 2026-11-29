@@ -787,7 +787,9 @@ impl Reader {
 
     /// A frame's More menu: what else can be done with that one message, never with the conversation's row in the
     /// list
-    fn more_menu(self: &Rc<Self>, at: MessageRef, button: &gtk::Widget) {
+    /// A frame's More menu: Print, Mark as Unread and Delete, Open and View Source, its labels without the catalog's
+    /// access-key marks
+    pub(crate) fn more_menu_model() -> gtk::gio::Menu {
         let menu = gtk::gio::Menu::new();
         let section = gtk::gio::Menu::new();
         section.append(
@@ -803,12 +805,20 @@ impl Reader {
         section.append(Some(&t!(UiTbDelete)), Some("frame.delete"));
         menu.append_section(None, &section);
         let section = gtk::gio::Menu::new();
-        section.append(Some(&t!(UiMenuOpen)), Some("frame.open-window"));
+        section.append(
+            Some(&crate::words::plain(crate::words::Text::UiMenuOpen)),
+            Some("frame.open-window"),
+        );
         section.append(
             Some(&crate::words::plain(crate::words::Text::UiMenuViewSource)),
             Some("win.view-source"),
         );
         menu.append_section(None, &section);
+        menu
+    }
+
+    fn more_menu(self: &Rc<Self>, at: MessageRef, button: &gtk::Widget) {
+        let menu = Self::more_menu_model();
         let actions = gio::SimpleActionGroup::new();
         for (name, what) in [
             ("mark-unread", FrameAsk::MarkUnread as fn(MessageRef) -> FrameAsk),
