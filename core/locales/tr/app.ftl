@@ -95,6 +95,10 @@ ui-conversation-hidden = { $count ->
 }
 ui-conversation-open-message = İletiyi Aç
 ui-conversation-fold-message = İletiyi Daralt
+# review: new
+ui-conversation-show-details = Ayrıntıları Göster
+# review: new
+ui-conversation-hide-details = Ayrıntıları Gizle
 ui-conversation-more = Diğer
 ui-conversation-edit = Düzenle
 ui-conversation-elsewhere = { $count ->

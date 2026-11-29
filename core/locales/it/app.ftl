@@ -96,6 +96,10 @@ ui-conversation-hidden = { $count ->
 }
 ui-conversation-open-message = Apri messaggio
 ui-conversation-fold-message = Riduci messaggio
+# review: new
+ui-conversation-show-details = Mostra dettagli
+# review: new
+ui-conversation-hide-details = Nascondi dettagli
 ui-conversation-more = Altro
 ui-conversation-edit = Modifica
 ui-conversation-elsewhere = { $count ->

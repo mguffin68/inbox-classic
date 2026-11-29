@@ -52,12 +52,27 @@ header-from = Từ
 header-date = Ngày
 header-to = Đến
 header-cc = Cc
+# review: new
+header-reply-to = Trả lời đến
 header-sent = Đã gửi
 header-subject = Chủ đề
 header-security = Bảo mật
 header-part = Phần { $number }
 quote-original = ----- Thư gốc -----
 fold-show-earlier = Hiện các thư trước đó
+
+## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
+
+# review: new
+details-transit = Chuyển phát
+# review: new
+details-transit-tls-version = Được mã hóa khi truyền (TLS { $version })
+# review: new
+details-transit-tls = Được mã hóa khi truyền (TLS)
+# review: new
+details-transit-plain = Không được mã hóa khi truyền
+# review: new
+details-signed-by = Được ký bởi
 
 ## Thư bị trả lại: thẻ ở đầu thông báo cho biết một thư chưa được gửi đến nơi
 

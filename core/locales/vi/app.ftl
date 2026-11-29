@@ -87,6 +87,10 @@ ui-conversation-found-in = Tìm thấy trong { $folder }
 ui-conversation-hidden = { $count } thư khác
 ui-conversation-open-message = Mở thư
 ui-conversation-fold-message = Thu gọn thư
+# review: new
+ui-conversation-show-details = Hiện chi tiết
+# review: new
+ui-conversation-hide-details = Ẩn chi tiết
 ui-conversation-more = Thêm
 ui-conversation-edit = Sửa
 ui-conversation-elsewhere = { $count ->

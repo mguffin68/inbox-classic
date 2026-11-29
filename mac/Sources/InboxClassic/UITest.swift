@@ -677,6 +677,7 @@ final class UITest {
         // a step that failed without the whole run
         let steps: [(String, () async throws -> Void)] = [
             ("reading", { try await self.reading() }),
+            ("messageDetails", { try await self.messageDetails() }),
             ("openingAttachments", { try await self.openingAttachments() }),
             ("previewsInMessages", { try await self.previewsInMessages() }),
             ("previewTilesAndPrint", { try await self.previewTilesAndPrint() }),

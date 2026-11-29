@@ -87,6 +87,10 @@ ui-conversation-found-in = Ditemukan di { $folder }
 ui-conversation-hidden = { $count } pesan lainnya
 ui-conversation-open-message = Buka Pesan
 ui-conversation-fold-message = Ciutkan Pesan
+# review: new
+ui-conversation-show-details = Tampilkan Detail
+# review: new
+ui-conversation-hide-details = Sembunyikan Detail
 ui-conversation-more = Lainnya
 ui-conversation-edit = Edit
 ui-conversation-elsewhere = { $count ->

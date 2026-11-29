@@ -60,12 +60,27 @@ header-from = De
 header-date = Data
 header-to = Per a
 header-cc = Cc
+# review: new
+header-reply-to = Respon a
 header-sent = Enviat
 header-subject = Assumpte
 header-security = Seguretat
 header-part = Part { $number }
 quote-original = ----- Missatge original -----
 fold-show-earlier = Mostra els missatges anteriors
+
+## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
+
+# review: new
+details-transit = Lliurament
+# review: new
+details-transit-tls-version = Xifrat en trànsit (TLS { $version })
+# review: new
+details-transit-tls = Xifrat en trànsit (TLS)
+# review: new
+details-transit-plain = Sense xifrar en trànsit
+# review: new
+details-signed-by = Signat per
 
 ## Retorns: la targeta al capdamunt d’un avís que un missatge no s’ha lliurat
 

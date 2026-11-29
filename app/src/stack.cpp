@@ -29,6 +29,8 @@ constexpr int kArrow = 20;
 constexpr int kRowPicture = 20;
 constexpr int kFramePicture = 32;
 constexpr int kButtonHeight = 23;
+// the triangle after the line under a sender, which opens its details
+constexpr int kGlyph = 14;
 // a body before it was measured
 constexpr int kBodyDefault = 120;
 // a classic 3D edge (EDGE_SUNKEN, EDGE_ETCHED) is two pixels at any DPI
@@ -114,6 +116,9 @@ void ConversationStack::Create(HWND parent, PeCore* core, Hooks hooks) {
     bold_ = CreateFontIndirectW(&font);
     font.lfHeight = font.lfHeight * 5 / 4;
     title_ = CreateFontIndirectW(&font);
+    GetObjectW(UiFont(), sizeof(font), &font);
+    font.lfUnderline = TRUE;
+    underline_ = CreateFontIndirectW(&font);
 }
 
 void ConversationStack::Destroy() {
@@ -126,7 +131,8 @@ void ConversationStack::Destroy() {
     pictures_->Clear();
     DeleteObject(bold_);
     DeleteObject(title_);
-    bold_ = title_ = nullptr;
+    DeleteObject(underline_);
+    bold_ = title_ = underline_ = nullptr;
 }
 
 void ConversationStack::Show(PeMessageView* view, bool pictures, bool start) {
@@ -180,6 +186,15 @@ void ConversationStack::Show(PeMessageView* view, bool pictures, bool start) {
         // another document (the next message alone, its pictures now, built again, its previews under the new view's
         // token): loaded into the WebView2 there
         bool changed = document != frame.document || token != frame.token || allowed != frame.pictures;
+        // its details; another message's (the next one alone) folded at first
+        std::vector<std::pair<std::wstring, std::wstring>> details;
+        for (size_t i = 0; const PeDetail* row = pe_message_view_detail(own, i); i++) {
+            details.emplace_back(Text(row->label), Text(row->value));
+        }
+        if (details != frame.details) {
+            frame.details = std::move(details);
+            frame.expanded = false;
+        }
         frame.entry = entry;
         frame.view = own;
         frame.document = std::move(document);
@@ -220,6 +235,7 @@ void ConversationStack::Show(PeMessageView* view, bool pictures, bool start) {
     gaps_ = std::move(gaps);
     items_ = std::move(items);
     hot_ = -1;
+    hotLine_.reset();
     for (auto& [key, frame] : kept) {
         LetGo(frame);
     }
@@ -298,7 +314,8 @@ int64_t ConversationStack::TestPreviews(const std::wstring& query) {
             return static_cast<int>(r.top);
         };
         for (auto& [key, each] : frames_) {
-            int buttonTop = each.headerTop + each.header - Scale(kHeader) + (Scale(kHeader) - Scale(kButtonHeight)) / 2 - scroll_;
+            // at the middle of its name's band, whatever its details under it
+            int buttonTop = each.band + (Scale(kHeader) - Scale(kButtonHeight)) / 2 - scroll_;
             bool buttons = each.buttons.empty() || top(each.buttons.front().first) == buttonTop;
             if (!buttons || (each.host && top(each.host) != each.bodyRect.top - scroll_)) {
                 return 0;
@@ -399,13 +416,14 @@ void ConversationStack::Layout() {
                 break;
             }
             Frame& frame = found->second;
-            frame.header = Scale(kHeader) + (frame.entry.foundIn.empty() ? 0 : Scale(kFoundIn));
             int top = y;
             frame.headerTop = top + pad;
-            int inside = frame.headerTop + frame.header;
+            // the band of its name, under the line saying where it is filed
+            frame.band = frame.headerTop + (frame.entry.foundIn.empty() ? 0 : Scale(kFoundIn));
+            int band = frame.band;
             // its buttons at the right of its header
             int right = HeaderRight(left + inner);
-            int buttonTop = inside - Scale(kHeader) + (Scale(kHeader) - Scale(kButtonHeight)) / 2 - scroll_;
+            int buttonTop = band + (Scale(kHeader) - Scale(kButtonHeight)) / 2 - scroll_;
             for (auto it = frame.buttons.rbegin(); it != frame.buttons.rend(); ++it) {
                 int buttonWidth = ButtonWidth({GetWindowString(it->first)}, Scale(56));
                 right -= buttonWidth;
@@ -418,8 +436,11 @@ void ConversationStack::Layout() {
                     right -= clip + Scale(4);
                 }
             }
-            // the selected one's Reactions line under its header
+            // the line under its sender, and its details under the band while open
             int textLeft = PictureLeft(left) + Scale(kFramePicture + 10);
+            frame.header = band - frame.headerTop + Scale(kHeader) + LayoutDetails(frame, textLeft, right - Scale(8), HeaderRight(left + inner), band);
+            int inside = frame.headerTop + frame.header;
+            // the selected one's Reactions line under its header
             if (frame.entry.selected && hooks_.placeReactions) {
                 inside += hooks_.placeReactions(textLeft, inside - scroll_, HeaderRight(left + inner) - textLeft);
             }
@@ -472,6 +493,85 @@ void ConversationStack::Layout() {
     }
     scroll.nPos = scroll_;
     SetScrollInfo(hwnd_, SB_VERT, &scroll, TRUE);
+}
+
+std::wstring ConversationStack::LineWords(const Frame& frame) const {
+    if (frame.expanded && !frame.details.empty()) {
+        return core::T(PE_TEXT_UI_CONVERSATION_HIDE_DETAILS);
+    }
+    std::wstring words = frame.entry.to;
+    if (!frame.entry.when.empty()) {
+        words += (words.empty() ? L"" : L" \x00B7 ") + frame.entry.when;
+    }
+    return words;
+}
+
+int ConversationStack::LayoutDetails(Frame& frame, int textLeft, int lineRight, int rowsRight, int band) {
+    HDC dc = GetDC(hwnd_);
+    HGDIOBJ old = SelectObject(dc, UiFont());
+    // the line: as wide as its words and the triangle after them, within its room
+    int lineHeight = Scale(kHeader) / 2 - Scale(4);
+    int words = LineWidth(dc, UiFont(), LineWords(frame));
+    int glyph = frame.details.empty() ? 0 : Scale(kGlyph);
+    frame.cut = !frame.expanded && words + glyph > lineRight - textLeft;
+    int lineTop = band + Scale(4) + lineHeight;
+    frame.line = {textLeft, lineTop, std::max(textLeft, std::min(lineRight, textLeft + words + glyph)), lineTop + lineHeight + Scale(2)};
+    frame.detailRects.clear();
+    int height = 0;
+    if (frame.expanded && !frame.details.empty()) {
+        // the labels in a column as wide as the widest, the values after it, each wrapped to the room it has
+        frame.labelWidth = 0;
+        for (const auto& [label, value] : frame.details) {
+            frame.labelWidth = std::max(frame.labelWidth, LineWidth(dc, UiFont(), label));
+        }
+        int valueLeft = textLeft + frame.labelWidth + Scale(10);
+        int y = band + Scale(kHeader);
+        for (const auto& [label, value] : frame.details) {
+            RECT box = {valueLeft, y, std::max(valueLeft + Scale(40), rowsRight), y};
+            DrawTextW(dc, value.c_str(), static_cast<int>(value.size()), &box, DT_CALCRECT | DT_WORDBREAK | DT_EDITCONTROL | DT_NOPREFIX);
+            box.right = std::max(valueLeft + Scale(40), rowsRight);
+            frame.detailRects.push_back(box);
+            y = box.bottom + Scale(3);
+        }
+        height = y - (band + Scale(kHeader)) + Scale(5);
+    }
+    SelectObject(dc, old);
+    ReleaseDC(hwnd_, dc);
+    return height;
+}
+
+ConversationStack::Frame* ConversationStack::LineAt(POINT point) {
+    POINT at = {point.x, point.y + scroll_};
+    for (auto& [key, frame] : frames_) {
+        if (!frame.details.empty() && PtInRect(&frame.line, at)) {
+            return &frame;
+        }
+    }
+    return nullptr;
+}
+
+bool ConversationStack::CopyDetail(POINT screen) {
+    POINT point = screen;
+    ScreenToClient(hwnd_, &point);
+    point.y += scroll_;
+    for (auto& [key, frame] : frames_) {
+        for (size_t i = 0; i < frame.detailRects.size(); i++) {
+            RECT row = frame.detailRects[i];
+            row.left = frame.line.left;
+            if (!PtInRect(&row, point)) {
+                continue;
+            }
+            HMENU menu = CreatePopupMenu();
+            AppendMenuW(menu, MF_STRING, 1, core::T(PE_TEXT_UI_BUTTON_COPY).c_str());
+            UINT chosen = TrackPopupMenu(menu, TPM_RETURNCMD | TPM_NONOTIFY | TPM_RIGHTBUTTON, screen.x, screen.y, 0, hwnd_, nullptr);
+            DestroyMenu(menu);
+            if (chosen == 1) {
+                CopyText(hwnd_, frame.details[i].second);
+            }
+            return true;
+        }
+    }
+    return false;
 }
 
 void ConversationStack::PlaceChildren() {
@@ -669,9 +769,8 @@ const ConversationStack::Entry* ConversationStack::Hit(POINT point, bool* arrow,
     }
     for (const auto& [key, frame] : frames_) {
         if (y >= frame.rect.top && y < frame.rect.bottom && point.x >= frame.rect.left && point.x < frame.rect.right) {
-            int header = frame.headerTop + frame.header;
             if (arrow) {
-                *arrow = y < header && point.x < PictureLeft(frame.rect.left);
+                *arrow = y < frame.band + Scale(kHeader) && point.x < PictureLeft(frame.rect.left);
             }
             return &frame.entry;
         }
@@ -680,6 +779,20 @@ const ConversationStack::Entry* ConversationStack::Hit(POINT point, bool* arrow,
 }
 
 void ConversationStack::Click(POINT point, bool twice) {
+    // the line under a sender: its details open or folded; the second click of a double-click folds them back as they
+    // were and opens the message's window, as on the rest of the header
+    if (Frame* frame = LineAt(point)) {
+        frame->expanded = !frame->expanded;
+        Entry entry = frame->entry;
+        PlaceChildren();
+        Live();
+        if (twice && hooks_.openWindow) {
+            hooks_.openWindow(entry.folder, entry.uid);
+        } else if (!entry.selected && conversation_ && hooks_.click) {
+            hooks_.click(PE_CONVERSATION_CLICK_SELECT, entry.index);
+        }
+        return;
+    }
     bool arrow = false, gap = false;
     const Entry* entry = Hit(point, &arrow, &gap);
     if (!entry || !hooks_.click) {
@@ -705,6 +818,14 @@ void ConversationStack::SetSelectedPicture(HBITMAP bitmap, int size) {
     selectedPicture_ = bitmap;
     selectedPictureSize_ = size;
     InvalidateRect(hwnd_, nullptr, FALSE);
+}
+
+void ConversationStack::InvalidateLine(const std::optional<Key>& key) {
+    if (auto found = key ? frames_.find(*key) : frames_.end(); found != frames_.end()) {
+        RECT box = found->second.line;
+        OffsetRect(&box, 0, -scroll_);
+        InvalidateRect(hwnd_, &box, FALSE);
+    }
 }
 
 void ConversationStack::InvalidateRow(int row) {
@@ -858,13 +979,35 @@ void ConversationStack::PaintFrame(HDC dc, const Frame& frame, int offset) {
     SelectObject(dc, bold_);
     SetTextColor(dc, GetSysColor(COLOR_BTNTEXT));
     DrawLine(dc, entry.from, {x, top + Scale(4), right, top + Scale(4) + lineHeight}, DT_LEFT | DT_END_ELLIPSIS);
-    SelectObject(dc, UiFont());
+    // the line under the sender, underlined under the mouse as a link, a triangle after it saying it opens; its
+    // details under the band while open, the labels gray in a column before the values
+    bool hot = hotLine_ == Key{entry.folder, entry.uid};
+    HFONT lineFont = hot ? underline_ : UiFont();
+    SelectObject(dc, lineFont);
     SetTextColor(dc, GetSysColor(COLOR_GRAYTEXT));
-    std::wstring detail = entry.to;
-    if (!entry.when.empty()) {
-        detail += (detail.empty() ? L"" : L" \x00B7 ") + entry.when;
+    RECT lineBox = frame.line;
+    OffsetRect(&lineBox, 0, -offset);
+    lineBox.right = std::min(static_cast<int>(lineBox.right), right);
+    int glyph = frame.details.empty() ? 0 : Scale(kGlyph);
+    DrawLine(dc, LineWords(frame), {lineBox.left, lineBox.top, std::max(static_cast<int>(lineBox.left), static_cast<int>(lineBox.right) - glyph), lineBox.bottom},
+             DT_LEFT | DT_END_ELLIPSIS);
+    if (glyph > 0) {
+        DrawMarlettGlyph(dc, {lineBox.right - glyph, lineBox.top, lineBox.right, lineBox.bottom}, frame.expanded ? L'5' : L'6', Scale(9),
+                         GetSysColor(COLOR_GRAYTEXT));
     }
-    DrawLine(dc, detail, {x, top + Scale(4) + lineHeight, right, top + Scale(4) + 2 * lineHeight + Scale(2)}, DT_LEFT | DT_END_ELLIPSIS);
+    SelectObject(dc, UiFont());
+    // the rows Layout placed: none while folded
+    for (size_t i = 0; i < frame.detailRects.size(); i++) {
+        RECT value = frame.detailRects[i];
+        OffsetRect(&value, 0, -offset);
+        RECT label = {lineBox.left, value.top, lineBox.left + frame.labelWidth, value.bottom};
+        SetTextColor(dc, GetSysColor(COLOR_GRAYTEXT));
+        const std::wstring& name = frame.details[i].first;
+        DrawTextW(dc, name.c_str(), static_cast<int>(name.size()), &label, DT_RIGHT | DT_TOP | DT_SINGLELINE | DT_NOPREFIX);
+        SetTextColor(dc, GetSysColor(COLOR_BTNTEXT));
+        const std::wstring& words = frame.details[i].second;
+        DrawTextW(dc, words.c_str(), static_cast<int>(words.size()), &value, DT_LEFT | DT_TOP | DT_WORDBREAK | DT_EDITCONTROL | DT_NOPREFIX);
+    }
     // a frame not selected names its files under its body; a click selects it, and its strip offers them
     if (!selected && !frame.files.empty()) {
         int line = body.bottom + (conversation_ ? kEdge : 0) + Scale(2);
@@ -1062,6 +1205,17 @@ LRESULT ConversationStack::Handle(UINT message, WPARAM wParam, LPARAM lParam) {
         Click({GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)}, true);
         return 0;
     case WM_MOUSEMOVE: {
+        // the line under a sender, underlined under the mouse
+        std::optional<Key> line;
+        if (Frame* frame = LineAt({GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)})) {
+            line = Key{frame->entry.folder, frame->entry.uid};
+        }
+        if (line != hotLine_) {
+            InvalidateLine(std::exchange(hotLine_, line));
+            InvalidateLine(hotLine_);
+            TRACKMOUSEEVENT track = {sizeof(track), TME_LEAVE, hwnd_, 0};
+            TrackMouseEvent(&track);
+        }
         int y = GET_Y_LPARAM(lParam) + scroll_, hot = -1;
         for (size_t i = 0; i < rows_.size(); i++) {
             if (y >= rows_[i].rect.top && y < rows_[i].rect.bottom) {
@@ -1078,7 +1232,20 @@ LRESULT ConversationStack::Handle(UINT message, WPARAM wParam, LPARAM lParam) {
     }
     case WM_MOUSELEAVE:
         InvalidateRow(std::exchange(hot_, -1));
+        InvalidateLine(std::exchange(hotLine_, std::nullopt));
         return 0;
+    case WM_SETCURSOR:
+        // a hand over the line under a sender, which opens its details
+        if (LOWORD(lParam) == HTCLIENT) {
+            POINT point;
+            GetCursorPos(&point);
+            ScreenToClient(hwnd_, &point);
+            if (LineAt(point)) {
+                SetCursor(LoadCursorW(nullptr, IDC_HAND));
+                return TRUE;
+            }
+        }
+        break;
     case WM_GETDLGCODE:
         return DLGC_WANTARROWS;
     case WM_KEYDOWN:
@@ -1148,11 +1315,16 @@ LRESULT ConversationStack::Handle(UINT message, WPARAM wParam, LPARAM lParam) {
         // the selected frame's own (the strip, the Reactions line): to the window the reader is in
         return SendMessageW(GetParent(hwnd_), message, wParam, lParam);
     }
+    case WM_CONTEXTMENU:
+        // a detail's value: Copy
+        if (reinterpret_cast<HWND>(wParam) == hwnd_ && lParam != -1 && CopyDetail({GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)})) {
+            return 0;
+        }
+        return SendMessageW(GetParent(hwnd_), message, wParam, lParam);
     case WM_NOTIFY:
     case WM_DRAWITEM:
     case WM_CTLCOLORSTATIC:
     case WM_CTLCOLORBTN:
-    case WM_CONTEXTMENU:
         // the selected frame's own controls (the strip, the Reactions line): handled by the window the reader is in
         return SendMessageW(GetParent(hwnd_), message, wParam, lParam);
     default:
@@ -1222,6 +1394,27 @@ int64_t ConversationStack::Test(const std::wstring& ask) {
     if (verb == L"toggle" && hooks_.click) {
         hooks_.click(PE_CONVERSATION_CLICK_TOGGLE, entry.index);
         return 1;
+    }
+    if (verb == L"details" || verb == L"detailstate" || verb == L"detail") {
+        auto found = frames_.find({entry.folder, entry.uid});
+        if (found == frames_.end() || found->second.details.empty()) {
+            return -1;
+        }
+        Frame& frame = found->second;
+        if (verb == L"details") {
+            RECT line = frame.line;
+            Click({line.left + 2, (line.top + line.bottom) / 2 - scroll_}, false);
+            return 1;
+        }
+        if (verb == L"detailstate") {
+            return static_cast<int64_t>(frame.detailRects.size() * 100) + (frame.expanded ? 10 : 0) + (frame.cut ? 1 : 0);
+        }
+        size_t bar = tail.find(L'|');
+        if (bar == std::wstring::npos || !frame.expanded) {
+            return 0;
+        }
+        std::wstring label = tail.substr(0, bar), words = tail.substr(bar + 1);
+        return std::any_of(frame.details.begin(), frame.details.end(), [&](const auto& row) { return row.first == label && row.second.find(words) != std::wstring::npos; }) ? 1 : 0;
     }
     if (verb == L"text") {
         auto found = frames_.find({entry.folder, entry.uid});

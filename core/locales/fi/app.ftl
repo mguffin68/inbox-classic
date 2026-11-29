@@ -97,6 +97,10 @@ ui-conversation-hidden = { $count ->
 }
 ui-conversation-open-message = Avaa viesti
 ui-conversation-fold-message = Supista viesti
+# review: new
+ui-conversation-show-details = Näytä tiedot
+# review: new
+ui-conversation-hide-details = Piilota tiedot
 ui-conversation-more = Lisää
 ui-conversation-edit = Muokkaa
 ui-conversation-elsewhere = { $count ->

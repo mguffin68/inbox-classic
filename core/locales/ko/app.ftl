@@ -87,6 +87,10 @@ ui-conversation-found-in = { $folder }에 있음
 ui-conversation-hidden = 메시지 { $count }개 더
 ui-conversation-open-message = 메시지 열기
 ui-conversation-fold-message = 메시지 접기
+# review: new
+ui-conversation-show-details = 세부 정보 표시
+# review: new
+ui-conversation-hide-details = 세부 정보 숨기기
 ui-conversation-more = 더 보기
 ui-conversation-edit = 편집
 ui-conversation-elsewhere = { $count ->
