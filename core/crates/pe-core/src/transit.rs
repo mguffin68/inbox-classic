@@ -9,9 +9,10 @@
 //!   `by` is the provider's or an address;
 //! - the first line with `from` must be `by` one of the provider's servers ([`Verifiers::relays`]): it says how the
 //!   message came in, and its `with` and comments say whether over TLS;
-//! - but when the host it came from is the provider's own too (by the name the provider found for its address, the
-//!   word in the comment, never the name the other server gave itself), and the next line down was written by that
-//!   very host (`by` it), the message only passed between the provider's servers: the next line is read the same way.
+//! - that line is the last one read, also when the host it came from has a name under the provider's: the name the
+//!   provider looked up for an address is whatever the address's owner put in its reverse DNS, so a sender could call
+//!   its own server `x.google.com` and have a line of its own read next. A message that only passed between the
+//!   provider's own servers is answered for that last hop, which the provider wrote.
 //!
 //! Anything else ends the walk without an answer: a line in other hands, a host that names itself the provider's
 //! without the provider saying so (Microsoft's lines carry no looked-up names), a line with nothing to tell.
@@ -149,18 +150,9 @@ pub fn of(all: &[Header], verifiers: &Verifiers) -> Option<Transit> {
         if !by_provider {
             return None;
         }
-        match line.from_looked_up.as_deref() {
-            // came from the provider's own host: on to that host's line, when the next one is it
-            Some(from) if verifiers.relays(from) => {
-                if lines.get(at + 1).and_then(|next| next.by.as_deref()) == Some(from) {
-                    at += 1;
-                    continue;
-                }
-            }
-            Some(_) => {}
-            // no looked-up name: a host that calls itself the provider's may be anyone
-            None if line.from_named.as_deref().is_some_and(|named| verifiers.relays(named)) => return None,
-            None => {}
+        // no looked-up name: a host that calls itself the provider's may be anyone
+        if line.from_looked_up.is_none() && line.from_named.as_deref().is_some_and(|named| verifiers.relays(named)) {
+            return None;
         }
         return Some(match tls(line) {
             Some(version) => Transit::Encrypted(version),
@@ -255,12 +247,22 @@ mod tests {
     }
 
     #[test]
-    fn between_the_providers_own_hosts_the_line_of_the_one_it_came_from_is_read() {
+    fn between_the_providers_own_hosts_only_the_last_hop_is_read() {
         let all = received(&[
             "from relay.google.com (relay.google.com. [10.0.0.2]) by mx.google.com with SMTP id a1; Sun, 29 Nov 2026 07:12:44 -0800",
             "from mail.shop.com (mail.shop.com. [192.0.2.10]) by relay.google.com with ESMTPS (version=TLS1_2 cipher=X); Sun, 29 Nov 2026 07:12:40 -0800",
         ]);
-        assert_eq!(of(&all, &gmail()), Some(Transit::Encrypted(Some("1.2".into()))));
+        assert_eq!(of(&all, &gmail()), Some(Transit::Plain));
+    }
+
+    #[test]
+    fn a_reverse_dns_name_under_the_provider_does_not_open_the_lines_below() {
+        // the sender set its address's reverse DNS to a Google name and wrote the next line itself
+        let all = received(&[
+            "from mail.evil.example (x.google.com. [198.51.100.7]) by mx.google.com with ESMTP id a1; Sun, 29 Nov 2026 07:12:44 -0800",
+            "from y (y [1.2.3.4]) by x.google.com with ESMTPS (version=TLS1_3 cipher=X); Sun, 29 Nov 2026 07:12:40 -0800",
+        ]);
+        assert_eq!(of(&all, &gmail()), Some(Transit::Plain));
     }
 
     #[test]
