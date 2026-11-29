@@ -163,11 +163,7 @@ impl Parts {
             attachment.upcast_ref(),
             flag.upcast_ref(),
         ]));
-        text.append(&line(&[
-            snippet.upcast_ref(),
-            count.upcast_ref(),
-            mark.upcast_ref(),
-        ]));
+        text.append(&line(&[snippet.upcast_ref(), count.upcast_ref(), mark.upcast_ref()]));
         let row: RowWidget = glib::Object::builder()
             .property("orientation", gtk::Orientation::Horizontal)
             .property("spacing", 4)

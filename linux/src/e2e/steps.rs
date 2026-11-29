@@ -545,6 +545,7 @@ pub async fn agent(d: &Driver) {
         let _ = d.add_message(&raw, &["\\Seen"]);
     }
     // two new messages for the agent to read, whatever the steps before left unread
+    let mut agent_ids = Vec::new();
     for (from, subject, body) in [
         (
             "Maria Lopez <maria@example.org>",
@@ -562,6 +563,7 @@ pub async fn agent(d: &Driver) {
             "From: {from}\r\nTo: testuser@inboxclassic.test\r\nSubject: {subject}\r\nMessage-ID: <{id}@example.org>\r\n\r\n{body}\r\n"
         );
         let _ = d.add_message(&raw, &[]);
+        agent_ids.push(format!("Message-ID: <{id}@example.org>"));
     }
     run_command(Command::Sync);
     wait_until(20, || rows() >= rows_before + 4).await;
@@ -636,9 +638,10 @@ pub async fn agent(d: &Driver) {
         "it reads a message as text, told it is the sender's, without marking it read",
     );
     d.check(marked.is_some_and(|m| m["done"] == true), "it marks two messages read");
+    // the two the agent marked, read on the server (the conversation the list shows may read others meanwhile)
     d.check(
-        wait_until(20, || unread() + 2 == before).await,
-        &format!("on the server ({before} unread before)"),
+        wait_until(20, || agent_ids.iter().all(|id| d.seen(id))).await,
+        &format!("on the server ({before} unread before, {} now)", unread()),
     );
     d.check(
         wait_until(10, || {
@@ -646,7 +649,7 @@ pub async fn agent(d: &Driver) {
                 .main()
                 .status_texts()
                 .2
-                .contains(&format!(", {} unread", before - 2))
+                .contains(&format!(", {} unread", unread()))
         })
         .await,
         &format!("and in the window at once ({})", shell().main().status_texts().2),
@@ -2425,7 +2428,11 @@ pub async fn conversations(d: &Driver) {
                 [gdk::Key::Right, gdk::Key::Return].iter().any(|key| {
                     keys.emit_by_name::<bool>(
                         "key-pressed",
-                        &[&glib::translate::IntoGlib::into_glib(*key), &0u32, &gdk::ModifierType::empty()],
+                        &[
+                            &glib::translate::IntoGlib::into_glib(*key),
+                            &0u32,
+                            &gdk::ModifierType::empty(),
+                        ],
                     )
                 })
             })
@@ -2439,7 +2446,10 @@ pub async fn conversations(d: &Driver) {
             rows()
         ),
     );
-    let all_three = wait_until(15, || main.reader.shows_conversation() && main.reader.stack.shown().len() == 3).await;
+    let all_three = wait_until(15, || {
+        main.reader.shows_conversation() && main.reader.stack.shown().len() == 3
+    })
+    .await;
     d.check(all_three, "the reading pane shows every message of the conversation");
     d.shot(main.window(), "threads-2-one-row").await;
 
@@ -2461,7 +2471,12 @@ pub async fn conversations(d: &Driver) {
             && main.reader.shows(message.folder_id, reply)
             && main.reader.shows_conversation()
             && main.reader.stack.shown().iter().filter(|s| s.2).count() == 1
-            && main.reader.stack.frames().iter().any(|f| f.0.selected && f.0.at.uid == reply)
+            && main
+                .reader
+                .stack
+                .frames()
+                .iter()
+                .any(|f| f.0.selected && f.0.at.uid == reply)
     })
     .await;
     d.check(
