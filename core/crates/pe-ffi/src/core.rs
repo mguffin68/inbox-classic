@@ -2512,6 +2512,7 @@ impl From<pe_html::PartTone> for PeProtectionTone {
 pub struct PeMessageView {
     info: PeMessageInfo,
     attachments: Vec<PeAttachment>,
+    details: Vec<PeDetail>,
     parts: Vec<*const c_char>,
     /// A conversation's open messages still downloading
     waiting: Vec<pe_store::MessageRef>,
@@ -2520,6 +2521,13 @@ pub struct PeMessageView {
     entry_views: Vec<Option<Box<PeMessageView>>>,
     _invitation: Option<Box<PeInvitation>>,
     _strings: Strings,
+}
+
+/// One line of a message's details (`pe_message_view_detail`): its label ("To") and its value, owned by the view
+#[repr(C)]
+pub struct PeDetail {
+    pub label: *const c_char,
+    pub value: *const c_char,
 }
 
 /// A view for C++: its strings and attachments owned by the handle
@@ -2564,6 +2572,14 @@ fn view_of(mut view: pe_core::MessageView) -> PeMessageView {
             (row, entry.view.map(|own| Box::new(view_of(*own))))
         })
         .unzip();
+    let details: Vec<PeDetail> = view
+        .details
+        .iter()
+        .map(|d| PeDetail {
+            label: strings.add(&d.label),
+            value: strings.add(&d.value),
+        })
+        .collect();
     let attachments: Vec<PeAttachment> = view
         .attachments
         .iter()
@@ -2669,6 +2685,7 @@ fn view_of(mut view: pe_core::MessageView) -> PeMessageView {
     PeMessageView {
         info,
         attachments,
+        details,
         parts,
         waiting,
         entries,
@@ -3130,6 +3147,20 @@ pub unsafe extern "C" fn pe_message_view_attachment(view: *const PeMessageView, 
     // SAFETY: as the caller guarantees
     unsafe { view.as_ref() }
         .and_then(|view| view.attachments.get(index))
+        .map_or(null(), |row| row)
+}
+
+/// Line `index` of the message's details, as its header shows them clicked open (From, To, Cc, Reply-To, Date, how
+/// it came in, who signed it, its OpenPGP state, each only when there is something to say), owned by the view; NULL
+/// past the end
+///
+/// # Safety
+/// `view` must be NULL or live.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn pe_message_view_detail(view: *const PeMessageView, index: usize) -> *const PeDetail {
+    // SAFETY: as the caller guarantees
+    unsafe { view.as_ref() }
+        .and_then(|view| view.details.get(index))
         .map_or(null(), |row| row)
 }
 
