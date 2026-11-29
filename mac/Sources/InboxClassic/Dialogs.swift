@@ -198,8 +198,11 @@ final class FormWindow: NSObject, NSWindowDelegate {
         let buttons = buttonRow([cancelButton, okButton], help: help)
 
         var views: [NSView] = [introLabel, grid]
-        let noteLabel = note.isEmpty ? nil : secondaryLabel(note, small: true)
+        // as written, not through secondaryLabel, whose kept hyphens would change an error copied for support
+        let noteLabel = note.isEmpty ? nil : wrappingLabel(note)
         if let noteLabel {
+            noteLabel.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+            noteLabel.textColor = .secondaryLabelColor
             noteLabel.isSelectable = true
             noteLabel.setAccessibilityIdentifier("form.note")
             views.append(noteLabel)

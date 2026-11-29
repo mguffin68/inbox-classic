@@ -275,7 +275,7 @@ extension SetupFiles {
 
 /// Words under or beside a choice, in the secondary look
 @MainActor
-func secondaryLabel(_ words: String, small: Bool = false) -> NSTextField {
+private func secondaryLabel(_ words: String, small: Bool = false) -> NSTextField {
     // "sign-ins" kept whole, not broken at its hyphen
     let label = wrappingLabel(hyphensKept(words))
     label.textColor = .secondaryLabelColor
