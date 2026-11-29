@@ -6098,7 +6098,8 @@ public static class Dragger {
         }
         # the row stays one row: its + box is a mark, a click on it selects the row as a click anywhere on it does, and
         # Right does not open it; the reading pane shows every message of the conversation. The row selected and in
-        # view first, so the click lands on its box
+        # view first, so the click lands on its box (its place now: the steps above may have moved it)
+        $at = [int](@(SubjectRows $topic)[0])
         SelectRow $at
         $subjectCell = [Native.Win]::RemoteRect($list, 0x1038, [IntPtr]$at, ([long]$COL_SUBJECT -shl 32))
         $onBox = [IntPtr]((([int](($subjectCell.Top + $subjectCell.Bottom) / 2)) -shl 16) -bor ($subjectCell.Left + 8))
