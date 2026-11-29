@@ -5,7 +5,7 @@
 
 Name:           inbox-classic
 # x-release-please-start-version
-Version:        0.23.1
+Version:        0.23.2
 # x-release-please-end
 Release:        1%{?dist}
 Summary:        A fast, simple mail program

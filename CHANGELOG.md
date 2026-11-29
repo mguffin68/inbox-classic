@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.23.2](https://github.com/postalsys/inbox-classic/compare/v0.23.1...v0.23.2) (2026-11-29)
+
+
+### Bug Fixes
+
+* **mac:** a message's buttons stand at the trailing edge of its header ([3b59681](https://github.com/postalsys/inbox-classic/commit/3b59681d6f127a64be7b59309d2215b4ecd4489e))
+* **mac:** a message's buttons stand at the trailing edge of its header ([098bd07](https://github.com/postalsys/inbox-classic/commit/098bd07ddbe822c69393b7053c3976beb46338eb))
+
 ## [0.23.1](https://github.com/postalsys/inbox-classic/compare/v0.23.0...v0.23.1) (2026-11-29)
 
 
