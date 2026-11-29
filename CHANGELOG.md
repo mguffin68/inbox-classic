@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.23.1](https://github.com/postalsys/inbox-classic/compare/v0.23.0...v0.23.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* **windows:** the paper clip of a message no longer keeps stale paint ([62cb3e4](https://github.com/postalsys/inbox-classic/commit/62cb3e4b2b01dbdb9cfeb99f290cbdfaf0304d4b))
+* **windows:** the paper clip of a message no longer keeps stale paint ([7524102](https://github.com/postalsys/inbox-classic/commit/75241023f674cc75d9c212e095dd11d0c1c9eb61))
+
 ## [0.23.0](https://github.com/postalsys/inbox-classic/compare/v0.22.0...v0.23.0) (2026-11-28)
 
 
