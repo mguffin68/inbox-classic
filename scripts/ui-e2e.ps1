@@ -6108,18 +6108,21 @@ public static class Dragger {
         Check ([bool](WaitFor { (& $stackShown) -eq 3 } 20)) "the reading pane shows every message of the conversation ($([Native.Win]::SendText($main, $kTestStack, 'shown')))"
         Shot $main 'threads-2-one-row'
         # shown whole, its open messages were read; its two replies unread again on the server, for Next Unread to go
-        # from the first to the second in the reading pane and Mark Read to read
-        [void](Invoke-RestMethod -Method Post -ContentType 'application/json' "$rest/INBOX/messages/flags" -Body (@{
-            uids = @($coastUids | Select-Object -Last 2); flags = @('\Seen'); mode = 'remove' } | ConvertTo-Json))
-        Command $main $IDM_SYNC
-        Check ([bool](WaitFor { (& $coastSeen) -eq 1 } 20)) "its replies unread again ($(& $coastSeen) of 3 read)"
-        $at = [int](@(SubjectRows $topic)[0])
-        SelectRow $at
-        # Next Unread goes to the other unread reply: the conversation's row stays selected, the reply selected in the
-        # reading pane (the stack's third message)
-        Command $main $IDM_NEXT_UNREAD
-        $nextShown = WaitFor { $v = [int][Native.Win]::SendText($main, $kTestStack, 'shown'); if (($v % 10) -eq 3) { $v } } 20
-        Check ($null -ne $nextShown -and (SelectedRow) -eq $at -and (Rows) -eq $grouped) "Next Unread selects the conversation's row and its next unread reply in the reading pane ($([Native.Win]::SendText($main, $kTestStack, 'shown')), row $(SelectedRow))"
+        # from the first to the second in the reading pane (the conversation's row stays selected, the reply selected in
+        # the stack: its third message), and Mark Read to read. The pane marks the unread messages it shows open read a
+        # second after it shows them, and a slow runner may come to Next Unread only after that: then again
+        $nextShown = $null
+        for ($try = 0; $try -lt 3 -and $null -eq $nextShown; $try++) {
+            [void](Invoke-RestMethod -Method Post -ContentType 'application/json' "$rest/INBOX/messages/flags" -Body (@{
+                uids = @($coastUids | Select-Object -Last 2); flags = @('\Seen'); mode = 'remove' } | ConvertTo-Json))
+            Command $main $IDM_SYNC
+            [void](WaitFor { (& $coastSeen) -eq 1 } 20)
+            $at = [int](@(SubjectRows $topic)[0])
+            SelectRow $at
+            Command $main $IDM_NEXT_UNREAD
+            $nextShown = WaitFor { $v = [int][Native.Win]::SendText($main, $kTestStack, 'shown'); if (($v % 10) -eq 3) { $v } } 10
+        }
+        Check ($null -ne $nextShown -and (SelectedRow) -eq $at -and (Rows) -eq $grouped) "Next Unread selects the conversation's row and its next unread reply in the reading pane ($([Native.Win]::SendText($main, $kTestStack, 'shown')), row $(SelectedRow), try $try)"
         Command $main $IDM_MARK_READ
         Check ([bool](WaitFor { (& $coastSeen) -eq 3 } 20)) "Mark Read on the conversation's row marks all three read on the server ($(& $coastSeen))"
     }
