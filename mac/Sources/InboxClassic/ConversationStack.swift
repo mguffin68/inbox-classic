@@ -421,12 +421,14 @@ final class StackFrame: NSView {
         who.alignment = .leading
         who.spacing = 1
         who.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        // the one part that stretches: it takes the free width, so the buttons end at the header's trailing edge as Mail's.
+        // A stack view hugs by setHuggingPriority, not setContentHuggingPriority: with the latter the buttons' stack
+        // stretched and its buttons stood at its leading end, after the date
+        who.setHuggingPriority(.init(1), for: .horizontal)
         buttons.spacing = 2
-        buttons.setContentHuggingPriority(.required, for: .horizontal)
-        // the buttons in the trailing gravity, at the header's trailing edge as Mail's
-        let header = NSStackView()
-        header.setViews([arrow, face, who], in: .leading)
-        header.setViews([buttons], in: .trailing)
+        buttons.setHuggingPriority(.required, for: .horizontal)
+        let header = NSStackView(views: [arrow, face, who, buttons])
+        header.distribution = .fill
         header.alignment = .centerY
         header.spacing = 8
         header.edgeInsets = NSEdgeInsets(top: 8, left: 6, bottom: 8, right: 8)

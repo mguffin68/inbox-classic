@@ -89,7 +89,9 @@ extension UITest {
             if let row = listIndex(subject: subject) { onMain { self.main.mailbox.setExpanded(false, row: row) } }
         }
         check(await waitUntil(10) { reader.reactionChips.isEmpty }, "and the chip is gone (\(reader.reactionChips))")
-        let back = listIndex(subject: subject)
-        check(back.flatMap { main.mailbox.row($0)?.reactions } == "", "the message's row has no badge any longer")
+        // the row is read again after the chip goes
+        check(await waitUntil(10) {
+            self.listIndex(subject: subject).flatMap { self.main.mailbox.row($0)?.reactions } == ""
+        }, "the message's row has no badge any longer")
     }
 }
