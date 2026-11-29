@@ -285,6 +285,9 @@ final class ConversationStack: NSScrollView {
 
     /// the frame scrolled to its top; the title kept in view when the frame starts on the first screen
     private func scrollTo(_ frame: NSView) {
+        // laid out first: a frame's place from the stack shown before (a conversation, a message's details open) would
+        // scroll the next message alone away from its top
+        layoutSubtreeIfNeeded()
         let place = frame.convert(frame.bounds, to: column).minY
         let top = place < contentView.bounds.height ? 0 : place - 8
         let room = max(0, column.bounds.height - contentView.bounds.height)

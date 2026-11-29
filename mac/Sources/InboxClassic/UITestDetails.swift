@@ -37,9 +37,12 @@ extension UITest {
         step("a message's details")
         let subject = "Everyone at the shop"
         try await addMessage(detailsMessage(subject, id: "everyone@shop.example"))
-        selectFolder(named: "Inbox")
-        command(.sync)
-        _ = await waitUntil(60) { self.listIndex(subject: subject) != nil }
+        // the Inbox chosen again while the tree may still be filling after the account was added
+        for _ in 0..<6 where listIndex(subject: subject) == nil {
+            selectFolder(named: "Inbox")
+            command(.sync)
+            _ = await waitUntil(10) { self.listIndex(subject: subject) != nil }
+        }
         guard let row = listIndex(subject: subject) else {
             let listed = (0..<list.numberOfRows).compactMap { main.mailbox.row($0)?.subject }
             check(false, "the shop's message to eight people is listed (\(listed))")
