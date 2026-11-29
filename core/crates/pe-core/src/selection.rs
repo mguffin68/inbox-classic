@@ -561,11 +561,8 @@ impl Core {
         match selected {
             Selected::Listed(refs) => Ok(refs.clone()),
             Selected::All { search, sort, .. } => {
-                // one row a message: a collapsed conversation's messages each in their place
-                let search = Search {
-                    threads: None,
-                    ..search.clone()
-                };
+                // one row a message: a conversation's messages each in their place
+                let search = search.ungrouped();
                 self.refs_in_ranges(&search, *sort, &[(0, i64::MAX as u64)])
             }
         }
@@ -715,15 +712,12 @@ mod background_tests {
         let dir = pe_testkit::TempDir::new("core-select-all");
         let (core, inbox, _events) = opened(&dir, 30);
         core.store().set_flag(inbox, 4, "\\Flagged", true).unwrap();
-        for (grouped, open) in [(false, false), (true, false), (true, true)] {
+        for grouped in [false, true] {
             let mut view = ListView::new();
             view.set_scope(Some(Scope::Folder(inbox)));
             view.set_grouped(grouped);
-            if open {
-                view.expand_all(&core).unwrap();
-            }
             let all = view.select_all(&core).unwrap();
-            assert_eq!(all.count(), 30, "grouped {grouped}, open {open}");
+            assert_eq!(all.count(), 30, "grouped {grouped}");
             let rows = view.row_count(&core).unwrap();
             let listed = view.refs_in_ranges(&core, &[(0, rows)]).unwrap();
             let mut refs = core.selected_refs(&all).unwrap();
@@ -731,7 +725,7 @@ mod background_tests {
             refs.sort();
             let mut by_rows = listed.clone();
             by_rows.sort();
-            assert_eq!(refs, by_rows, "grouped {grouped}, open {open}");
+            assert_eq!(refs, by_rows, "grouped {grouped}");
             let summary = core.summary_of(&all).unwrap();
             assert_eq!(
                 summary,

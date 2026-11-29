@@ -129,15 +129,6 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValid
         }
     }
     private var grouping = Preference("GroupByConversation", default: true)
-    /// Settings > Show the whole conversation in the reading pane, on unless turned off
-    var wholeConversation: Bool {
-        get { whole.value }
-        set {
-            whole.value = newValue
-            main?.mailbox.reopenShown()
-        }
-    }
-    private var whole = Preference("ShowWholeConversation", default: true)
     /// Settings > Conversation order: newest first, oldest first unless chosen
     var conversationNewestFirst: Bool {
         get { newestFirst.value }
@@ -669,12 +660,10 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValid
             main.show()
             main.mailbox.chooseFolder()
         case .findInMessage: main.mailbox.reader.findCommand()
-        case .expandAllThreads: main.mailbox.expandAll()
         case .nextInConversation: main.mailbox.reader.conversationClick(PE_CONVERSATION_CLICK_NEXT)
         case .previousInConversation: main.mailbox.reader.conversationClick(PE_CONVERSATION_CLICK_PREVIOUS)
         case .openAllMessages: main.mailbox.reader.conversationClick(PE_CONVERSATION_CLICK_OPEN_ALL)
         case .foldAllMessages: main.mailbox.reader.conversationClick(PE_CONVERSATION_CLICK_FOLD_ALL)
-        case .collapseAllThreads: main.mailbox.collapseAll()
         case .addressBook: AddressBookWindow.show(core: core)
         case .addSenderToBook: main.mailbox.addSenderToBook()
         case .importAddressBook: AddressBookFiles.importFile(core: core)
@@ -817,7 +806,6 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValid
         case .emptyFolder: return main.mailbox.canEmptyFolder
         case .nextMessage, .previousMessage: return main.mailbox.list.numberOfRows > 0
         case .findInMessage: return main.mailbox.hasOne && main.mailbox.reader.messageView != nil
-        case .expandAllThreads, .collapseAllThreads: return main.mailbox.grouped && main.mailbox.list.numberOfRows > 0
         case .nextInConversation, .previousInConversation, .openAllMessages, .foldAllMessages:
             return main.mailbox.reader.showsConversation
         default: return true

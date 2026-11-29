@@ -39,7 +39,7 @@ final class Reader: NSObject {
     private(set) var remoteImages = false
     /// a download asked for and not answered yet: MessageReady or MessageFailed for it is this reader's
     private var waiting = false
-    /// the next message opened is shown in its conversation (Show the whole conversation), not alone
+    /// the next message opened is shown in its conversation (a row of a list grouped by conversation), not alone
     var inConversation = false
     private var viewRequest: UInt64 = 0
     /// the brand's logo of a message alone, drawn for its frame (a contact's picture is the stack's, by its key)
@@ -886,6 +886,14 @@ final class Reader: NSObject {
         default:
             return false
         }
+    }
+
+    /// the message `uid` of `folder` of the conversation shown selected in its stack (opened when it was folded), as a
+    /// click on its row selects it: what the main window does when Next Unread or Show Message goes to a message of the
+    /// conversation shown
+    func selectMessage(folder: Int64, uid: UInt64) {
+        guard let entry = messageView?.entries.first(where: { $0.folder == folder && $0.uid == uid }) else { return }
+        select(entry)
     }
 
     /// the view shown is a conversation's

@@ -35,8 +35,6 @@ void ShowRefusal(HWND owner, char* reason, PeText fallback) {
 
 // Tools > Options: a row a conversation (on unless turned off)
 const wchar_t* kThreadsPreference = L"GroupByConversation";
-// Tools > Options: a collapsed conversation's row (or a message's own) shows the conversation in the reading pane
-const wchar_t* kWholeConversationPreference = L"ShowWholeConversation";
 // Tools > Options: Conversation order newest first
 const wchar_t* kNewestFirstPreference = L"ConversationNewestFirst";
 // View > Hide Ignored Conversations (off unless turned on)
@@ -234,7 +232,6 @@ void Mailbox::Create(HWND parent, PeCore* core) {
     ListView_SetExtendedListViewStyle(list_, LVS_EX_FULLROWSELECT);
     SetWindowSubclass(list_, ListProc, 0, reinterpret_cast<DWORD_PTR>(this));
     pe_list_view_set_grouped(view_.get(), GetPreference(kThreadsPreference, 1) != 0);
-    pe_list_view_set_newest_first(view_.get(), ConversationNewestFirst());
     hideIgnored_ = GetPreference(kHideIgnoredPreference, 0) != 0;
     pe_list_view_set_hide_ignored(view_.get(), hideIgnored_);
     unreadOnly_ = GetPreference(kUnreadOnlyPreference, 0) != 0;
@@ -1317,9 +1314,11 @@ void Mailbox::ShowList(const PeListLoad* load, const PeListLoadInfo& info) {
         undoPending_ = false;
     }
     const LoadPlan& plan = loadPlan_;
-    // chosen by the app, not clicked through: the list has the keyboard
+    // chosen by the app, not clicked through: the list has the keyboard, and the message is selected in the reading
+    // pane's stack when its row is a conversation's
     if (plan.selectUid && info.reselection != PE_RESELECTION_NONE) {
         SetFocus(list_);
+        frameWanted_ = {plan.selectFolder, plan.selectUid};
     }
     // the selection is the load's: one message shown stays shown, its numbers taken again. Grouped, one row is all the
     // messages of its conversation, taken from the row (the core gives them)
@@ -1708,8 +1707,9 @@ RECT Mailbox::ThreadBox(const RECT& cell) {
     return {left, top, left + size, top + size};
 }
 
-// as Outlook Express draws a conversation: a small box with a + (closed) or a - (open) before its first message, the
-// messages under it indented; the colours the list gives a row, selected (with the keyboard or not) or not
+// as Outlook Express draws a conversation: a small box with a + before its row, a mark only (the row never opens, the
+// reading pane shows the whole conversation); the colours the list gives a row, selected (with the keyboard or not) or
+// not
 void Mailbox::DrawSubject(HDC dc, int index, const PeMessage& row) {
     RECT cell = SubjectCell(index);
     bool selected = (ListView_GetItemState(list_, index, LVIS_SELECTED) & LVIS_SELECTED) != 0;
@@ -1717,15 +1717,14 @@ void Mailbox::DrawSubject(HDC dc, int index, const PeMessage& row) {
     look::Role fore = RowTextColor(index, &row);
     FillRect(dc, &cell, look::Brush(back));
     RECT box = ThreadBox(cell);
-    if (row.thread_opens) {
-        DrawThreadBox(dc, box, row.thread_collapsed);
+    if (row.thread_collapsed) {
+        DrawThreadBox(dc, box);
     }
-    // the replies of an open conversation under its first message's subject
     RECT text = cell;
-    text.left = box.right + Scale(5) + (row.thread_depth > 0 ? Scale(12) : 0);
+    text.left = box.right + Scale(5);
     text.right -= Scale(4);
     std::wstring words = Text(row.subject);
-    if (row.thread_opens) {
+    if (row.thread_collapsed) {
         words += L" " + Text(row.thread_label);
     }
     // the reactions' badge after it, grey but on the selected row's highlight
@@ -1733,17 +1732,15 @@ void Mailbox::DrawSubject(HDC dc, int index, const PeMessage& row) {
     DrawWordsWithBadge(dc, text, words, RowFont(row), ink, Text(row.reactions), selected ? ink : look::Color(look::Role::GrayText));
 }
 
-// the small box of a conversation, with a + (closed, `collapsed`) or a - (open), as Outlook Express draws it
-void Mailbox::DrawThreadBox(HDC dc, const RECT& box, bool collapsed) {
+// the small box of a conversation, with a +, as Outlook Express draws it
+void Mailbox::DrawThreadBox(HDC dc, const RECT& box) {
     FillRect(dc, &box, look::Brush(look::Role::Window));
     FrameRect(dc, &box, look::Brush(look::Role::Line));
     int middleX = (box.left + box.right) / 2, middleY = (box.top + box.bottom) / 2, arm = (box.right - box.left) / 2 - Scale(2);
     RECT across = {middleX - arm, middleY, middleX + arm + 1, middleY + 1};
     FillRect(dc, &across, look::Brush(look::Role::Text));
-    if (collapsed) {
-        RECT down = {middleX, middleY - arm, middleX + 1, middleY + arm + 1};
-        FillRect(dc, &down, look::Brush(look::Role::Text));
-    }
+    RECT down = {middleX, middleY - arm, middleX + 1, middleY + arm + 1};
+    FillRect(dc, &down, look::Brush(look::Role::Text));
 }
 
 // the paper clip (or a bounce's mark), the flag and the lock or seal of a row, drawn over the row as the list painted it:
@@ -1852,17 +1849,29 @@ void Mailbox::OnSelectionChanged(bool rebuild) {
         return;
     }
     const PeMessage* row = SelectedRow();
-    // what the row opens: a collapsed conversation's focus (its oldest unread message, else its newest), else its own
-    // message; with Show the whole conversation, in its conversation unless it is a row of an expanded one
+    // what the row opens: a conversation's focus (its oldest unread message, else its newest), else its own message;
+    // grouped, in its whole conversation
     uint64_t uid = row ? row->open_uid : 0;
     int64_t folder = row ? row->open_folder : 0;
-    bool inConversation = row && row->shows_conversation && WholeConversation();
+    bool inConversation = row && row->shows_conversation;
     std::pair<int64_t, uint64_t> rowKey = row ? std::make_pair(row->folder, row->uid) : std::make_pair(int64_t{0}, uint64_t{0});
+    // a message the app chose (Next Unread, Show Message, a notification): selected in its conversation's stack
+    std::pair<int64_t, uint64_t> wanted = std::exchange(frameWanted_, {});
+    if (!inConversation || !uid) {
+        wanted = {};
+    }
+    if (wanted.second) {
+        folder = wanted.first;
+        uid = wanted.second;
+    }
     // the same message, or still none; the page that counted several selected goes once they are not; a conversation
-    // shown keeps the message a click in it gave the focus
+    // shown keeps the message a click in it gave the focus, and a message chosen in it is selected there
     bool shownHere = (uid == reader_.Uid() && folder == reader_.Folder()) ||
                      (inConversation && reader_.ShowsConversation() && readerRow_ == rowKey);
     if (shownHere && (uid || summaryPage_.empty())) {
+        if (wanted.second) {
+            reader_.SelectFrame(wanted.first, wanted.second);
+        }
         return;
     }
     ClearReader(uid != 0);
@@ -2305,12 +2314,11 @@ void Mailbox::ShowMessage(int64_t folder, uint64_t uid) {
 }
 
 void Mailbox::SelectInList(int64_t folder, uint64_t uid, bool chooseFolder) {
-    // a message hidden in a collapsed conversation (Next Unread finds those): the conversation opened first. A folder
-    // chosen just now is read with it; else the selection made is taken from the rows as they are shown first
+    // a folder chosen just now is read with it; else the selection made is taken from the rows as they are shown first.
+    // A message of a conversation selects the conversation's row, the reading pane that message in it
     if (!newList_ || !listPending_) {
         FlushSelection();
     }
-    pe_list_view_reveal(core_, view_.get(), folder, uid);
     // the list read again with it (off the window thread), and its row selected: chosen by the app, not clicked
     // through, so followed at once
     LoadPlan plan;
@@ -3183,24 +3191,6 @@ bool Mailbox::CanEmptyFolder() const {
     return emptiableFolders_.contains(pe_list_view_own_folder(view_.get())) && total_ > 0;
 }
 
-void Mailbox::SetThreadExpanded(int64_t thread, bool open) {
-    // the selection taken from the rows as they are shown, before they change
-    FlushSelection();
-    if (open ? pe_list_view_expand(view_.get(), thread) : pe_list_view_collapse(view_.get(), thread)) {
-        ReloadList();
-    }
-}
-
-void Mailbox::ExpandAll(bool open) {
-    if (!Grouped()) {
-        return;
-    }
-    FlushSelection();
-    if (open ? pe_list_view_expand_all(core_, view_.get()) : pe_list_view_collapse_all(view_.get())) {
-        ReloadList(true);
-    }
-}
-
 void Mailbox::MarkConversations(PeAction action) {
     Act(action);
 }
@@ -3250,20 +3240,8 @@ void Mailbox::SetListPictures(bool on) {
     InvalidateRect(list_, nullptr, TRUE);
 }
 
-bool WholeConversation() {
-    return GetPreference(kWholeConversationPreference, 1) != 0;
-}
-
 bool ConversationNewestFirst() {
     return GetPreference(kNewestFirstPreference, 0) != 0;
-}
-
-void Mailbox::SetWholeConversation(bool on) {
-    if (on == WholeConversation()) {
-        return;
-    }
-    SetPreference(kWholeConversationPreference, on ? 1 : 0);
-    ReopenShown();
 }
 
 void Mailbox::SetNewestFirst(bool on) {
@@ -3271,8 +3249,6 @@ void Mailbox::SetNewestFirst(bool on) {
         return;
     }
     SetPreference(kNewestFirstPreference, on ? 1 : 0);
-    pe_list_view_set_newest_first(view_.get(), on);
-    ReloadList(true);
     ReopenShown();
 }
 
@@ -3282,82 +3258,16 @@ void Mailbox::SetGrouped(bool on) {
     }
     SetPreference(kThreadsPreference, on ? 1 : 0);
     FlushSelection();
-    // the view closes every conversation
     pe_list_view_set_grouped(view_.get(), on);
     ReloadList(true);
 }
 
-bool Mailbox::OnListInput(UINT message, WPARAM wParam, LPARAM lParam) {
+bool Mailbox::OnListInput(UINT message, WPARAM, LPARAM) {
     // the dimmed list of the folder before takes no clicks, keys or scrolling while the clicked one's waits
     if (listPending_ && ((message >= WM_LBUTTONDOWN && message <= WM_MOUSELAST) || (message >= WM_KEYFIRST && message <= WM_KEYLAST))) {
         return true;
     }
-    if (!Grouped()) {
-        return false;
-    }
-    if (message == WM_LBUTTONDOWN || message == WM_LBUTTONDBLCLK) {
-        return OnThreadClick({static_cast<short>(LOWORD(lParam)), static_cast<short>(HIWORD(lParam))});
-    }
-    if (message != WM_KEYDOWN || (wParam != VK_RIGHT && wParam != VK_LEFT) || GetKeyState(VK_CONTROL) < 0 || GetKeyState(VK_SHIFT) < 0 ||
-        GetKeyState(VK_MENU) < 0) {
-        return false;
-    }
-    return OnThreadArrow(wParam == VK_RIGHT);
-}
-
-// a click on a + or - box (or left of it) opens or closes the conversation, the selection as it was
-bool Mailbox::OnThreadClick(POINT at) {
-    if (columns_) {
-        LVHITTESTINFO hit = {};
-        hit.pt = at;
-        int index = ListView_HitTest(list_, &hit);
-        const PeMessage* row = RowNow(index);
-        RECT box = index >= 0 ? ColumnsThreadBox(ColumnsRowRect(index)) : RECT{};
-        InflateRect(&box, Scale(4), Scale(4));
-        if (!row || !row->thread_opens || !PtInRect(&box, at)) {
-            return false;
-        }
-        SetFocus(list_);
-        SetThreadExpanded(row->thread, row->thread_collapsed);
-        return true;
-    }
-    LVHITTESTINFO hit = {};
-    hit.pt = at;
-    if (ListView_SubItemHitTest(list_, &hit) < 0 || hit.iSubItem != COL_SUBJECT) {
-        return false;
-    }
-    const PeMessage* row = RowNow(hit.iItem);
-    if (!row || !row->thread_opens || at.x > ThreadBox(SubjectCell(hit.iItem)).right + Scale(3)) {
-        return false;
-    }
-    SetFocus(list_);
-    SetThreadExpanded(row->thread, row->thread_collapsed);
-    return true;
-}
-
-// as in a tree: Right opens a conversation, then goes to its first reply; Left closes it, from a reply too. Closed,
-// the list is shown again with the message of the reading pane selected where it is now: a reply's conversation row
-bool Mailbox::OnThreadArrow(bool right) {
-    const PeMessage* row = RowNow(ListView_GetNextItem(list_, -1, LVNI_FOCUSED));
-    if (!row || (row->thread_depth == 0 && !row->thread_opens)) {
-        return false;
-    }
-    if (right) {
-        if (!row->thread_opens) {
-            return false;
-        }
-        if (row->thread_collapsed) {
-            SetThreadExpanded(row->thread, true);
-        } else {
-            SelectNeighbour(true);
-        }
-        return true;
-    }
-    if (row->thread_collapsed) {
-        return false;
-    }
-    SetThreadExpanded(row->thread, false);
-    return true;
+    return false;
 }
 
 std::wstring Mailbox::Counts() const {
@@ -3928,11 +3838,6 @@ bool Mailbox::OnCommand(WORD id, WORD code) {
         return true;
     }
     if (id == IDOK && GetFocus() == list_) {
-        // Enter on a collapsed conversation's row opens it in the list; on any other row it opens the message
-        if (const PeMessage* row = SelectedRow(); SelectedCount() == 1 && row && row->thread_collapsed) {
-            SetThreadExpanded(row->thread, true);
-            return true;
-        }
         OpenSelected();
         return true;
     }

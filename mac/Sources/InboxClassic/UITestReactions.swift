@@ -81,12 +81,13 @@ extension UITest {
             self.listIndex(subject: reply) != nil
                 || self.listIndex(subject: subject).flatMap { self.main.mailbox.row($0)?.threadCount } == 2
         }, "Show as Email lists the reaction email again")
-        // and opened, the conversation shows it under her message
+        // and the reading pane shows it in Kate's conversation, after her message
         if main.mailbox.grouped, listIndex(subject: reply) == nil, let row = listIndex(subject: subject) {
-            onMain { self.main.mailbox.setExpanded(true, row: row) }
-            check(await waitUntil(10) { self.listIndex(subject: reply) != nil },
-                  "opened, Kate's conversation has the reaction email under her message (\(listedSubjects()))")
-            if let row = listIndex(subject: subject) { onMain { self.main.mailbox.setExpanded(false, row: row) } }
+            if let other = (0..<list.numberOfRows).first(where: { $0 != row }) { await selectRow(other) }
+            await selectRow(row)
+            check(await waitUntil(15) {
+                reader.showsConversation && reader.messageView?.entries.count == 2 && reader.stack.shown.count == 2
+            }, "Kate's conversation in the reading pane has the reaction email after her message (\(reader.stack.shown))")
         }
         check(await waitUntil(10) { reader.reactionChips.isEmpty }, "and the chip is gone (\(reader.reactionChips))")
         // the row is read again after the chip goes

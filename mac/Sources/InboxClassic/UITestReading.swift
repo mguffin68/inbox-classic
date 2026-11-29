@@ -155,17 +155,15 @@ extension UITest {
               "back to Date, the newest first")
 
         step("a conversation in the column layout")
-        let opener = await waitFor(10) { (0..<list.numberOfRows).first { main.mailbox.row($0)?.opens == true } }
-        if let opener, let cell = rowCell(opener) {
-            onMain { cell.disclosure.performClick(nil) }
-            check(await waitUntil(10) { main.mailbox.row(opener + 1)?.threadDepth == 1 },
-                  "its triangle opens the conversation, the messages under it")
-            await selectRow(opener + 1)
+        let head = await waitFor(10) { (0..<list.numberOfRows).first { main.mailbox.row($0)?.collapsed == true } }
+        if let head, let cell = rowCell(head) {
+            let rows = list.numberOfRows
+            await selectRow(head)
+            check(!cell.mark.isHidden && cell.mark.isAccessibilityElement() == false,
+                  "its row shows the conversation's count and its chevron, a mark and not a control")
+            check(await waitUntil(15) { main.mailbox.reader.showsConversation } && list.numberOfRows == rows,
+                  "selected, it stays one row and the reading pane shows the conversation")
             await shot(main.window, "layout-5-conversation")
-            if let cell = rowCell(opener) {
-                onMain { cell.disclosure.performClick(nil) }
-            }
-            check(await waitUntil(10) { main.mailbox.row(opener + 1)?.threadDepth != 1 }, "and closes it again")
         } else {
             check(false, "the Inbox has a conversation")
         }

@@ -157,7 +157,7 @@ pub async fn columns(d: &Driver) {
     let unread = at
         .and_then(|at| at.checked_sub(1))
         .and_then(|above| listed.get(above).cloned())
-        .filter(|m| m.info.seen() && m.thread.is_none_or(|t| t.depth == 0));
+        .filter(|m| m.info.seen());
     if let Some(m) = &unread {
         let _ = shell().core.set_seen(inbox, m.info.uid, false);
     }
@@ -240,7 +240,7 @@ async fn sorting(d: &Driver) {
     );
 }
 
-/// A conversation opened in the Columns list: its other messages' rows indented under its first
+/// A conversation in the Columns list: one row with its count and mark, nothing under it, the reading pane showing it
 async fn conversation(d: &Driver) {
     d.step("a conversation in the Columns list");
     let main = shell().main();
@@ -250,18 +250,18 @@ async fn conversation(d: &Driver) {
         .unwrap_or_default()
         .into_iter()
         .enumerate()
-        .find(|(_, m)| m.thread.is_some_and(|t| t.opens() && t.collapsed()));
+        .find(|(_, m)| m.thread.is_some_and(|t| t.collapsed()));
     let Some((at, head)) = trip else {
-        d.check(false, "the Inbox has a closed conversation");
+        d.check(false, "the Inbox has a conversation");
         return;
     };
-    let thread = head.thread.map(|t| t.thread).unwrap_or_default();
+    let before = main.list.rows();
     main.list.select(at as u32);
-    main.toggle_thread(thread);
+    let shown = wait_until(15, || main.reader.shows_conversation()).await;
     d.check(
-        wait_until(10, || rows_on_screen().iter().any(|r| r.3 > 0)).await,
+        shown && main.list.rows() == before,
         &format!(
-            "opened, {:?} has its other messages under it, indented",
+            "selected, {:?} stays one row and the reading pane shows the conversation",
             head.info.subject
         ),
     );
@@ -283,8 +283,6 @@ async fn conversation(d: &Driver) {
         row_on_screen(&head.info.subject).is_some_and(|r| !crate::rows::watch_shown(&r))
     })
     .await;
-    main.toggle_thread(thread);
-    wait_until(10, || rows_on_screen().iter().all(|r| r.3 == 0)).await;
 }
 
 /// View > Layout > Automatic: Columns in a wide window, Classic in a narrower one, and the status bar's note once

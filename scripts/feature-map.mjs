@@ -733,15 +733,15 @@ const sections = [
             {
                 shot: 'threads-1-collapsed',
                 name: 'Conversations',
-                what: "The list groups the messages that answer each other into conversations (by their Message-IDs, In-Reply-To and References; on Gmail by Gmail's own conversations), one row each with how many messages it has and how many are new, the sender and first words of the message it opens (its oldest unread, else its newest), bold while one is unread, placed by its newest message. Selecting the row shows the whole conversation in the reading pane as a stack of the platform's own controls: its subject, how many messages and who wrote over it, each open message a frame of its own (sender, recipients, date, its own Reply, Reply All, Forward and More buttons, its body as tall as the message), each folded one a row, with the user's replies (as You), drafts and the messages filed in other folders; the read middle of a long conversation folded into one row. An action on a collapsed conversation acts on all of its messages; Delete, Move and Archive ask about the ones in other folders.",
-                how: 'On by default; Group messages by conversation and Show the whole conversation on the Reading page of Tools > Options turn them off.',
+                what: "The list groups the messages that answer each other into conversations (by their Message-IDs, In-Reply-To and References; on Gmail by Gmail's own conversations), one row each with how many messages it has and how many are new, the sender and first words of the message it opens (its oldest unread, else its newest), bold while one is unread, placed by its newest message. Selecting the row shows the whole conversation in the reading pane as a stack of the platform's own controls: its subject, how many messages and who wrote over it, each open message a frame of its own (sender, recipients, date, its own Reply, Reply All, Forward and More buttons, its body as tall as the message), each folded one a row, with the user's replies (as You), drafts and the messages filed in other folders; the read middle of a long conversation folded into one row. An action on a conversation's row acts on all of its messages; Delete, Move and Archive ask about the ones in other folders.",
+                how: 'On by default; Group messages by conversation on the Reading page of Tools > Options turns it off.',
                 checked: [
                     'The Inbox lists the conversation once, with its count and how many are new',
                     'Selecting it shows the whole conversation at its oldest unread message, the read one folded',
                     'Each open message is a frame of its own, as tall as the message',
                     'The unread messages it showed are marked read on the server',
                     'Print Conversation prints every message',
-                    'Mark Read on the collapsed row marks all three read on the server'
+                    "Mark Read on the conversation's row marks all three read on the server"
                 ]
             },
             {
@@ -781,11 +781,15 @@ const sections = [
                 ]
             },
             {
-                shot: 'threads-2-expanded',
-                name: 'Expanding a conversation',
-                what: 'The + in front of a conversation (a triangle on the Mac and Linux) or the Right key shows its other messages under it, indented, oldest first; the - (or Left) hides them. View > Expand All Conversations and Collapse All Conversations do it for every conversation of the list.',
-                how: 'Click the + or - (the triangle on the Mac and Linux), Right and Left, or the View menu.',
-                checked: ['Expanding shows the replies under the first message, collapsing hides them']
+                shot: 'threads-2-one-row',
+                name: 'A conversation stays one row',
+                what: "A conversation is one row of the list, never expanded: the + in front of it (a chevron on the Mac and Linux) only marks a conversation of several messages, and a click on it, Right and Left leave the row as it is, while the reading pane shows every message. Next Unread, Show Message, a notification or the bounce link going to a message of a conversation select the conversation's row and that message in the reading pane.",
+                how: 'Select the row; the reading pane shows the whole conversation.',
+                checked: [
+                    'The + or chevron is a mark, not a control, and the row does not expand',
+                    'The reading pane shows every message of the conversation',
+                    'A message of the conversation shown from elsewhere selects its row and that message in the reading pane'
+                ]
             },
             {
                 shot: 'threads-3-options-off',

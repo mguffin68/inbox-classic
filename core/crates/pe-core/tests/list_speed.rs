@@ -363,8 +363,6 @@ const QUICK: u64 = 25;
 const PAGE: u64 = 40;
 /// Select All's numbers, from every conversation of the list
 const SUMMARY: u64 = 60;
-/// A list with conversations open, which counts each conversation's rows
-const OPEN: u64 = 150;
 /// The messages of a Shift+click over most of a big folder, every row between read
 const SPAN: u64 = 250;
 /// A search, which reads every message its words find
@@ -555,20 +553,6 @@ fn list_calls_within_budget() {
             core.refs_in_ranges(&search, newest, &picked).unwrap().len()
         });
     }
-
-    // every conversation of the big Inbox open (View > Expand All)
-    let mut open = view(Scope::Folder(big_inbox), "", true, newest);
-    open.expand_all(&core).unwrap();
-    let name = format!("Inbox 100k, {} conversations open", open.expanded().count());
-    report.time(&format!("{name}: load"), OPEN, || load(&core, &events, &open).rows);
-    let rows = open.row_count(&core).unwrap();
-    report.time(&format!("{name}: middle page"), OPEN, || {
-        page(&core, &events, &open, rows / 2)
-    });
-    let middle = open.rows(&core, rows / 2, 1).unwrap().remove(0).at();
-    report.time(&format!("{name}: a message's place"), OPEN, || {
-        open.index_of(&core, middle.folder, middle.uid).unwrap()
-    });
 
     // View > Hide Read Messages
     let mut unread = view(Scope::AllInboxes, "", false, newest);

@@ -119,7 +119,7 @@ const INLINE_IDS: usize = 500;
 
 /// `ids` for an `IN (...)`, of any number: a few as their numbered places ([`numbered_marks`]), more as one value, a
 /// JSON array that `json_each` reads (`SELECT value FROM json_each(?7)`), so that a list of every conversation of a
-/// huge folder (Expand All) stays within SQLite's limit of 32766 values a statement
+/// huge folder stays within SQLite's limit of 32766 values a statement
 pub(crate) fn id_list(values: &mut Vec<Value>, ids: &[i64]) -> String {
     if ids.len() <= INLINE_IDS {
         return numbered_marks(values, ids);
@@ -145,7 +145,7 @@ impl Store {
         if ranges.is_empty() {
             return Ok(Vec::new());
         }
-        if search.threads.is_some() {
+        if search.grouped {
             return self.thread_refs_in_ranges(search, sort, &ranges);
         }
         if search.places_by_key() {
@@ -256,9 +256,9 @@ impl Store {
             return Ok(found);
         }
         self.with_picked_refs(refs, || {
-            if let Some(expanded) = &search.threads {
-                // each message's row: its conversation's while that is collapsed, so several fall on one
-                let mut found = self.thread_positions(search, sort, expanded, &self.picked_threads(search)?)?;
+            if search.grouped {
+                // each message's row: its conversation's, so several fall on one
+                let mut found = self.thread_positions(search, sort, &self.picked_threads(search)?)?;
                 found.sort_unstable();
                 found.dedup();
                 return Ok(found);
@@ -351,11 +351,8 @@ impl Store {
     /// What the list `search` makes has in each folder, in numbers, with one pass over it (counted where each row
     /// is, never listed): for a selection of the whole list (Select All), whatever its size
     pub fn search_summary(&self, search: &Search) -> Result<Vec<FolderSummary>> {
-        // every message of the list, a collapsed conversation's too
-        let search = Search {
-            threads: None,
-            ..search.clone()
-        };
+        // every message of the list, each conversation's too
+        let search = search.ungrouped();
         if let Some(summary) = self.summary_kept(&search)? {
             return Ok(summary);
         }

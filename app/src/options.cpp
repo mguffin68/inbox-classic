@@ -348,8 +348,6 @@ int CurrentValue(const OptionsState& state, PeSetting setting, const WindowOptio
         return std::clamp(window.layout, 0, 2);
     case PE_SETTING_GROUP_BY_CONVERSATION:
         return window.threads;
-    case PE_SETTING_SHOW_WHOLE_CONVERSATION:
-        return window.wholeConversation;
     case PE_SETTING_CONVERSATION_ORDER:
         return window.newestFirst ? 1 : 0;
     case PE_SETTING_LIST_PICTURES:
@@ -414,9 +412,6 @@ void StoreValue(PeCore* core, PeSetting setting, int value, WindowOptions& windo
         return;
     case PE_SETTING_GROUP_BY_CONVERSATION:
         window.threads = value != 0;
-        return;
-    case PE_SETTING_SHOW_WHOLE_CONVERSATION:
-        window.wholeConversation = value != 0;
         return;
     case PE_SETTING_CONVERSATION_ORDER:
         window.newestFirst = value == 1;
@@ -616,7 +611,6 @@ std::vector<std::wstring> ChoiceItems(const OptionsState& state, PeSetting setti
     case PE_SETTING_DEFAULT_MAIL_APP:
     case PE_SETTING_EML_DEFAULT:
     case PE_SETTING_GROUP_BY_CONVERSATION:
-    case PE_SETTING_SHOW_WHOLE_CONVERSATION:
     case PE_SETTING_LIST_PICTURES:
     case PE_SETTING_SHOW_PREVIEWS:
     case PE_SETTING_PDF_PREVIEWS:
@@ -673,8 +667,6 @@ SettingIds Ids(PeSetting setting) {
         return {IDC_OPTIONS_LAYOUT};
     case PE_SETTING_GROUP_BY_CONVERSATION:
         return {IDC_OPTIONS_THREADS};
-    case PE_SETTING_SHOW_WHOLE_CONVERSATION:
-        return {IDC_OPTIONS_WHOLE_CONVERSATION, IDC_OPTIONS_WHOLE_CONVERSATION_NOTE};
     case PE_SETTING_CONVERSATION_ORDER:
         return {IDC_OPTIONS_CONVERSATION_ORDER};
     case PE_SETTING_LIST_PICTURES:

@@ -5970,7 +5970,7 @@ public static class Dragger {
     # ---- conversations ----
 
     Step 'conversations'
-    $IDM_EXPAND_ALL_THREADS = 145; $IDM_COLLAPSE_ALL_THREADS = 146; $IDM_OPTIONS = 137; $IDC_OPTIONS_THREADS = 663
+    $IDM_OPTIONS = 137; $IDC_OPTIONS_THREADS = 663; $IDM_NEXT_UNREAD = 142
     # Tools > Options with Group messages by conversation turned on or off, and OK; whether the box was there. With
     # $applied, Apply first, and $applied is checked with Options still open
     function SetGrouping([bool]$on, [scriptblock]$applied = $null) {
@@ -6096,27 +6096,35 @@ public static class Dragger {
         } else {
             Check $false 'Print Conversation opens the print preview'
         }
-        Key $list $VK_RIGHT
-        Check ([bool](WaitFor { (Rows) -eq $grouped + 2 } 10)) "Right expands it ($(Rows) rows)"
-        $under = @(($at + 1), ($at + 2) | ForEach-Object { [Native.Win]::RemoteListText($list, $_, $COL_SUBJECT) })
-        Check (($under | Where-Object { $_ -eq "Re: $topic" }).Count -eq 2) "its replies are under it ($($under -join ', '))"
-        Shot $main 'threads-2-expanded'
-        Key $list $VK_LEFT
-        Check ([bool](WaitFor { (Rows) -eq $grouped } 10)) "Left collapses it again ($(Rows) rows)"
-        Check ((SelectedRow) -eq $at) "its row stays selected ($(SelectedRow))"
-        Command $main $IDM_EXPAND_ALL_THREADS
-        Check ([bool](WaitFor { (Rows) -eq $flat } 10)) "Expand All Conversations shows every message ($(Rows) of $flat)"
-        Command $main $IDM_COLLAPSE_ALL_THREADS
-        Check ([bool](WaitFor { (Rows) -eq $grouped } 10)) "Collapse All Conversations hides the replies again ($(Rows))"
-        # shown whole, its open messages were read; one unread again on the server for Mark Read to read
-        [void](Invoke-RestMethod -Method Post -ContentType 'application/json' "$rest/INBOX/messages/flags" -Body (@{
-            uids = @($coastUids | Select-Object -Last 1); flags = @('\Seen'); mode = 'remove' } | ConvertTo-Json))
-        Command $main $IDM_SYNC
-        Check ([bool](WaitFor { (& $coastSeen) -eq 2 } 20)) "one of the conversation unread again ($(& $coastSeen) of 3 read)"
+        # the row stays one row: its + box is only drawn (the list has no hit test of its own for it any more, a click
+        # there is the list's own and selects the row), and Right does not open it; the reading pane shows every message
+        # of the conversation
         $at = [int](@(SubjectRows $topic)[0])
         SelectRow $at
+        Key $list $VK_RIGHT
+        Start-Sleep -Milliseconds 1500
+        Check ((Rows) -eq $grouped -and (SelectedRow) -eq $at) "Right leaves it one row, selected ($(Rows) rows, row $(SelectedRow) of $at)"
+        $stackShown = { $v = [int][Native.Win]::SendText($main, $kTestStack, 'shown') - 1000; [int][Math]::Floor($v / 100) + [int][Math]::Floor(($v % 100) / 10) }
+        Check ([bool](WaitFor { (& $stackShown) -eq 3 } 20)) "the reading pane shows every message of the conversation ($([Native.Win]::SendText($main, $kTestStack, 'shown')))"
+        Shot $main 'threads-2-one-row'
+        # shown whole, its open messages were read; its two replies unread again on the server, for Next Unread to go
+        # from the first to the second in the reading pane (the conversation's row stays selected, the reply selected in
+        # the stack: its third message), and Mark Read to read. The pane marks the unread messages it shows open read a
+        # second after it shows them, and a slow runner may come to Next Unread only after that: then again
+        $nextShown = $null
+        for ($try = 0; $try -lt 3 -and $null -eq $nextShown; $try++) {
+            [void](Invoke-RestMethod -Method Post -ContentType 'application/json' "$rest/INBOX/messages/flags" -Body (@{
+                uids = @($coastUids | Select-Object -Last 2); flags = @('\Seen'); mode = 'remove' } | ConvertTo-Json))
+            Command $main $IDM_SYNC
+            [void](WaitFor { (& $coastSeen) -eq 1 } 20)
+            $at = [int](@(SubjectRows $topic)[0])
+            SelectRow $at
+            Command $main $IDM_NEXT_UNREAD
+            $nextShown = WaitFor { $v = [int][Native.Win]::SendText($main, $kTestStack, 'shown'); if (($v % 10) -eq 3) { $v } } 10
+        }
+        Check ($null -ne $nextShown -and (SelectedRow) -eq $at -and (Rows) -eq $grouped) "Next Unread selects the conversation's row and its next unread reply in the reading pane ($([Native.Win]::SendText($main, $kTestStack, 'shown')), row $(SelectedRow), try $try)"
         Command $main $IDM_MARK_READ
-        Check ([bool](WaitFor { (& $coastSeen) -eq 3 } 20)) "Mark Read on the collapsed row marks all three read on the server ($(& $coastSeen))"
+        Check ([bool](WaitFor { (& $coastSeen) -eq 3 } 20)) "Mark Read on the conversation's row marks all three read on the server ($(& $coastSeen))"
     }
     Check (SetGrouping $false { (Rows) -eq $flat -and (SubjectRows "Re: $topic").Count -eq 2 }) 'Group messages by conversation can be turned off'
     Check ([bool](WaitFor { (Rows) -eq $flat -and (SubjectRows "Re: $topic").Count -eq 2 } 10)) "with it off the three messages are three rows ($(Rows))"
@@ -6492,16 +6500,15 @@ public static class Dragger {
     Shot $main 'layout-4-sort'
     Command $main $IDM_SORT_DATE
     Check ([bool](WaitFor { (& $sortText) -match 'Date' } 5)) 'and back to the dates'
-    # a conversation opened in Columns: its message under it, indented
+    # a conversation in Columns: one row with its count and + box, which Right does not open
     $head = @(SubjectRows 'Ferry times')
     if ($head.Count -eq 1) {
         $rowsBefore = Rows
         SelectRow ([int]$head[0])
         Key $list $VK_RIGHT
-        Check ([bool](WaitFor { (Rows) -eq $rowsBefore + 1 } 10)) "Right opens the conversation in Columns too ($(Rows) rows)"
+        Start-Sleep -Milliseconds 1000
+        Check ((Rows) -eq $rowsBefore -and (SelectedRow) -eq [int]$head[0]) "in Columns too the conversation stays one row ($(Rows) rows)"
         Shot $main 'layout-5-conversation'
-        Key $list $VK_LEFT
-        [void](WaitFor { (Rows) -eq $rowsBefore } 10)
     } else {
         Check $false 'the conversation has one row'
     }

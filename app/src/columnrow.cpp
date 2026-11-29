@@ -256,7 +256,7 @@ std::wstring Mailbox::ColumnsRowText(const PeMessage& row) const {
     if (row.has_attachments) {
         parts.push_back(core::T(PE_TEXT_UI_ROW_ATTACHMENTS));
     }
-    if (row.thread_opens) {
+    if (row.thread_collapsed) {
         parts.push_back(core::T(PE_TEXT_UI_ROW_MESSAGES, {{"count", std::to_wstring(row.thread_count)}}));
     }
     if (row.snippet && *row.snippet) {
@@ -281,8 +281,8 @@ void Mailbox::DrawColumnsRow(HDC dc, int index, const PeMessage& row) {
     FillRect(dc, &rule, look::Brush(look::Role::Divider));
     SetBkMode(dc, TRANSPARENT);
     int line = (area.bottom - area.top - 2 * Scale(kRowPadding)) / 3;
-    // a conversation's other messages under its first, indented; the sender's picture before the text
-    int left = area.left + Scale(kGutter) + (row.thread_depth > 0 ? Scale(16) : 0);
+    // the sender's picture before the text
+    int left = area.left + Scale(kGutter);
     if (listPictures_) {
         int size = Scale(kPicture), top = area.top + (area.bottom - area.top - size) / 2;
         DrawRowPicture(dc, {left, top, left + size, top + size}, row, selected);
@@ -308,9 +308,9 @@ void Mailbox::DrawColumnsRow(HDC dc, int index, const PeMessage& row) {
     DrawWordsWithBadge(dc, subject, Text(row.subject), font, fore, Text(row.reactions), faint);
     // the first words, and a conversation's count and box
     int threadRight = paint.right;
-    if (row.thread_opens) {
+    if (row.thread_collapsed) {
         RECT box = ColumnsThreadBox(area);
-        DrawThreadBox(dc, box, row.thread_collapsed);
+        DrawThreadBox(dc, box);
         int count = DrawRight(paint, 2, box.left - Scale(4), box.left - paint.left, Text(row.thread_label), normal_, faint);
         threadRight = box.left - Scale(4) - count - Scale(8);
     }
@@ -350,7 +350,7 @@ void Mailbox::SetColumns(bool on) {
     }
     SetWindowPos(list_, nullptr, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE | SWP_FRAMECHANGED);
     LayoutList();
-    // the selected row stays in view; the selection and the open conversations are the view's, and stay
+    // the selected row stays in view; the selection is the view's, and stays
     if (focused >= 0) {
         ListView_EnsureVisible(list_, focused, FALSE);
     }
@@ -507,7 +507,7 @@ int Mailbox::TestRowField(const std::wstring& text) {
     for (int index = 0; index < count; index++) {
         const PeMessage* row = RowNow(index);
         // the count is beside a conversation's own row only
-        if (row && (!label || row->thread_opens) && Text(row->subject) == subject) {
+        if (row && (!label || row->thread_collapsed) && Text(row->subject) == subject) {
             return Text(label ? row->thread_label : row->reactions) == value ? 1 : 2;
         }
     }

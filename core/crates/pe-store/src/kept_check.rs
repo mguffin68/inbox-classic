@@ -487,25 +487,7 @@ impl World {
             field,
             ascending: r.chance(50),
         };
-        let threads = match r.below(3) {
-            0 => None,
-            1 => Some(Vec::new()),
-            _ => {
-                // a few open, some not in the list
-                let threads: Vec<i64> = self
-                    .store
-                    .db
-                    .prepare("SELECT DISTINCT thread_id FROM messages")
-                    .unwrap()
-                    .query_map([], |row| row.get(0))
-                    .unwrap()
-                    .map(Result::unwrap)
-                    .collect();
-                let mut open: Vec<i64> = threads.into_iter().filter(|_| r.chance(30)).collect();
-                open.push(987_654);
-                Some(open)
-            }
-        };
+        let grouped = r.chance(50);
         // now and then a search of a mark: its terms read the messages, in pages from a row next to them too
         let text = r
             .pick(&[
@@ -531,7 +513,7 @@ impl World {
         let search = Search {
             scope,
             show,
-            threads,
+            grouped,
             hide_ignored: r.chance(30),
             read_since,
             text,
@@ -596,7 +578,7 @@ impl World {
         self.check_anchored_pages(search, sort, &all, &what);
     }
 
-    /// The counts of the list `all`, Select All's numbers and what Expand All opens
+    /// The counts of the list `all` and Select All's numbers
     fn check_counts(&self, search: &Search, all: &[Message], what: &str) {
         let store = &self.store;
         let counted = store.count_search(search).unwrap();
@@ -613,19 +595,12 @@ impl World {
             ..search.clone()
         };
         assert_eq!(store.count_search(&bounded).unwrap(), counted, "{what}");
-        if search.threads.is_some() {
-            let mut replies = store.threads_with_replies(search).unwrap();
-            let mut before = recounted(|| store.threads_with_replies(search).unwrap());
-            replies.sort_unstable();
-            before.sort_unstable();
-            assert_eq!(replies, before, "{what}");
-        }
     }
 
     /// Each message's row in the list `all` (its messages `members`): one by one, and several at once
     fn check_places(&mut self, search: &Search, sort: Sort, all: &[Message], members: &[MessageRef], what: &str) {
         let store = &self.store;
-        // read off the rows: a collapsed one stands for its conversation's messages
+        // read off the rows: a conversation's stands for its messages
         let mut row_of: BTreeMap<MessageRef, u64> = BTreeMap::new();
         for (index, row) in all.iter().enumerate() {
             match row.thread.filter(|t| t.collapsed()) {
@@ -674,7 +649,7 @@ impl World {
     /// The rows next to each message, and the next unread one below it
     fn check_walks(&mut self, search: &Search, sort: Sort, all: &[Message], members: &[MessageRef], what: &str) {
         let store = &self.store;
-        if search.threads.is_some() {
+        if search.grouped {
             for at in members.iter().filter(|_| self.rng.chance(30)).chain([&OUTSIDE]) {
                 assert_eq!(
                     store.next_unread(search, sort, at.folder, at.uid).unwrap(),

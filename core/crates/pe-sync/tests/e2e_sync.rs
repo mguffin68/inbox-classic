@@ -177,7 +177,7 @@ async fn replies_are_grouped_into_conversations() {
     let inbox = s.folder("INBOX").await;
     s.sync(inbox).await;
     let list = pe_store::Search {
-        threads: Some(Vec::new()),
+        grouped: true,
         ..pe_store::Search::folder(inbox)
     };
     let rows = s.store.search(&list, pe_store::Sort::default(), 0, 10).unwrap();

@@ -224,26 +224,20 @@ fn reads_mail_through_the_c_api() {
     let rows = unsafe { pe_list_view_messages(core, grouped, 0, 50) };
     assert_eq!(unsafe { pe_message_list_count(rows) }, 2);
     let first = unsafe { &*pe_message_list_get(rows, 0) };
-    assert!(first.thread != 0 && first.thread_count == 1 && first.thread_depth == 0 && !first.thread_expanded);
-    assert!(
-        !first.thread_opens && !first.thread_collapsed,
-        "a conversation of one does not open"
-    );
+    assert!(first.thread != 0 && first.thread_count == 1 && first.shows_conversation);
+    assert!(!first.thread_collapsed, "a conversation of one has no mark");
     assert_eq!(first.bold, !first.seen, "bold as its own message");
     let (first_folder, first_uid) = (first.folder, first.uid);
     unsafe { pe_message_list_free(rows) };
+    assert_eq!(
+        unsafe { pe_list_view_index(core, grouped, first_folder, first_uid) },
+        0,
+        "on its own row"
+    );
     // the rows, the messages counted all the same, and none hidden
     assert_eq!(unsafe { pe_list_view_row_count(core, grouped) }, 2);
     assert_eq!(unsafe { pe_list_view_row_count(core, all_inboxes) }, 2);
     assert_eq!(counts(core, grouped), (2, 1));
-    assert!(
-        !unsafe { pe_list_view_reveal(core, grouped, first_folder, first_uid) },
-        "a row of its own"
-    );
-    assert!(
-        !unsafe { pe_list_view_expand_all(core, grouped) },
-        "no conversation of several messages"
-    );
     unsafe { pe_list_view_free(grouped) };
     watches_and_ignores(core, all_inboxes);
     unsafe { pe_list_view_free(all_inboxes) };

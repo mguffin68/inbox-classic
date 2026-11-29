@@ -18,7 +18,7 @@ fn head_of(subject: &str) -> Option<(u32, pe_store::Message)> {
         .shown_messages(500)
         .into_iter()
         .enumerate()
-        .find(|(_, m)| m.info.subject == subject && m.thread.is_some_and(|t| t.depth == 0))
+        .find(|(_, m)| m.info.subject == subject && m.thread.is_some())
         .map(|(at, m)| (at as u32, m))
 }
 
