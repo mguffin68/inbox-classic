@@ -1349,6 +1349,13 @@ extension UITest {
             guard let first = stack.frameViews.first else { return false }
             return await frameText(first).contains("Where do we go?")
         }, "its frame shows it")
+        // every frame's buttons at its header's trailing edge, the selected one's too (it holds the files menu)
+        main.window.layoutIfNeeded()
+        let trailingGaps = stack.frameViews.compactMap { frame in
+            frame.buttonForTest("frame.more").map { frame.bounds.maxX - $0.convert($0.bounds, to: frame).maxX }
+        }
+        check(trailingGaps.count == 3 && trailingGaps.allSatisfy { $0 < 24 },
+              "each frame's buttons at its trailing edge (\(trailingGaps))")
         await shot(main.window, "threads-6-conversation-line")
         // an open message clicked: only selected, every one stays open
         stack.frameViews[1].selectForTest()
