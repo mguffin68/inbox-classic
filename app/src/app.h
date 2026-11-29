@@ -583,8 +583,6 @@ TrayAction TrayMessage(HWND main, UINT message, WPARAM wParam, LPARAM lParam, in
 // a plain preference of the app (HKEY_CURRENT_USER\Software\Postal Systems\InboxClassic), `fallback` when it is
 // not set
 DWORD GetPreference(const wchar_t* name, DWORD fallback);
-// Tools > Options > Show the whole conversation in the reading pane (on unless turned off)
-bool WholeConversation();
 // Tools > Options > Conversation order: newest first (oldest first unless chosen)
 bool ConversationNewestFirst();
 void SetPreference(const wchar_t* name, DWORD value);
@@ -603,8 +601,7 @@ struct WindowOptions {
     bool notify = false;
     bool codes = false;
     bool threads = false;
-    // Show the whole conversation in the reading pane; Conversation order newest first
-    bool wholeConversation = true;
+    // Conversation order newest first
     bool newestFirst = false;
     int layout = 0;
     bool listPictures = true;
@@ -1062,12 +1059,8 @@ public:
     // whether the list has a row a conversation (Tools > Options, kept for the next start), and turning that on or off
     bool Grouped() const { return pe_list_view_grouped(view_.get()); }
     void SetGrouped(bool on);
-    // Options' Show the whole conversation and Conversation order changed: kept, the list read again in the order,
-    // the selected row's message opened again
-    void SetWholeConversation(bool on);
+    // Options' Conversation order changed: kept, the selected row's message opened again in it
     void SetNewestFirst(bool on);
-    // View > Expand All Conversations (`open`) and Collapse All Conversations
-    void ExpandAll(bool open);
     // a frame of a reading pane's stack (stack.h) on its one message, never the conversation's row in the list: Mark as
     // Unread or Delete done off the window thread, the message in a window of its own, a draft opened to finish it
     void FrameAction(int64_t folder, uint64_t uid, PeAction action);
@@ -1089,10 +1082,10 @@ public:
     // start; a message read stays listed until the list shows another folder (the core keeps it)
     bool UnreadOnly() const { return unreadOnly_; }
     void SetUnreadOnly(bool on);
-    // the list subclassed for the conversations: Right and Left, and a click on a + or - box; true when handled
+    // the list subclassed: no clicks, keys or scrolling while the list of a folder chosen waits; true when taken
     bool OnListInput(UINT message, WPARAM wParam, LPARAM lParam);
     // the Columns layout (`on`): the list a row of three lines a message, without column headings, "Sorted by" over
-    // it; or the classic columns. The selection, the open conversations and the row in view stay
+    // it; or the classic columns. The selection and the row in view stay
     void SetColumns(bool on);
     bool Columns() const { return columns_; }
     // Tools > Options > Show senders' pictures in the message list: a brand's logo or the initials beside each row of
@@ -1273,11 +1266,14 @@ private:
     const PeMessage* SelectedRow();
     // the reading pane emptied; with "There is no message selected." in it unless a message is `loading`
     void ClearReader(bool loading = false);
-    // the selected row's message opened again (Show the whole conversation turned on or off, the order changed)
+    // the selected row's message opened again (the conversation order changed)
     void ReopenShown();
     // the row (its own message) the reading pane was opened from, which a conversation shown keeps while a click in
     // it moves the focus to another of its messages
     std::pair<int64_t, uint64_t> readerRow_{};
+    // the message the app chose (Next Unread, Show Message, a notification), selected in the reading pane's stack once
+    // its conversation's row is selected
+    std::pair<int64_t, uint64_t> frameWanted_{};
     // the message of the reading pane marked read a moment after it is shown (TIMER_MARK_READ)
     void OnMessageShown();
     // TIMER_MARK_READ is running: the read mark is still to come (the deep test's "quiet" waits for it)
@@ -1367,28 +1363,23 @@ private:
     void RefreshSummary();
     // the text of an ignored conversation's row grey, unless the row is selected
     void RowColors(NMLVCUSTOMDRAW* draw, int index, const PeMessage* row) const;
-    // the Subject cell of a list grouped by conversation, drawn whole: a conversation's + or - box, the subject indented
-    // under its first message, and how many messages it has
+    // the Subject cell of a list grouped by conversation, drawn whole: a conversation's + box (a mark only, the row
+    // never opens) and how many messages it has
     void DrawSubject(HDC dc, int index, const PeMessage& row);
-    // the Subject cell of the row `index`, and where the + or - box is in such a cell
+    // the Subject cell of the row `index`, and where the + box is in such a cell
     RECT SubjectCell(int index) const;
     static RECT ThreadBox(const RECT& cell);
-    static void DrawThreadBox(HDC dc, const RECT& box, bool collapsed);
-    // a click at `at` on a + or - box, and Right (`right`) or Left on the focused row; true when handled
-    bool OnThreadClick(POINT at);
-    bool OnThreadArrow(bool right);
+    static void DrawThreadBox(HDC dc, const RECT& box);
     // the row `row` alone selected, focused and in view, and followed at once
     void SelectOnly(int row);
-    // the conversation `thread` opened or closed, the list shown again
-    void SetThreadExpanded(int64_t thread, bool open);
     void DrawRowIcons(HDC dc, int index, const PeMessage& row);
     void FillRowStart(HDC dc, int index, bool selected) const;
     void RepaintRows(int from, int to) const;
     int SelectionColor() const;
     void DisplayInfo(NMLVDISPINFOW* info);
-    // the Columns layout (columnrow.cpp): a row drawn whole, its + or - box, what a screen reader says for it, its date
+    // the Columns layout (columnrow.cpp): a row drawn whole, its + box, what a screen reader says for it, its date
     void DrawColumnsRow(HDC dc, int index, const PeMessage& row);
-    // the whole width of row `index`, and where its + or - box is in such a row
+    // the whole width of row `index`, and where its + box is in such a row
     RECT ColumnsRowRect(int index) const;
     static RECT ColumnsThreadBox(const RECT& row);
     std::wstring ColumnsRowText(const PeMessage& row) const;
@@ -1815,10 +1806,8 @@ enum OptionsControlId : WORD {
     IDC_OPTIONS_PREVIEWS,
     IDC_OPTIONS_PREVIEWS_NOTE,
     IDC_OPTIONS_PDF_PREVIEWS,
-    // Reading > Message list: Show the whole conversation, its note, and the order of a conversation's messages
-    // (new ids go last: the UI test finds the others by their numbers)
-    IDC_OPTIONS_WHOLE_CONVERSATION,
-    IDC_OPTIONS_WHOLE_CONVERSATION_NOTE,
+    // Reading > Message list: the order of a conversation's messages (new ids go last: the UI test finds the others by
+    // their numbers)
     IDC_OPTIONS_CONVERSATION_ORDER,
 };
 

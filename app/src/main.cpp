@@ -258,8 +258,6 @@ void UpdateMenu(HMENU menu) {
         } else if (id == IDM_NEXT_IN_CONVERSATION || id == IDM_PREVIOUS_IN_CONVERSATION || id == IDM_OPEN_ALL_MESSAGES ||
                    id == IDM_FOLD_ALL_MESSAGES) {
             EnableMenuItem(menu, id, MF_BYCOMMAND | (g_mailbox.ShowsConversation() ? MF_ENABLED : MF_GRAYED));
-        } else if (id == IDM_EXPAND_ALL_THREADS || id == IDM_COLLAPSE_ALL_THREADS) {
-            EnableMenuItem(menu, id, MF_BYCOMMAND | (g_mailbox.Grouped() ? MF_ENABLED : MF_GRAYED));
         } else if (id == IDM_HIDE_IGNORED) {
             CheckMenuItem(menu, id, MF_BYCOMMAND | (g_mailbox.HideIgnored() ? MF_CHECKED : MF_UNCHECKED));
         } else if (id == IDM_HIDE_READ) {
@@ -897,8 +895,6 @@ HMENU BuildMenu() {
     AppendMenuW(view, MF_STRING, IDM_OPEN_ALL_MESSAGES, MenuItem(PE_TEXT_CMD_OPEN_ALL_MESSAGES).c_str());
     AppendMenuW(view, MF_STRING, IDM_FOLD_ALL_MESSAGES, MenuItem(PE_TEXT_CMD_FOLD_ALL_MESSAGES).c_str());
     AppendMenuW(view, MF_SEPARATOR, 0, nullptr);
-    AppendMenuW(view, MF_STRING, IDM_EXPAND_ALL_THREADS, MenuItem(PE_TEXT_CMD_EXPAND_ALL_THREADS).c_str());
-    AppendMenuW(view, MF_STRING, IDM_COLLAPSE_ALL_THREADS, MenuItem(PE_TEXT_CMD_COLLAPSE_ALL_THREADS).c_str());
     // checked once the list has read the setting (CreateChildren)
     AppendMenuW(view, MF_STRING, IDM_HIDE_IGNORED, MenuItem(PE_TEXT_CMD_HIDE_IGNORED).c_str());
     AppendMenuW(view, MF_STRING, IDM_HIDE_READ, MenuItem(PE_TEXT_CMD_HIDE_READ).c_str());
@@ -1726,8 +1722,6 @@ void ApplySetupPrefs(HWND owner, const std::vector<SetupPref>& prefs) {
             pe_set_codes_in_notifications(on);
         } else if (name == "group_by_conversation") {
             g_mailbox.SetGrouped(on);
-        } else if (name == "show_whole_conversation") {
-            g_mailbox.SetWholeConversation(on);
         } else if (name == "conversation_order") {
             g_mailbox.SetNewestFirst(on);
         } else if (name == "hide_ignored") {
@@ -2058,7 +2052,6 @@ void OnCommand(WORD id, WORD code) {
         shown.notify = g_notify;
         shown.codes = pe_codes_in_notifications();
         shown.threads = g_mailbox.Grouped();
-        shown.wholeConversation = WholeConversation();
         shown.newestFirst = ConversationNewestFirst();
         shown.layout = static_cast<int>(g_layoutMode);
         shown.listPictures = g_mailbox.ListPicturesShown();
@@ -2074,7 +2067,6 @@ void OnCommand(WORD id, WORD code) {
             SetPreference(kCodesPreference, set.codes ? 1 : 0);
             pe_set_codes_in_notifications(set.codes);
             g_mailbox.SetGrouped(set.threads);
-            g_mailbox.SetWholeConversation(set.wholeConversation);
             g_mailbox.SetNewestFirst(set.newestFirst);
             // the messages shown with or without the previews of their files
             if (set.previews != pe_show_previews(g_core.get()) || set.pdfPreviews != pe_pdf_previews(g_core.get())) {
@@ -2204,10 +2196,6 @@ void OnCommand(WORD id, WORD code) {
         return;
     case IDM_GO_TO_FOLDER:
         g_mailbox.GoToFolder(g_main);
-        return;
-    case IDM_EXPAND_ALL_THREADS:
-    case IDM_COLLAPSE_ALL_THREADS:
-        g_mailbox.ExpandAll(id == IDM_EXPAND_ALL_THREADS);
         return;
     case IDM_NEXT_IN_CONVERSATION:
     case IDM_PREVIOUS_IN_CONVERSATION:

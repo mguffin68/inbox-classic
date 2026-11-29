@@ -1502,29 +1502,23 @@ typedef struct PeMessage {
   // The apps read this rather than decide from `seen` and the thread numbers.
   bool bold;
   // Its row's place in a list grouped by conversation (`pe_list_view_set_grouped`), all 0 and false otherwise: the
-  // conversation; 0 for its first message's row, 1 for the others under it when expanded; how many messages it has
-  // in the list and how many are unread; whether it is expanded
+  // conversation, how many messages it has in the list and how many are unread. A conversation is one row, never
+  // expanded: the reading pane shows all of it.
   int64_t thread;
-  uint32_t thread_depth;
   uint32_t thread_count;
   uint32_t thread_unread;
-  bool thread_expanded;
-  // The row opens and closes its conversation (the first row of one of several messages: a + or a -). The apps
-  // read this rather than decide from the numbers above.
-  bool thread_opens;
-  // The row stands for all of its conversation's messages, which are not shown under it (it shows a +, and an action
-  // on it acts on them all). The apps read this rather than decide from the numbers above.
+  // The row stands for a conversation of several messages (it shows a chevron or a +, an indicator only, and an
+  // action on it acts on them all). The apps read this rather than decide from the numbers above.
   bool thread_collapsed;
-  // What the row says after its subject when it opens and closes its conversation: how many messages it has in the
-  // list and how many are new, "(3)", "(3, 1 new)"; empty for any other row
+  // What the row says after its subject when it stands for a conversation of several messages: how many it has in
+  // the list and how many are new, "(3)", "(3, 1 new)"; empty for any other row
   const char *thread_label;
   // The message selecting the row opens in the reading pane: a collapsed conversation's focus (its oldest unread
   // message, else its newest, whose sender and first words the row shows), else the row's own message
   int64_t open_folder;
   uint64_t open_uid;
-  // With Show the whole conversation on, selecting the row shows its conversation in the reading pane
-  // (`pe_conversation_view_start`), not its message alone: a row of its own or a collapsed conversation's, never one
-  // of an expanded conversation's (which shows its message alone)
+  // Selecting the row shows its whole conversation in the reading pane (`pe_conversation_view_start`), not its
+  // message alone: every row of a list grouped by conversation
   bool shows_conversation;
   // Its conversation's mark: watched (the Watch column's glasses) or ignored (the Watch column's sign, and the row
   // grey)
@@ -5042,14 +5036,6 @@ bool pe_list_view_set_grouped(struct PeListView *view,
 void pe_list_view_set_hide_ignored(struct PeListView *view,
                                    bool hide);
 
-// The Conversation order setting: an expanded conversation lists its other messages under its first one newest first
-// (true) or as they arrived. The view reads its list again with its next load.
-//
-// # Safety
-// `view` must be NULL or a live view.
-void pe_list_view_set_newest_first(struct PeListView *view,
-                                   bool newest_first);
-
 // Whether words are searched for: the list is then of every folder (its Folder column shown)
 //
 // # Safety
@@ -5083,8 +5069,7 @@ int64_t pe_list_view_own_folder(const struct PeListView *view);
 // `view` must be NULL or a live view.
 bool pe_list_view_marks_all_read(const struct PeListView *view);
 
-// Whether the list lists anything: a folder, All Inboxes or words; not an account's own item. Expand All and
-// Collapse All apply to a grouped list that does.
+// Whether the list lists anything: a folder, All Inboxes or words; not an account's own item.
 //
 // # Safety
 // `view` must be NULL or a live view.
@@ -5095,58 +5080,6 @@ bool pe_list_view_active(const struct PeListView *view);
 // # Safety
 // `view` must be NULL or a live view.
 bool pe_list_view_grouped(const struct PeListView *view);
-
-// Whether the conversation `thread` is open
-//
-// # Safety
-// `view` must be NULL or a live view.
-bool pe_list_view_is_expanded(const struct PeListView *view, int64_t thread);
-
-// Opens the conversation `thread` when it is closed and closes it when it is open (the + and - of its row, Right and
-// Left on it); whether it is open now. A list not grouped opens none.
-//
-// # Safety
-// `view` must be NULL or a live view.
-bool pe_list_view_toggle(struct PeListView *view,
-                         int64_t thread);
-
-// Opens the conversation `thread`; false when it was open or the list is not grouped (the list is the same)
-//
-// # Safety
-// `view` must be NULL or a live view.
-bool pe_list_view_expand(struct PeListView *view,
-                         int64_t thread);
-
-// Closes the conversation `thread`; false when it was not open (the list is the same)
-//
-// # Safety
-// `view` must be NULL or a live view.
-bool pe_list_view_collapse(struct PeListView *view, int64_t thread);
-
-// View > Collapse All Conversations; false when none was open
-//
-// # Safety
-// `view` must be NULL or a live view.
-bool pe_list_view_collapse_all(struct PeListView *view);
-
-// View > Expand All Conversations: every conversation of the list with more than one message there opened. False
-// when that changed nothing, the list is not grouped, or on failure.
-//
-// # Safety
-// `core` must be a live handle, `view` NULL or a live view.
-bool pe_list_view_expand_all(const struct PeCore *core,
-                             struct PeListView *view);
-
-// The message `uid` of `folder` given a row of its own when it is hidden in a collapsed conversation (Next Unread and
-// Show Message find those): its conversation opened. True when one was opened and the list changed; false when the
-// message has its own row already, is not in the list, or on failure.
-//
-// # Safety
-// `core` must be a live handle, `view` NULL or a live view.
-bool pe_list_view_reveal(const struct PeCore *core,
-                         struct PeListView *view,
-                         int64_t folder,
-                         uint64_t uid);
 
 // `limit` rows of the list from `offset` on, in its order. NULL on failure; an empty list when it lists nothing.
 //

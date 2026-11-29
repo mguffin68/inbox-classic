@@ -254,38 +254,25 @@ impl Store {
     }
 }
 
-/// A row's place in a list grouped by conversation ([`Search::threads`]). The apps read [`ThreadPlace::opens`],
+/// A row's place in a list grouped by conversation ([`Search::grouped`]): every conversation has one row, never
+/// expanded, and selecting it shows the whole conversation in the reading pane. The apps read
 /// [`ThreadPlace::collapsed`] and [`Message::bold`] rather than decide from these numbers.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub struct ThreadPlace {
     pub thread: i64,
-    /// 0 for a conversation's first message, 1 for the others under it when it is expanded
-    pub depth: u32,
     /// The messages of the conversation in the list, and how many of them are unread
     pub count: u32,
     pub unread: u32,
-    /// The conversation is expanded (its other messages under this row)
-    pub expanded: bool,
     /// A collapsed conversation's row: the message it opens, its oldest unread one, else its newest by arrival;
     /// the row shows its sender and first words (its subject stays the conversation's, the first message's)
     pub focus: Option<MessageRef>,
 }
 
 impl ThreadPlace {
-    /// The row is the first of a conversation of several messages: it opens and closes (a + or a -)
-    pub fn opens(&self) -> bool {
-        self.depth == 0 && self.count > 1
-    }
-
-    /// The row stands for all of its conversation's messages, as they are not shown under it
+    /// The row stands for a conversation of several messages in the list (it shows its count and a chevron or a +, an
+    /// indicator only, and an action on it acts on them all)
     pub fn collapsed(&self) -> bool {
-        self.opens() && !self.expanded
-    }
-
-    /// With Show the whole conversation, selecting the row shows its conversation in the reading pane: a row of its
-    /// own or a collapsed conversation's, never one of an expanded conversation's, which shows its message alone
-    pub fn shows_conversation(&self) -> bool {
-        self.depth == 0 && !self.expanded
+        self.count > 1
     }
 }
 
@@ -405,15 +392,6 @@ fn of_threads(search: &Search, threads: &[i64]) -> (String, Vec<Value>) {
     (format!("{condition} AND thread_id IN ({marks})"), values)
 }
 
-/// How many rows a grouped list has, as SQL: its conversations, grouped in one pass over what `condition` finds, one
-/// row each and, for the open ones (`open`, an `IN` list), one for each of their other messages
-fn row_count_sql(condition: &str, open: &str) -> String {
-    format!(
-        "WITH g AS (SELECT thread_id AS t, COUNT(*) AS n FROM messages WHERE {condition} GROUP BY thread_id) \
-         SELECT COUNT(*) + COALESCE(SUM(CASE WHEN t IN ({open}) THEN n - 1 ELSE 0 END), 0) FROM g"
-    )
-}
-
 impl Store {
     /// The conversations of the grouped list of `search` as a `WITH g` ([`groups`]) with its values: those `kept`
     /// ([`Search::kept_conversations`]), otherwise counted from what it finds
@@ -496,8 +474,8 @@ impl Store {
             .collect())
     }
 
-    /// [`Store::search_from`] of a grouped list kept, no conversation open: the page's conversations walked on the
-    /// order's index from the anchor's
+    /// [`Store::search_from`] of a grouped list kept: the page's conversations walked on the order's index from the
+    /// anchor's
     pub(crate) fn kept_rows_from(
         &self,
         search: &Search,
@@ -521,51 +499,7 @@ impl Store {
         };
         let threads = self.walk(&kept_rows(kept, sort, true), &order, &walk, "t", |row| row.get(0))?;
         let page = self.kept_numbers(kept, threads)?;
-        self.rows_of_groups(search, Some(kept), &HashSet::new(), page, 0, limit)
-    }
-
-    /// The conversations with rows in `offset..offset + limit` of the grouped list, with the conversations `expanded`
-    /// open, and how many rows of the first one are above `offset`. One ranking of the list's conversations, each
-    /// counted as its rows (one, or all of its messages when open) on from those above it.
-    fn thread_window(
-        &self,
-        search: &Search,
-        kept: Option<&Kept>,
-        sort: Sort,
-        expanded: &[i64],
-        offset: u64,
-        limit: u64,
-    ) -> Result<(Vec<Group>, u64)> {
-        let (groups, mut values) = Self::grouped(search, kept, sort);
-        let open = id_list(&mut values, expanded);
-        let at = values.len();
-        values.push(Value::Integer(offset as i64));
-        values.push(Value::Integer(offset.saturating_add(limit) as i64));
-        values.push(Value::Integer(limit as i64));
-        let mut statement = self.db.prepare(&format!(
-            "{groups}, spans AS (SELECT t, n, u, h, SUM(h) OVER (ORDER BY {} ROWS UNBOUNDED PRECEDING) AS e \
-             FROM (SELECT *, CASE WHEN t IN ({open}) THEN n ELSE 1 END AS h FROM g)) \
-             SELECT t, n, u, e - h FROM spans WHERE e > ?{} AND e - h < ?{} ORDER BY e LIMIT ?{}",
-            group_order(sort),
-            at + 1,
-            at + 2,
-            at + 3
-        ))?;
-        let mut above = 0;
-        let page = statement
-            .query_map(params_from_iter(values), |row| {
-                Ok(((row.get(0)?, row.get(1)?, row.get(2)?), row.get::<_, u64>(3)?))
-            })?
-            .enumerate()
-            .map(|(i, found)| {
-                let (group, start) = found?;
-                if i == 0 {
-                    above = offset.saturating_sub(start);
-                }
-                Ok(group)
-            })
-            .collect::<Result<_>>()?;
-        Ok((page, above))
+        self.rows_of_groups(search, Some(kept), page)
     }
 
     /// The first message of each of the conversations `threads` in what `search` finds, by conversation (the first to
@@ -598,36 +532,6 @@ impl Store {
             .query_map(params_from_iter(values), from_row)?
             .map(|found| found.map(|m| (m.info.thread_id.unwrap_or_default(), m)))
             .collect()
-    }
-
-    /// The messages of the conversations `threads` in what `search` finds, by conversation, each's in the order they
-    /// arrived ([`ARRIVED`]), or its first one followed by the others newest first ([`Search::newest_first`])
-    fn thread_lists(&self, search: &Search, threads: &[i64]) -> Result<HashMap<i64, Vec<Message>>> {
-        let mut lists: HashMap<i64, Vec<Message>> = HashMap::new();
-        if threads.is_empty() {
-            return Ok(lists);
-        }
-        let (wanted, values) = of_threads(search, threads);
-        let mut statement = self.db.prepare(&format!(
-            // the conversations' rows found by their index, then ordered (+ keeps the planner off the date index)
-            "SELECT {COLUMNS} FROM messages WHERE {wanted} ORDER BY +{ARRIVED}, uid, id"
-        ))?;
-        for found in statement.query_map(params_from_iter(values), from_row)? {
-            let message = found?;
-            lists
-                .entry(message.info.thread_id.unwrap_or_default())
-                .or_default()
-                .push(message);
-        }
-        // newest first: the first message stays the conversation's row, the others under it turn round
-        if search.newest_first {
-            for list in lists.values_mut() {
-                if list.len() > 2 {
-                    list[1..].reverse();
-                }
-            }
-        }
-        Ok(lists)
     }
 
     /// A collapsed conversation's row shows the dates of its newest message, as the list places it by them (its
@@ -740,17 +644,21 @@ impl Store {
         Ok(messages)
     }
 
-    /// The messages of the conversation `thread` in what `search` finds, in the order they arrived, the first first
+    /// The messages of the conversation `thread` in what `search` finds, in the order they arrived ([`ARRIVED`]), the
+    /// first first
     pub fn thread_messages(&self, search: &Search, thread: i64) -> Result<Vec<Message>> {
-        Ok(self
-            .thread_lists(search, &[thread])?
-            .remove(&thread)
-            .unwrap_or_default())
+        let (wanted, values) = of_threads(search, &[thread]);
+        let mut statement = self.db.prepare(&format!(
+            // the conversation's rows found by its index, then ordered (+ keeps the planner off the date index)
+            "SELECT {COLUMNS} FROM messages WHERE {wanted} ORDER BY +{ARRIVED}, uid, id"
+        ))?;
+        statement.query_map(params_from_iter(values), from_row)?.collect()
     }
 
     /// Next Unread in the list grouped by conversation, as if every conversation were open: an unread message after
     /// the message `uid` of `folder` in its own conversation, or else the first unread message of the next
-    /// conversation that has one (from the top when `uid` is 0 or not in the list). The list opens its conversation.
+    /// conversation that has one (from the top when `uid` is 0 or not in the list). The list selects its
+    /// conversation's row, and the reading pane that message in the conversation.
     pub(crate) fn next_unread_in_threads(
         &self,
         search: &Search,
@@ -842,15 +750,14 @@ impl Store {
             .optional()
     }
 
-    /// Where the conversations `threads` are among the conversations of the list (their first message's row without
-    /// the expanded ones above), and how many messages each has there; those not in the list left out
+    /// Where the conversations `threads` are among the conversations of the list; those not in the list left out
     fn thread_ranks(
         &self,
         search: &Search,
         kept: Option<&Kept>,
         sort: Sort,
         threads: &[i64],
-    ) -> Result<Vec<(u64, i64, u64)>> {
+    ) -> Result<Vec<(u64, i64)>> {
         if threads.is_empty() {
             return Ok(Vec::new());
         }
@@ -861,8 +768,8 @@ impl Store {
             let (rows, order) = (kept_rows(kept, sort, false), Order::conversations(sort));
             let mut ranks = Vec::new();
             for &thread in threads {
-                if let Some((cursor, count)) = self.conversation_place(&rows, &order, thread)? {
-                    ranks.push((self.count_before(&rows, &order, &cursor)?, thread, count));
+                if let Some((cursor, _)) = self.conversation_place(&rows, &order, thread)? {
+                    ranks.push((self.count_before(&rows, &order, &cursor)?, thread));
                 }
             }
             ranks.sort_unstable();
@@ -871,114 +778,50 @@ impl Store {
         let (groups, mut values) = Self::grouped(search, kept, sort);
         let marks = id_list(&mut values, threads);
         let mut statement = self.db.prepare(&format!(
-            "{groups} SELECT r, t, n FROM (SELECT t, n, ROW_NUMBER() OVER (ORDER BY {}) - 1 AS r FROM g) \
+            "{groups} SELECT r, t FROM (SELECT t, ROW_NUMBER() OVER (ORDER BY {}) - 1 AS r FROM g) \
              WHERE t IN ({marks}) ORDER BY r",
             group_order(sort),
         ))?;
         statement
-            .query_map(params_from_iter(values), |row| {
-                Ok((row.get(0)?, row.get(1)?, row.get(2)?))
-            })?
+            .query_map(params_from_iter(values), |row| Ok((row.get(0)?, row.get(1)?)))?
             .collect()
     }
 
-    /// How many rows the list grouped by conversation has, with the conversations `expanded` open: one a
-    /// conversation, and the others of the open ones' messages
-    pub(crate) fn count_thread_rows(&self, search: &Search, expanded: &[i64]) -> Result<u64> {
+    /// How many rows the list grouped by conversation has: one a conversation
+    pub(crate) fn count_thread_rows(&self, search: &Search) -> Result<u64> {
         if let Some(kept) = search.kept_conversations() {
-            let conversations = self.count_kept_conversations(&kept)?;
-            if expanded.is_empty() {
-                return Ok(conversations);
-            }
-            // and the other messages of those open
-            let (open, values) = kept.of_threads(expanded);
-            let under: u64 = self
-                .db
-                .prepare(&format!(
-                    "SELECT COALESCE(SUM(total - 1), 0) FROM conversations WHERE {open}"
-                ))?
-                .query_row(params_from_iter(values), |row| row.get(0))?;
-            return Ok(conversations + under);
+            return self.count_kept_conversations(&kept);
         }
-        let (condition, mut values) = search.condition(false);
-        if expanded.is_empty() {
-            return self
-                .db
-                .prepare_cached(&format!(
-                    "SELECT COUNT(DISTINCT thread_id) FROM messages WHERE {condition}"
-                ))?
-                .query_row(params_from_iter(values), |row| row.get(0));
-        }
-        // the conversations first, then which are open: never the open ones' messages looked up for every message the
-        // words find, as `thread_id IN` beside a search's `id IN` makes SQLite do
-        let open = id_list(&mut values, expanded);
+        let (condition, values) = search.condition(false);
         self.db
-            .prepare(&row_count_sql(&condition, &open))?
+            .prepare_cached(&format!(
+                "SELECT COUNT(DISTINCT thread_id) FROM messages WHERE {condition}"
+            ))?
             .query_row(params_from_iter(values), |row| row.get(0))
     }
 
-    /// `limit` rows of the list grouped by conversation from `offset` on: each conversation's first message, and
-    /// under each of the conversations `expanded` its other messages, in the order they arrived; each with its place
-    pub(crate) fn thread_rows(
-        &self,
-        search: &Search,
-        sort: Sort,
-        expanded: &[i64],
-        offset: u64,
-        limit: u64,
-    ) -> Result<Vec<Message>> {
-        let open: HashSet<i64> = expanded.iter().copied().collect();
+    /// `limit` rows of the list grouped by conversation from `offset` on: each conversation's first message, with its
+    /// place
+    pub(crate) fn thread_rows(&self, search: &Search, sort: Sort, offset: u64, limit: u64) -> Result<Vec<Message>> {
         let kept = search.kept_conversations();
         let kept = kept.as_ref();
-        // the conversations with rows on the page, and how many rows of the first one are above it
-        let (page, above) = if open.is_empty() {
-            (self.thread_page(search, kept, sort, offset, limit)?, 0)
-        } else {
-            self.thread_window(search, kept, sort, expanded, offset, limit)?
-        };
-        self.rows_of_groups(search, kept, &open, page, above, limit)
+        let page = self.thread_page(search, kept, sort, offset, limit)?;
+        self.rows_of_groups(search, kept, page)
     }
 
-    /// The rows of the conversations `page` of a grouped list, with those `open` expanded, `above` rows of the first
-    /// skipped, at most `limit`: each conversation's first message, and under an open one its other messages, in the
-    /// order they arrived; each with its place
-    fn rows_of_groups(
-        &self,
-        search: &Search,
-        kept: Option<&Kept>,
-        open: &HashSet<i64>,
-        page: Vec<Group>,
-        mut above: u64,
-        limit: u64,
-    ) -> Result<Vec<Message>> {
-        let (opened, closed): (Vec<i64>, Vec<i64>) = page.iter().map(|g| g.0).partition(|t| open.contains(t));
-        let mut firsts = self.thread_firsts(search, kept, &closed)?;
-        let mut lists = self.thread_lists(search, &opened)?;
+    /// The rows of the conversations `page` of a grouped list: each conversation's first message, with its place
+    fn rows_of_groups(&self, search: &Search, kept: Option<&Kept>, page: Vec<Group>) -> Result<Vec<Message>> {
+        let threads: Vec<i64> = page.iter().map(|g| g.0).collect();
+        let mut firsts = self.thread_firsts(search, kept, &threads)?;
         let mut rows = Vec::new();
         for (thread, count, unread) in page {
-            let expanded = open.contains(&thread);
-            let messages = if expanded {
-                lists.remove(&thread).unwrap_or_default()
-            } else {
-                firsts.remove(&thread).into_iter().collect()
-            };
-            let place = ThreadPlace {
-                thread,
-                depth: 0,
-                count,
-                unread,
-                expanded,
-                focus: None,
-            };
-            let skip = std::mem::take(&mut above) as usize;
-            for (at, message) in messages.into_iter().enumerate().skip(skip) {
-                if rows.len() as u64 >= limit {
-                    break;
-                }
+            if let Some(message) = firsts.remove(&thread) {
                 rows.push(Message {
                     thread: Some(ThreadPlace {
-                        depth: u32::from(at > 0),
-                        ..place
+                        thread,
+                        count,
+                        unread,
+                        focus: None,
                     }),
                     ..message
                 });
@@ -1098,13 +941,12 @@ impl Store {
             .optional()
     }
 
-    /// Where the message `uid` of `folder` is in the list grouped by conversation: its own row when its conversation is
-    /// open or it is the first, its conversation's row otherwise; None when it is not in the list
+    /// Where the message `uid` of `folder` is in the list grouped by conversation: its conversation's row; None when
+    /// it is not in the list
     pub(crate) fn thread_row_index(
         &self,
         search: &Search,
         sort: Sort,
-        expanded: &[i64],
         folder: FolderId,
         uid: u64,
     ) -> Result<Option<u64>> {
@@ -1112,102 +954,36 @@ impl Store {
             return Ok(None);
         };
         let at = MessageRef { folder, uid };
-        Ok(self
-            .thread_positions(search, sort, expanded, &[(at, thread)])?
-            .first()
-            .copied())
+        Ok(self.thread_positions(search, sort, &[(at, thread)])?.first().copied())
     }
 
     /// The rows of the messages `found` (each with its conversation, all in the list) in the list grouped by
-    /// conversation, in the order of `found`: one ranking of their conversations and the open ones, and the order of
-    /// the open ones among them
+    /// conversation, in the order of `found`: their conversations' rows, from one ranking of them
     pub(crate) fn thread_positions(
         &self,
         search: &Search,
         sort: Sort,
-        expanded: &[i64],
         found: &[(MessageRef, i64)],
     ) -> Result<Vec<u64>> {
         if found.is_empty() {
             return Ok(Vec::new());
         }
-        let open: HashSet<i64> = expanded.iter().copied().collect();
-        let mut wanted: Vec<i64> = found.iter().map(|&(_, t)| t).chain(open.iter().copied()).collect();
+        let mut wanted: Vec<i64> = found.iter().map(|&(_, t)| t).collect();
         wanted.sort_unstable();
         wanted.dedup();
-        // each conversation's first row: its rank, and the rows of the open ones above it
-        let mut first_rows: HashMap<i64, u64> = HashMap::new();
-        let mut opened_above = 0;
         let kept = search.kept_conversations();
-        for (rank, thread, n) in self.thread_ranks(search, kept.as_ref(), sort, &wanted)? {
-            first_rows.insert(thread, rank + opened_above);
-            if open.contains(&thread) {
-                opened_above += n.saturating_sub(1);
-            }
-        }
-        // in an open conversation each message has its own row, in the conversation's order
-        let mut opened: Vec<i64> = found.iter().map(|&(_, t)| t).filter(|t| open.contains(t)).collect();
-        opened.sort_unstable();
-        opened.dedup();
-        let mut under: HashMap<MessageRef, u64> = HashMap::new();
-        let mut counted: HashMap<i64, u64> = HashMap::new();
-        for (thread, member) in self.thread_members(search, &opened)? {
-            let at = counted.entry(thread).or_default();
-            under.insert(member, *at);
-            *at += 1;
-        }
+        let rows: HashMap<i64, u64> = self
+            .thread_ranks(search, kept.as_ref(), sort, &wanted)?
+            .into_iter()
+            .map(|(rank, thread)| (thread, rank))
+            .collect();
         Ok(found
             .iter()
-            .filter_map(|(at, thread)| {
-                let first = *first_rows.get(thread)?;
-                if open.contains(thread) {
-                    Some(first + under.get(at)?)
-                } else {
-                    Some(first)
-                }
-            })
+            .filter_map(|(_, thread)| rows.get(thread).copied())
             .collect())
     }
 
-    /// The conversation the message `uid` of `folder` is hidden in, in the list `search` makes: its conversation when
-    /// the list is grouped, that conversation is not expanded and the message is not its first there (whose row stands
-    /// for it). None when the message has its own row, or is not in the list.
-    pub fn hidden_in(&self, search: &Search, folder: FolderId, uid: u64) -> Result<Option<i64>> {
-        let Some(expanded) = &search.threads else {
-            return Ok(None);
-        };
-        let Some(thread) = self.thread_in_list(search, folder, uid)? else {
-            return Ok(None);
-        };
-        if expanded.contains(&thread) {
-            return Ok(None);
-        }
-        let kept = search.kept_conversations();
-        let first = self.thread_firsts(search, kept.as_ref(), &[thread])?.remove(&thread);
-        Ok(first.filter(|m| m.at() != MessageRef { folder, uid }).map(|_| thread))
-    }
-
-    /// The conversations in what `search` finds that have more than one message there: what Expand All opens
-    pub fn threads_with_replies(&self, search: &Search) -> Result<Vec<i64>> {
-        if let Some(kept) = search.kept_conversations() {
-            let mut statement = self.db.prepare_cached(&format!(
-                "SELECT thread_id FROM conversations WHERE {} AND total > 1",
-                kept.condition(false)
-            ))?;
-            return statement
-                .query_map(params_from_iter(kept.values), |row| row.get(0))?
-                .collect();
-        }
-        let (condition, values) = search.condition(false);
-        let mut statement = self.db.prepare_cached(&format!(
-            "SELECT thread_id FROM messages WHERE {condition} GROUP BY thread_id HAVING COUNT(*) > 1"
-        ))?;
-        statement
-            .query_map(params_from_iter(values), |row| row.get(0))?
-            .collect()
-    }
-
-    /// The messages of the rows in `ranges` (start included, end not) of the list grouped by conversation: a collapsed
+    /// The messages of the rows in `ranges` (start included, end not) of the list grouped by conversation: a
     /// conversation's row stands for all of its messages in the list
     pub(crate) fn thread_refs_in_ranges(
         &self,
@@ -1215,12 +991,11 @@ impl Store {
         sort: Sort,
         ranges: &[(u64, u64)],
     ) -> Result<Vec<MessageRef>> {
-        let none_open = search.threads.as_ref().is_some_and(|open| open.is_empty());
         // the rows come in the order of the ranges given: walked when that is the list's (as the windows give them)
         let in_order = ranges.windows(2).all(|pair| pair[0].1 <= pair[1].0);
         match search.kept_conversations() {
             // one row a conversation, walked on the order's index ([`Store::rows_at`])
-            Some(kept) if none_open && in_order => {
+            Some(kept) if in_order => {
                 let length = || Ok(Some(self.count_kept_conversations(&kept)?));
                 let threads: Vec<i64> = self.rows_at(
                     &kept_rows(&kept, sort, true),
@@ -1237,7 +1012,7 @@ impl Store {
         }
     }
 
-    /// [`Store::thread_refs_in_ranges`] of a list with conversations open, or not kept: each range read as a page
+    /// [`Store::thread_refs_in_ranges`] of a list not kept, or ranges out of order: each range read as a page
     fn thread_refs_paged(&self, search: &Search, sort: Sort, ranges: &[(u64, u64)]) -> Result<Vec<MessageRef>> {
         let mut rows = Vec::new();
         for &(start, end) in ranges {
@@ -1254,7 +1029,7 @@ impl Store {
         let rows: Vec<RowRefs> = rows
             .iter()
             .map(|row| match row.collapsed {
-                Some(thread) if search.threads.is_some() => RowRefs::Conversation(thread),
+                Some(thread) if search.grouped => RowRefs::Conversation(thread),
                 _ => RowRefs::Message(row.at),
             })
             .collect();
@@ -1347,8 +1122,8 @@ mod tests {
         row.thread.expect("a row of a grouped list")
     }
 
-    fn subjects(rows: &[Message]) -> Vec<(String, u32)> {
-        rows.iter().map(|r| (r.info.subject.clone(), place(r).depth)).collect()
+    fn subjects(rows: &[Message]) -> Vec<String> {
+        rows.iter().map(|r| r.info.subject.clone()).collect()
     }
 
     #[test]
@@ -1562,7 +1337,7 @@ mod tests {
         }
 
         // collapsed: a's conversation (newest message 400) above d's (200); a stands for b and c
-        let rows = store.thread_rows(&list, newest, &[], 0, 10).unwrap();
+        let rows = store.thread_rows(&list, newest, 0, 10).unwrap();
         assert_eq!(
             (rows[0].snippet.as_deref(), place(&rows[0]).focus),
             (Some("unread words"), Some(MessageRef { folder: inbox, uid: 3 })),
@@ -1572,7 +1347,7 @@ mod tests {
             rows[0].info.uid, 1,
             "the row stays the first message's, for selection and paging"
         );
-        assert_eq!(subjects(&rows), [("a@x".into(), 0), ("d@x".into(), 0)]);
+        assert_eq!(subjects(&rows), ["a@x", "d@x"]);
         assert_eq!(
             rows[0].info.date,
             Some(400),
@@ -1583,10 +1358,10 @@ mod tests {
             (3, 1),
             "the conversation's messages in this folder"
         );
-        assert_eq!(store.count_thread_rows(&list, &[]).unwrap(), 2);
+        assert_eq!(store.count_thread_rows(&list).unwrap(), 2);
         // all read: it opens its newest message
         store.set_flag(inbox, 3, "\\Seen", true).unwrap();
-        let read = store.thread_rows(&list, newest, &[], 0, 10).unwrap();
+        let read = store.thread_rows(&list, newest, 0, 10).unwrap();
         assert_eq!(
             (read[0].snippet.as_deref(), place(&read[0]).focus),
             (Some("newest words"), Some(MessageRef { folder: inbox, uid: 4 })),
@@ -1617,60 +1392,17 @@ mod tests {
         let a = place(&rows[0]).thread;
         assert_eq!(store.message(sent, 1).unwrap().unwrap().info.thread_id, Some(a));
 
-        // expanded: its other messages under it, oldest first, and the pages agree
-        let open = [a];
-        let rows = store.thread_rows(&list, newest, &open, 0, 10).unwrap();
-        assert_eq!(
-            subjects(&rows),
-            [
-                ("a@x".into(), 0),
-                ("b@x".into(), 1),
-                ("c@x".into(), 1),
-                ("d@x".into(), 0)
-            ]
-        );
-        assert_eq!(store.count_thread_rows(&list, &open).unwrap(), 4);
-        assert_eq!(rows[0].info.date, Some(100), "expanded: its own");
-        let paged: Vec<(String, u32)> = (0..4)
-            .flat_map(|at| subjects(&store.thread_rows(&list, newest, &open, at, 1).unwrap()))
+        // a message's row: its conversation's
+        assert_eq!(store.thread_row_index(&list, newest, inbox, 4).unwrap(), Some(0));
+        assert_eq!(store.thread_row_index(&list, newest, inbox, 2).unwrap(), Some(1));
+        let paged: Vec<String> = (0..2)
+            .flat_map(|at| subjects(&store.thread_rows(&list, newest, at, 1).unwrap()))
             .collect();
-        assert_eq!(paged, subjects(&rows), "a page from inside a conversation");
-        assert_eq!(
-            subjects(&store.thread_rows(&list, newest, &open, 2, 2).unwrap()),
-            [("c@x".into(), 1), ("d@x".into(), 0)]
-        );
-        // newest first: its first message stays its row, the others under it turn round, page by page alike
-        let turned = Search {
-            newest_first: true,
-            ..list.clone()
-        };
-        let rows = store.thread_rows(&turned, newest, &open, 0, 10).unwrap();
-        assert_eq!(
-            subjects(&rows),
-            [
-                ("a@x".into(), 0),
-                ("c@x".into(), 1),
-                ("b@x".into(), 1),
-                ("d@x".into(), 0)
-            ]
-        );
-        let paged: Vec<(String, u32)> = (0..4)
-            .flat_map(|at| subjects(&store.thread_rows(&turned, newest, &open, at, 1).unwrap()))
-            .collect();
-        assert_eq!(
-            paged,
-            subjects(&rows),
-            "newest first: a page from inside a conversation"
-        );
-        // a message's row: its own when open, its conversation's otherwise
-        assert_eq!(store.thread_row_index(&list, newest, &open, inbox, 4).unwrap(), Some(2));
-        assert_eq!(store.thread_row_index(&list, newest, &[], inbox, 4).unwrap(), Some(0));
-        assert_eq!(store.thread_row_index(&list, newest, &open, inbox, 2).unwrap(), Some(3));
-        assert_eq!(store.threads_with_replies(&list).unwrap(), [a]);
+        assert_eq!(paged, subjects(&rows), "pages of one row");
 
-        // the same through the list's own calls, grouped: a collapsed row selects its conversation
+        // the same through the list's own calls, grouped: a conversation's row selects its conversation
         let grouped = Search {
-            threads: Some(Vec::new()),
+            grouped: true,
             ..Search::folder(inbox)
         };
         assert_eq!(
@@ -1693,30 +1425,15 @@ mod tests {
             [0],
             "all on its one row"
         );
-        let open = Search {
-            threads: Some(vec![a]),
-            ..Search::folder(inbox)
-        };
-        assert_eq!(
-            store.refs_in_ranges(&open, newest, &[(1, 2)]).unwrap().len(),
-            1,
-            "an open one's row is one message"
-        );
-        assert_eq!(
-            store.search(&open, newest, 0, 10).unwrap()[0]
-                .thread
-                .map(|t| t.expanded),
-            Some(true)
-        );
-        let (before, after) = store.neighbours(&open, newest, inbox, 3).unwrap().unwrap();
+        let (before, after) = store.neighbours(&grouped, newest, inbox, 3).unwrap().unwrap();
         assert_eq!(
             (before.map(|r| r.uid), after.map(|r| r.uid)),
-            (Some(1), Some(4)),
-            "the rows around b"
+            (None, Some(2)),
+            "the rows around b's conversation"
         );
         // Next Unread finds the unread reply b in the collapsed conversation, from the top and from a
         let collapsed = Search {
-            threads: Some(Vec::new()),
+            grouped: true,
             ..Search::folder(inbox)
         };
         for from in [0, 1] {
@@ -1761,8 +1478,6 @@ mod tests {
     #[test]
     fn grouped_list_calls_agree_with_its_rows() {
         let (store, inbox, sent) = four_conversations();
-        let thread = |uid: u64| store.message(inbox, uid).unwrap().unwrap().info.thread_id.unwrap();
-        let (a, e, g) = (thread(1), thread(5), thread(7));
         let refs: Vec<MessageRef> = (1..=8)
             .map(|uid| MessageRef { folder: inbox, uid })
             .chain([MessageRef { folder: sent, uid: 1 }])
@@ -1782,99 +1497,65 @@ mod tests {
                 ascending: false,
             },
         ];
-        for expanded in [vec![], vec![a], vec![a, g], vec![e, a], vec![a, e, g, 12345]] {
-            let search = Search {
-                threads: Some(expanded.clone()),
-                ..Search::folder(inbox)
-            };
-            for sort in sorts {
-                let what = format!("{expanded:?} {sort:?}");
-                let all = store.search(&search, sort, 0, 100).unwrap();
-                // where each message is, read off the rows: a collapsed row stands for its conversation's messages
-                let mut oracle: HashMap<MessageRef, u64> = HashMap::new();
-                for (i, row) in all.iter().enumerate() {
-                    if place(row).collapsed() {
-                        for member in store.thread_messages(&search, place(row).thread).unwrap() {
-                            oracle.insert(member.at(), i as u64);
-                        }
-                    } else {
-                        oracle.insert(row.at(), i as u64);
+        let search = Search {
+            grouped: true,
+            ..Search::folder(inbox)
+        };
+        for sort in sorts {
+            let what = format!("{sort:?}");
+            let all = store.search(&search, sort, 0, 100).unwrap();
+            // where each message is, read off the rows: a conversation's row stands for its messages
+            let mut oracle: HashMap<MessageRef, u64> = HashMap::new();
+            for (i, row) in all.iter().enumerate() {
+                if place(row).collapsed() {
+                    for member in store.thread_messages(&search, place(row).thread).unwrap() {
+                        oracle.insert(member.at(), i as u64);
                     }
+                } else {
+                    oracle.insert(row.at(), i as u64);
                 }
-                assert_eq!(oracle.len(), 8, "{what}");
-                assert_eq!(store.count_rows(&search).unwrap(), all.len() as u64, "{what}");
-                assert_eq!(store.count_search(&search).unwrap(), (8, 2), "{what}");
-                let mut expected: Vec<u64> = oracle.values().copied().collect();
-                expected.sort_unstable();
-                expected.dedup();
-                assert_eq!(store.positions(&search, sort, &refs).unwrap(), expected, "{what}");
-                for r in &refs {
-                    assert_eq!(
-                        store.search_index(&search, sort, r.folder, r.uid).unwrap(),
-                        oracle.get(r).copied(),
-                        "{what} {r:?}"
-                    );
-                }
-                // pages of any size agree with the whole list
-                for size in [1, 2, 3] {
-                    let paged: Vec<Message> = (0..all.len() as u64)
-                        .step_by(size)
-                        .flat_map(|at| store.search(&search, sort, at, size as u64).unwrap())
-                        .collect();
-                    assert_eq!(paged, all, "{what} pages of {size}");
-                }
-                // the neighbours of the top row, and of one in the middle
-                let top = all[0].at();
+            }
+            assert_eq!(oracle.len(), 8, "{what}");
+            assert_eq!(store.count_rows(&search).unwrap(), all.len() as u64, "{what}");
+            assert_eq!(store.count_search(&search).unwrap(), (8, 2), "{what}");
+            let mut expected: Vec<u64> = oracle.values().copied().collect();
+            expected.sort_unstable();
+            expected.dedup();
+            assert_eq!(store.positions(&search, sort, &refs).unwrap(), expected, "{what}");
+            for r in &refs {
                 assert_eq!(
-                    store.neighbours(&search, sort, top.folder, top.uid).unwrap(),
-                    Some((None, Some(all[1].at()))),
-                    "{what}"
-                );
-                let middle = all[2].at();
-                assert_eq!(
-                    store.neighbours(&search, sort, middle.folder, middle.uid).unwrap(),
-                    Some((Some(all[1].at()), all.get(3).map(Message::at))),
-                    "{what}"
+                    store.search_index(&search, sort, r.folder, r.uid).unwrap(),
+                    oracle.get(r).copied(),
+                    "{what} {r:?}"
                 );
             }
+            // pages of any size agree with the whole list
+            for size in [1, 2, 3] {
+                let paged: Vec<Message> = (0..all.len() as u64)
+                    .step_by(size)
+                    .flat_map(|at| store.search(&search, sort, at, size as u64).unwrap())
+                    .collect();
+                assert_eq!(paged, all, "{what} pages of {size}");
+            }
+            // the neighbours of the top row, and of one in the middle
+            let top = all[0].at();
+            assert_eq!(
+                store.neighbours(&search, sort, top.folder, top.uid).unwrap(),
+                Some((None, Some(all[1].at()))),
+                "{what}"
+            );
+            let middle = all[2].at();
+            assert_eq!(
+                store.neighbours(&search, sort, middle.folder, middle.uid).unwrap(),
+                Some((Some(all[1].at()), all.get(3).map(Message::at))),
+                "{what}"
+            );
         }
-    }
-
-    #[test]
-    fn hidden_in_its_collapsed_conversation() {
-        let (store, inbox, sent) = four_conversations();
-        let thread = |uid: u64| store.message(inbox, uid).unwrap().unwrap().info.thread_id.unwrap();
-        let a = thread(1);
-        let collapsed = Search {
-            threads: Some(Vec::new()),
-            ..Search::folder(inbox)
-        };
-        assert_eq!(store.hidden_in(&collapsed, inbox, 3).unwrap(), Some(a), "a reply");
-        assert_eq!(store.hidden_in(&collapsed, inbox, 4).unwrap(), Some(a));
-        assert_eq!(
-            store.hidden_in(&collapsed, inbox, 1).unwrap(),
-            None,
-            "the first has the row"
-        );
-        assert_eq!(store.hidden_in(&collapsed, inbox, 2).unwrap(), None, "alone");
-        assert_eq!(store.hidden_in(&collapsed, sent, 1).unwrap(), None, "not in the list");
-        assert_eq!(store.hidden_in(&collapsed, inbox, 99).unwrap(), None, "gone");
-        let open = Search {
-            threads: Some(vec![a]),
-            ..Search::folder(inbox)
-        };
-        assert_eq!(store.hidden_in(&open, inbox, 3).unwrap(), None, "expanded");
-        assert_eq!(
-            store.hidden_in(&Search::folder(inbox), inbox, 3).unwrap(),
-            None,
-            "ungrouped"
-        );
     }
 
     #[test]
     fn bold_rows() {
         let (store, inbox, _) = four_conversations();
-        let thread = |uid: u64| store.message(inbox, uid).unwrap().unwrap().info.thread_id.unwrap();
         let bold = |search: &Search| -> Vec<(u64, bool)> {
             store
                 .search(search, Sort::default(), 0, 100)
@@ -1884,33 +1565,14 @@ mod tests {
                 .collect()
         };
         let collapsed = Search {
-            threads: Some(Vec::new()),
+            grouped: true,
             ..Search::folder(inbox)
         };
         // G read; A and E stand for their unread replies; D read
         assert_eq!(bold(&collapsed), [(7, false), (1, true), (5, true), (2, false)]);
-        let open = Search {
-            threads: Some(vec![thread(1)]),
-            ..Search::folder(inbox)
-        };
-        // open, each row its own message's
-        assert_eq!(
-            bold(&open),
-            [(7, false), (1, false), (3, true), (4, false), (5, true), (2, false)]
-        );
-        let rows = store.search(&open, Sort::default(), 0, 100).unwrap();
-        let places: Vec<(bool, bool)> = rows.iter().map(|m| (place(m).opens(), place(m).collapsed())).collect();
-        assert_eq!(
-            places,
-            [
-                (true, true),
-                (true, false),
-                (false, false),
-                (false, false),
-                (true, true),
-                (false, false)
-            ]
-        );
+        let rows = store.search(&collapsed, Sort::default(), 0, 100).unwrap();
+        let places: Vec<bool> = rows.iter().map(|m| place(m).collapsed()).collect();
+        assert_eq!(places, [true, true, true, false], "D alone stands for no others");
         assert!(
             bold(&Search::folder(inbox))
                 .iter()
@@ -1933,7 +1595,7 @@ mod tests {
             .unwrap();
         store.add_messages(inbox, &[mail(4, 50, "<p@x>", &[], true)]).unwrap();
         let rows = store
-            .thread_rows(&Search::folder(inbox), Sort::default(), &[], 0, 10)
+            .thread_rows(&Search::folder(inbox), Sort::default(), 0, 10)
             .unwrap();
         assert_eq!(rows.len(), 1, "one conversation: {:?}", subjects(&rows));
         assert_eq!(place(&rows[0]).count, 4);
@@ -1982,19 +1644,18 @@ mod tests {
             .collect();
         eprintln!("plan {plan:?}");
         let started = std::time::Instant::now();
-        let rows = store.thread_rows(&list, Sort::default(), &[], 0, 100).unwrap();
+        let rows = store.thread_rows(&list, Sort::default(), 0, 100).unwrap();
         let first = started.elapsed();
         let started = std::time::Instant::now();
-        let counts = store.count_thread_rows(&list, &[]).unwrap();
+        let counts = store.count_thread_rows(&list).unwrap();
         let count = started.elapsed();
-        let open = [place(&rows[3]).thread];
-        let started = std::time::Instant::now();
-        store.thread_rows(&list, Sort::default(), &open, 20_000, 100).unwrap();
-        let deep = started.elapsed();
-        eprintln!("first page {first:?}, count {count:?} ({counts:?}), a deep page with one open {deep:?}");
+        eprintln!(
+            "first page {first:?} ({} rows), count {count:?} ({counts:?})",
+            rows.len()
+        );
         // through the list's own calls
         let grouped = Search {
-            threads: Some(Vec::new()),
+            grouped: true,
             ..Search::folder(inbox)
         };
         let time = |what: &str, f: &dyn Fn()| {
@@ -2014,18 +1675,8 @@ mod tests {
                 uid: i * 97,
             })
             .collect();
-        time("positions of 1000 refs, collapsed", &|| {
+        time("positions of 1000 refs", &|| {
             store.positions(&grouped, Sort::default(), &refs).unwrap();
-        });
-        let open = Search {
-            threads: Some(store.threads_with_replies(&grouped).unwrap()[..2000].to_vec()),
-            ..Search::folder(inbox)
-        };
-        time("positions of 1000 refs, 2000 open", &|| {
-            store.positions(&open, Sort::default(), &refs).unwrap();
-        });
-        time("first page, 2000 open", &|| {
-            store.search(&open, Sort::default(), 0, 100).unwrap();
         });
     }
 
@@ -2041,7 +1692,7 @@ mod tests {
             .unwrap();
         store.db.execute("UPDATE messages SET refs = NULL", []).unwrap();
         let list = Search::folder(inbox);
-        assert_eq!(store.thread_rows(&list, Sort::default(), &[], 0, 10).unwrap().len(), 2);
+        assert_eq!(store.thread_rows(&list, Sort::default(), 0, 10).unwrap().len(), 2);
         let waiting = store.messages_without_references(account, 10).unwrap();
         assert_eq!(
             waiting.iter().map(|(_, _, uid)| *uid).collect::<Vec<_>>(),
@@ -2054,7 +1705,7 @@ mod tests {
         );
         assert!(!store.set_references(waiting[1].0, &[]).unwrap());
         assert!(store.messages_without_references(account, 10).unwrap().is_empty());
-        assert_eq!(store.thread_rows(&list, Sort::default(), &[], 0, 10).unwrap().len(), 1);
+        assert_eq!(store.thread_rows(&list, Sort::default(), 0, 10).unwrap().len(), 1);
     }
 
     #[test]
@@ -2074,14 +1725,14 @@ mod tests {
         store.db.execute("DELETE FROM thread_ids", []).unwrap();
         let list = Search::folder(inbox);
         assert_eq!(
-            store.thread_rows(&list, Sort::default(), &[], 0, 10).unwrap().len(),
+            store.thread_rows(&list, Sort::default(), 0, 10).unwrap().len(),
             2,
             "each its own meanwhile"
         );
         let account = store.accounts().unwrap()[0].id;
         assert_eq!(store.thread_unthreaded(account, 10).unwrap(), 2);
         assert_eq!(store.thread_unthreaded(account, 10).unwrap(), 0);
-        assert_eq!(store.thread_rows(&list, Sort::default(), &[], 0, 10).unwrap().len(), 1);
+        assert_eq!(store.thread_rows(&list, Sort::default(), 0, 10).unwrap().len(), 1);
     }
 
     #[test]
@@ -2104,31 +1755,17 @@ mod tests {
             .unwrap();
         let list = Search::folder(inbox);
         let newest = Sort::default();
-        let rows = store.thread_rows(&list, newest, &[], 0, 10).unwrap();
+        let rows = store.thread_rows(&list, newest, 0, 10).unwrap();
         // by Date the conversations stay where their newest Date puts them: c (150) above a's (100)
+        assert_eq!(subjects(&rows), ["c@x", "a@x"], "a's row, not b's");
+        let grouped = Search {
+            grouped: true,
+            ..list.clone()
+        };
         assert_eq!(
-            subjects(&rows),
-            [("c@x".into(), 0), ("a@x".into(), 0)],
-            "a's row, not b's"
-        );
-        let a = place(&rows[1]).thread;
-        assert_eq!(
-            store
-                .hidden_in(
-                    &Search {
-                        threads: Some(Vec::new()),
-                        ..list.clone()
-                    },
-                    inbox,
-                    2
-                )
-                .unwrap(),
-            Some(a)
-        );
-        assert_eq!(
-            subjects(&store.thread_rows(&list, newest, &[a], 0, 10).unwrap()),
-            [("c@x".into(), 0), ("a@x".into(), 0), ("b@x".into(), 1)],
-            "under it in the order they arrived"
+            store.search_index(&grouped, newest, inbox, 2).unwrap(),
+            Some(1),
+            "b on a's row"
         );
         // by Received, a's conversation arrived last (300)
         let received = Sort {
@@ -2136,8 +1773,8 @@ mod tests {
             ascending: false,
         };
         assert_eq!(
-            subjects(&store.thread_rows(&list, received, &[], 0, 10).unwrap()),
-            [("a@x".into(), 0), ("c@x".into(), 0)]
+            subjects(&store.thread_rows(&list, received, 0, 10).unwrap()),
+            ["a@x", "c@x"]
         );
         // by Subject, a conversation is placed by its first message's
         let by_subject = Sort {
@@ -2145,56 +1782,16 @@ mod tests {
             ascending: true,
         };
         assert_eq!(
-            subjects(&store.thread_rows(&list, by_subject, &[], 0, 10).unwrap()),
-            [("a@x".into(), 0), ("c@x".into(), 0)]
+            subjects(&store.thread_rows(&list, by_subject, 0, 10).unwrap()),
+            ["a@x", "c@x"]
         );
         // with no internal date the Date header decides
         store
             .db
             .execute("UPDATE messages SET internal_date = NULL", [])
             .unwrap();
-        let rows = store.thread_rows(&list, newest, &[], 0, 10).unwrap();
-        assert_eq!(subjects(&rows), [("c@x".into(), 0), ("b@x".into(), 0)]);
-    }
-
-    #[test]
-    fn any_number_of_conversations_can_be_open() {
-        let (store, inbox, _) = four_conversations();
-        let collapsed = Search {
-            threads: Some(Vec::new()),
-            ..Search::folder(inbox)
-        };
-        let real = store.threads_with_replies(&collapsed).unwrap();
-        // Expand All as a huge folder makes it: more conversations open than SQLite takes values in a statement, most
-        // of them not in this list
-        let mut expanded: Vec<i64> = (1_000_000..1_040_000).collect();
-        expanded.extend(&real);
-        let open = Search {
-            threads: Some(expanded),
-            ..Search::folder(inbox)
-        };
-        let all_open = Search {
-            threads: Some(real),
-            ..Search::folder(inbox)
-        };
-        let newest = Sort::default();
-        let rows = store.search(&open, newest, 0, 100).unwrap();
-        assert_eq!(
-            subjects(&rows),
-            subjects(&store.search(&all_open, newest, 0, 100).unwrap())
-        );
-        assert_eq!(rows.len(), 8);
-        assert_eq!(store.count_rows(&open).unwrap(), 8);
-        let refs: Vec<MessageRef> = rows.iter().map(Message::at).collect();
-        assert_eq!(
-            store.positions(&open, newest, &refs).unwrap(),
-            (0..8).collect::<Vec<u64>>()
-        );
-        let at = refs.iter().position(|r| r.uid == 4).map(|at| at as u64);
-        assert_eq!(store.search_index(&open, newest, inbox, 4).unwrap(), at);
-        assert_eq!(store.refs_in_ranges(&open, newest, &[(0, 8)]).unwrap(), refs);
-        assert!(store.next_unread(&open, newest, inbox, 0).unwrap().is_some());
-        assert_eq!(store.hidden_in(&open, inbox, 4).unwrap(), None);
+        let rows = store.thread_rows(&list, newest, 0, 10).unwrap();
+        assert_eq!(subjects(&rows), ["c@x", "b@x"]);
     }
 
     /// A grouped list of whole folders reads its pages and places on the kept conversations' indexes alone: one
@@ -2221,7 +1818,7 @@ mod tests {
                     let sort = Sort { field, ascending };
                     let search = Search {
                         scope,
-                        threads: Some(Vec::new()),
+                        grouped: true,
                         ..Default::default()
                     };
                     let kept = search.kept_conversations().unwrap();
@@ -2302,7 +1899,7 @@ mod tests {
         for scope in [crate::Scope::Folder(inbox), crate::Scope::AllInboxes] {
             let search = Search {
                 scope,
-                threads: Some(Vec::new()),
+                grouped: true,
                 ..Default::default()
             };
             assert!(search.kept_conversations().is_some());
@@ -2339,59 +1936,44 @@ mod tests {
         steps.join("; ")
     }
 
-    /// A search grouped with conversations open: what the words find is read once, never every open conversation's
-    /// messages looked up for each message found (with Expand All on 4,365 conversations of a search in 230,000
-    /// messages that took 6.7 seconds)
+    /// A search grouped by conversation: what the words find is read once, never a conversation's messages looked up
+    /// for each message found (with Expand All on 4,365 conversations of a search in 230,000 messages that took 6.7
+    /// seconds, when the list still opened conversations)
     #[test]
-    fn a_search_with_open_conversations_reads_what_it_finds_once() {
+    fn a_grouped_search_reads_what_it_finds_once() {
         let (store, inbox, _) = four_conversations();
         let thread = |uid: u64| store.message(inbox, uid).unwrap().unwrap().info.thread_id.unwrap();
-        let (a, e, g) = (thread(1), thread(5), thread(7));
-        let words = |threads: Vec<i64>| Search {
+        let search = Search {
             scope: crate::Scope::Everywhere,
             text: "x".into(),
-            threads: Some(threads),
+            grouped: true,
             ..Default::default()
         };
-        // a few open, and more than go into a statement one by one (Expand All, `id_list`)
-        let many: Vec<i64> = [a, e, g].into_iter().chain(1_000_000..1_001_000).collect();
-        for open in [vec![a, e], many] {
-            let search = words(open.clone());
-            let what = format!("{} open", open.len());
-            // the same rows as every folder without words, as the words find every message here
-            let all = store.search(&search, Sort::default(), 0, 100).unwrap();
-            assert_eq!(store.count_rows(&search).unwrap(), all.len() as u64, "{what}");
-            let plain = Search {
-                text: String::new(),
-                ..search.clone()
-            };
-            assert_eq!(
-                subjects(&all),
-                subjects(&store.search(&plain, Sort::default(), 0, 100).unwrap())
-            );
-            assert_eq!(all.len(), if open.len() == 2 { 8 } else { 9 }, "{what}");
+        // the same rows as every folder without words, as the words find every message here
+        let all = store.search(&search, Sort::default(), 0, 100).unwrap();
+        assert_eq!(store.count_rows(&search).unwrap(), all.len() as u64);
+        let plain = Search {
+            text: String::new(),
+            ..search.clone()
+        };
+        assert_eq!(
+            subjects(&all),
+            subjects(&store.search(&plain, Sort::default(), 0, 100).unwrap())
+        );
+        assert_eq!(all.len(), 4);
 
-            // no step looks up a conversation's messages by the words' ids
-            let crossed = |plan: &str| {
-                plan.split("; ")
-                    .any(|step| step.contains("thread_id=?") && step.contains("rowid=?"))
-            };
-            let (condition, mut values) = search.condition(false);
-            let marks = id_list(&mut values, &open);
-            let counted = plan(&store, &row_count_sql(&condition, &marks), values);
-            assert!(!crossed(&counted), "{what}: {counted}");
-            assert!(
-                counted.contains("INTEGER PRIMARY KEY"),
-                "from what the words find: {counted}"
-            );
-            let (wanted, values) = of_threads(&search, &open);
-            let members = plan(&store, &format!("SELECT id FROM messages WHERE {wanted}"), values);
-            assert!(!crossed(&members), "{what}: {members}");
-            assert!(
-                members.contains("thread_id=?"),
-                "by the conversations' index: {members}"
-            );
-        }
+        // no step looks up a conversation's messages by the words' ids
+        let crossed = |plan: &str| {
+            plan.split("; ")
+                .any(|step| step.contains("thread_id=?") && step.contains("rowid=?"))
+        };
+        let (wanted, values) = of_threads(&search, &[thread(1), thread(5)]);
+        let members = plan(&store, &format!("SELECT id FROM messages WHERE {wanted}"), values);
+        assert!(!crossed(&members), "{members}");
+        assert!(
+            members.contains("thread_id=?"),
+            "by the conversations' index: {members}"
+        );
     }
 
     #[test]

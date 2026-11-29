@@ -63,7 +63,7 @@ public:
     // File > Print Conversation: every message of the conversation shown, one after another; the message alone
     // outside one
     void PrintConversation(HWND owner);
-    // the next message opened is shown in its conversation (Show the whole conversation), not alone
+    // the next message opened is shown in its conversation (a row of a list grouped by conversation), not alone
     void SetConversation(bool on) { conversation_ = on; }
     // the view shown is a conversation's
     bool ShowsConversation() const;
@@ -88,6 +88,10 @@ public:
     }
     // the keyboard to the message itself: the stack's, or the pane's page
     void FocusBody() { SetFocus(stack_.Visible() ? stack_.Hwnd() : previewHost_); }
+    // the message `folder`/`uid` of the conversation shown made the selected one at once (opened when it was folded), as
+    // a frame's button acts on the reader's message, or as Next Unread and Show Message go to a message of the
+    // conversation shown; its accent follows when the view is built again
+    void SelectFrame(int64_t folder, uint64_t uid);
     // a click in the conversation shown, or Next and Previous Message in Conversation, Open All and Fold All Messages:
     // the core says which message is selected now, and the conversation is shown again where it was
     void ConversationClick(PeConversationClick click, size_t index = 0);
@@ -314,9 +318,6 @@ private:
     std::function<bool(UINT key)> keys_;
     // the web view of the message shown: the selected frame's, or the pane's own page
     Preview& Body();
-    // the message `folder`/`uid` of the conversation shown made the selected one at once, as a frame's button acts on
-    // the reader's message; its accent follows when the view is built again
-    void SelectFrame(int64_t folder, uint64_t uid);
     // a frame's More menu at `screen`: what else can be done with that one message
     void FrameMenu(int64_t folder, uint64_t uid, POINT screen);
     // the stack in the pane's place, or the pane's own page in the stack's; the selected frame's controls (the

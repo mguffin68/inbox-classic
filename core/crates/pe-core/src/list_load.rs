@@ -325,24 +325,22 @@ pub(crate) mod tests {
             "not in the list: nothing selected"
         );
 
-        // grouped with every conversation open, the newest of one is on its conversation's row and on its own
+        // grouped, a reply is on its conversation's row (247, 248 and 249 under 250, which is alone), near the row it
+        // had or not
         let mut view = inbox_view(inbox);
         view.set_grouped(true);
-        view.expand_all(&core).unwrap();
-        let first = loaded(&core, &events, &view, Reselect::default());
-        let rows: Vec<u64> = (0..)
-            .zip(&first.messages)
-            .filter(|(_, m)| (m.folder_id, m.info.uid) == (inbox, 249))
-            .map(|(row, _)| row)
-            .collect();
-        assert!(!rows.is_empty());
-        for &row in &rows {
+        loaded(&core, &events, &view, Reselect::default());
+        for hint in [Some(1), Some(5), None] {
             let near = Reselect {
-                hint: Some(row),
+                hint,
                 ..listed(&[at(249)])
             };
             let load = loaded(&core, &events, &view, near);
-            assert_eq!((load.reselected.rows, load.reselected.focus), (vec![row], Some(row)));
+            assert_eq!(
+                (load.reselected.rows, load.reselected.focus),
+                (vec![1], Some(1)),
+                "{hint:?}"
+            );
         }
     }
 
