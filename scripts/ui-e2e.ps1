@@ -6096,21 +6096,14 @@ public static class Dragger {
         } else {
             Check $false 'Print Conversation opens the print preview'
         }
-        # the row stays one row: its + box is a mark, a click on it selects the row as a click anywhere on it does, and
-        # Right does not open it; the reading pane shows every message of the conversation. The row selected and in
-        # view first, so the click lands on its box (its place now: the steps above may have moved it)
+        # the row stays one row: its + box is only drawn (the list has no hit test of its own for it any more, a click
+        # there is the list's own and selects the row), and Right does not open it; the reading pane shows every message
+        # of the conversation
         $at = [int](@(SubjectRows $topic)[0])
         SelectRow $at
-        # LVM_ENSUREVISIBLE: the row wholly in sight, for its box's place (LVM_GETSUBITEMRECT) to be on the list
-        [void][Native.Win]::SendMessage($list, 0x1013, [IntPtr]$at, [IntPtr]::Zero)
-        Start-Sleep -Milliseconds 300
-        $subjectCell = [Native.Win]::RemoteRect($list, 0x1038, [IntPtr]$at, ([long]$COL_SUBJECT -shl 32))
-        $onBox = [IntPtr]((([int](($subjectCell.Top + $subjectCell.Bottom) / 2)) -shl 16) -bor ($subjectCell.Left + 8))
-        [void][Native.Win]::PostMessage($list, 0x0201, [IntPtr]1, $onBox)
-        [void][Native.Win]::PostMessage($list, 0x0202, [IntPtr]::Zero, $onBox)
         Key $list $VK_RIGHT
         Start-Sleep -Milliseconds 1500
-        Check ((Rows) -eq $grouped -and (SelectedRow) -eq $at) "a click on its + box and Right leave it one row, selected ($(Rows) rows, row $(SelectedRow) of $at, box at $($subjectCell.Left + 8),$([int](($subjectCell.Top + $subjectCell.Bottom) / 2)))"
+        Check ((Rows) -eq $grouped -and (SelectedRow) -eq $at) "Right leaves it one row, selected ($(Rows) rows, row $(SelectedRow) of $at)"
         $stackShown = { $v = [int][Native.Win]::SendText($main, $kTestStack, 'shown') - 1000; [int][Math]::Floor($v / 100) + [int][Math]::Floor(($v % 100) / 10) }
         Check ([bool](WaitFor { (& $stackShown) -eq 3 } 20)) "the reading pane shows every message of the conversation ($([Native.Win]::SendText($main, $kTestStack, 'shown')))"
         Shot $main 'threads-2-one-row'

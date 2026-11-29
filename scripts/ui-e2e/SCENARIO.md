@@ -789,7 +789,7 @@ Screenshots: `threads-1-collapsed`, `threads-6-conversation-line`, `threads-2-on
 - a click on an open message selects it and folds nothing; its arrow folds a message, the selection staying (or moving to the nearest open one when it was the selected one)
 - a frame's own Reply selects its message and opens the reply to it
 - File > Print Conversation prints all three messages
-- the row never expands: its + box (Windows) or chevron (the Mac, Linux) is a mark, not a control, and a click on it, Right and Left leave it one row, selected (`threads-2-one-row`); the reading pane shows every message of the conversation
+- the row never expands: its + box (Windows) or chevron (the Mac, Linux) is a mark, not a control (the Mac and Linux check it takes no click of its own), and Right (and Left on the Mac and Linux) leave it one row, selected (`threads-2-one-row`); the reading pane shows every message of the conversation
 - a reply of it shown from elsewhere (Next Unread on Windows, Show Message on the Mac and Linux, as a notification or the bounce link does) selects the conversation's row, and that reply in the reading pane's stack
 - Mark Read on the conversation's row marks all three read on the server
 - with Group messages by conversation (Options, Reading page) turned off, the list has the three messages each on a row of its own
