@@ -983,6 +983,13 @@ LRESULT ConversationStack::Handle(UINT message, WPARAM wParam, LPARAM lParam) {
         return 0;
     }
     case WM_ERASEBKGND:
+        // a flat toolbar of ours (the paper clip) asks for what is behind it with its own DC, its origin moved to ours;
+        // the stack's own background is drawn in WM_PAINT
+        if (auto dc = reinterpret_cast<HDC>(wParam); WindowFromDC(dc) != hwnd_) {
+            RECT behind;
+            GetClipBox(dc, &behind);
+            Paint(dc, behind);
+        }
         return 1;
     case WM_SIZE:
         PlaceChildren();
