@@ -3501,13 +3501,18 @@ extension Message {
 /// conversation), so a click on it selects the row as a click anywhere on it does
 @MainActor
 func threadMark() -> NSImageView {
-    let mark = NSImageView()
+    let mark = ThreadMark()
     mark.image = NSImage(systemSymbolName: "chevron.right", accessibilityDescription: nil)?
         .withSymbolConfiguration(.init(pointSize: 9, weight: .semibold))
     mark.contentTintColor = .tertiaryLabelColor
     mark.setAccessibilityElement(false)
     mark.setAccessibilityIdentifier("list.thread-mark")
     return mark
+}
+
+/// The picture of threadMark(), which clicks pass through to the row under it
+private final class ThreadMark: NSImageView {
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
 }
 
 /// The subject of a row; grouped by conversation, a conversation's row of several has its mark and the count of its

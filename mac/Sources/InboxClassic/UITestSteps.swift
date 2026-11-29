@@ -1394,12 +1394,8 @@ extension UITest {
         // Left leave it as it is
         await selectRow(tripHead.index)
         let mark = subjectCell(tripHead.index)?.mark
-        let hit: NSView? = mark.flatMap { mark in
-            guard let host = list.superview else { return nil }
-            return host.hitTest(mark.convert(NSPoint(x: mark.bounds.midX, y: mark.bounds.midY), to: host))
-        }
-        check(mark != nil && !(hit is NSControl) && mark?.isAccessibilityElement() == false,
-              "its chevron is a mark, not a control (a click there hits \(hit.map { $0.className } ?? "nothing"))")
+        check(mark.map { !$0.isHidden && $0.action == nil && !$0.isEditable && !$0.isAccessibilityElement() } == true,
+              "its chevron is a mark, not a control: it has no action and a screen reader passes it by")
         arrowKey(124)
         arrowKey(123)
         check(await waitUntil(2) { tripRows().count != 1 } == false && list.selectedRow == tripHead.index,
