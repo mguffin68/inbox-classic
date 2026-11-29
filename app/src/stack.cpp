@@ -289,6 +289,23 @@ int64_t ConversationStack::TestPreviews(const std::wstring& query) {
     if (!frame || !frame->body) {
         return -1;
     }
+    // "placed": 1 when every frame's buttons and body stand where Paint draws its header and well, at the scroll of now
+    if (query == L"placed") {
+        auto top = [this](HWND child) {
+            RECT r;
+            GetWindowRect(child, &r);
+            MapWindowPoints(nullptr, hwnd_, reinterpret_cast<POINT*>(&r), 2);
+            return static_cast<int>(r.top);
+        };
+        for (auto& [key, each] : frames_) {
+            int buttonTop = each.headerTop + each.header - Scale(kHeader) + (Scale(kHeader) - Scale(kButtonHeight)) / 2 - scroll_;
+            bool buttons = each.buttons.empty() || top(each.buttons.front().first) == buttonTop;
+            if (!buttons || (each.host && top(each.host) != each.bodyRect.top - scroll_)) {
+                return 0;
+            }
+        }
+        return 1;
+    }
     int bodyTop = frame->bodyRect.top;
     if (query == L"scroll" || query.starts_with(L"scroll:")) {
         if (query.size() > 7) {
@@ -446,7 +463,13 @@ void ConversationStack::Layout() {
     scroll.nMin = 0;
     scroll.nMax = std::max(0, total_ - 1);
     scroll.nPage = static_cast<UINT>(std::max(0L, client.bottom - client.top));
-    scroll_ = std::clamp(scroll_, 0, std::max(0, total_ - static_cast<int>(scroll.nPage)));
+    // shorter now (a message folded, the conversation shown again): scrolled less, and the windows placed above at the
+    // old place placed again, or they stand apart from what Paint draws; the height does not depend on it, so once
+    if (int most = std::max(0, total_ - static_cast<int>(scroll.nPage)); scroll_ > most) {
+        scroll_ = most;
+        Layout();
+        return;
+    }
     scroll.nPos = scroll_;
     SetScrollInfo(hwnd_, SB_VERT, &scroll, TRUE);
 }

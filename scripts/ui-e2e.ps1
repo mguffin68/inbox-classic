@@ -6235,6 +6235,8 @@ public static class Dragger {
     Check ([bool](WaitFor { ContextChecked $IDM_WATCH_CONVERSATION } 10)) 'the right-click menu checks Watch Conversation'
     Check (MenuChecked 4 $IDM_WATCH_CONVERSATION) 'and Watch Conversation is checked in the Message menu'
     Check (-not (MenuChecked 4 $IDM_IGNORE_CONVERSATION)) 'Ignore Conversation is not'
+    # the conversation shown again: its buttons and bodies where its frames are drawn, at the scroll of now
+    Check ([bool](WaitFor { [Native.Win]::SendText($main, 0x50565753, 'placed') -eq 1 } 10)) "the frames' buttons and bodies stand where their frames are drawn ($([Native.Win]::SendText($main, 0x50565753, 'placed')))"
     Shot $main 'threads-4-watch'
     # a reply to it while the window is minimized: announced as a watched conversation
     [void](Notified '')
@@ -6277,6 +6279,8 @@ public static class Dragger {
     SelectRow (& $coastRow)
     $grey = & $darkest (& $partyRow)
     Check ($grey -gt 60) "its row is grey (darkest $grey, $(& $darkest (& $coastRow)) for another)"
+    # the conversation shown again: its buttons and bodies where its frames are drawn, at the scroll of now
+    Check ([bool](WaitFor { [Native.Win]::SendText($main, 0x50565753, 'placed') -eq 1 } 10)) "the frames' buttons and bodies stand where their frames are drawn ($([Native.Win]::SendText($main, 0x50565753, 'placed')))"
     Shot $main 'threads-5-ignore'
     # a reply to it while the window is minimized: read on the server, not announced
     [void](Notified '')
