@@ -11,60 +11,70 @@ namespace look {
 namespace {
 
 constexpr size_t kRoles = static_cast<size_t>(Role::Count);
+// a role mixed from others rather than one system color
+constexpr int kMixed = -1;
 
-// the system color of each role in Classic, in the order of Role; -1 for one mixed from others
+// the system color of each role in Classic, in the order of Role
 constexpr std::array<int, kRoles> kClassic = {
-    COLOR_WINDOW,     COLOR_WINDOWTEXT,    COLOR_BTNFACE, COLOR_BTNTEXT, COLOR_GRAYTEXT, COLOR_BTNSHADOW,
-    COLOR_HIGHLIGHT,  COLOR_HIGHLIGHTTEXT, COLOR_BTNFACE, COLOR_BTNTEXT, -1,             COLOR_HOTLIGHT,
-    COLOR_BTNFACE,    COLOR_WINDOW,        COLOR_INFOBK,  COLOR_INFOTEXT, COLOR_MENU,
+    COLOR_WINDOW,        COLOR_WINDOWTEXT, COLOR_BTNFACE, COLOR_BTNTEXT,  COLOR_GRAYTEXT, COLOR_BTNSHADOW,
+    COLOR_BTNFACE,       COLOR_HIGHLIGHT,  COLOR_HIGHLIGHTTEXT, COLOR_BTNFACE, COLOR_BTNTEXT, kMixed,
+    COLOR_HOTLIGHT,      COLOR_BTNFACE,    COLOR_WINDOW,  COLOR_INFOBK,   COLOR_INFOTEXT, COLOR_MENU,
 };
 
+// DrawEdge's edge and sides of each Edge, in its order
+struct EdgeStyle {
+    UINT edge;
+    UINT sides;
+};
+constexpr std::array<EdgeStyle, 5> kEdges = {{
+    {BDR_SUNKENOUTER, BF_RECT},
+    {BDR_RAISEDINNER, BF_RECT},
+    {EDGE_ETCHED, BF_RECT},
+    {EDGE_ETCHED, BF_TOP},
+    {EDGE_SUNKEN, BF_RECT},
+}};
+
+using Colors = std::array<COLORREF, kRoles>;
+
 struct Palette {
-    std::array<COLORREF, kRoles> colors = {};
+    Colors colors = {};
     std::array<HBRUSH, kRoles> brushes = {};
     // the brushes made here, deleted when the palette is built again; the system's own are not
     std::array<bool, kRoles> owned = {};
-    bool built = false;
 };
 
 Palette g_palette;
+bool g_built = false;
 
 size_t Index(Role role) {
     return static_cast<size_t>(role);
 }
 
-COLORREF ClassicColor(Role role) {
-    if (role == Role::HotRow) {
-        return MixColors(GetSysColor(COLOR_WINDOW), GetSysColor(COLOR_BTNFACE), 128);
+Colors ClassicColors() {
+    Colors colors = {};
+    for (size_t i = 0; i < kRoles; ++i) {
+        colors[i] = kClassic[i] == kMixed ? 0 : GetSysColor(kClassic[i]);
     }
-    return GetSysColor(kClassic[Index(role)]);
+    // the row under the mouse: halfway from the window to the face
+    colors[Index(Role::HotRow)] = MixColors(colors[Index(Role::Window)], colors[Index(Role::Face)], 128);
+    return colors;
 }
 
-Palette BuildClassic() {
-    Palette palette;
+void Build(const Colors& colors) {
     for (size_t i = 0; i < kRoles; ++i) {
-        auto role = static_cast<Role>(i);
-        palette.colors[i] = ClassicColor(role);
-        palette.owned[i] = kClassic[i] < 0;
-        palette.brushes[i] = palette.owned[i] ? CreateSolidBrush(palette.colors[i]) : GetSysColorBrush(kClassic[i]);
-    }
-    palette.built = true;
-    return palette;
-}
-
-void Release(Palette& palette) {
-    for (size_t i = 0; i < kRoles; ++i) {
-        if (palette.owned[i] && palette.brushes[i]) {
-            DeleteObject(palette.brushes[i]);
+        if (g_palette.owned[i]) {
+            DeleteObject(g_palette.brushes[i]);
         }
+        g_palette.colors[i] = colors[i];
+        g_palette.owned[i] = kClassic[i] == kMixed;
+        g_palette.brushes[i] = g_palette.owned[i] ? CreateSolidBrush(colors[i]) : GetSysColorBrush(kClassic[i]);
     }
+    g_built = true;
 }
 
-const Palette& Get(bool rebuild) {
-    if (!g_palette.built || rebuild) {
-        Palette next = BuildClassic();
-        Release(g_palette);
-        g_palette = next;
+const Palette& Get() {
+    if (!g_built) {
+        Build(ClassicColors());
     }
     return g_palette;
 }
@@ -81,43 +91,32 @@ Look Current() {
 }
 
 COLORREF Color(Role role) {
-    return Get(false).colors[Index(role)];
+    return Get().colors[Index(role)];
 }
 
 HBRUSH Brush(Role role) {
-    return Get(false).brushes[Index(role)];
+    return Get().brushes[Index(role)];
 }
 
 HBRUSH ClassBackground(Role role) {
     int system = kClassic[Index(role)];
-    return system < 0 ? Brush(role) : reinterpret_cast<HBRUSH>(static_cast<INT_PTR>(system + 1));
+    return system == kMixed ? Brush(role) : reinterpret_cast<HBRUSH>(static_cast<INT_PTR>(system + 1));
 }
 
 void Frame(HDC dc, const RECT& rect, Edge kind) {
     RECT box = rect;
-    switch (kind) {
-    case Edge::Pressed:
-        DrawEdge(dc, &box, BDR_SUNKENOUTER, BF_RECT);
-        break;
-    case Edge::Raised:
-        DrawEdge(dc, &box, BDR_RAISEDINNER, BF_RECT);
-        break;
-    case Edge::Etched:
-        DrawEdge(dc, &box, EDGE_ETCHED, BF_RECT);
-        break;
-    case Edge::Rule:
-        DrawEdge(dc, &box, EDGE_ETCHED, BF_TOP);
-        break;
-    case Edge::Sunken:
-        DrawEdge(dc, &box, EDGE_SUNKEN, BF_RECT);
-        break;
-    }
+    const EdgeStyle& style = kEdges[static_cast<size_t>(kind)];
+    DrawEdge(dc, &box, style.edge, style.sides);
 }
 
 void Refresh() {
-    std::array<COLORREF, kRoles> before = g_palette.colors;
-    bool built = g_palette.built;
-    if (Get(true).colors != before && built) {
+    Colors colors = ClassicColors();
+    if (g_built && colors == g_palette.colors) {
+        return;
+    }
+    bool redraw = g_built;
+    Build(colors);
+    if (redraw) {
         EnumThreadWindows(GetCurrentThreadId(), Redraw, 0);
     }
 }

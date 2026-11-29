@@ -17,6 +17,7 @@ enum class Role {
     FaceText,          // COLOR_BTNTEXT
     GrayText,          // COLOR_GRAYTEXT
     Line,              // COLOR_BTNSHADOW: thin frames and rules
+    Divider,           // COLOR_BTNFACE: the hairline between the rows of a list
     Selected,          // COLOR_HIGHLIGHT: a selected row while its list has the keyboard
     SelectedText,      // COLOR_HIGHLIGHTTEXT
     SelectedIdle,      // COLOR_BTNFACE: a selected row while its list does not have the keyboard
@@ -43,7 +44,7 @@ enum class Edge {
 // the look the windows are drawn in
 Look Current();
 COLORREF Color(Role role);
-// a brush of `role`'s color, owned here: never deleted by the caller
+// a brush of `role`'s color, owned here: never deleted by the caller, and good until the next Refresh()
 HBRUSH Brush(Role role);
 // a window class's background of `role`'s color, which follows changes of the colors by itself
 HBRUSH ClassBackground(Role role);

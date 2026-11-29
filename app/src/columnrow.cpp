@@ -278,7 +278,7 @@ void Mailbox::DrawColumnsRow(HDC dc, int index, const PeMessage& row) {
     FillRect(dc, &area, look::Brush(selected ? SelectionColor() : look::Role::Window));
     // a hairline between the rows, which are tall
     RECT rule = {area.left, area.bottom - 1, area.right, area.bottom};
-    FillRect(dc, &rule, look::Brush(look::Role::Face));
+    FillRect(dc, &rule, look::Brush(look::Role::Divider));
     SetBkMode(dc, TRANSPARENT);
     int line = (area.bottom - area.top - 2 * Scale(kRowPadding)) / 3;
     // a conversation's other messages under its first, indented; the sender's picture before the text
