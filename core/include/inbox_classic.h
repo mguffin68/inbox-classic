@@ -957,7 +957,7 @@ typedef struct PeTree PeTree;
 typedef struct PeTrustedSenderList PeTrustedSenderList;
 
 // An account's state and what the apps show for it, in the language in use (`pe_account_status`). Every string is
-// owned by it, never NULL (empty where the state has nothing to show, all of them while connected); free it with
+// owned by it, never NULL (empty where the state has nothing to show, all but `last_error` while connected); free it with
 // `pe_account_status_free`.
 typedef struct PeAccountStatus {
   enum PeAccountState state;
@@ -965,12 +965,21 @@ typedef struct PeAccountStatus {
   enum PeStatusAction action;
   // The dialog to show when `AccountStateChanged` comes with `count` 1
   enum PePrompt prompt;
-  // Sign In Again applies (the Tools and account menus' `IDM_SIGN_IN_AGAIN`, Properties): it needs a sign-in the
-  // user can give. It does `action`.
+  // Sign In Again applies, doing `sign_in_action`: always for an account that signs in through the browser (the
+  // menus offer it while the account is not connected, Properties always), for a password account while its
+  // password was refused
   bool can_sign_in_again;
-  // The mark of its rows in the folder tree (as `PeTreeRow` has it) and its tooltip
+  // What Sign In Again does: SIGN_IN_AGAIN (the browser) for an account that signs in there, else `action`
+  enum PeStatusAction sign_in_action;
+  // The mark of its rows in the folder tree (as `PeTreeRow` has it) and its tooltip: `summary`, and `last_error` on
+  // a line of its own when there is one
   enum PeAccountMark mark;
   char *tooltip;
+  // The state in a few words, the tooltip's first line
+  char *summary;
+  // The last sign-in or connection failure with when ("Last error (14:02): ..."), empty when none, whatever the
+  // state: shown second to the bar, quieter, and in Properties
+  char *last_error;
   // The bar over the message list (`pe_status_account_for`), and the bar's button (empty: no button); `bar` is the
   // text of the BROWSER_SIGN_IN and INFORM dialogs too
   char *bar;
@@ -2322,8 +2331,8 @@ char *pe_picture_uri(const char *path);
 // `text` must be NULL or a string from this library that was not freed yet.
 void pe_string_free(char *text);
 
-// The state of `account` and what to show for it; while it is connected (or for an unknown account, or a closed
-// core) every value is the empty default, made without reading the store. Free with `pe_account_status_free`.
+// The state of `account` and what to show for it; while it is connected only `last_error`, `can_sign_in_again` and
+// `sign_in_action` (for an unknown account, or a closed core, every value is the empty default). Free with `pe_account_status_free`.
 //
 // # Safety
 // `core` must be a live handle.

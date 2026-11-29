@@ -11,7 +11,16 @@
 //!   waits meanwhile.
 //! - **Cannot connect**: the server could not be reached or the connection could not be made secure, in two syncs in
 //!   a row: one failure alone (a train going through a tunnel) still shows the account as connected. Scheduled syncs
-//!   go on as before.
+//!   go on as before. Exchange Online's "User is authenticated but not connected" is one of these: its back end could
+//!   not be reached. It says the same, for good, when IMAP is turned off for the mailbox, so it counts as IMAP turned
+//!   off ([`SignInReason::ImapOff`]) only once it lasted ([`Status::mailbox_unreachable`]: at least
+//!   [`UNREACHABLE_TRIES`] answers with a fresh sign-in, [`UNREACHABLE_GAP`] apart, over [`UNREACHABLE_SPAN`], with no
+//!   connection that worked between).
+//!
+//! The last sign-in or connection failure of each account, in the server's or the provider's words and with when, is
+//! kept for the run ([`Core::account_last_error`]): the mark's tooltip, the bar and the account's properties show it,
+//! and every failure and change of state goes to the connection log too (log.rs). Neither ever holds a token or a
+//! password: the words pass [`crate::log::redact`] first.
 //!
 //! Every change of what an account shows comes as [`Event::AccountStateChanged`], whose `prompt` says when the apps
 //! show their one dialog for it (and, while in the background, a notification): the first time each kind of refusal
@@ -71,7 +80,8 @@ pub enum StatusAction {
     CopyAdminLink,
     /// Help: the help topic [`AccountStatus::help_topic`]
     Help,
-    /// Try Again while the server can not be reached: a sync now ([`Core::sync`])
+    /// Try Again while the server can not be reached (or, for an account that signs in through the browser, IMAP
+    /// seems turned off): a sync now ([`Core::sync`])
     SyncNow,
 }
 
@@ -109,12 +119,23 @@ pub struct AccountStatus {
     pub action: StatusAction,
     /// The dialog to show when [`Event::AccountStateChanged`] says `prompt`
     pub prompt: Prompt,
-    /// Sign In Again applies (menus, Tools, Properties): the account needs a sign-in the user can give (refused,
-    /// waiting for the administrator, another address), with a password or in the browser
+    /// Sign In Again applies, doing [`AccountStatus::sign_in_action`]: always for an account that signs in through
+    /// the browser (a new sign-in is never a dead end; the menus offer it while the account is not connected, its
+    /// properties always), for a password account while its password was refused
     pub can_sign_in_again: bool,
-    /// The mark of its rows in the folder list ([`TreeMark`]) and its tooltip
+    /// The mark of its rows in the folder list ([`TreeMark`]) and its tooltip: [`AccountStatus::summary`], and on a
+    /// line of its own [`AccountStatus::last_error`] when there is one
     pub mark: TreeMark,
     pub tooltip: String,
+    /// The state in a few words, the tooltip's first line ("Cannot connect to the mail server")
+    pub summary: String,
+    /// What Sign In Again does (with `can_sign_in_again`): [`StatusAction::SignInAgain`] for an account that signs in
+    /// through the browser, whatever its state; for a password account its `action` (the password)
+    pub sign_in_action: StatusAction,
+    /// The last sign-in or connection failure, in the server's or the provider's words, with when ("Last error
+    /// (14:02): User is authenticated but not connected."); empty when there was none this run. Shown second to the
+    /// bar, quieter
+    pub last_error: String,
     /// The bar over the message list of its folders ([`Core::status_account_for`]): "Work is not signed in: Microsoft
     /// did not accept its sign-in. Its mail may be out of date."; also the words of [`Prompt::BrowserSignIn`] and
     /// [`Prompt::Inform`]
@@ -150,6 +171,23 @@ pub fn backoff(tries: u32) -> Duration {
 /// How many syncs in a row must fail to connect before the account shows as not connecting
 pub const CANNOT_CONNECT_AFTER: u32 = 2;
 
+/// How many times Exchange's "authenticated but not connected" must come, each with a fresh sign-in (a new access
+/// token, or a password), before the account counts as having IMAP turned off
+pub const UNREACHABLE_TRIES: u32 = 3;
+/// How long, at least, from the first of them
+pub const UNREACHABLE_SPAN: Duration = Duration::from_secs(30 * 60);
+/// How far apart the answers that count must be: the workers of an account that all connect at once count as one
+pub const UNREACHABLE_GAP: Duration = Duration::from_secs(5 * 60);
+
+/// Exchange's "authenticated but not connected" since the last connection that worked: since when, how many answers
+/// with a fresh sign-in counted, and when the last of them came
+#[derive(Debug, Clone)]
+struct Unreachable {
+    since: Instant,
+    counted: u32,
+    last: Option<Instant>,
+}
+
 /// The clock of the back-off: the system's, or a test's
 pub(crate) type Clock = Arc<dyn Fn() -> Instant + Send + Sync>;
 
@@ -171,6 +209,10 @@ struct Entry {
     /// What the last failure of its work said ([`Event::Failed`]), with when (a number that grows), until a sync goes
     /// without one
     failure: Option<(u64, String)>,
+    /// The last sign-in or connection failure, redacted, with when (Unix seconds): kept for the run
+    last_error: Option<(i64, String)>,
+    /// Exchange's "authenticated but not connected" since the last connection that worked
+    mailbox: Option<Unreachable>,
 }
 
 impl Entry {
@@ -197,23 +239,36 @@ struct Accounts {
 /// What an account shows to the status bar: its state, and its last failure with its number
 type Shown = (AccountId, AccountState, Option<(u64, String)>);
 
+/// How long an OAuth account waits before signing in once more when the server refused an access token made just now
+/// (Microsoft's "AUTHENTICATE failed." while a new token is not yet known everywhere)
+pub(crate) const SIGN_IN_RETRY: Duration = Duration::from_secs(30);
+
 /// The state of every account, shared by the core and its workers
 pub(crate) struct Status {
     accounts: Mutex<Accounts>,
     clock: Clock,
     events: EventSink,
+    /// The connection log (log.rs)
+    log: crate::log::Log,
+    /// How long a sign-in refused right after a fresh token waits before its one more try ([`SIGN_IN_RETRY`])
+    pub(crate) sign_in_retry: Duration,
 }
 
 impl Status {
-    pub(crate) fn new(events: EventSink) -> Status {
-        Status::with_clock(events, Arc::new(Instant::now))
+    pub(crate) fn new(events: EventSink, log: crate::log::Log, sign_in_retry: Duration) -> Status {
+        Status {
+            sign_in_retry,
+            ..Status::with_clock(events, Arc::new(Instant::now), log)
+        }
     }
 
-    pub(crate) fn with_clock(events: EventSink, clock: Clock) -> Status {
+    pub(crate) fn with_clock(events: EventSink, clock: Clock, log: crate::log::Log) -> Status {
         Status {
             accounts: Mutex::default(),
             clock,
             events,
+            log,
+            sign_in_retry: SIGN_IN_RETRY,
         }
     }
 
@@ -225,7 +280,7 @@ impl Status {
     /// change asks for the dialog. Whether it changed.
     fn change(&self, account: AccountId, change: impl FnOnce(&mut Entry, Instant)) -> bool {
         let now = (self.clock)();
-        let (changed, prompt) = {
+        let (changed, prompt, after) = {
             let mut accounts = self.accounts();
             let entry = accounts.entries.entry(account).or_default();
             let before = entry.state();
@@ -245,9 +300,10 @@ impl Status {
             let is = after != AccountState::Connected;
             accounts.not_connected = accounts.not_connected + usize::from(is) - usize::from(was);
             accounts.failing = accounts.failing + usize::from(failing) - usize::from(had_failure);
-            (after != before, prompt)
+            (after != before, prompt, after)
         };
         if changed {
+            self.log.write(account, &state_words(&after));
             (self.events)(Event::AccountStateChanged { account, prompt });
         }
         changed
@@ -287,7 +343,56 @@ impl Status {
             entry.refused = None;
             entry.unreachable = 0;
             entry.prompted.clear();
+            entry.mailbox = None;
         });
+    }
+
+    /// A sign-in or connection of `account` failed as `text` says: kept (redacted) as its last error, with the time,
+    /// and written to the log. The windows hear of it while the account shows a state, whose tooltip and bar say it.
+    pub(crate) fn error(&self, account: AccountId, text: &str) {
+        let text = crate::log::redact(text);
+        self.log.write(account, &text);
+        // told only when the words changed: the workers of an account that can not connect each fail at every try
+        let told = {
+            let mut accounts = self.accounts();
+            let entry = accounts.entries.entry(account).or_default();
+            let new = entry.last_error.as_ref().is_none_or(|(_, said)| *said != text);
+            entry.last_error = Some((crate::worker::unix_now(), text));
+            new && entry.state() != AccountState::Connected
+        };
+        if told {
+            (self.events)(Event::AccountStateChanged { account, prompt: false });
+        }
+    }
+
+    /// A line about `account` in the connection log (a sign-in, a token from another computer)
+    pub(crate) fn log(&self, account: AccountId, text: &str) {
+        self.log.write(account, text);
+    }
+
+    /// The last sign-in or connection failure of `account` this run, redacted, with when (Unix seconds)
+    pub(crate) fn last_error(&self, account: AccountId) -> Option<(i64, String)> {
+        self.accounts().entries.get(&account)?.last_error.clone()
+    }
+
+    /// Exchange said "authenticated but not connected" to a sign-in of `account`, `fresh` when it was made with a
+    /// password or an access token made just now. Whether it lasted long enough to count as IMAP turned off: at least
+    /// [`UNREACHABLE_TRIES`] fresh answers, [`UNREACHABLE_GAP`] apart, the first [`UNREACHABLE_SPAN`] or more after
+    /// the first answer, and no connection that worked between ([`Status::connected`] starts it again).
+    pub(crate) fn mailbox_unreachable(&self, account: AccountId, fresh: bool) -> bool {
+        let now = (self.clock)();
+        let mut accounts = self.accounts();
+        let entry = accounts.entries.entry(account).or_default();
+        let unreachable = entry.mailbox.get_or_insert(Unreachable {
+            since: now,
+            counted: 0,
+            last: None,
+        });
+        if fresh && unreachable.last.is_none_or(|last| now >= last + UNREACHABLE_GAP) {
+            unreachable.counted += 1;
+            unreachable.last = Some(now);
+        }
+        unreachable.counted >= UNREACHABLE_TRIES && now >= unreachable.since + UNREACHABLE_SPAN
     }
 
     /// The sign-in was refused for `reason`; whether what the account shows changed. A refusal while one is shown
@@ -345,6 +450,7 @@ impl Status {
             entry.unreachable = 0;
             entry.prompted.clear();
             entry.failure = None;
+            entry.mailbox = None;
         });
     }
 
@@ -400,6 +506,37 @@ impl Status {
     }
 }
 
+/// A state in the log's words (English: the log is for support)
+fn state_words(state: &AccountState) -> String {
+    match state {
+        AccountState::Connected => "connected".into(),
+        AccountState::CannotConnect => "cannot connect".into(),
+        AccountState::SignInNeeded(reason) => format!("needs a sign-in: {reason:?}"),
+    }
+}
+
+/// The last error's line: "Last error (14:02): <words>", with the day too when it was not today
+pub(crate) fn last_error_line(at: i64, text: &str, now: i64) -> String {
+    let time = if crate::calendar::local_date(at) == crate::calendar::local_date(now) {
+        crate::calendar::local_time(at)
+    } else {
+        crate::calendar::local_date_time(at)
+    };
+    tr_args(
+        Text::AccountLastError,
+        &[("time", (&time).into()), ("error", text.into())],
+    )
+}
+
+/// The tooltip of a mark: the state, and the last error on a line of its own; nothing without a state
+fn tooltip_with(summary: String, last_error: &str) -> String {
+    match last_error {
+        "" => summary,
+        _ if summary.is_empty() => summary,
+        error => format!("{summary}\n{error}"),
+    }
+}
+
 /// How an account signs in, for the words of its state
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum SignsIn {
@@ -450,14 +587,16 @@ pub(crate) fn words(
     let account = || ("account", title.into());
     let (mark, tooltip) = look(&state);
     let tooltip = tooltip.map(tr).unwrap_or_default();
+    let browser = matches!(signs_in, SignsIn::Browser { .. });
     let reason = match &state {
-        AccountState::Connected => return AccountStatus::default(),
+        AccountState::Connected => return with_sign_in(AccountStatus::default(), browser),
         AccountState::SignInNeeded(reason) => reason,
         AccountState::CannotConnect => {
-            return AccountStatus {
+            let status = AccountStatus {
                 state,
                 action: StatusAction::SyncNow,
                 mark,
+                summary: tooltip.clone(),
                 tooltip,
                 bar: tr_args(Text::AccountStateBarCannotConnect, &[account()]),
                 button: tr(Text::AccountStateButtonTryAgain),
@@ -467,6 +606,7 @@ pub(crate) fn words(
                 help_topic: "no-connection".into(),
                 ..Default::default()
             };
+            return with_sign_in(status, browser);
         }
     };
     let domain = email.rsplit_once('@').map_or("", |(_, domain)| domain);
@@ -474,7 +614,6 @@ pub(crate) fn words(
         SignsIn::Browser { provider, .. } => provider.clone(),
         SignsIn::Password => tr(Text::AccountStateMailServer),
     };
-    let browser = matches!(signs_in, SignsIn::Browser { .. });
     let (bar, notification, action, button, prompt) = match reason {
         SignInReason::Refused if browser => (
             Text::AccountStateBarRefusedBrowser,
@@ -495,6 +634,15 @@ pub(crate) fn words(
             Text::AccountNotifyTextAdmin,
             StatusAction::CopyAdminLink,
             Text::AccountStateButtonAdminLink,
+            Prompt::Inform,
+        ),
+        // through the browser, the provider's "IMAP is off" may be a back end that stays away (Exchange): Try Again,
+        // and Sign In Again offered too
+        SignInReason::ImapOff if browser => (
+            Text::AccountStateBarImapOffBrowser,
+            Text::AccountNotifyTextImapOff,
+            StatusAction::SyncNow,
+            Text::AccountStateButtonTryAgain,
             Prompt::Inform,
         ),
         SignInReason::ImapOff => (
@@ -536,12 +684,13 @@ pub(crate) fn words(
             .map_or_else(|| tr(Text::AccountStateAppPasswordHint), str::to_string),
         SignsIn::Browser { .. } => String::new(),
     };
-    AccountStatus {
+    let status = AccountStatus {
         state: state.clone(),
         action,
         prompt,
         can_sign_in_again: !matches!(reason, SignInReason::ImapOff),
         mark,
+        summary: tooltip.clone(),
         tooltip,
         bar: tr_args(bar, &args),
         button: tr(button),
@@ -552,6 +701,25 @@ pub(crate) fn words(
         admin_link,
         help_topic: "password-not-accepted".into(),
         password_hint,
+        ..Default::default()
+    };
+    with_sign_in(status, browser)
+}
+
+/// What Sign In Again does for an account in `status`: a new sign-in in the browser for one that signs in there,
+/// whatever its state (the provider may have stopped taking the old one, or a mailbox will not connect: never a dead
+/// end); for a password account its state's action, while it has one
+fn with_sign_in(status: AccountStatus, browser: bool) -> AccountStatus {
+    let can_sign_in_again = browser || status.can_sign_in_again;
+    let sign_in_action = match () {
+        _ if browser => StatusAction::SignInAgain,
+        _ if can_sign_in_again => status.action,
+        _ => StatusAction::None,
+    };
+    AccountStatus {
+        can_sign_in_again,
+        sign_in_action,
+        ..status
     }
 }
 
@@ -635,20 +803,30 @@ impl Core {
         Ok(accounts.into_iter().zip(titles).collect())
     }
 
-    /// The state of `account` and everything the apps show for it ([`AccountStatus`]); the default while it is
-    /// connected, with nothing read from the store
+    /// The state of `account` and everything the apps show for it ([`AccountStatus`]); while it is connected only
+    /// its last error and its Sign In Again
     pub fn account_status(&self, account: AccountId) -> Result<AccountStatus> {
         let state = self.status.state(account);
-        if state == AccountState::Connected {
-            return Ok(AccountStatus::default());
-        }
         let (found, title) = self
             .titles()?
             .into_iter()
             .find(|(a, _)| a.id == account)
             .ok_or(crate::Error::NotFound)?;
         let (signs_in, client_id) = self.signs_in(&found);
-        Ok(words(state, &title, &found.settings.email, &signs_in, &client_id))
+        let mut status = words(state, &title, &found.settings.email, &signs_in, &client_id);
+        status.last_error = self.account_last_error(account);
+        status.tooltip = tooltip_with(status.summary.clone(), &status.last_error);
+        Ok(status)
+    }
+
+    /// The last sign-in or connection failure of `account` this run, in the server's or the provider's words, with
+    /// when: "Last error (14:02): User is authenticated but not connected." Empty when there was none. For the
+    /// account's properties, whatever its state; never a token or a password.
+    pub(crate) fn account_last_error(&self, account: AccountId) -> String {
+        self.status
+            .last_error(account)
+            .map(|(at, text)| last_error_line(at, &text, crate::worker::unix_now()))
+            .unwrap_or_default()
     }
 
     /// The state of `account` alone, without its words: for menus
@@ -727,7 +905,8 @@ impl Core {
             .iter()
             .filter_map(|&account| {
                 let (mark, tooltip) = look(&self.status.state(account));
-                tooltip.map(|tooltip| (account, (mark, tr(tooltip))))
+                let tooltip = tooltip_with(tr(tooltip?), &self.account_last_error(account));
+                Some((account, (mark, tooltip)))
             })
             .collect()
     }
@@ -774,7 +953,7 @@ mod tests {
             }
         });
         let clock: Clock = Arc::new(move || start + Duration::from_secs(at.load(Ordering::SeqCst)));
-        (Status::with_clock(events, clock), offset, told)
+        (Status::with_clock(events, clock, crate::log::Log::none()), offset, told)
     }
 
     fn minutes(clock: &AtomicU64, minutes: u64) {
@@ -1006,6 +1185,28 @@ mod tests {
             &browser("Google", false),
             "client",
         );
+        // through the browser: Try Again, and Sign In Again offered too (Exchange's back end may be away for long)
+        assert_eq!(
+            (off.action, off.prompt, off.can_sign_in_again),
+            (StatusAction::SyncNow, Prompt::Inform, true)
+        );
+        assert_eq!(off.button, tr(Text::AccountStateButtonTryAgain));
+        assert_eq!(
+            off.bar,
+            tr_args(
+                Text::AccountStateBarImapOffBrowser,
+                &[("account", "Gmail".into()), ("provider", "Google".into())]
+            )
+        );
+        assert_eq!(off.help_topic, "password-not-accepted");
+        // with a password: the mailbox's settings, which Help tells of
+        let off = words(
+            AccountState::SignInNeeded(SignInReason::ImapOff),
+            "Gmail",
+            "ann@gmail.com",
+            &SignsIn::Password,
+            "",
+        );
         assert_eq!(
             (off.action, off.prompt, off.can_sign_in_again),
             (StatusAction::Help, Prompt::Inform, false)
@@ -1015,7 +1216,10 @@ mod tests {
             off.bar,
             tr_args(
                 Text::AccountStateBarImapOff,
-                &[("account", "Gmail".into()), ("provider", "Google".into())]
+                &[
+                    ("account", "Gmail".into()),
+                    ("provider", tr(Text::AccountStateMailServer).as_str().into())
+                ]
             )
         );
 
@@ -1057,13 +1261,56 @@ mod tests {
                 unreachable.prompt,
                 unreachable.can_sign_in_again
             ),
-            (StatusAction::SyncNow, TreeMark::CannotConnect, Prompt::None, false)
+            (StatusAction::SyncNow, TreeMark::CannotConnect, Prompt::None, true)
         );
         assert_eq!(unreachable.tooltip, tr(Text::AccountStateTooltipCannotConnect));
+        assert_eq!(unreachable.summary, unreachable.tooltip);
         assert_eq!(unreachable.help_topic, "no-connection");
+        // a password account: Try Again alone, the password is not what failed
+        let unreachable = words(
+            AccountState::CannotConnect,
+            "Home",
+            "ann@example.org",
+            &SignsIn::Password,
+            "",
+        );
+        assert!(!unreachable.can_sign_in_again);
 
+        // connected: nothing to show, but Sign In Again is there for an account that signs in through the browser
         let fine = words(AccountState::Connected, "Work", "ann@contoso.example", &microsoft, "c");
+        assert_eq!(
+            fine,
+            AccountStatus {
+                can_sign_in_again: true,
+                sign_in_action: StatusAction::SignInAgain,
+                ..Default::default()
+            }
+        );
+        let fine = words(
+            AccountState::Connected,
+            "Home",
+            "ann@example.org",
+            &SignsIn::Password,
+            "",
+        );
         assert_eq!(fine, AccountStatus::default());
+        // a password account's Sign In Again is its state's action
+        let refused = words(
+            AccountState::SignInNeeded(SignInReason::Refused),
+            "Home",
+            "ann@example.org",
+            &SignsIn::Password,
+            "",
+        );
+        assert_eq!(refused.sign_in_action, StatusAction::EnterPassword);
+        let off = words(
+            AccountState::CannotConnect,
+            "Work",
+            "ann@contoso.example",
+            &microsoft,
+            "c",
+        );
+        assert_eq!(off.sign_in_action, StatusAction::SignInAgain);
     }
 
     #[test]
@@ -1146,6 +1393,75 @@ mod tests {
                 &[("account", "Work".into()), ("reason", "it broke".into())]
             ))
         );
+    }
+
+    #[test]
+    fn exchanges_unreachable_mailbox_is_imap_off_only_once_it_lasted() {
+        let (status, clock, _) = status();
+        // the first answer, with an access token kept from before: no count, the time starts
+        assert!(!status.mailbox_unreachable(1, false));
+        // every 10 minutes a sync with a fresh token: the third fresh one is 30 minutes after the first answer
+        for _ in 0..2 {
+            minutes(&clock, 10);
+            assert!(!status.mailbox_unreachable(1, true));
+        }
+        // the other workers connecting at the same time count as one
+        assert!(!status.mailbox_unreachable(1, true));
+        minutes(&clock, 10);
+        assert!(status.mailbox_unreachable(1, true), "3 fresh answers over 30 minutes");
+        // a connection that worked starts it again
+        status.connected(1);
+        assert!(!status.mailbox_unreachable(1, true));
+        // three fresh answers quickly are not enough: the time counts too
+        for _ in 0..3 {
+            minutes(&clock, 6);
+            assert!(!status.mailbox_unreachable(1, true));
+        }
+        minutes(&clock, 12);
+        assert!(status.mailbox_unreachable(1, true));
+        // answers to tokens kept from before never count
+        status.synced(1);
+        for _ in 0..10 {
+            minutes(&clock, 10);
+            assert!(!status.mailbox_unreachable(1, false));
+        }
+        // each account is its own
+        assert!(!status.mailbox_unreachable(2, true));
+    }
+
+    #[test]
+    fn the_last_error_is_kept_redacted_and_told_while_shown() {
+        let (status, _, told) = status();
+        assert_eq!(status.last_error(1), None);
+        let token =
+            "eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJhbm5AY29udG9zby5leGFtcGxlIiwiZXhwIjo0MDAwMDAwMDAwfQ";
+        status.error(1, &format!("authentication failed: Bearer {token} refused"));
+        let (_, text) = status.last_error(1).unwrap();
+        assert_eq!(text, "authentication failed: Bearer [redacted] refused");
+        assert!(told.lock().unwrap().is_empty(), "connected: nothing shows it yet");
+        status.unreachable(1);
+        status.unreachable(1);
+        told.lock().unwrap().clear();
+        status.error(1, "User is authenticated but not connected.");
+        assert_eq!(
+            *told.lock().unwrap(),
+            [(1, false)],
+            "the tooltip and the bar say the new one"
+        );
+        // kept after a sync that worked: the account's properties still show it
+        status.synced(1);
+        assert_eq!(
+            status.last_error(1).map(|(_, text)| text).as_deref(),
+            Some("User is authenticated but not connected.")
+        );
+        pe_i18n::set_language("en");
+        let line = last_error_line(1_000_000, "it broke", 1_000_060);
+        assert!(
+            line.contains("it broke") && line.contains(&crate::calendar::local_time(1_000_000)),
+            "{line}"
+        );
+        assert_eq!(tooltip_with("Cannot connect".into(), ""), "Cannot connect");
+        assert_eq!(tooltip_with("Cannot connect".into(), "Last"), "Cannot connect\nLast");
     }
 
     #[test]

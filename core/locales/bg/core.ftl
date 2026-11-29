@@ -1106,9 +1106,15 @@ account-state-bar-admin = Не сте влезли в акаунта „{ $accou
 
 account-state-bar-imap-off = Не сте влезли в акаунта „{ $account }“: { $provider } съобщава, че IMAP е изключен за тази пощенска кутия. Включете го в настройките на кутията и опитайте отново да изпратите и получите поща.
 
+# review: new
+account-state-bar-imap-off-browser = Акаунтът „{ $account }“ не може да отвори пощенската си кутия: { $provider } приема влизането, но от известно време не е свързал пощенската кутия. Ако IMAP е изключен в настройките на кутията, включете го. В противен случай опитайте отново по-късно.
+
 account-state-bar-other-address = Не сте влезли в акаунта „{ $account }“: в браузъра сте влезли с { $email }, а не с { $expected }. Опитайте отново и изберете { $expected }.
 
 account-state-bar-cannot-connect = Акаунтът „{ $account }“ не може да се свърже с пощенския си сървър. Пощата в него може да не е актуална.
+
+# review: new
+account-last-error = Последна грешка ({ $time }): { $error }
 
 account-state-button-sign-in = Повторно влизане
 

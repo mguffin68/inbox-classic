@@ -1256,9 +1256,15 @@ account-state-bar-admin = Račun »{ $account }« ni prijavljen: skrbnik domene 
 
 account-state-bar-imap-off = Račun »{ $account }« ni prijavljen. { $provider }: IMAP je za ta poštni predal izklopljen. Vklopite ga v nastavitvah predala, nato znova pošljite in prejmite pošto.
 
+# review: new
+account-state-bar-imap-off-browser = Račun »{ $account }« ne more odpreti svojega poštnega predala. { $provider }: prijava je sprejeta, vendar predal že nekaj časa ni povezan. Če je IMAP v nastavitvah predala izklopljen, ga vklopite. Sicer poskusite znova pozneje.
+
 account-state-bar-other-address = Račun »{ $account }« ni prijavljen: v brskalniku je prijavljen naslov { $email }, ne pa { $expected }. Poskusite znova in izberite { $expected }.
 
 account-state-bar-cannot-connect = Račun »{ $account }« se ne more povezati s svojim poštnim strežnikom. Njegova pošta morda ni posodobljena.
+
+# review: new
+account-last-error = Zadnja napaka ({ $time }): { $error }
 
 account-state-button-sign-in = Znova se prijavi
 

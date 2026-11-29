@@ -29,12 +29,20 @@ struct Setup {
 }
 
 fn setup(config: Value) -> Option<Setup> {
+    setup_with(config, SIGN_IN_RETRY)
+}
+
+/// How long an access token made just now and refused waits for its one more try, in these tests
+const SIGN_IN_RETRY: std::time::Duration = std::time::Duration::from_millis(300);
+
+fn setup_with(config: Value, sign_in_retry: std::time::Duration) -> Option<Setup> {
     let server = ImapKit::start(config)?;
     let dir = TempDir::new("status");
     let (sender, events) = channel();
     let options = pe_core::Options {
         trust: pe_net::Trust::Pinned(vec![server.cert.clone()]),
         passwords: pe_core::PasswordStore::Memory,
+        sign_in_retry: Some(sign_in_retry),
         ..Default::default()
     };
     let core = Core::open_with(dir.path().join("store.db"), options, move |event| {
@@ -331,6 +339,10 @@ const ALICE: &str = "alice@example.com";
 /// An account added through ImapKit's OpenID Connect provider (a sign-in app with the client that always allows),
 /// synced once
 fn signed_in() -> Option<(Setup, AccountId)> {
+    signed_in_with(SIGN_IN_RETRY)
+}
+
+fn signed_in_with(sign_in_retry: std::time::Duration) -> Option<(Setup, AccountId)> {
     let config = json!({
         "users": {
             ALICE: { "password": "pw", "displayName": "Alice Example" },
@@ -338,7 +350,7 @@ fn signed_in() -> Option<(Setup, AccountId)> {
         },
         "oauth": {}
     });
-    let s = setup(config)?;
+    let s = setup_with(config, sign_in_retry)?;
     let issuer = s.server.oauth.clone().expect("ImapKit with its OAuth provider");
     let check = s.core.sign_in_app_check(&issuer).unwrap();
     s.wait(|e| *e == Event::SignInAppChecked { request: check });
@@ -544,4 +556,87 @@ fn a_sign_in_with_another_address() {
     // the dialog was asked for once in all: another address is said by the bar alone
     assert_eq!(s.sync(account), (None, 1));
     s.wait_state(account, AccountState::Connected);
+}
+
+/// Exchange's "User is authenticated but not connected": a connection that failed, never IMAP turned off at once.
+/// The account shows it cannot connect after two syncs, with the server's words as its last error, offers Try Again
+/// and a new sign-in in the browser, and the connection log has it without a token
+#[test]
+fn an_exchange_mailbox_that_is_not_connected_is_tried_again() {
+    let Some((s, account)) = signed_in() else { return };
+    let rule = json!({
+        "on": "command",
+        "match": "(LOGIN|AUTHENTICATE) ",
+        "send": "$TAG NO User is authenticated but not connected.\r\n"
+    });
+    s.server.request("POST", "/v1/script/rules", Some(rule));
+    s.reconnect();
+    assert_eq!(s.sync(account), (Some(FailureKind::Network), 0));
+    assert_eq!(s.state(account), AccountState::Connected, "once is nothing to show");
+    let last = s.core.account_status(account).unwrap().last_error;
+    assert!(last.contains("User is authenticated but not connected."), "{last}");
+    let before = s.access_tokens();
+    assert_eq!(s.sync(account), (Some(FailureKind::Network), 0));
+    s.wait_state(account, AccountState::CannotConnect);
+    assert!(s.access_tokens() > before, "the next try had a fresh token");
+    let status = s.core.account_status(account).unwrap();
+    assert_eq!((status.action, status.can_sign_in_again), (StatusAction::SyncNow, true));
+    assert_eq!(status.tooltip, format!("{}\n{}", status.summary, status.last_error));
+    let tree = s
+        .core
+        .folder_tree()
+        .unwrap()
+        .into_iter()
+        .find(|row| row.mark != TreeMark::None)
+        .unwrap();
+    assert_eq!(tree.mark_tooltip, status.tooltip);
+    // the log says it, with no token
+    let log = std::fs::read_to_string(s._dir.path().join(pe_core::log::LOG_FILE)).unwrap();
+    assert!(log.contains("User is authenticated but not connected."), "{log}");
+    assert!(
+        log.contains("signed in through the browser") && log.contains("cannot connect"),
+        "{log}"
+    );
+    let tokens = s
+        .server
+        .request("GET", "/v1/oauth/tokens?user=alice%40example.com", None);
+    for token in tokens.as_array().into_iter().flatten() {
+        for value in token.as_object().into_iter().flat_map(|t| t.values()) {
+            if let Some(value) = value.as_str().filter(|v| v.len() >= 16) {
+                assert!(!log.contains(value), "a token in the log");
+            }
+        }
+    }
+    s.server.request("DELETE", "/v1/script/rules", None);
+    assert_eq!(s.sync(account), (None, 0));
+    s.wait_state(account, AccountState::Connected);
+}
+
+/// An access token made just now that the server refuses ("AUTHENTICATE failed.", as Microsoft's may be while it is
+/// not known everywhere yet) is tried once more after a while: when the server takes it then, no sign-in is asked for
+#[test]
+fn a_fresh_token_refused_is_tried_again_after_a_while() {
+    let Some((s, account)) = signed_in_with(std::time::Duration::from_secs(3)) else {
+        return;
+    };
+    let rule = json!({
+        "on": "command",
+        "match": "AUTHENTICATE ",
+        "send": "$TAG NO AUTHENTICATE failed.\r\n"
+    });
+    s.server.request("POST", "/v1/script/rules", Some(rule));
+    s.expire_access_tokens();
+    s.reconnect();
+    s.drain();
+    s.core.sync(account).unwrap();
+    // the kept token refused, a fresh one made and refused: the workers wait; meanwhile the server takes it again
+    std::thread::sleep(std::time::Duration::from_secs(1));
+    s.server.request("DELETE", "/v1/script/rules", None);
+    let finished = s.wait(|e| matches!(e, Event::SyncFinished { account: a, .. } if *a == account));
+    assert!(
+        matches!(finished, Event::SyncFinished { failure: None, .. }),
+        "{finished:?}"
+    );
+    assert_eq!(s.state(account), AccountState::Connected);
+    assert_eq!(s.asked.get(), 0, "no sign-in was asked for");
 }

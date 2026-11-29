@@ -1113,9 +1113,15 @@ account-state-bar-admin = El compte { $account } no té la sessió iniciada: cal
 
 account-state-bar-imap-off = El compte { $account } no té la sessió iniciada: { $provider } indica que IMAP està desactivat per a aquesta bústia. Activeu-lo a la configuració de la bústia i torneu a enviar i rebre correu.
 
+# review: new
+account-state-bar-imap-off-browser = El compte { $account } no pot obrir la bústia: { $provider } accepta l’inici de sessió però fa una estona que no connecta la bústia. Si IMAP està desactivat a la configuració de la bústia, activeu-lo. Si no, torneu-ho a provar més tard.
+
 account-state-bar-other-address = El compte { $account } no té la sessió iniciada: el navegador ha iniciat la sessió amb { $email } en lloc de { $expected }. Torneu-ho a provar i trieu { $expected }.
 
 account-state-bar-cannot-connect = El compte { $account } no es pot connectar amb el servidor de correu. El correu pot no estar actualitzat.
+
+# review: new
+account-last-error = Darrer error ({ $time }): { $error }
 
 account-state-button-sign-in = Torna a iniciar la sessió
 

@@ -1112,9 +1112,15 @@ account-state-bar-admin = Le compte { $account } n’est pas connecté : un admi
 
 account-state-bar-imap-off = Le compte { $account } n’est pas connecté : selon { $provider }, IMAP est désactivé pour cette boîte aux lettres. Activez-le dans les paramètres de la boîte, puis relancez l’envoi et la réception.
 
+# review: new
+account-state-bar-imap-off-browser = Le compte { $account } ne peut pas ouvrir sa boîte aux lettres : selon { $provider }, la connexion est acceptée mais la boîte n’est plus connectée depuis un moment. Si IMAP est désactivé dans les paramètres de la boîte, activez-le. Sinon, réessayez plus tard.
+
 account-state-bar-other-address = Le compte { $account } n’est pas connecté : le navigateur s’est connecté à { $email } au lieu de { $expected }. Réessayez et choisissez { $expected }.
 
 account-state-bar-cannot-connect = Le compte { $account } ne parvient pas à se connecter à son serveur de messagerie. Son courrier peut ne pas être à jour.
+
+# review: new
+account-last-error = Dernière erreur ({ $time }) : { $error }
 
 account-state-button-sign-in = Se reconnecter
 

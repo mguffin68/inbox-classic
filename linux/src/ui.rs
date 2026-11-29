@@ -126,6 +126,19 @@ impl InfoBar {
     }
 }
 
+/// A quieter line of text (an account's last error): small, dim, wrapped, selectable to copy, named `name`
+pub fn quiet_label(text: &str, name: &str) -> gtk::Label {
+    let label = gtk::Label::new(Some(text));
+    label.set_xalign(0.0);
+    label.set_wrap(true);
+    label.set_wrap_mode(gtk::pango::WrapMode::WordChar);
+    label.set_selectable(true);
+    label.add_css_class("dim-label");
+    label.add_css_class("caption");
+    label.set_widget_name(name);
+    label
+}
+
 /// The CSS class `class` on `widget` or off it
 pub fn set_class(widget: &impl IsA<gtk::Widget>, class: &str, on: bool) {
     if on {

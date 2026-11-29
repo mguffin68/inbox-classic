@@ -933,9 +933,15 @@ account-state-bar-admin = { $account } 계정에 로그인되지 않았습니다
 
 account-state-bar-imap-off = { $account } 계정에 로그인되지 않았습니다. { $provider }에 따르면 이 사서함에서 IMAP이 비활성화되어 있습니다. 사서함 설정에서 IMAP을 켠 다음 다시 보내기/받기를 실행하십시오.
 
+# review: new
+account-state-bar-imap-off-browser = { $account } 계정에서 사서함을 열 수 없습니다. { $provider }에 따르면 로그인은 수락되었지만 한동안 사서함이 연결되지 않았습니다. 사서함 설정에서 IMAP이 꺼져 있으면 켜십시오. 그렇지 않으면 나중에 다시 시도하십시오.
+
 account-state-bar-other-address = { $account } 계정에 로그인되지 않았습니다. 브라우저에서는 { $expected } 주소가 아닌 { $email } 주소로 로그인했습니다. 다시 시도하고 { $expected } 주소를 선택하십시오.
 
 account-state-bar-cannot-connect = { $account } 계정에서 메일 서버에 연결할 수 없습니다. 이 계정의 메일이 최신 상태가 아닐 수 있습니다.
+
+# review: new
+account-last-error = 마지막 오류({ $time }): { $error }
 
 account-state-button-sign-in = 다시 로그인
 

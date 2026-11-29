@@ -565,9 +565,9 @@ void RunStatusAction(int64_t account) {
 // Sign In Again of the menus and Properties: the sign-in the account takes, the password or the browser's
 void SignInAgain(int64_t account) {
     core::AccountStatus status(g_core.get(), account);
-    if (status->action == PE_STATUS_ACTION_ENTER_PASSWORD) {
+    if (status->sign_in_action == PE_STATUS_ACTION_ENTER_PASSWORD) {
         EnterPassword(account, Text(status->password_hint));
-    } else {
+    } else if (status->sign_in_action == PE_STATUS_ACTION_SIGN_IN_AGAIN) {
         SignInAgainInBrowser(g_main, g_core.get(), account, g_mailbox.AccountEmail(account));
     }
 }

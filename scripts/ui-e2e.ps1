@@ -8189,7 +8189,7 @@ public static class Dragger {
     # the words beside it; main.cpp: the marks of the tree's rows (10 none, 11 a sign-in, 12 can not connect), the
     # tray icon's warning sign (11 shown) and the last notification
     $IDC_ACCOUNT_BAR = 247; $IDC_ACCOUNT_BAR_BUTTON = 248; $IDC_COMPOSE_ACCOUNT_NOTE = 355
-    $IDC_ACCOUNT_SIGN_IN_AGAIN = 921; $IDC_ACCOUNT_SIGN_IN_STATE = 922; $IDM_ACCOUNT_PROPERTIES = 912
+    $IDC_ACCOUNT_SIGN_IN_AGAIN = 921; $IDC_ACCOUNT_SIGN_IN_STATE = 922; $IDC_ACCOUNT_LAST_ERROR = 923; $IDM_ACCOUNT_PROPERTIES = 912
     $kTestTreeMark = 0x4D41524B; $kTestTrayAttention = 0x41545454; $kTestNotification = 0x4E4F5445
     $MARK_NONE = 10; $MARK_SIGN_IN = 11; $MARK_CANNOT_CONNECT = 12
     $WM_SYSCOMMAND = 0x0112; $SC_MINIMIZE = 0xF020; $WM_TRAY = 0x8000 + 60; $NIN_BALLOONUSERCLICK = 0x0405
@@ -8394,6 +8394,39 @@ public static class Dragger {
         Command $main $IDM_SYNC
         & $connected $aliceName 'once it is back, the account syncs'
 
+        # -- Microsoft's "User is authenticated but not connected" (its back end away for a while): a connection that
+        # failed, never IMAP turned off at once; after two syncs the gray mark, the last error in its tooltip, under
+        # the bar's words and in Properties, whose Sign In Again is on --
+        [void](Rest 'POST' "$api/script/rules" @{ on = 'command'; match = '(LOGIN|AUTHENTICATE) '; send = "`$TAG NO User is authenticated but not connected.`r`n" })
+        DropSessions $api $alice
+        Command $main $IDM_SYNC
+        $failed = WaitFor { if ((Said) -match 'User is authenticated but not connected') { Said } } 40
+        Check ($null -ne $failed) "the server's words are said in the status bar ($(Said))"
+        Check ((Mark $aliceName) -eq $MARK_NONE -and $null -eq (OwnBox $main)) 'once is no sign-in to ask for, nor IMAP turned off'
+        for ($try = 0; $try -lt 3 -and (Mark $aliceName) -ne $MARK_CANNOT_CONNECT; $try++) {
+            Command $main $IDM_SYNC
+            [void](WaitFor { (Mark $aliceName) -eq $MARK_CANNOT_CONNECT } 15)
+        }
+        Shows $aliceName $MARK_CANNOT_CONNECT $en['account-state-tooltip-cannot-connect'] (Says 'account-state-bar-cannot-connect' @{ account = $aliceName }) `
+            (Says 'account-state-button-try-again') '.' 'again: the account cannot connect, not marked as IMAP turned off, the bar offers Try Again'
+        Check ($null -eq (OwnBox $main)) 'no dialog asks anything'
+        Shot $main 'status-10-not-connected'
+        Command $main $IDM_ACCOUNT_PROPERTIES
+        $properties = WaitFor { $f = PropertiesForm; if ($f -ne [IntPtr]::Zero -and [Native.Win]::GetDlgItem($f, $IDC_ACCOUNT_SIGN_IN_AGAIN) -ne [IntPtr]::Zero) { $f } } 20
+        Check ($null -ne $properties) 'Account Properties opens'
+        if ($properties) {
+            $lastError = GetText $properties $IDC_ACCOUNT_LAST_ERROR
+            Check ($lastError -match '^Last error \(.+\): .*User is authenticated but not connected') "Properties show the last error, with when ($lastError)"
+            Check ([Native.Win]::IsWindowEnabled([Native.Win]::GetDlgItem($properties, $IDC_ACCOUNT_SIGN_IN_AGAIN))) 'and offer Sign In Again, on'
+            Check (MarkTip $aliceName "$($en['account-state-tooltip-cannot-connect'])`n$lastError") "the mark's tooltip says the last error on its second line"
+            Shot $main 'status-11-properties' $properties
+            Click $properties 2
+            [void](WaitFor { -not [Native.Win]::IsWindow($properties) } 10)
+        }
+        [void](Rest 'DELETE' "$api/script/rules")
+        Command $main $IDM_SYNC
+        & $connected $aliceName 'once the mailbox is connected again, the account syncs'
+
         # -- an organization whose administrator has to approve the app --
         [void](Rest 'POST' "$api/oauth/token-faults" @{ grant = 'refresh_token'; error = 'invalid_grant'; status = 400; count = 100
                 description = 'AADSTS65001: The user or administrator has not consented to use the application.' })
@@ -8426,9 +8459,11 @@ public static class Dragger {
         Check ($null -ne $properties) 'Account Properties of the browser account has Sign In Again'
         if ($properties) {
             Check ((GetText $properties $IDC_ACCOUNT_SIGN_IN_STATE) -eq $en['account-state-tooltip-admin']) "beside it, why the account is not signed in ($(GetText $properties $IDC_ACCOUNT_SIGN_IN_STATE))"
+            Check ([Native.Win]::IsWindowEnabled([Native.Win]::GetDlgItem($properties, $IDC_ACCOUNT_SIGN_IN_AGAIN))) 'Sign In Again is on while it needs a sign-in'
+            Check ((GetText $properties $IDC_ACCOUNT_LAST_ERROR) -match '^Last error \(') "and the last error is under it ($(GetText $properties $IDC_ACCOUNT_LAST_ERROR))"
             Click $properties $IDC_ACCOUNT_SIGN_IN_AGAIN
             Check ($null -ne (FollowSignIn)) 'it opens the sign-in page'
-            Check ([bool](WaitFor { (GetText $properties $IDC_ACCOUNT_SIGN_IN_STATE) -eq '' -and -not [Native.Win]::IsWindowEnabled([Native.Win]::GetDlgItem($properties, $IDC_ACCOUNT_SIGN_IN_AGAIN)) } 30)) 'signed in, Properties no longer says why, and Sign In Again is off'
+            Check ([bool](WaitFor { (GetText $properties $IDC_ACCOUNT_SIGN_IN_STATE) -eq '' -and [Native.Win]::IsWindowEnabled([Native.Win]::GetDlgItem($properties, $IDC_ACCOUNT_SIGN_IN_AGAIN)) } 30)) 'signed in, Properties no longer says why, and Sign In Again stays on, as it always is'
             Click $properties 2
             [void](WaitFor { -not [Native.Win]::IsWindow($properties) } 10)
         }
@@ -8483,6 +8518,7 @@ public static class Dragger {
         foreach ($undo in @(
                 { Rest 'PUT' "$api2/users/testuser2" @{ password = 'testpass2' } },
                 { Rest 'DELETE' "$api2/script/rules" },
+                { Rest 'DELETE' "$api/script/rules" },
                 { Rest 'DELETE' "$api/oauth/token-faults" },
                 { Rest 'DELETE' "$api/users/bob@example.com" })) {
             try { [void](& $undo) } catch { }

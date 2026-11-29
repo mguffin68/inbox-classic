@@ -735,6 +735,7 @@ public final class Mailbox: NSObject {
         let shown = status.map { !$0.bar.isEmpty } ?? false
         accountBarAccount = shown ? account : 0
         accountBar.text = shown ? status?.bar ?? "" : ""
+        accountBar.detail = shown ? status?.lastError ?? "" : ""
         accountBar.buttonTitle = shown ? status?.button ?? "" : ""
         accountBar.isHidden = !shown
         fitAccountBar()
@@ -751,6 +752,11 @@ public final class Mailbox: NSObject {
     /// what the bar over the list says of the account and its button, empty while it is hidden (the UI test)
     var accountBarText: (text: String, button: String) {
         accountBar.isHidden ? ("", "") : (accountBar.text, accountBar.buttonTitle)
+    }
+
+    /// the last error the bar shows under its words, empty while there is none or it is hidden (the UI test)
+    var accountBarDetail: String {
+        accountBar.isHidden ? "" : accountBar.detail
     }
 
     /// the bar's button pressed, as a click does (the UI test)
@@ -2253,7 +2259,7 @@ public final class Mailbox: NSObject {
         // the count its heading is drawn with collapsed: nothing unread, nothing to mark
         let someUnread = treeNodes.first { $0.kind == PE_TREE_ROW_KIND_ACCOUNT && $0.row.account == account }
             .map { $0.row.countCollapsed > 0 } ?? false
-        // Sign In Again while it needs a sign-in the user can give; it does what the bar's button does
+        // Sign In Again while it needs a sign-in the user can give: in the browser, or the password
         let signIn = core.accountState(account) != PE_ACCOUNT_STATE_CONNECTED && core.accountStatus(account).canSignInAgain
         let items: [(String, Selector, Bool)?] = [
             (Text.uiAccountSync.text, #selector(accountMenuSync(_:)), true),
@@ -2303,7 +2309,7 @@ public final class Mailbox: NSObject {
     }
 
     @objc private func accountMenuSignIn(_ sender: NSMenuItem) {
-        statusAction(menuAccount(sender))
+        AppDelegate.shared.main?.signInAgainCommand(menuAccount(sender))
     }
 
     @objc private func accountMenuMarkRead(_ sender: NSMenuItem) {

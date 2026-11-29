@@ -1069,9 +1069,15 @@ account-state-bar-admin = Das Konto { $account } ist nicht angemeldet: Ein Admin
 
 account-state-bar-imap-off = Das Konto { $account } ist nicht angemeldet: { $provider } meldet, dass IMAP für dieses Postfach ausgeschaltet ist. Schalten Sie es in den Postfacheinstellungen ein und senden und empfangen Sie erneut.
 
+# review: new
+account-state-bar-imap-off-browser = Das Konto { $account } kann sein Postfach nicht öffnen: { $provider } akzeptiert die Anmeldung, hat das Postfach aber seit einer Weile nicht verbunden. Wenn IMAP in den Postfacheinstellungen ausgeschaltet ist, schalten Sie es ein. Andernfalls versuchen Sie es später erneut.
+
 account-state-bar-other-address = Das Konto { $account } ist nicht angemeldet: Im Browser wurde { $email } statt { $expected } angemeldet. Versuchen Sie es erneut und wählen Sie { $expected }.
 
 account-state-bar-cannot-connect = Das Konto { $account } kann keine Verbindung zu seinem Mailserver herstellen. Die Nachrichten sind möglicherweise nicht aktuell.
+
+# review: new
+account-last-error = Letzter Fehler ({ $time }): { $error }
 
 account-state-button-sign-in = Erneut anmelden
 

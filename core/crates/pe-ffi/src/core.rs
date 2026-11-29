@@ -458,6 +458,7 @@ fn open(
             passwords,
             oauth_providers: Vec::new(),
             pgp_servers: None,
+            sign_in_retry: None,
         };
         let core = Core::open_with(path, options, move |event| {
             if let Some(callback) = &callback {

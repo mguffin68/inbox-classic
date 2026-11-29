@@ -1245,9 +1245,15 @@ account-state-bar-admin = Вход в учетную запись «{ $account }
 
 account-state-bar-imap-off = Вход в учетную запись «{ $account }» не выполнен. { $provider }: IMAP отключен для этого почтового ящика. Включите его в настройках ящика, затем снова отправьте и получите почту.
 
+# review: new
+account-state-bar-imap-off-browser = Учетная запись «{ $account }» не может открыть свой почтовый ящик. { $provider }: вход принят, но почтовый ящик уже некоторое время не подключен. Если IMAP отключен в настройках ящика, включите его. В противном случае повторите попытку позже.
+
 account-state-bar-other-address = Вход в учетную запись «{ $account }» не выполнен: в браузере выполнен вход с адресом { $email }, а не { $expected }. Попробуйте снова и выберите { $expected }.
 
 account-state-bar-cannot-connect = Учетная запись «{ $account }» не может подключиться к своему почтовому серверу. Почта в ней может быть неактуальной.
+
+# review: new
+account-last-error = Последняя ошибка ({ $time }): { $error }
 
 account-state-button-sign-in = Войти снова
 

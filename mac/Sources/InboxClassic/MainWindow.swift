@@ -449,11 +449,12 @@ public final class MainWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NS
         }
     }
 
-    /// what the bar's button, the folder list's mark, Sign In Again and the notification do for `account`, as its state
-    /// says: sign in again in the browser, the password, the administrator's link, the help, or a sync now
-    func runStatusAction(_ account: Int64) {
+    /// what the bar's button, the folder list's mark and the notification do for `account`, as its state says (or
+    /// `action` in its place): sign in again in the browser, the password, the administrator's link, the help, or a
+    /// sync now
+    func runStatusAction(_ account: Int64, action: PeStatusAction? = nil) {
         let status = core.accountStatus(account)
-        switch status.action {
+        switch action ?? status.action {
         case PE_STATUS_ACTION_SIGN_IN_AGAIN:
             signInAgain(core: core, account: account, email: mailbox.accountEmail(account))
         case PE_STATUS_ACTION_ENTER_PASSWORD:
@@ -470,6 +471,12 @@ public final class MainWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NS
         default:
             break
         }
+    }
+
+    /// Sign In Again (Tools, the account's menu, Accounts): a new sign-in in the browser for an account that signs in
+    /// there, whatever its bar offers; for a password account what its state offers (the password)
+    func signInAgainCommand(_ account: Int64) {
+        runStatusAction(account, action: core.accountStatus(account).signInAction)
     }
 
     /// Tools > Sign In Again: the account the bar over the list speaks for, while it needs a sign-in the user can give
