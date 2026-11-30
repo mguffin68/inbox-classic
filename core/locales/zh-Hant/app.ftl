@@ -505,7 +505,6 @@ ui-sync-restore-points-note = 在同步從這裡移除任何項目之前，會�
 ui-sync-restore-points-empty = 尚無。
 ui-sync-open-point = 開啟(&O)...
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-# review: changed
 win-sync-back = 上一步(&B)
 ui-language-label = 語言(&L)：
 ui-restart-note = 重新啟動 Inbox Classic 即可變更語言。
@@ -685,8 +684,7 @@ ui-download-ahead-never = 僅在開啟時
 ui-download-limit = 每個帳戶的儲存空間上限(&S)：
 ui-send-delay = 傳送前延遲(&S)：
 ui-send-delay-note = 倒數期間，您可以使用「復原」取消傳送。倒數結束後，即使郵件仍在寄件匣中，也無法再使用「復原」取消傳送。
-# review: changed
-ui-dark-messages = 系統處於深色模式時，以深色背景顯示郵件(&D)
+ui-dark-messages = Inbox Classic 處於深色模式時，以深色背景顯示郵件(&D)
 # Reading settings: previews of the pictures and PDF files attached, after a message's text
 ui-preview-show = 在郵件中顯示附件(&S)
 ui-preview-show-note = 在郵件內文之後顯示圖片與 PDF 檔案的前幾頁。Inbox Classic 建立這些預覽時，不會執行檔案中的程式碼，也不會載入其外部資源。

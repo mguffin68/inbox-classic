@@ -515,7 +515,6 @@ ui-sync-restore-points-note = Точките за възстановяване �
 ui-sync-restore-points-empty = Все още няма.
 ui-sync-open-point = &Отваряне…
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-# review: changed
 win-sync-back = На&зад
 ui-language-label = &Език:
 ui-restart-note = Рестартирайте Inbox Classic, за да смените езика.
@@ -712,8 +711,7 @@ ui-download-ahead-never = Само при отваряне
 ui-download-limit = &Ограничение на мястото за всеки акаунт:
 ui-send-delay = Забавяне пред&и изпращане:
 ui-send-delay-note = По време на обратното броене можете да откажете изпращането с „Отмяна“. Тази възможност изтича заедно с броенето, дори съобщението още да чака изпращане.
-# review: changed
-ui-dark-messages = Показване на &съобщенията на тъмен фон, когато системата е в тъмен режим
+ui-dark-messages = Показване на &съобщенията на тъмен фон, когато Inbox Classic е в тъмен режим
 ui-preview-show = Пока&зване на прикачените файлове в съобщенията
 ui-preview-show-note = Показва изображенията и първите страници на PDF файловете след текста на съобщението. Inbox Classic сама създава тези прегледи, без да изпълнява скриптове или друг активен код от файловете.
 ui-preview-pdfs = Показване на PDF &файлове в съобщенията

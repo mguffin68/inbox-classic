@@ -73,7 +73,6 @@ win-messages-not-forwarded = İletiler iletilemedi.
 
 win-sign-in-google = Google ile oturum açın
 win-sign-in-microsoft = Microsoft ile oturum açın
-# review: changed
 win-next = İ&leri
 win-your-account = hesabınız
 win-browser-sign-in = (tarayıcıda oturum açma)

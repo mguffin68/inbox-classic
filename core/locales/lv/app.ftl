@@ -523,7 +523,6 @@ ui-sync-restore-points-note = Atjaunošanas punkti saglabā lietotnes iestatīju
 ui-sync-restore-points-empty = Vēl nav neviena.
 ui-sync-open-point = A&tvērt…
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-# review: changed
 win-sync-back = A&tpakaļ
 ui-language-label = &Valoda:
 ui-restart-note = Restartējiet Inbox Classic, lai mainītu valodu.
@@ -723,8 +722,7 @@ ui-download-ahead-never = Tikai atverot
 ui-download-limit = &Krātuves ierobežojums kontam:
 ui-send-delay = &Aizture pirms sūtīšanas:
 ui-send-delay-note = Atpakaļskaitīšanas laikā sūtīšanu var atcelt ar Atsaukt. Šī iespēja beidzas līdz ar atpakaļskaitīšanu, pat ja ziņojums vēl gaida nosūtīšanu.
-# review: changed
-ui-dark-messages = Rādīt &ziņojumus uz tumša fona, kad sistēmā ir tumšais režīms
+ui-dark-messages = Rādīt &ziņojumus uz tumša fona, kad Inbox Classic izmanto tumšo režīmu
 ui-preview-show = Rādīt &pielikumus ziņojumos
 ui-preview-show-note = Pēc ziņojuma teksta rāda attēlus un PDF failu pirmās lappuses. Inbox Classic pati izveido šos priekšskatījumus, neizpildot failos esošos skriptus.
 ui-preview-pdfs = Rādīt PDF &failus ziņojumos

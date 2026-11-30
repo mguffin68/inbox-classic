@@ -508,7 +508,6 @@ ui-sync-restore-points-note = Wiederherstellungspunkte speichern Ihre Konfigurat
 ui-sync-restore-points-empty = Noch keine.
 ui-sync-open-point = Ö&ffnen…
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-# review: changed
 win-sync-back = &Zurück
 ui-language-label = S&prache:
 ui-restart-note = Die neue Sprache wird nach einem Neustart von Inbox Classic übernommen.
@@ -706,8 +705,7 @@ ui-download-ahead-never = Erst beim Öffnen
 ui-download-limit = &Maximaler Speicherplatz pro Konto:
 ui-send-delay = &Verzögerung vor dem Senden:
 ui-send-delay-note = Während des Countdowns können Sie das Senden mit „Rückgängig“ abbrechen.
-# review: changed
-ui-dark-messages = Nachrichten auf &dunklem Hintergrund anzeigen, wenn der Dunkelmodus des Systems aktiv ist
+ui-dark-messages = Nachrichten auf &dunklem Hintergrund anzeigen, wenn Inbox Classic den Dunkelmodus verwendet
 ui-preview-show = Anlagen in &Nachrichten anzeigen
 ui-preview-show-note = Zeigt Bilder und die ersten Seiten von PDF-Anlagen unter dem Nachrichtentext an. Inbox Classic erstellt daraus Bildvorschauen, ohne Skripte aus den Dateien auszuführen.
 ui-preview-pdfs = &PDF-Dateien in Nachrichten anzeigen

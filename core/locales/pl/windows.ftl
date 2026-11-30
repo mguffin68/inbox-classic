@@ -84,7 +84,6 @@ win-messages-not-forwarded = Nie udało się przesłać wiadomości dalej.
 
 win-sign-in-google = Zaloguj się przez Google
 win-sign-in-microsoft = Zaloguj się przez Microsoft
-# review: changed
 win-next = &Dalej
 win-your-account = Twoje konto
 win-browser-sign-in = (logowanie w przeglądarce)

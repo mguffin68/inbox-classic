@@ -60,7 +60,6 @@ win-messages-not-forwarded = 無法轉寄郵件。
 
 win-sign-in-google = 使用 Google 帳戶登入
 win-sign-in-microsoft = 使用 Microsoft 帳戶登入
-# review: changed
 win-next = 下一步(&N)
 win-your-account = 您的帳戶
 win-browser-sign-in = （瀏覽器登入）

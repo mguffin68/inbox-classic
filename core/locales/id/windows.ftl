@@ -60,7 +60,6 @@ win-messages-not-forwarded = Pesan tidak dapat diteruskan.
 
 win-sign-in-google = Masuk dengan Google
 win-sign-in-microsoft = Masuk dengan Microsoft
-# review: changed
 win-next = &Berikutnya
 win-your-account = akun Anda
 win-browser-sign-in = (masuk lewat browser)

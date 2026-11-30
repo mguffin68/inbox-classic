@@ -513,7 +513,6 @@ ui-sync-restore-points-note = Eşitleme buradan bir şeyi kaldırmadan önce ön
 ui-sync-restore-points-empty = Henüz yok.
 ui-sync-open-point = &Aç…
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-# review: changed
 win-sync-back = &Geri
 ui-language-label = &Dil:
 ui-restart-note = Dili değiştirmek için Inbox Classic'i yeniden başlatın.
@@ -710,8 +709,7 @@ ui-download-ahead-never = Yalnızca açıldığında
 ui-download-limit = &Hesap başına depolama sınırı:
 ui-send-delay = &Göndermeden önce bekleme:
 ui-send-delay-note = Geri sayım sırasında Geri Al ile gönderimi iptal edebilirsiniz. İleti hâlâ gönderilmeyi beklese bile geri sayım bittiğinde bu olanak sona erer.
-# review: changed
-ui-dark-messages = Sistem &karanlık moddayken iletileri koyu arka planda göster
+ui-dark-messages = Inbox Classic &karanlık moddayken iletileri koyu arka planda göster
 ui-preview-show = İletilerde &ekleri göster
 ui-preview-show-note = İleti metninden sonra resimleri ve PDF dosyalarının ilk sayfalarını gösterir. Inbox Classic, önizlemeleri dosyanın betiklerini çalıştırmadan kendisi oluşturur.
 ui-preview-pdfs = İletilerde &PDF dosyalarını göster

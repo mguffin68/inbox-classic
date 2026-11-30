@@ -58,7 +58,6 @@ win-messages-not-forwarded = メッセージを転送できませんでした。
 
 win-sign-in-google = Googleでサインイン
 win-sign-in-microsoft = Microsoftでサインイン
-# review: changed
 win-next = 次へ(&N)
 win-your-account = アカウント
 win-browser-sign-in = （ブラウザーでのサインイン）

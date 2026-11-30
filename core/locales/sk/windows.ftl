@@ -76,7 +76,6 @@ win-messages-not-forwarded = Správy sa nepodarilo preposlať.
 
 win-sign-in-google = Prihlásiť sa cez Google
 win-sign-in-microsoft = Prihlásiť sa cez Microsoft
-# review: changed
 win-next = Ď&alej
 win-your-account = vaše konto
 win-browser-sign-in = (prihlásenie cez prehliadač)

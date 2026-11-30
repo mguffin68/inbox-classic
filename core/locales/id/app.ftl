@@ -506,7 +506,6 @@ ui-sync-restore-points-note = Titik pemulihan menyimpan pengaturan Anda sebelum 
 ui-sync-restore-points-empty = Belum ada.
 ui-sync-open-point = &Buka…
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-# review: changed
 win-sync-back = K&embali
 ui-language-label = &Bahasa:
 ui-restart-note = Mulai ulang Inbox Classic untuk mengganti bahasa.
@@ -686,8 +685,7 @@ ui-download-ahead-never = Hanya saat dibuka
 ui-download-limit = &Batas penyimpanan per akun:
 ui-send-delay = &Jeda sebelum mengirim:
 ui-send-delay-note = Selama hitung mundur, Anda dapat membatalkan pengiriman dengan Batalkan. Opsi ini berakhir saat hitung mundur selesai, meskipun pesan masih ada di Kotak Keluar.
-# review: changed
-ui-dark-messages = Tampilkan pesan &dengan latar belakang gelap saat sistem dalam mode gelap
+ui-dark-messages = Tampilkan pesan &dengan latar belakang gelap saat Inbox Classic menggunakan mode gelap
 # Reading settings: previews of the pictures and PDF files attached, after a message's text
 ui-preview-show = Tampilkan lampi&ran di pesan
 ui-preview-show-note = Menampilkan gambar dan beberapa halaman pertama file PDF setelah teks pesan. Inbox Classic membuat pratinjau ini tanpa menjalankan kode dari file tersebut atau memuat sumber daya eksternalnya.

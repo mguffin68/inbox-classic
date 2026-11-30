@@ -520,7 +520,6 @@ ui-sync-restore-points-note = Prieš sinchronizavimui pašalinant duomenis šiam
 ui-sync-restore-points-empty = Dar nėra.
 ui-sync-open-point = Atida&ryti…
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-# review: changed
 win-sync-back = A&tgal
 ui-language-label = &Kalba:
 ui-restart-note = Paleiskite Inbox Classic iš naujo, kad pasikeistų kalba.
@@ -724,8 +723,7 @@ ui-download-ahead-never = Tik atidarant
 ui-download-limit = &Saugyklos riba kiekvienai paskyrai:
 ui-send-delay = &Delsa prieš siunčiant:
 ui-send-delay-note = Kol vyksta atgalinė siuntimo atskaita, laiško siuntimą galite atšaukti komanda „Atšaukti“.
-# review: changed
-ui-dark-messages = Rodyti &laiškus tamsiame fone, kai sistemoje įjungtas tamsusis režimas
+ui-dark-messages = Rodyti &laiškus tamsiame fone, kai Inbox Classic veikia tamsiuoju režimu
 ui-preview-show = Rodyti prie&dus laiškuose
 ui-preview-show-note = Po laiško tekstu rodomi paveikslėliai ir pirmieji PDF failų puslapiai. Inbox Classic parengia šias peržiūras nevykdydama failuose esančių scenarijų.
 ui-preview-pdfs = Rodyti PDF &failus laiškuose

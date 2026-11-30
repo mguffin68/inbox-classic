@@ -30,7 +30,7 @@ on inboxclassic.com/help.
   app names it in the language, without its access key's `&`. Use it for every menu command, button and field name.
   A menu path: `<b data-text="menu-file"></b> &gt; <b data-text="cmd-new-account"></b>`.
 - `<b data-settings="reading"></b>`: the way to a page of the settings window (`core/settings.toml`: `general`,
-  `reading`, `downloading`) as the platform writes it: Tools > Options > Reading on Windows, Inbox Classic > Settings >
+  `reading`, `downloading`, `sync`) as the platform writes it: Tools > Options > Reading on Windows, Inbox Classic > Settings >
   Reading on the Mac, Main Menu > Preferences > Reading on Linux. `data-settings=""` is the window alone. Never write
   the way to a setting by hand; name the control by its `data-text` after it.
 - `<a href="topic:<id>"></a>`: a link to another topic; left empty, it is filled with that topic's title.

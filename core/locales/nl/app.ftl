@@ -513,7 +513,6 @@ ui-sync-restore-points-note = Herstelpunten bewaren je instellingen voordat de s
 ui-sync-restore-points-empty = Nog geen.
 ui-sync-open-point = &Openen…
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-# review: changed
 win-sync-back = Vori&ge
 ui-language-label = T&aal:
 ui-restart-note = Start Inbox Classic opnieuw om de taal te wijzigen.
@@ -710,8 +709,7 @@ ui-download-ahead-never = Alleen bij openen
 ui-download-limit = &Opslaglimiet per account:
 ui-send-delay = Wachttijd &voor verzenden:
 ui-send-delay-note = Tijdens het aftellen kun je het verzenden annuleren met Ongedaan maken. Deze mogelijkheid eindigt zodra het aftellen stopt, ook als het bericht nog op verzending wacht.
-# review: changed
-ui-dark-messages = Berichten op &een donkere achtergrond tonen als het systeem in de donkere modus staat
+ui-dark-messages = Berichten op &een donkere achtergrond tonen als Inbox Classic in de donkere modus staat
 ui-preview-show = Bi&jlagen in berichten tonen
 ui-preview-show-note = Toont voorbeelden van afbeeldingen en de eerste pagina’s van PDF-bestanden na de berichttekst. Inbox Classic maakt deze voorbeelden zonder scripts of andere actieve inhoud uit het bestand uit te voeren.
 ui-preview-pdfs = P&DF-bestanden in berichten tonen

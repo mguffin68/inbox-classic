@@ -81,7 +81,6 @@ win-messages-not-forwarded = Poruke nije moguće proslediti.
 
 win-sign-in-google = Prijavite se pomoću Google naloga
 win-sign-in-microsoft = Prijavite se pomoću Microsoft naloga
-# review: changed
 win-next = &Dalje
 win-your-account = vaš nalog
 win-browser-sign-in = (prijava putem pregledača)

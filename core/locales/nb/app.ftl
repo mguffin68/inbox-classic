@@ -515,7 +515,6 @@ ui-sync-restore-points-note = Gjenopprettingspunkter lagrer oppsettet ditt før 
 ui-sync-restore-points-empty = Ingen ennå.
 ui-sync-open-point = Å&pne…
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-# review: changed
 win-sync-back = &Tilbake
 ui-language-label = &Språk:
 ui-restart-note = Start Inbox Classic på nytt for å bytte språk.
@@ -712,8 +711,7 @@ ui-download-ahead-never = Bare når de åpnes
 ui-download-limit = Lagringsgrense &per konto:
 ui-send-delay = &Forsinkelse før sending:
 ui-send-delay-note = Du kan angre sendingen mens den valgte sendeforsinkelsen løper. Når tiden er ute, forsvinner denne muligheten; det betyr ikke at meldingen er levert.
-# review: changed
-ui-dark-messages = Vis &meldinger på mørk bakgrunn når systemet bruker mørk modus
+ui-dark-messages = Vis &meldinger på mørk bakgrunn når Inbox Classic bruker mørk modus
 ui-preview-show = Vis ve&dlegg i meldinger
 ui-preview-show-note = Viser bilder og de første sidene av PDF-filer etter meldingsteksten. Inbox Classic lager forhåndsvisningene uten å kjøre skript eller laste nettinnhold fra filene.
 ui-preview-pdfs = Vis &PDF-filer i meldinger

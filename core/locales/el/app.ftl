@@ -514,7 +514,6 @@ ui-sync-restore-points-note = Πριν ο συγχρονισμός αφαιρέ�
 ui-sync-restore-points-empty = Κανένα ακόμη.
 ui-sync-open-point = Ά&νοιγμα…
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-# review: changed
 win-sync-back = Πίσ&ω
 ui-language-label = &Γλώσσα:
 ui-restart-note = Επανεκκινήστε το Inbox Classic για να αλλάξει η γλώσσα.
@@ -711,8 +710,7 @@ ui-download-ahead-never = Μόνο όταν ανοίγουν
 ui-download-limit = Όριο α&ποθήκευσης ανά λογαριασμό:
 ui-send-delay = Κ&αθυστέρηση πριν από την αποστολή:
 ui-send-delay-note = Κατά την αντίστροφη μέτρηση, μπορείτε να ακυρώσετε την αποστολή με την Αναίρεση. Η δυνατότητα αυτή λήγει μαζί με την αντίστροφη μέτρηση, ακόμη κι αν το μήνυμα περιμένει ακόμη να σταλεί.
-# review: changed
-ui-dark-messages = Εμφάνιση &μηνυμάτων σε σκούρο φόντο όταν το σύστημα είναι σε σκούρα λειτουργία
+ui-dark-messages = Εμφάνιση &μηνυμάτων σε σκούρο φόντο όταν το Inbox Classic χρησιμοποιεί σκούρα λειτουργία
 ui-preview-show = Εμφάνιση συ&νημμένων στα μηνύματα
 ui-preview-show-note = Εμφανίζει εικόνες και τις πρώτες σελίδες αρχείων PDF μετά το κείμενο του μηνύματος. Το Inbox Classic δημιουργεί τις προεπισκοπήσεις χωρίς να εκτελεί κώδικα που περιέχεται στα αρχεία.
 ui-preview-pdfs = Εμφάνιση αρ&χείων PDF στα μηνύματα

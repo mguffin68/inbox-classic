@@ -496,7 +496,6 @@ ui-sync-restore-points-note = 同期によってこのコンピューターか�
 ui-sync-restore-points-empty = まだありません。
 ui-sync-open-point = 開く(&O)…
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-# review: changed
 win-sync-back = 戻る(&B)
 ui-language-label = 言語(&L):
 ui-restart-note = 言語を変更するには、Inbox Classicを再起動してください。
@@ -671,8 +670,7 @@ ui-download-ahead-never = 開いたときのみ
 ui-download-limit = アカウントごとの保存容量の上限(&S):
 ui-send-delay = 送信までの待ち時間(&S):
 ui-send-delay-note = カウントダウン中は、［元に戻す］で送信を取り消せます。カウントダウンが終わると、メッセージが送信トレイに残っていても取り消せなくなります。
-# review: changed
-ui-dark-messages = システムがダーク モードのときは、メッセージを暗い背景で表示する(&D)
+ui-dark-messages = Inbox Classicがダーク モードのときは、メッセージを暗い背景で表示する(&D)
 ui-preview-show = 添付ファイルをメッセージ内に表示する(&S)
 ui-preview-show-note = メッセージの本文の後に、画像とPDFファイルの最初のページを表示します。Inbox Classicは、ファイル内のコードを実行したり外部リソースを読み込んだりせずに、これらのプレビューを作成します。
 ui-preview-pdfs = PDFファイルをメッセージ内に表示する(&F)

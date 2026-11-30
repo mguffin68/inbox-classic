@@ -83,7 +83,6 @@ win-messages-not-forwarded = Sporočil ni bilo mogoče posredovati.
 
 win-sign-in-google = Prijava z Googlom
 win-sign-in-microsoft = Prijava z Microsoftom
-# review: changed
 win-next = &Naprej
 win-your-account = vaš račun
 win-browser-sign-in = (prijava v brskalniku)

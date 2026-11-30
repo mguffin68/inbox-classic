@@ -72,7 +72,6 @@ win-messages-not-forwarded = Kirju ei saanud edastada.
 
 win-sign-in-google = Logi sisse Google'iga
 win-sign-in-microsoft = Logi sisse Microsoftiga
-# review: changed
 win-next = &Edasi
 win-your-account = teie konto
 win-browser-sign-in = (brauseris sisselogimine)

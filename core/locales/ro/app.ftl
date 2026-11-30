@@ -520,7 +520,6 @@ ui-sync-restore-points-note = Punctele de restaurare salvează configurația în
 ui-sync-restore-points-empty = Niciunul încă.
 ui-sync-open-point = &Deschidere…
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-# review: changed
 win-sync-back = Înapo&i
 ui-language-label = &Limbă:
 ui-restart-note = Reporniți Inbox Classic pentru a schimba limba.
@@ -724,8 +723,7 @@ ui-download-ahead-never = Doar la deschidere
 ui-download-limit = &Limită de stocare pe cont:
 ui-send-delay = Întârziere înainte &de trimitere:
 ui-send-delay-note = În timpul numărătorii inverse, puteți anula trimiterea cu Anulare. Această posibilitate încetează la sfârșitul numărătorii, chiar dacă mesajul încă așteaptă să fie trimis.
-# review: changed
-ui-dark-messages = Afișare &mesaje pe fundal întunecat când sistemul este în modul întunecat
+ui-dark-messages = Afișare &mesaje pe fundal întunecat când Inbox Classic folosește modul întunecat
 ui-preview-show = Afișare a&tașări în mesaje
 ui-preview-show-note = Afișează imaginile și primele pagini ale fișierelor PDF după textul mesajului. Inbox Classic generează aceste previzualizări fără a rula cod din fișiere.
 ui-preview-pdfs = A&fișare fișiere PDF în mesaje

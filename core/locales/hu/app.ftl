@@ -512,7 +512,6 @@ ui-sync-restore-points-note = A visszaállítási pontok mentik a fiókokat és 
 ui-sync-restore-points-empty = Még nincs.
 ui-sync-open-point = &Megnyitás…
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-# review: changed
 win-sync-back = &Vissza
 ui-language-label = &Nyelv:
 ui-restart-note = A nyelv módosításához indítsa újra az Inbox Classicot.
@@ -709,8 +708,7 @@ ui-download-ahead-never = Csak megnyitáskor
 ui-download-limit = &Tárhelykorlát fiókonként:
 ui-send-delay = &Várakozás küldés előtt:
 ui-send-delay-note = A küldés előtti visszaszámlálás alatt a Visszavonás paranccsal leállíthatja a küldést.
-# review: changed
-ui-dark-messages = &Üzenetek sötét háttéren, ha a rendszer sötét módban van
+ui-dark-messages = &Üzenetek sötét háttéren, ha az Inbox Classic sötét módot használ
 ui-preview-show = Mellékletek me&gjelenítése az üzenetekben
 ui-preview-show-note = Az üzenet szövege után megjeleníti a képeket és a PDF-fájlok első oldalait. Az Inbox Classic maga készíti el az előnézeteket, a fájlokban lévő kód futtatása nélkül.
 ui-preview-pdfs = &PDF-fájlok megjelenítése az üzenetekben

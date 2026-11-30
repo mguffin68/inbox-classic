@@ -74,7 +74,6 @@ win-messages-not-forwarded = Viestejä ei voitu välittää edelleen.
 
 win-sign-in-google = Kirjaudu Googlella
 win-sign-in-microsoft = Kirjaudu Microsoftilla
-# review: changed
 win-next = &Seuraava
 win-your-account = tilisi
 win-browser-sign-in = (kirjautuminen selaimessa)

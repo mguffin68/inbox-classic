@@ -80,7 +80,6 @@ win-messages-not-forwarded = Ziņojumus nevarēja pārsūtīt.
 
 win-sign-in-google = Pierakstīties ar Google
 win-sign-in-microsoft = Pierakstīties ar Microsoft
-# review: changed
 win-next = &Tālāk
 win-your-account = jūsu konts
 win-browser-sign-in = (pierakstīšanās pārlūkā)

@@ -74,7 +74,6 @@ win-messages-not-forwarded = Съобщенията не можаха да бъ�
 
 win-sign-in-google = Вход с Google
 win-sign-in-microsoft = Вход с Microsoft
-# review: changed
 win-next = &Напред
 win-your-account = вашия акаунт
 win-browser-sign-in = (влизане чрез браузъра)

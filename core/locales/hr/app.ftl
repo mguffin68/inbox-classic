@@ -517,7 +517,6 @@ ui-sync-restore-points-note = Točke vraćanja spremaju vaše račune i postavke
 ui-sync-restore-points-empty = Još ih nema.
 ui-sync-open-point = &Otvori…
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-# review: changed
 win-sync-back = &Natrag
 ui-language-label = &Jezik:
 ui-restart-note = Ponovno pokrenite Inbox Classic da biste promijenili jezik.
@@ -720,8 +719,7 @@ ui-download-ahead-never = Samo pri otvaranju
 ui-download-limit = &Ograničenje pohrane po računu:
 ui-send-delay = Odgoda prije &slanja:
 ui-send-delay-note = Tijekom odbrojavanja slanje možete otkazati naredbom Poništi. Ta mogućnost prestaje kad odbrojavanje završi, čak i ako poruka još čeka na slanje.
-# review: changed
-ui-dark-messages = Prikazuj poruke &na tamnoj pozadini kad je sustav u tamnom načinu
+ui-dark-messages = Prikazuj poruke &na tamnoj pozadini kad Inbox Classic koristi tamni način
 ui-preview-show = Prikaži pr&ivitke u porukama
 ui-preview-show-note = Prikazuje slike i prve stranice PDF datoteka nakon teksta poruke. Inbox Classic sam izrađuje preglede bez pokretanja skripti ili drugog aktivnog sadržaja iz datoteka.
 ui-preview-pdfs = Prikaži PDF &datoteke u porukama

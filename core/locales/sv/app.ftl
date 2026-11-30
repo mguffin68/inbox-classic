@@ -514,7 +514,6 @@ ui-sync-restore-points-note = Återställningspunkter sparar din konfiguration i
 ui-sync-restore-points-empty = Inga ännu.
 ui-sync-open-point = Ö&ppna…
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-# review: changed
 win-sync-back = &Föregående
 ui-language-label = S&pråk:
 ui-restart-note = Starta om Inbox Classic för att byta språk.
@@ -710,8 +709,7 @@ ui-download-ahead-never = Bara när de öppnas
 ui-download-limit = &Lagringsgräns per konto:
 ui-send-delay = &Fördröjning före sändning:
 ui-send-delay-note = Under nedräkningen kan du avbryta sändningen med Ångra. När nedräkningen är slut går det inte längre.
-# review: changed
-ui-dark-messages = Visa &meddelanden på mörk bakgrund när systemet använder mörkt läge
+ui-dark-messages = Visa &meddelanden på mörk bakgrund när Inbox Classic använder mörkt läge
 ui-preview-show = Visa bila&gor i meddelanden
 ui-preview-show-note = Visar bilder och de första sidorna av PDF-filer efter meddelandetexten. Bilderna bearbetas och PDF-sidorna görs om till bilder utan att bilagan öppnas i ett externt program.
 ui-preview-pdfs = Visa &PDF-filer i meddelanden

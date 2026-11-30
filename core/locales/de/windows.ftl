@@ -73,7 +73,6 @@ win-messages-not-forwarded = Die Nachrichten konnten nicht weitergeleitet werden
 
 win-sign-in-google = Mit Google anmelden
 win-sign-in-microsoft = Mit Microsoft anmelden
-# review: changed
 win-next = &Weiter
 win-your-account = Ihr Konto
 win-browser-sign-in = (Anmeldung im Browser)

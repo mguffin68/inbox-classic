@@ -84,7 +84,6 @@ win-messages-not-forwarded = Не вдалося переслати повідо
 
 win-sign-in-google = Увійти через Google
 win-sign-in-microsoft = Увійти через Microsoft
-# review: changed
 win-next = &Далі
 win-your-account = ваш обліковий запис
 win-browser-sign-in = (вхід через браузер)

@@ -60,7 +60,6 @@ win-messages-not-forwarded = Không thể chuyển tiếp các thư.
 
 win-sign-in-google = Đăng nhập bằng Google
 win-sign-in-microsoft = Đăng nhập bằng Microsoft
-# review: changed
 win-next = &Tiếp
 win-your-account = tài khoản của bạn
 win-browser-sign-in = (đăng nhập qua trình duyệt)

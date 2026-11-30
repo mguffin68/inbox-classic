@@ -61,7 +61,6 @@ win-messages-not-forwarded = 无法转发邮件。
 
 win-sign-in-google = 使用 Google 账号登录
 win-sign-in-microsoft = 使用 Microsoft 登录
-# review: changed
 win-next = 下一步(&N)
 win-your-account = 您的帐户
 win-browser-sign-in = （浏览器登录）

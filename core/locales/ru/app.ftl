@@ -523,7 +523,6 @@ ui-sync-restore-points-note = Точки восстановления сохра
 ui-sync-restore-points-empty = Пока нет.
 ui-sync-open-point = &Открыть…
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-# review: changed
 win-sync-back = &Назад
 ui-language-label = &Язык:
 ui-restart-note = Чтобы сменить язык, перезапустите Inbox Classic.
@@ -732,8 +731,7 @@ ui-download-ahead-never = Только при открытии
 ui-download-limit = &Лимит места для сообщений на учетную запись:
 ui-send-delay = &Задержка перед отправкой:
 ui-send-delay-note = Во время обратного отсчёта отправку можно отменить командой «Отменить». Эта возможность заканчивается вместе с отсчётом, даже если сообщение всё ещё ждёт отправки.
-# review: changed
-ui-dark-messages = Показывать &сообщения на темном фоне, когда в системе включен темный режим
+ui-dark-messages = Показывать &сообщения на темном фоне, когда Inbox Classic использует темный режим
 ui-preview-show = Показы&вать вложения в сообщениях
 ui-preview-show-note = Показывает изображения и первые страницы PDF-файлов после текста сообщения. Inbox Classic сама создает изображения для просмотра, не выполняя код из вложений.
 ui-preview-pdfs = Показывать PDF-&файлы в сообщениях

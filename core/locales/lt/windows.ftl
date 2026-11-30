@@ -76,7 +76,6 @@ win-messages-not-forwarded = Laiškų persiųsti nepavyko.
 
 win-sign-in-google = Prisijungti naudojant Google
 win-sign-in-microsoft = Prisijungti naudojant Microsoft
-# review: changed
 win-next = &Toliau
 win-your-account = jūsų paskyra
 win-browser-sign-in = (prisijungimas naršyklėje)

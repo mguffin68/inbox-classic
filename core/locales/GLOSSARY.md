@@ -97,6 +97,31 @@ name or address rather than promising a prefix-only search.
 Keep bracketed CJK access keys and full-width field colons in catalogs. The help renderer removes those decorations
 when inserting control names into prose; translations must not compensate for rendering problems by changing labels.
 
+## Window layout and dark mode
+
+The reading pane can be below or beside the message list. Only the classic layout has clickable text column
+headings for sorting. Describe the pane as showing a message or conversation, and keep screenshot descriptions
+independent of fixed geometry. Windows and Mac use the sidebar toolbar button and View > Go to Folder when the
+folder list is hidden. The old Windows folder caption, pushpin and three associated labels are gone.
+
+The dark-message preference follows Inbox Classic's appearance on all three platforms. Windows uses the app color
+mode, which can differ from the shell's mode; high-contrast colors take precedence. The preference is on by default
+and applies to reading and composing. Messages with authored backgrounds keep those colors unless they supply a
+dark version. Printing stays light. Choose the preference's access key against the whole Reading page, including
+the common Apply, OK and Cancel buttons. Back and Next labels no longer contain decorative arrow glyphs.
+
+Settings has four pages: General, Reading, Downloading and Sync. Sync selects types of setup data, not individual
+accounts or settings, and does not transfer messages.
+Keep its page label and link in the settings overview. Conversation grouping always uses one row per conversation;
+do not make that conditional on folding. Encrypted search includes protected subjects and restores outer subjects
+when disabled; do not reduce its explanation to body text alone.
+
+In running help, introduce or quote a long conditional control label so the surrounding sentence remains grammatical.
+Hungarian uses `az` before the dark-message label beginning with `Üzenetek`; Slovak `Možnosť` takes feminine
+`zapnutá` or `vypnutá`. Describe agent text searches as excluding the decrypted index, without claiming that agents
+have no access to the message at all. Next Unread can offer another folder only after the current folder has no unread
+messages left; keep both that condition and the optional offer.
+
 ## Account sign-in and connection status
 
 Keep a refused sign-in separate from a failed connection. A connection warning can also mean a TLS/security
@@ -223,7 +248,7 @@ lists individual messages. Opening/folding messages still applies inside the rea
 Conversation open/fold wording describes the initial view; later views remember user choices. The starting message
 is open even when read. Clicking an open message selects it; its arrow opens or folds it. Draft frames have Edit
 and More; other messages have Reply, Reply All, Forward and More. Describe selection without relying on a colored
-edge: Windows uses an etched frame, and the appearance differs by platform. Runs of at least four
+edge: the appearance differs by platform and theme. Runs of at least four
 already-folded read messages can share a counted row; the oldest message and two newest read messages stay visible.
 There is no longer a 20-message initial limit. With keyboard focus in the conversation, Right opens all messages
 and Left folds all except the selected one. Next/Previous shortcuts and the four conversation commands in the View
@@ -1133,7 +1158,7 @@ Plurals: `[one]` 1, 21, 31 (not 11); `[few]` 2 to 9, 22 to 29; `*[other]` 0, 10 
 - Combined folders and Flagged are "rodiniai". All Sent/All Drafts precede Flagged with several accounts.
   Collapsed unread totals exclude junk/deleted folders; conversation-row actions cover members in the list.
 - Inserted labels follow quoted head nouns (rodinys, parinktis, mygtukas); settings paths follow "čia:".
-  The Mac sidebar shortcut also requires Control, which the current help formatter omits from the displayed key.
+  The Mac sidebar shortcut includes Control; the help formatter displays its ⌃ symbol.
 - Watched-conversation notices require enabled notifications and a background window. Column layout falls back
   to Classic in a very narrow window; snippets normally omit recognized quotes but can fall back to source text.
 - Organization help distinguishes selecting messages (pasirinkimas) from flags (vėliavėlės). A top-level folder
@@ -1220,7 +1245,7 @@ Plurals: `[one]` 1, 21, 31 (not 11); `[few]` 2 to 9, 22 to 29; `*[other]` 0, 10 
 - Command-line help calls --store a database file and --memory-passwords memory-only credential storage.
   --sign-in-page-file writes the URL; a PEM pin file may contain multiple certificates. Preserve literal examples.
 - Shortcut help keeps English literal keys and explains Lithuanian Alt+K / Alt+S for Kopija / Slapta kopija.
-  Mac folder-list shortcuts also need Control, which the current help formatter omits. Completion hides learned
+  The Mac folder-list shortcut includes the displayed Control symbol ⌃. Completion hides learned
   addresses without removing saved Address Book entries; lists can include groups as well as individual addresses.
 - Settings help distinguishes unapplied dialog changes from Windows associations, immediate settings from a
   language restart, image previews from PDF previews, and cached-message limits from the total database size.

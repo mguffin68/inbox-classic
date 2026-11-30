@@ -61,7 +61,6 @@ win-messages-not-forwarded = 메시지를 전달할 수 없습니다.
 
 win-sign-in-google = Google 계정으로 로그인
 win-sign-in-microsoft = Microsoft 계정으로 로그인
-# review: changed
 win-next = 다음(&N)
 win-your-account = 내 계정
 win-browser-sign-in = (브라우저 로그인)

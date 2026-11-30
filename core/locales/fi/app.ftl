@@ -515,7 +515,6 @@ ui-sync-restore-points-note = Palautuspisteet tallentavat tilit ja asetukset enn
 ui-sync-restore-points-empty = Ei vielä yhtään.
 ui-sync-open-point = &Avaa…
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-# review: changed
 win-sync-back = &Takaisin
 ui-language-label = Ki&eli:
 ui-restart-note = Kieli vaihtuu, kun Inbox Classic käynnistetään uudelleen.
@@ -712,8 +711,7 @@ ui-download-ahead-never = Vain avattaessa
 ui-download-limit = &Tallennustilan raja tiliä kohden:
 ui-send-delay = &Viive ennen lähettämistä:
 ui-send-delay-note = Voit perua lähetyksen Kumoa-toiminnolla määritetyn viiveen aikana. Viiveen päättyminen ei vahvista viestin perillemenoa.
-# review: changed
-ui-dark-messages = Näytä &viestit tummalla taustalla, kun järjestelmä on tummassa tilassa
+ui-dark-messages = Näytä &viestit tummalla taustalla, kun Inbox Classic käyttää tummaa tilaa
 ui-preview-show = Näytä l&iitteet viesteissä
 ui-preview-show-note = Näyttää kuvat ja PDF-liitteiden ensimmäiset sivut viestin tekstin jälkeen. Inbox Classic muodostaa esikatselukuvat suorittamatta tiedostojen skriptejä.
 ui-preview-pdfs = Näytä &PDF-tiedostot viesteissä

@@ -73,7 +73,6 @@ win-messages-not-forwarded = Az üzeneteket nem sikerült továbbítani.
 
 win-sign-in-google = Bejelentkezés Google-fiókkal
 win-sign-in-microsoft = Bejelentkezés Microsoft-fiókkal
-# review: changed
 win-next = &Tovább
 win-your-account = a fiókja
 win-browser-sign-in = (böngészős bejelentkezés)

@@ -80,7 +80,6 @@ win-messages-not-forwarded = Не удалось переслать сообще
 
 win-sign-in-google = Войти через Google
 win-sign-in-microsoft = Войти через Microsoft
-# review: changed
 win-next = &Далее
 win-your-account = вашу учетную запись
 win-browser-sign-in = (вход через браузер)

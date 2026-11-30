@@ -514,7 +514,6 @@ ui-sync-restore-points-note = I punti di ripristino salvano la configurazione pr
 ui-sync-restore-points-empty = Ancora nessuno.
 ui-sync-open-point = &Apri…
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-# review: changed
 win-sync-back = In&dietro
 ui-language-label = &Lingua:
 ui-restart-note = Riavvia Inbox Classic per cambiare la lingua.
@@ -711,8 +710,7 @@ ui-download-ahead-never = Solo quando vengono aperti
 ui-download-limit = &Limite di spazio per account:
 ui-send-delay = Attesa pr&ima dell’invio:
 ui-send-delay-note = Durante il conto alla rovescia puoi annullare l’invio con Annulla. Questa possibilità termina alla fine del conto alla rovescia, anche se il messaggio è ancora in attesa di invio.
-# review: changed
-ui-dark-messages = Mostra &i messaggi su sfondo scuro quando il sistema è in modalità scura
+ui-dark-messages = Mostra &i messaggi su sfondo scuro quando Inbox Classic è in modalità scura
 ui-preview-show = Mostra gli alle&gati nei messaggi
 ui-preview-show-note = Mostra le immagini e le prime pagine dei PDF dopo il testo del messaggio. Inbox Classic crea le anteprime senza eseguire script o altri contenuti attivi dei file.
 ui-preview-pdfs = Mostra i &file PDF nei messaggi

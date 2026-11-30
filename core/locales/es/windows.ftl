@@ -73,7 +73,6 @@ win-messages-not-forwarded = No se pudieron reenviar los mensajes.
 
 win-sign-in-google = Iniciar sesión con Google
 win-sign-in-microsoft = Iniciar sesión con Microsoft
-# review: changed
 win-next = &Siguiente
 win-your-account = su cuenta
 win-browser-sign-in = (inicio de sesión en el navegador)

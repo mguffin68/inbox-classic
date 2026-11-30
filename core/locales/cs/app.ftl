@@ -516,7 +516,6 @@ ui-sync-restore-points-note = Body obnovení uloží vaše účty a nastavení, 
 ui-sync-restore-points-empty = Zatím žádné.
 ui-sync-open-point = &Otevřít…
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-# review: changed
 win-sync-back = &Zpět
 ui-language-label = &Jazyk:
 ui-restart-note = Jazyk se změní po restartu Inbox Classic.
@@ -719,8 +718,7 @@ ui-download-ahead-never = Jen při otevření
 ui-download-limit = &Limit místa pro každý účet:
 ui-send-delay = Pr&odleva před odesláním:
 ui-send-delay-note = Během odpočítávání můžete odeslání zrušit příkazem Zpět. Tato možnost končí po uplynutí odpočítávání, i když zpráva stále čeká na odeslání.
-# review: changed
-ui-dark-messages = Zobrazovat zprávy &na tmavém pozadí, když je systém v tmavém režimu
+ui-dark-messages = Zobrazovat zprávy &na tmavém pozadí, když Inbox Classic používá tmavý režim
 ui-preview-show = Zobrazovat pří&lohy ve zprávách
 ui-preview-show-note = Zobrazuje obrázky a první stránky souborů PDF pod textem zprávy. Inbox Classic vytváří tyto náhledy sám, bez spouštění skriptů nebo jiného aktivního obsahu souborů.
 ui-preview-pdfs = Zobrazovat soubory PD&F ve zprávách

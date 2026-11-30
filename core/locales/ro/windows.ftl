@@ -79,7 +79,6 @@ win-messages-not-forwarded = Mesajele nu au putut fi redirecționate.
 
 win-sign-in-google = Conectare cu Google
 win-sign-in-microsoft = Conectare cu Microsoft
-# review: changed
 win-next = &Următorul
 win-your-account = contul dvs.
 win-browser-sign-in = (conectare prin browser)

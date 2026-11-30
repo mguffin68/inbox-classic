@@ -77,7 +77,6 @@ win-messages-not-forwarded = Meddelelserne kunne ikke videresendes.
 
 win-sign-in-google = Log ind med Google
 win-sign-in-microsoft = Log på med Microsoft
-# review: changed
 win-next = &Næste
 win-your-account = din konto
 win-browser-sign-in = (login via browser)

@@ -74,7 +74,6 @@ win-messages-not-forwarded = Δεν ήταν δυνατή η προώθηση τ
 
 win-sign-in-google = Σύνδεση με Google
 win-sign-in-microsoft = Σύνδεση με Microsoft
-# review: changed
 win-next = &Επόμενο
 win-your-account = ο λογαριασμός σας
 win-browser-sign-in = (σύνδεση μέσω προγράμματος περιήγησης)

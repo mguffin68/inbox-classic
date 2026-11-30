@@ -73,7 +73,6 @@ win-messages-not-forwarded = De berichten konden niet worden doorgestuurd.
 
 win-sign-in-google = Inloggen met Google
 win-sign-in-microsoft = Aanmelden met Microsoft
-# review: changed
 win-next = &Volgende
 win-your-account = je account
 win-browser-sign-in = (aanmelden via browser)

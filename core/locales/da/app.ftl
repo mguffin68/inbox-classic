@@ -514,7 +514,6 @@ ui-sync-restore-points-note = Gendannelsespunkter gemmer din opsætning, før sy
 ui-sync-restore-points-empty = Ingen endnu.
 ui-sync-open-point = &Åbn…
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-# review: changed
 win-sync-back = Tilb&age
 ui-language-label = S&prog:
 ui-restart-note = Genstart Inbox Classic for at skifte sprog.
@@ -711,8 +710,7 @@ ui-download-ahead-never = Kun når de åbnes
 ui-download-limit = &Lagergrænse pr. konto:
 ui-send-delay = &Forsinkelse før afsendelse:
 ui-send-delay-note = Under nedtællingen kan du annullere afsendelsen med Fortryd. Muligheden ophører, når nedtællingen udløber, også hvis meddelelsen stadig venter på at blive sendt.
-# review: changed
-ui-dark-messages = Vis &meddelelser på mørk baggrund, når systemet er i mørk tilstand
+ui-dark-messages = Vis &meddelelser på mørk baggrund, når Inbox Classic er i mørk tilstand
 ui-preview-show = Vis v&edhæftede filer i meddelelser
 ui-preview-show-note = Viser billeder og de første sider af PDF-filer efter meddelelsens tekst. Inbox Classic laver selv forhåndsvisningerne uden at køre scripts eller andet aktivt indhold i filerne.
 ui-preview-pdfs = Vis &PDF-filer i meddelelser
