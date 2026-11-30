@@ -24,9 +24,6 @@ win-find-label = 查找(&F)：
 win-save-as-button = 另存为(&E)...
 win-too-many-files = 一次选择的文件过多：请减少文件数量。
 
-## 发件箱
-
-
 ## 撰写窗口
 
 win-editor-failed = 无法撰写邮件。
@@ -64,7 +61,8 @@ win-messages-not-forwarded = 无法转发邮件。
 
 win-sign-in-google = 使用 Google 账号登录
 win-sign-in-microsoft = 使用 Microsoft 登录
-win-next = 下一步(&N) >
+# review: changed
+win-next = 下一步(&N)
 win-your-account = 您的帐户
 win-browser-sign-in = （浏览器登录）
 win-add = 添加(&A)...
@@ -98,12 +96,6 @@ win-agent-reads-hint = 在上方选择一行读取记录，即可查看读取了
 
 win-built-in = （内置）
 win-edit = 编辑(&E)...
-
-## 选项
-
-win-folders-hide = 隐藏文件夹列表
-win-folders-pin = 将文件夹列表固定在邮件旁边
-win-folders-show = 显示文件夹
 
 ## 安装程序
 

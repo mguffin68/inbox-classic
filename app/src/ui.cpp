@@ -1,4 +1,5 @@
 // DPI scaling, child controls, formatting and the modal form the dialogs are built from
+
 #include "app.h"
 #include "icons.h"
 
@@ -255,19 +256,16 @@ SIZE MeasureText(const std::wstring& text, int wrapWidth, UINT flags) {
 HFONT UiFont() {
     // the language is set before the first window (StartLanguage) and changes only with a restart
     static const HFONT font = [] {
-        auto* system = static_cast<HFONT>(GetStockObject(DEFAULT_GUI_FONT));
-        std::wstring face = core::WindowsFont();
-        if (face.empty()) {
-            return system;
+        // Windows 11's own for its Win32 windows (File Explorer's tree and lists, its dialogs): the message font,
+        // Segoe UI at 9 points, or the language's own face at that size
+        NONCLIENTMETRICSW metrics = {sizeof(metrics)};
+        SystemParametersInfoW(SPI_GETNONCLIENTMETRICS, sizeof(metrics), &metrics, 0);
+        if (std::wstring face = core::WindowsFont(); !face.empty()) {
+            wcsncpy_s(metrics.lfMessageFont.lfFaceName, face.c_str(), _TRUNCATE);
+            metrics.lfMessageFont.lfCharSet = DEFAULT_CHARSET;
         }
-        LOGFONTW font = {};
-        GetObjectW(system, sizeof(font), &font);
-        wcsncpy_s(font.lfFaceName, face.c_str(), _TRUNCATE);
-        font.lfCharSet = DEFAULT_CHARSET;
-        // 9 points where the default is 8, as the Windows of those languages draws them: their characters need it
-        font.lfHeight = MulDiv(font.lfHeight, 9, 8);
-        HFONT created = CreateFontIndirectW(&font);
-        return created ? created : system;
+        HFONT created = CreateFontIndirectW(&metrics.lfMessageFont);
+        return created ? created : static_cast<HFONT>(GetStockObject(DEFAULT_GUI_FONT));
     }();
     return font;
 }
@@ -302,10 +300,6 @@ int MessageBoxApp(HWND owner, const wchar_t* text, const wchar_t* title, UINT ty
         g_boxHook = nullptr;
     }
     return answer;
-}
-
-bool UiFontChosen() {
-    return UiFont() != static_cast<HFONT>(GetStockObject(DEFAULT_GUI_FONT));
 }
 
 int ButtonWidth(std::initializer_list<std::wstring> labels, int least) {
@@ -350,12 +344,28 @@ int Scale(int value) {
     return MulDiv(value, static_cast<int>(dpi ? dpi : 96), 96);
 }
 
+namespace {
+
+// a control as Windows 11's: the tree and the lists as Explorer's
+void StyleControl(HWND child, const wchar_t* className) {
+    if (_wcsicmp(className, WC_TREEVIEWW) == 0) {
+        look::ThemeTree(child);
+    } else if (_wcsicmp(className, WC_LISTVIEWW) == 0) {
+        look::ThemeList(child);
+    }
+}
+
+}  // namespace
+
 HWND CreateChild(HWND parent, const wchar_t* className, const wchar_t* text, DWORD style, int id, const RECT& bounds,
                  DWORD exStyle) {
     HWND child = CreateWindowExW(exStyle, className, text, WS_CHILD | WS_VISIBLE | style, bounds.left, bounds.top,
                                  bounds.right - bounds.left, bounds.bottom - bounds.top, parent,
                                  reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)), GetModuleHandleW(nullptr), nullptr);
     SendMessageW(child, WM_SETFONT, reinterpret_cast<WPARAM>(UiFont()), FALSE);
+    if (child) {
+        StyleControl(child, className);
+    }
     return child;
 }
 
@@ -459,6 +469,14 @@ std::wstring FormatSize(uint64_t bytes) {
     return Text(text.get());
 }
 
+LRESULT TabPaneColor(HDC dc) {
+    HBRUSH pane = look::TabPaneBrush();
+    LOGBRUSH color = {};
+    GetObjectW(pane, sizeof(color), &color);
+    SetBkColor(dc, color.lbColor);
+    return reinterpret_cast<LRESULT>(pane);
+}
+
 LRESULT ButtonFaceColor(HDC dc) {
     SetBkColor(dc, look::Color(look::Role::Face));
     return reinterpret_cast<LRESULT>(look::Brush(look::Role::Face));
@@ -480,7 +498,9 @@ void DrawLinkButton(const DRAWITEMSTRUCT& item) {
         base = font;
     }
     std::wstring text = GetWindowString(item.hwndItem);
-    HGDIOBJ old = SelectObject(item.hDC, underlined);
+    // a link underlined only under the mouse, as Windows 11's own links
+    bool underline = look::Hot(item.hwndItem);
+    HGDIOBJ old = SelectObject(item.hDC, underline ? underlined : (font ? font : UiFont()));
     SetBkMode(item.hDC, TRANSPARENT);
     SetTextColor(item.hDC, look::Color((item.itemState & ODS_DISABLED) ? look::Role::GrayText : look::Role::Accent));
     RECT area = item.rcItem;
@@ -504,9 +524,42 @@ bool SetLinkCursor(HWND hwnd, WPARAM wParam) {
     return true;
 }
 
+namespace {
+// the property of a subtle button (CreateSubtleButton)
+const wchar_t* const kSubtle = L"InboxClassicSubtle";
+}  // namespace
+
+HWND CreateSubtleButton(HWND parent, const wchar_t* text, int id) {
+    HWND button = CreateChild(parent, L"BUTTON", text, BS_OWNERDRAW, id, {});
+    SetPropW(button, kSubtle, reinterpret_cast<HANDLE>(1));
+    look::TrackHover(button);
+    return button;
+}
+
+bool DrawSubtleButton(const DRAWITEMSTRUCT& item) {
+    if (!GetPropW(item.hwndItem, kSubtle)) {
+        return false;
+    }
+    RECT face = look::FlatButton(item, (item.itemState & ODS_SELECTED) != 0);
+    std::wstring words = GetWindowString(item.hwndItem);
+    HGDIOBJ old = SelectObject(item.hDC, reinterpret_cast<HFONT>(SendMessageW(item.hwndItem, WM_GETFONT, 0, 0)));
+    SetBkMode(item.hDC, TRANSPARENT);
+    SetTextColor(item.hDC, look::Color((item.itemState & ODS_DISABLED) ? look::Role::GrayText : look::Role::FaceText));
+    DrawTextW(item.hDC, words.c_str(), static_cast<int>(words.size()), &face,
+              DT_CENTER | DT_VCENTER | DT_SINGLELINE | ((item.itemState & ODS_NOACCEL) ? DT_HIDEPREFIX : 0));
+    SelectObject(item.hDC, old);
+    if ((item.itemState & ODS_FOCUS) && !(item.itemState & ODS_NOFOCUSRECT)) {
+        RECT focus = item.rcItem;
+        InflateRect(&focus, -2, -2);
+        DrawFocusRect(item.hDC, &focus);
+    }
+    return true;
+}
+
 HWND CreateLinkButton(HWND parent, const wchar_t* text, int id, const RECT& bounds) {
     HWND link = CreateChild(parent, L"BUTTON", text, WS_TABSTOP | BS_OWNERDRAW, id, bounds);
     SetPropW(link, L"InboxClassicLink", reinterpret_cast<HANDLE>(1));
+    look::TrackHover(link);
     return link;
 }
 
@@ -848,6 +901,25 @@ Microsoft::WRL::ComPtr<IWICBitmapFrameDecode> PictureFrame(IWICImagingFactory* f
     return frame;
 }
 
+// `source` as a top-down 32-bit DIB of its own size in `format`, its pixels at `bits`; null when it could not be made
+HBITMAP DibOf(IWICImagingFactory* factory, IWICBitmapSource* source, REFWICPixelFormatGUID format, void** bits) {
+    UINT width = 0, height = 0;
+    Microsoft::WRL::ComPtr<IWICFormatConverter> converter;
+    if (FAILED(source->GetSize(&width, &height)) || FAILED(factory->CreateFormatConverter(&converter)) ||
+        FAILED(converter->Initialize(source, format, WICBitmapDitherTypeNone, nullptr, 0, WICBitmapPaletteTypeCustom))) {
+        return nullptr;
+    }
+    BITMAPINFO info = {};
+    info.bmiHeader = {sizeof(BITMAPINFOHEADER), static_cast<LONG>(width), -static_cast<LONG>(height), 1, 32, BI_RGB};
+    HBITMAP bitmap = CreateDIBSection(nullptr, &info, DIB_RGB_COLORS, bits, nullptr, 0);
+    UINT stride = width * 4;
+    if (bitmap && FAILED(converter->CopyPixels(nullptr, stride, stride * height, static_cast<BYTE*>(*bits)))) {
+        DeleteObject(bitmap);
+        bitmap = nullptr;
+    }
+    return bitmap;
+}
+
 }  // namespace
 
 HBITMAP LoadPicture(const wchar_t* resource, int height, COLORREF background, int& width) {
@@ -860,23 +932,13 @@ HBITMAP LoadPicture(const wchar_t* resource, int height, COLORREF background, in
     }
     width = MulDiv(height, static_cast<int>(naturalWidth), static_cast<int>(naturalHeight));
     Microsoft::WRL::ComPtr<IWICBitmapScaler> scaler;
-    Microsoft::WRL::ComPtr<IWICFormatConverter> converter;
-    if (FAILED(factory->CreateBitmapScaler(&scaler)) ||
-        FAILED(scaler->Initialize(frame.Get(), width, height, WICBitmapInterpolationModeHighQualityCubic)) ||
-        FAILED(factory->CreateFormatConverter(&converter)) ||
-        FAILED(converter->Initialize(scaler.Get(), GUID_WICPixelFormat32bppPBGRA, WICBitmapDitherTypeNone, nullptr, 0,
-                                     WICBitmapPaletteTypeCustom))) {
-        return nullptr;
-    }
-    BITMAPINFO info = {};
-    info.bmiHeader = {sizeof(BITMAPINFOHEADER), width, -height, 1, 32, BI_RGB};
     void* bits = nullptr;
-    HBITMAP bitmap = CreateDIBSection(nullptr, &info, DIB_RGB_COLORS, &bits, nullptr, 0);
-    UINT stride = static_cast<UINT>(width) * 4;
-    if (!bitmap || FAILED(converter->CopyPixels(nullptr, stride, stride * static_cast<UINT>(height), static_cast<BYTE*>(bits)))) {
-        if (bitmap) {
-            DeleteObject(bitmap);
-        }
+    HBITMAP bitmap = nullptr;
+    if (SUCCEEDED(factory->CreateBitmapScaler(&scaler)) &&
+        SUCCEEDED(scaler->Initialize(frame.Get(), width, height, WICBitmapInterpolationModeHighQualityCubic))) {
+        bitmap = DibOf(factory.Get(), scaler.Get(), GUID_WICPixelFormat32bppPBGRA, &bits);
+    }
+    if (!bitmap) {
         return nullptr;
     }
     // laid over the background: premultiplied, so each channel gets the background's share the picture leaves
@@ -964,6 +1026,33 @@ void SetColumnTitle(HWND list, int index, const std::wstring& title) {
 
 // ---- toolbars ----
 
+namespace {
+
+// the strip with alpha of `strip` (a PNG), in a 32-bit image list
+HIMAGELIST AlphaIconList(const IconStrip& strip) {
+    Microsoft::WRL::ComPtr<IWICImagingFactory> factory;
+    CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&factory));
+    auto frame = factory ? PictureFrame(factory.Get(), MAKEINTRESOURCEW(strip.resource)) : nullptr;
+    void* bits = nullptr;
+    HBITMAP bitmap = frame ? DibOf(factory.Get(), frame.Get(), GUID_WICPixelFormat32bppBGRA, &bits) : nullptr;
+    BITMAP size = {};
+    if (!bitmap || !GetObjectW(bitmap, sizeof(size), &size) || size.bmHeight == 0) {
+        if (bitmap) {
+            DeleteObject(bitmap);
+        }
+        return nullptr;
+    }
+    HIMAGELIST list = ImageList_Create(strip.size, strip.size, ILC_COLOR32, size.bmWidth / std::abs(size.bmHeight), 0);
+    if (list && ImageList_Add(list, bitmap, nullptr) < 0) {
+        ImageList_Destroy(list);
+        list = nullptr;
+    }
+    DeleteObject(bitmap);
+    return list;
+}
+
+}  // namespace
+
 HIMAGELIST IconList(IconSet set) {
     std::span<const IconStrip> strips;
     switch (set) {
@@ -990,10 +1079,7 @@ HIMAGELIST IconList(IconSet set) {
     static std::unordered_map<int, HIMAGELIST> lists;
     HIMAGELIST& list = lists[chosen->resource];
     if (!list) {
-        // what the icons were drawn over is the transparent color: the smoothed edges blend into what is around them
-        COLORREF transparent = RGB(chosen->background >> 16, (chosen->background >> 8) & 0xFF, chosen->background & 0xFF);
-        list = ImageList_LoadImageW(GetModuleHandleW(nullptr), MAKEINTRESOURCEW(chosen->resource), chosen->size, 0, transparent,
-                                    IMAGE_BITMAP, LR_CREATEDIBSECTION);
+        list = AlphaIconList(*chosen);
     }
     return list;
 }
@@ -1014,13 +1100,13 @@ HICON WarningIcon(int size) {
     return icon;
 }
 
-void DrawAccountMark(HDC dc, PeAccountMark mark, int left, int top, int size, bool selected) {
+void DrawAccountMark(HDC dc, PeAccountMark mark, int left, int top, int size) {
     if (mark == PE_ACCOUNT_MARK_SIGN_IN) {
         if (HICON icon = WarningIcon(size)) {
             DrawIconEx(dc, left, top, icon, size, size, 0, nullptr, DI_NORMAL);
         }
     } else if (mark == PE_ACCOUNT_MARK_CANNOT_CONNECT) {
-        DrawListMark(dc, IconList(IconSet::Marks), MARK_CLOUD_OFF, left, top, size, selected);
+        DrawListMark(dc, IconList(IconSet::Marks), MARK_CLOUD_OFF, left, top);
     }
 }
 
@@ -1143,19 +1229,33 @@ bool SetJunkButton(HWND toolbar, bool inJunk) {
     return true;
 }
 
+namespace {
+// the property of a Big bar: its buttons' labels beside their icons
+const wchar_t* const kLabelledBar = L"InboxClassicLabelledBar";
+}  // namespace
+
+void IconOnly(HWND bar, int id) {
+    TBBUTTONINFOW info = {sizeof(info), TBIF_STYLE};
+    SendMessageW(bar, TB_GETBUTTONINFOW, id, reinterpret_cast<LPARAM>(&info));
+    info.fsStyle &= ~BTNS_SHOWTEXT;
+    SendMessageW(bar, TB_SETBUTTONINFOW, id, reinterpret_cast<LPARAM>(&info));
+}
+
 HWND CreateBar(HWND hwnd, DWORD style, int id, BarIcons icons) {
-    // big icons with the label under them, as Outlook Express has it; small ones beside nothing, the label a tooltip
-    DWORD layout = icons == BarIcons::Big ? 0 : TBSTYLE_LIST | TBSTYLE_TOOLTIPS;
-    HWND bar = CreateWindowExW(0, TOOLBARCLASSNAMEW, nullptr, WS_CHILD | WS_VISIBLE | TBSTYLE_FLAT | layout | style, 0, 0, 0, 0, hwnd,
-                               reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)), GetModuleHandleW(nullptr), nullptr);
+    // one slim row as Windows 11's command bars: the labels of Big's buttons beside their icons (or a tooltip,
+    // IconOnly), Small's buttons icons alone with their labels tooltips
+    HWND bar = CreateWindowExW(0, TOOLBARCLASSNAMEW, nullptr, WS_CHILD | WS_VISIBLE | TBSTYLE_FLAT | TBSTYLE_LIST | TBSTYLE_TOOLTIPS | style, 0,
+                               0, 0, 0, hwnd, reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)), GetModuleHandleW(nullptr), nullptr);
     SendMessageW(bar, TB_BUTTONSTRUCTSIZE, sizeof(TBBUTTON), 0);
-    // the small bar's labels are tooltips; a big button can have a menu beside it (BTNS_DROPDOWN)
-    SendMessageW(bar, TB_SETEXTENDEDSTYLE, 0, icons == BarIcons::Small ? TBSTYLE_EX_MIXEDBUTTONS : TBSTYLE_EX_DRAWDDARROWS);
+    // a button can have a menu beside it (BTNS_DROPDOWN)
+    SendMessageW(bar, TB_SETEXTENDEDSTYLE, 0, TBSTYLE_EX_MIXEDBUTTONS | TBSTYLE_EX_DRAWDDARROWS);
     SendMessageW(bar, TB_SETIMAGELIST, 0, reinterpret_cast<LPARAM>(IconList(icons == BarIcons::Big ? IconSet::Toolbar : IconSet::Format)));
-    // the labels in the language's own face where it has one (UiFont); else the bar's own font, as ever
-    if (UiFontChosen()) {
-        SendMessageW(bar, WM_SETFONT, reinterpret_cast<WPARAM>(UiFont()), FALSE);
+    if (icons == BarIcons::Big) {
+        // room around each button as Windows 11's command bars have it, and a prop AddButton knows the bar by
+        SendMessageW(bar, TB_SETPADDING, 0, MAKELPARAM(Scale(12), Scale(12)));
+        SetPropW(bar, kLabelledBar, reinterpret_cast<HANDLE>(1));
     }
+    SendMessageW(bar, WM_SETFONT, reinterpret_cast<WPARAM>(UiFont()), FALSE);
     return bar;
 }
 
@@ -1164,7 +1264,7 @@ HWND CreateBar(HWND hwnd, DWORD style, int id, BarIcons icons) {
 HWND CreateReportList(HWND parent, int id, const RECT& bounds) {
     HWND list = CreateChild(parent, WC_LISTVIEWW, nullptr, WS_TABSTOP | LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_NOSORTHEADER, id,
                             bounds, WS_EX_CLIENTEDGE);
-    ListView_SetExtendedListViewStyle(list, LVS_EX_FULLROWSELECT);
+    ListView_SetExtendedListViewStyleEx(list, LVS_EX_FULLROWSELECT, LVS_EX_FULLROWSELECT);
     return list;
 }
 
@@ -1198,9 +1298,10 @@ void AddButton(HWND bar, int id, const wchar_t* text, BYTE style, int image) {
     }
     button.iBitmap = image;
     button.fsState = TBSTATE_ENABLED;
-    // the text of a button with an icon is the tooltip on the format bar (mixed buttons) and the label under the icon
-    // on the others, where it shows anyway; a button without an icon shows its text
-    button.fsStyle = static_cast<BYTE>(style | BTNS_AUTOSIZE | (image == I_IMAGENONE ? BTNS_SHOWTEXT : 0));
+    // the text of a button with an icon is its label beside the icon on a Big bar and the tooltip on the format bar
+    // (mixed buttons); a button without an icon shows its text
+    bool labelled = image == I_IMAGENONE || GetPropW(bar, kLabelledBar);
+    button.fsStyle = static_cast<BYTE>(style | BTNS_AUTOSIZE | (labelled ? BTNS_SHOWTEXT : 0));
     button.iString = reinterpret_cast<INT_PTR>(text);
     SendMessageW(bar, TB_ADDBUTTONSW, 1, reinterpret_cast<LPARAM>(&button));
 }
@@ -1220,6 +1321,9 @@ HWND CreateModalWindow(HWND owner, const wchar_t* className, const wchar_t* titl
     int y = ownerRect.top + (ownerRect.bottom - ownerRect.top - height) / 2;
     HWND dialog = CreateWindowExW(WS_EX_DLGMODALFRAME | WS_EX_CONTROLPARENT, className, title, style, x, y, width, height, root, nullptr,
                                   GetModuleHandleW(nullptr), nullptr);
+    look::DecorateWindow(dialog, look::WindowKind::Dialog);
+    // focus rectangles and access keys' underlines as the last input asks: hidden when it was opened with the mouse
+    SendMessageW(dialog, WM_CHANGEUISTATE, MAKEWPARAM(UIS_INITIALIZE, 0), 0);
     // F1 in it opens the help of the dialog that made it (HelpScope)
     SetHelpContext(dialog);
     return dialog;

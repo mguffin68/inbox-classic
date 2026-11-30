@@ -25,9 +25,6 @@ win-find-label = &Find:
 win-save-as-button = Sav&e As...
 win-too-many-files = Too many files at once: choose fewer.
 
-## The Outbox
-
-
 ## The compose window
 
 win-editor-failed = Messages can not be written.
@@ -76,7 +73,7 @@ win-messages-not-forwarded = The messages could not be forwarded.
 
 win-sign-in-google = Sign in with Google
 win-sign-in-microsoft = Sign in with Microsoft
-win-next = &Next >
+win-next = &Next
 win-your-account = your account
 win-browser-sign-in = (browser sign-in)
 win-add = &Add...
@@ -110,12 +107,6 @@ win-agent-reads-hint = Select a row of reads above to see what was read.
 
 win-built-in = (built-in)
 win-edit = &Edit...
-
-## Options
-
-win-folders-hide = Hide the folder list
-win-folders-pin = Keep the folder list beside the messages
-win-folders-show = Show the folders
 
 ## The installer
 

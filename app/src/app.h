@@ -53,6 +53,8 @@ std::wstring FormatSize(uint64_t bytes);
 bool CopyText(HWND owner, const std::wstring& text);
 // the brush of dialog backgrounds, for WM_CTLCOLORSTATIC
 LRESULT ButtonFaceColor(HDC dc);
+// the background of a control on a tab strip's pane (WM_CTLCOLORSTATIC, WM_CTLCOLORBTN): the themed pane's
+LRESULT TabPaneColor(HDC dc);
 // the reason the core gave for a refusal (freed here), or `fallback` when it gave none
 std::wstring ReasonText(char* reason, PeText fallback);
 // WM_SETCURSOR of a window of the app: the busy pointer set while it is shown; false when it is not
@@ -111,8 +113,8 @@ HIMAGELIST IconList(IconSet set);
 // the system's warning sign (the yellow triangle) at `size` pixels, shared (not destroyed), loaded once a size
 HICON WarningIcon(int size);
 // the mark of an account that is not signed in (the warning sign) or can not connect (a gray cloud with a line through
-// it) in a square of `size` at `left`, `top`; the gray one on a plate on a selected row, as the list's marks
-void DrawAccountMark(HDC dc, PeAccountMark mark, int left, int top, int size, bool selected);
+// it) in a square of `size` at `left`, `top`
+void DrawAccountMark(HDC dc, PeAccountMark mark, int left, int top, int size);
 // text for a menu item: a & in it stays a & rather than making the next character a shortcut
 std::wstring MenuText(std::wstring text);
 // a menu item of the catalogs (`&` marking its letter) with its shortcut, the key names in the language in use:
@@ -122,24 +124,24 @@ std::wstring Shortcut(std::wstring_view keys);
 std::wstring MenuItem(PeText text, std::wstring_view keys = {});
 // a menu item that opens a dialog, with the ellipsis that says so where the catalog's word has none
 std::wstring DialogMenuItem(PeText text, std::wstring_view keys = {});
-// a flat toolbar, a child of `hwnd`; `style` adds CCS_* and TBSTYLE_* styles. Its icons (icons.h): the big ones with
-// the label under them (main and compose windows), or the small ones of the format bar, the label as the tooltip
+// a flat toolbar, a child of `hwnd`; `style` adds CCS_* and TBSTYLE_* styles. Its icons (icons.h): the command bar's
+// with the label beside them (main and compose windows), or the small ones of the format bar, the label as the tooltip
 enum class BarIcons { Big, Small };
 HWND CreateBar(HWND hwnd, DWORD style, int id, BarIcons icons);
-// a button on a bar of CreateBar, with its icon (icons.h) or I_IMAGENONE; id 0 is a separator
+// a button on a bar of CreateBar, with its icon (icons.h) or I_IMAGENONE; id 0 is a separator. On a Big bar its label
+// shows beside the icon; IconOnly then leaves it a tooltip
 void AddButton(HWND bar, int id, const wchar_t* text, BYTE style = BTNS_BUTTON, int image = I_IMAGENONE);
+void IconOnly(HWND bar, int id);
 
 // a tree row with its text, data, boldness and icon of the folder strip, last under `parent`
 HTREEITEM InsertItem(HWND tree, HTREEITEM parent, const std::wstring& text, LPARAM data, bool bold, int icon);
 // the colour of a flag (1 red to 7 gray, Apple Mail's), and a flag of `size` pixels in it at `left`, `top`
 COLORREF FlagRgb(int color);
 void DrawFlag(HDC dc, int left, int top, int size, COLORREF rgb);
-// a row's flag in its colour (red for none, 0), on a selected row on a plate of the list's background so that a
-// colour close to the highlight's can still be seen
-void DrawFlagMark(HDC dc, int left, int top, int size, bool selected, int color);
-// a mark of the list strip (the paper clip, the lock) of `size` pixels at `left`, `top`; on a selected row on the same
-// plate as the flag, so its smoothed edges and dark ink do not sit on the highlight
-void DrawListMark(HDC dc, HIMAGELIST strip, int icon, int left, int top, int size, bool selected);
+// a row's flag in its colour (red for none, 0)
+void DrawFlagMark(HDC dc, int left, int top, int size, int color);
+// a mark of the list strip (the paper clip, the lock) at `left`, `top`
+void DrawListMark(HDC dc, HIMAGELIST strip, int icon, int left, int top);
 // a row's words on one line of `place` (centred, cut short with an ellipsis) in `font` and `ink`, the reactions'
 // `badge` after them in the list's secondary `faint`; the badge keeps its room, the words are cut first
 void DrawWordsWithBadge(HDC dc, const RECT& place, const std::wstring& words, HFONT font, COLORREF ink, const std::wstring& badge,
@@ -178,14 +180,12 @@ int TextWidth(HWND control, HFONT font);
 // are DrawText's more (DT_EDITCONTROL); with DT_NOPREFIX the & are measured as they are
 SIZE MeasureText(const std::wstring& text, int wrapWidth = 0, UINT flags = 0);
 // a push button wide enough for the longest of `labels`, at least `least` pixels at 96 DPI
-// the font of the windows' words: the system's default GUI font, or for Chinese, Japanese and Korean the face Windows
-// itself uses in that language (core::WindowsFont), at its 9 points; made once, kept for the run
+// the font of the windows' words: Windows 11's message font (Segoe UI, 9 points), for Chinese, Japanese and Korean in
+// the face Windows itself uses in that language (core::WindowsFont); made once, kept for the run
 HFONT UiFont();
 // MessageBoxW with its buttons in the language of the windows (Yes, No, OK, Cancel from the catalogs), where Windows
 // would write them in its own: every message box of the app is shown through it
 int MessageBoxApp(HWND owner, const wchar_t* text, const wchar_t* title, UINT type);
-// whether UiFont is the language's own face rather than the system's default
-bool UiFontChosen();
 int ButtonWidth(std::initializer_list<std::wstring> labels, int least = 80);
 int ButtonWidth(const std::vector<std::wstring>& labels, int least = 80);
 // an information bar laid out across `width` from `left`, `top`: its words `bar`, and its visible `controls` at its
@@ -217,6 +217,10 @@ bool FormDialog(HWND owner, const std::wstring& title, const std::wstring& intro
 // the words
 void DrawLinkButton(const DRAWITEMSTRUCT& item);
 // a button that looks like a link (draw it with DrawLinkButton); Tab reaches it and Enter or Space clicks it
+// a subtle button: no frame until the mouse is over it, as the buttons of Windows 11's command bars (the compose
+// window's To, Cc and Bcc); its window draws it with DrawSubtleButton, which is false for any other button
+HWND CreateSubtleButton(HWND parent, const wchar_t* text, int id);
+bool DrawSubtleButton(const DRAWITEMSTRUCT& item);
 HWND CreateLinkButton(HWND parent, const wchar_t* text, int id, const RECT& bounds);
 // Alt with a letter in a window that is no dialog (the main window, a message window): the push button anywhere in
 // `root` whose text marks that letter (&Details...), visible and enabled, clicked; false when there is none
@@ -568,6 +572,12 @@ void TrayCount(HWND main, uint64_t unread);
 // for the UI test: the count the taskbar button's overlay shows (0 for none), -1 before the button is there, -2 when
 // Windows refused the overlay
 int64_t TrayBadge();
+// with --test-hooks only: how many of the badge's pixels are partly covered (its smooth corners and the number's
+// edges), 0 when it is not a rounded square filling the icon, -1 without one
+int TrayBadgeEdges();
+// with --test-hooks only: the badge of 1, 12 and 99+ at four scales on the light and the dark taskbar, magnified, as
+// a BMP at `path`, for the UI test's screenshots
+bool TrayBadgeSheet(const std::wstring& path);
 // a Windows notification from the icon; a click on it asks for the message `uid` of `folder` (Open)
 void TrayNotify(HWND main, const std::wstring& title, const std::wstring& text, int64_t folder, uint64_t uid);
 // a Windows notification about `account` (it needs a sign-in); a click on it asks for what its state asks (Account)
@@ -735,20 +745,6 @@ int64_t MessageWindowTestPreviews(const std::wstring& query);
 bool MessageWindowKey(const MSG& msg);
 // the message windows, gone, before the core and the mailbox they use are
 void DestroyMessageWindows();
-
-// ---- folderpane.cpp ----
-
-// the height of the "Folders" caption over the folder list
-int FolderCaptionHeight();
-// the caption, a child of `parent`, in `font`: its button the close box (View > Folder List off), or with `pin` the
-// drop-down's pushpin (View > Folder List on again). The button posts IDM_FOLDER_LIST to the main window
-HWND CreateFolderCaption(HWND parent, bool pin, HFONT font);
-// while the folder list is hidden: the folder `tree` (a child of `owner`) in a drop-down under the screen rectangle
-// `under`, `width` by `height`; it closes when a folder is clicked, with Enter or Esc, or a click elsewhere, the tree
-// then back in `owner`, hidden
-void OpenFolderDrop(HWND owner, HWND tree, const RECT& under, int width, int height);
-void CloseFolderDrop();
-bool FolderDropOpen();
 
 // ---- main.cpp ----
 
@@ -1085,6 +1081,9 @@ public:
     void SetUnreadOnly(bool on);
     // the list subclassed: no clicks, keys or scrolling while the list of a folder chosen waits; true when taken
     bool OnListInput(UINT message, WPARAM wParam, LPARAM lParam);
+    // where the list hit-tests a mouse message: in Columns, whose rows are drawn across the list's width over columns
+    // only its own, the row's start, so a click anywhere on a row selects it
+    LPARAM ListMousePoint(UINT message, LPARAM lParam) const;
     // the Columns layout (`on`): the list a row of three lines a message, without column headings, "Sorted by" over
     // it; or the classic columns. The selection and the row in view stay
     void SetColumns(bool on);
@@ -1110,6 +1109,8 @@ public:
     // marks as the list is sorted now
     static HMENU SortMenu();
     void UpdateSortMenu(HMENU menu) const;
+    // the selected row's message opened again (the conversation order changed, keys changed what it says)
+    void ReopenShown();
 
 private:
     struct Page {
@@ -1267,8 +1268,6 @@ private:
     const PeMessage* SelectedRow();
     // the reading pane emptied; with "There is no message selected." in it unless a message is `loading`
     void ClearReader(bool loading = false);
-    // the selected row's message opened again (the conversation order changed)
-    void ReopenShown();
     // the row (its own message) the reading pane was opened from, which a conversation shown keeps while a click in
     // it moves the focus to another of its messages
     std::pair<int64_t, uint64_t> readerRow_{};
@@ -1398,6 +1397,8 @@ private:
     look::Role RowTextColor(int index, const PeMessage* row) const;
     // the row height of the Columns list: three lines and their padding
     int ColumnsRowHeight() const;
+    // the rows of the list as tall as the layout has them (the small image list makes them so), the header's icons kept
+    void SetRowImages();
     // the list sorted as sort_ and ascending_ say, its heading's arrow and the "Sorted by" button following
     void ApplySort();
     // the classic header's sort arrow on the sorted column's heading (none for Size, which has no column)
@@ -1582,8 +1583,9 @@ private:
     // the Columns layout: rows of three lines, a dummy image list making them that tall, the "Sorted by" button
     bool columns_ = false;
     HIMAGELIST rowSpacer_ = nullptr;
-    // the sort arrows of the header, up and down, made once
-    HBITMAP sortArrows_[2] = {};
+    // the rows of the Classic layout (View > Layout), 24 pixels at 96 DPI as File Explorer's compact lists: a dummy
+    // image list too
+    HIMAGELIST classicRows_ = nullptr;
     HWND sortButton_ = nullptr;
     // the widths of the columns but Subject while Columns has them out of the way, to give back in Classic
     std::vector<int> classicWidths_;
@@ -1684,9 +1686,9 @@ enum ControlId : WORD {
     IDC_TOOLBAR_MORE,
     // the drop-down arrow at the right end of the blocked pictures' bar: Always from this sender or domain
     IDC_PICTURES_MENU,
-    // the band under the toolbar with the folder's name: while the folder list is hidden, a click drops the list down
+    // no longer used (the folder bar, the Folders caption and its button of the Outlook Express look); kept so the ids
+    // after them keep the numbers the UI test finds them by
     IDC_FOLDER_BAR,
-    // "Folders" over the folder list, and its button: the close box, or the drop-down's pushpin
     IDC_FOLDER_CAPTION,
     IDC_FOLDER_CAPTION_BUTTON,
     // over the list in the Columns layout, in place of the column headings: "Sorted by Date", a menu of the orders

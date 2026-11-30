@@ -23,9 +23,6 @@ win-find-label = &Cari:
 win-save-as-button = Simpan Seba&gai...
 win-too-many-files = Terlalu banyak file sekaligus: pilih lebih sedikit.
 
-## The Outbox
-
-
 ## The compose window
 
 win-editor-failed = Pesan tidak dapat ditulis.
@@ -63,7 +60,8 @@ win-messages-not-forwarded = Pesan tidak dapat diteruskan.
 
 win-sign-in-google = Masuk dengan Google
 win-sign-in-microsoft = Masuk dengan Microsoft
-win-next = &Berikutnya >
+# review: changed
+win-next = &Berikutnya
 win-your-account = akun Anda
 win-browser-sign-in = (masuk lewat browser)
 win-add = &Tambah...
@@ -97,12 +95,6 @@ win-agent-reads-hint = Pilih baris pada riwayat pembacaan di atas untuk melihat 
 
 win-built-in = (bawaan)
 win-edit = &Edit...
-
-## Options
-
-win-folders-hide = Sembunyikan daftar folder
-win-folders-pin = Tetap tampilkan daftar folder di samping pesan
-win-folders-show = Tampilkan folder
 
 ## The installer
 

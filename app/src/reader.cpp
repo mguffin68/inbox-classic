@@ -16,6 +16,11 @@
 
 namespace {
 
+// an information bar, drawn by the reader (OnDrawItem) as Windows 11's InfoBar: an icon before the words, no frame
+DWORD BarStyle() {
+    return SS_OWNERDRAW | SS_NOPREFIX;
+}
+
 // the readers whose views are built again one after the other (Reader::Rebuild), the core building one at a time
 std::vector<Reader*> g_rebuilds;
 
@@ -288,7 +293,7 @@ void Reader::Create(HWND parent, PeCore* core) {
     SetWindowSubclass(stripFrame_, StripFrameProc, 0, 0);
     strip_ = CreateChild(stripFrame_, WC_LISTVIEWW, L"", WS_TABSTOP | LVS_LIST | LVS_SINGLESEL | LVS_SHAREIMAGELISTS,
                          IDC_ATTACHMENT_STRIP, {});
-    ListView_SetExtendedListViewStyle(strip_, LVS_EX_INFOTIP);
+    ListView_SetExtendedListViewStyleEx(strip_, LVS_EX_INFOTIP, LVS_EX_INFOTIP);
     ListView_SetImageList(strip_, IconList(IconSet::Files), LVSIL_SMALL);
     // the lock over a file that came from an encrypted part: overlay 1 of the list the strips share
     ImageList_SetOverlayImage(IconList(IconSet::Files), KIND_LOCK_BADGE, 1);
@@ -299,11 +304,14 @@ void Reader::Create(HWND parent, PeCore* core) {
     // shows them
     std::wstring blocked = L" " + core::T(PE_TEXT_UI_PICTURES_BLOCKED);
     pictures_ = CreateChild(parent, L"STATIC", blocked.c_str(),
-                            SS_LEFT | SS_CENTERIMAGE | SS_NOPREFIX | SS_ENDELLIPSIS | WS_BORDER | WS_CLIPSIBLINGS, IDC_PICTURES_BAR, {});
+                            BarStyle() | WS_CLIPSIBLINGS, IDC_PICTURES_BAR, {});
     // its Download Pictures at its right end, and the drop-down arrow beside it, as Outlook's bar has: the Always
     // choices
-    picturesButton_ = CreateChild(parent, L"BUTTON", core::Plain(PE_TEXT_CMD_PICTURES).c_str(), WS_TABSTOP | BS_PUSHBUTTON, IDC_PICTURES, {});
+    // the two drawn as one split button (OnDrawItem)
+    picturesButton_ = CreateChild(parent, L"BUTTON", core::Plain(PE_TEXT_CMD_PICTURES).c_str(), WS_TABSTOP | BS_OWNERDRAW, IDC_PICTURES, {});
+    look::TrackHover(picturesButton_);
     picturesMenu_ = CreateChild(parent, L"BUTTON", L"", WS_TABSTOP | BS_OWNERDRAW, IDC_PICTURES_MENU, {});
+    look::TrackHover(picturesMenu_);
     ShowWindow(attachments_, SW_HIDE);
     ShowWindow(pictures_, SW_HIDE);
     ShowWindow(picturesButton_, SW_HIDE);
@@ -311,13 +319,13 @@ void Reader::Create(HWND parent, PeCore* core) {
     // the same bar over a message that could not be downloaded, with Try Again
     core::String note(pe_retry_note());
     std::wstring retry = L" " + Text(note.get());
-    retry_ = CreateChild(parent, L"STATIC", retry.c_str(), SS_LEFT | SS_CENTERIMAGE | SS_NOPREFIX | SS_ENDELLIPSIS | WS_BORDER | WS_CLIPSIBLINGS,
+    retry_ = CreateChild(parent, L"STATIC", retry.c_str(), BarStyle() | WS_CLIPSIBLINGS,
                          IDC_RETRY_BAR, {});
     retryButton_ = CreateChild(parent, L"BUTTON", core::T(PE_TEXT_UI_TRY_AGAIN).c_str(), WS_TABSTOP | BS_PUSHBUTTON, IDC_RETRY, {});
     ShowWindow(retry_, SW_HIDE);
     ShowWindow(retryButton_, SW_HIDE);
     // the same bar over a message of a mailing list, with a push button at its right end (not drawn over it)
-    listBar_ = CreateChild(parent, L"STATIC", L"", SS_LEFT | SS_CENTERIMAGE | SS_NOPREFIX | SS_ENDELLIPSIS | WS_BORDER | WS_CLIPSIBLINGS,
+    listBar_ = CreateChild(parent, L"STATIC", L"", BarStyle() | WS_CLIPSIBLINGS,
                            IDC_LIST_BAR, {});
     listButton_ = CreateChild(parent, L"BUTTON", core::T(PE_TEXT_UI_UNSUBSCRIBE_ASK).c_str(), WS_TABSTOP | BS_PUSHBUTTON, IDC_UNSUBSCRIBE, {});
     ShowWindow(listBar_, SW_HIDE);
@@ -379,24 +387,12 @@ void Reader::Create(HWND parent, PeCore* core) {
         ShowWindow(stripFrame_, SW_SHOW);
         return PlaceStrip(left, top, width);
     };
-    hooks.placeClip = [this](int right, int middle) {
-        if (stripFiles_.empty()) {
-            ShowWindow(attachments_, SW_HIDE);
-            return 0;
-        }
-        if (GetParent(attachments_) != stack_.Hwnd()) {
-            SetParent(attachments_, stack_.Hwnd());
-            // as big as its button where the stack puts it, never as wide as the stack (a toolbar sizes itself to its
-            // parent otherwise, over the frame's buttons)
-            SetWindowLongPtrW(attachments_, GWL_STYLE, GetWindowLongPtrW(attachments_, GWL_STYLE) | CCS_NORESIZE | CCS_NOPARENTALIGN);
-        }
-        RECT button = {};
-        SendMessageW(attachments_, TB_AUTOSIZE, 0, 0);
-        SendMessageW(attachments_, TB_GETITEMRECT, 0, reinterpret_cast<LPARAM>(&button));
-        int width = button.right - button.left, height = button.bottom - button.top;
-        MoveWindow(attachments_, right - width, middle - height / 2, width, height, TRUE);
-        ShowWindow(attachments_, SW_SHOW);
-        return width;
+    // the files show once, as the strip's tiles under the header, as Windows 11's and the Mac's and Linux's mail: the
+    // paper clip's menu (IDC_ATTACHMENTS, the Message menu's Save Attachments) opens under the strip, no button of its
+    // own beside the frame's
+    hooks.placeClip = [this](int, int) {
+        ShowWindow(attachments_, SW_HIDE);
+        return 0;
     };
     stack_.Create(parent, core, std::move(hooks));
 
@@ -496,12 +492,11 @@ void Reader::ShowBars(bool files, bool pictures) {
     if (!pictures && (GetFocus() == picturesButton_ || GetFocus() == picturesMenu_)) {
         SetFocus(previewHost_);
     }
-    bool changed = (IsWindowVisible(attachments_) != FALSE) != files || (IsWindowVisible(pictures_) != FALSE) != pictures ||
+    bool changed = (IsWindowVisible(stripFrame_) != FALSE) != files || (IsWindowVisible(pictures_) != FALSE) != pictures ||
                    (IsWindowVisible(picturesMenu_) != FALSE) != arrow;
     if (!files && GetFocus() == strip_) {
         SetFocus(previewHost_);
     }
-    ShowWindow(attachments_, files ? SW_SHOW : SW_HIDE);
     ShowWindow(stripFrame_, files ? SW_SHOW : SW_HIDE);
     ShowWindow(pictures_, pictures ? SW_SHOW : SW_HIDE);
     ShowWindow(picturesButton_, pictures ? SW_SHOW : SW_HIDE);
@@ -555,6 +550,24 @@ void Reader::ShowRetry(bool shown) {
         ShowWindow(retryButton_, shown ? SW_SHOW : SW_HIDE);
         Layout();
     }
+}
+
+// an information bar: Windows 11's InfoBar, the notes' tint, the information icon, then its words
+void Reader::DrawInfoBarWords(const DRAWITEMSTRUCT& item) const {
+    RECT area = item.rcItem;
+    FillRect(item.hDC, &area, look::Brush(look::Role::Note));
+    int size = GetSystemMetrics(SM_CXSMICON), pad = Scale(10);
+    static const HICON info = static_cast<HICON>(LoadImageW(nullptr, IDI_INFORMATION, IMAGE_ICON, size, size, LR_SHARED));
+    DrawIconEx(item.hDC, area.left + pad, (area.top + area.bottom - size) / 2, info, size, size, 0, nullptr, DI_NORMAL);
+    area.left += pad + size + Scale(8);
+    std::wstring words = GetWindowString(item.hwndItem);
+    size_t start = words.find_first_not_of(L' ');
+    words = start == std::wstring::npos ? L"" : words.substr(start);
+    HGDIOBJ old = SelectObject(item.hDC, reinterpret_cast<HFONT>(SendMessageW(item.hwndItem, WM_GETFONT, 0, 0)));
+    SetBkMode(item.hDC, TRANSPARENT);
+    SetTextColor(item.hDC, look::Color(look::Role::NoteText));
+    DrawTextW(item.hDC, words.c_str(), static_cast<int>(words.size()), &area, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
+    SelectObject(item.hDC, old);
 }
 
 bool Reader::OnSetCursor(HWND) const {
@@ -1139,9 +1152,10 @@ void Reader::ChooseAttachment() {
     const UINT kSaveAll = static_cast<UINT>(info->attachment_count) + 1;
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, MF_STRING, kSaveAll, MenuItem(PE_TEXT_WIN_SAVE_ATTACHMENTS).c_str());
-    RECT button;
-    GetWindowRect(attachments_, &button);
-    UINT chosen = TrackPopupMenu(menu, TPM_RETURNCMD | TPM_RIGHTALIGN | TPM_TOPALIGN, button.right, button.bottom, 0, parent_, nullptr);
+    RECT under;
+    GetWindowRect(IsWindowVisible(strip_) ? strip_ : parent_, &under);
+    UINT chosen = TrackPopupMenu(menu, TPM_RETURNCMD | TPM_LEFTALIGN | TPM_TOPALIGN, under.left, IsWindowVisible(strip_) ? under.bottom : under.top, 0,
+                                 parent_, nullptr);
     DestroyMenu(menu);
     if (chosen == kSaveAll) {
         SaveAllAttachments();
@@ -1984,18 +1998,38 @@ void Reader::OpenInCalendar() {
 }
 
 bool Reader::OnDrawItem(const DRAWITEMSTRUCT& item) {
+    if (item.hwndItem == pictures_ || item.hwndItem == retry_ || item.hwndItem == listBar_) {
+        DrawInfoBarWords(item);
+        return true;
+    }
+    if (item.hwndItem == picturesButton_) {
+        // Download Pictures, the left part of one split button with the arrow
+        look::PushButtonFace(item, (item.itemState & ODS_SELECTED) != 0, IsWindowVisible(picturesMenu_) ? picturesMenu_ : nullptr);
+        std::wstring words = GetWindowString(item.hwndItem);
+        RECT area = item.rcItem;
+        HGDIOBJ old = SelectObject(item.hDC, reinterpret_cast<HFONT>(SendMessageW(item.hwndItem, WM_GETFONT, 0, 0)));
+        SetBkMode(item.hDC, TRANSPARENT);
+        SetTextColor(item.hDC, look::Color((item.itemState & ODS_DISABLED) ? look::Role::GrayText : look::Role::FaceText));
+        DrawTextW(item.hDC, words.c_str(), static_cast<int>(words.size()), &area,
+                  DT_CENTER | DT_VCENTER | DT_SINGLELINE | ((item.itemState & ODS_NOACCEL) ? DT_HIDEPREFIX : 0));
+        SelectObject(item.hDC, old);
+        if ((item.itemState & ODS_FOCUS) && !(item.itemState & ODS_NOFOCUSRECT)) {
+            RECT focus = item.rcItem;
+            InflateRect(&focus, -Scale(3), -Scale(3));
+            DrawFocusRect(item.hDC, &focus);
+        }
+        return true;
+    }
     if (item.hwndItem == picturesMenu_) {
-        // a push button with a small arrow down, the drop-down part beside Download Pictures
-        RECT face = item.rcItem;
+        // a small arrow down, the drop-down part of one split button with Download Pictures
         bool pushed = (item.itemState & ODS_SELECTED) != 0;
-        DrawFrameControl(item.hDC, &face, DFC_BUTTON, DFCS_BUTTONPUSH | (pushed ? DFCS_PUSHED : 0));
+        look::PushButtonFace(item, pushed, picturesButton_);
         if (item.itemState & ODS_FOCUS) {
             RECT focus = item.rcItem;
             InflateRect(&focus, -Scale(3), -Scale(3));
             DrawFocusRect(item.hDC, &focus);
         }
-        int shift = pushed ? 1 : 0;
-        int cx = (item.rcItem.left + item.rcItem.right) / 2 + shift, cy = (item.rcItem.top + item.rcItem.bottom) / 2 + shift;
+        int cx = (item.rcItem.left + item.rcItem.right) / 2, cy = (item.rcItem.top + item.rcItem.bottom) / 2;
         int half = Scale(4);
         POINT points[] = {{cx - half, cy - half / 2}, {cx + half + 1, cy - half / 2}, {cx, cy + half / 2 + 1}};
         HBRUSH ink = CreateSolidBrush(look::Color(look::Role::FaceText));

@@ -24,9 +24,6 @@ win-find-label = 찾기(&F):
 win-save-as-button = 다른 이름으로 저장(&E)...
 win-too-many-files = 한 번에 파일이 너무 많습니다. 더 적게 선택하십시오.
 
-## 보낼 편지함
-
-
 ## 메시지 작성 창
 
 win-editor-failed = 메시지를 작성할 수 없습니다.
@@ -64,7 +61,8 @@ win-messages-not-forwarded = 메시지를 전달할 수 없습니다.
 
 win-sign-in-google = Google 계정으로 로그인
 win-sign-in-microsoft = Microsoft 계정으로 로그인
-win-next = 다음(&N) >
+# review: changed
+win-next = 다음(&N)
 win-your-account = 내 계정
 win-browser-sign-in = (브라우저 로그인)
 win-add = 추가(&A)...
@@ -98,12 +96,6 @@ win-agent-reads-hint = 읽은 내용을 보려면 위에서 읽기 행을 선택
 
 win-built-in = (기본 제공)
 win-edit = 편집(&E)...
-
-## 옵션
-
-win-folders-hide = 폴더 목록 숨기기
-win-folders-pin = 폴더 목록을 메시지 옆에 고정
-win-folders-show = 폴더 표시
 
 ## 설치 프로그램
 

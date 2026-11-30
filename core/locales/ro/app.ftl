@@ -520,7 +520,8 @@ ui-sync-restore-points-note = Punctele de restaurare salvează configurația în
 ui-sync-restore-points-empty = Niciunul încă.
 ui-sync-open-point = &Deschidere…
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-win-sync-back = < Înapo&i
+# review: changed
+win-sync-back = Înapo&i
 ui-language-label = &Limbă:
 ui-restart-note = Reporniți Inbox Classic pentru a schimba limba.
 ui-restart-ask = După repornire, limba aplicației Inbox Classic va fi „{ $language }”. Reporniți acum?

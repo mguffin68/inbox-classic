@@ -514,7 +514,8 @@ ui-sync-restore-points-note = Els punts de restauració desen la configuració a
 ui-sync-restore-points-empty = Encara no n’hi ha cap.
 ui-sync-open-point = &Obre…
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-win-sync-back = < En&rere
+# review: changed
+win-sync-back = En&rere
 ui-language-label = &Llengua:
 ui-restart-note = Reinicieu Inbox Classic per canviar la llengua.
 ui-restart-ask = Inbox Classic es mostrarà en { $language } quan es reiniciï. Voleu reiniciar-lo ara?

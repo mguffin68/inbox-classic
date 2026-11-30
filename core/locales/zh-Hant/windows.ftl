@@ -23,9 +23,6 @@ win-find-label = 尋找(&F)：
 win-save-as-button = 另存新檔(&E)...
 win-too-many-files = 一次選取的檔案太多，請少選一些。
 
-## 寄件匣
-
-
 ## 撰寫視窗
 
 win-editor-failed = 無法撰寫郵件。
@@ -63,7 +60,8 @@ win-messages-not-forwarded = 無法轉寄郵件。
 
 win-sign-in-google = 使用 Google 帳戶登入
 win-sign-in-microsoft = 使用 Microsoft 帳戶登入
-win-next = 下一步(&N) >
+# review: changed
+win-next = 下一步(&N)
 win-your-account = 您的帳戶
 win-browser-sign-in = （瀏覽器登入）
 win-add = 新增(&A)...
@@ -97,12 +95,6 @@ win-agent-reads-hint = 選取上方的讀取記錄列，即可查看讀取了哪
 
 win-built-in = （內建）
 win-edit = 編輯(&E)...
-
-## 選項
-
-win-folders-hide = 隱藏資料夾清單
-win-folders-pin = 將資料夾清單固定在郵件旁邊
-win-folders-show = 顯示資料夾
 
 ## 安裝程式
 

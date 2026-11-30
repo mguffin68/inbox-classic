@@ -513,7 +513,8 @@ ui-sync-restore-points-note = Herstelpunten bewaren je instellingen voordat de s
 ui-sync-restore-points-empty = Nog geen.
 ui-sync-open-point = &Openen…
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-win-sync-back = < Vori&ge
+# review: changed
+win-sync-back = Vori&ge
 ui-language-label = T&aal:
 ui-restart-note = Start Inbox Classic opnieuw om de taal te wijzigen.
 ui-restart-ask = Na het opnieuw starten gebruikt Inbox Classic { $language }. Nu opnieuw starten?

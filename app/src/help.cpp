@@ -498,6 +498,7 @@ bool CreateHelpWindow() {
     if (!hwnd) {
         return false;
     }
+    look::DecorateWindow(hwnd, look::WindowKind::Main);
     g_window.hwnd = hwnd;
     CreateControls(hwnd);
     Layout();

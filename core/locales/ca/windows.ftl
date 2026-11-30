@@ -25,9 +25,6 @@ win-find-label = Ce&rca:
 win-save-as-button = De&sa com a...
 win-too-many-files = Heu seleccionat massa fitxers. Trieu-ne menys i torneu-ho a provar.
 
-## La Safata de sortida
-
-
 ## La finestra de redacció
 
 win-editor-failed = No es poden escriure missatges.
@@ -76,7 +73,8 @@ win-messages-not-forwarded = No s’han pogut reenviar els missatges.
 
 win-sign-in-google = Inicia la sessió amb Google
 win-sign-in-microsoft = Inicia la sessió amb Microsoft
-win-next = &Següent >
+# review: changed
+win-next = &Següent
 win-your-account = el vostre compte
 win-browser-sign-in = (inici de sessió al navegador)
 win-add = &Afegeix...
@@ -109,12 +107,6 @@ win-agent-reads-hint = Seleccioneu una entrada de lectures a la llista superior 
 
 win-built-in = (integrada)
 win-edit = &Edita...
-
-## Opcions
-
-win-folders-hide = Amaga la llista de carpetes
-win-folders-pin = Mantén la llista de carpetes al costat dels missatges
-win-folders-show = Mostra les carpetes
 
 ## L’instal·lador
 

@@ -25,9 +25,6 @@ win-find-label = &Sök:
 win-save-as-button = Spara so&m...
 win-too-many-files = För många filer på en gång: välj färre.
 
-## The Outbox
-
-
 ## The compose window
 
 win-editor-failed = Det går inte att skriva meddelanden.
@@ -75,7 +72,8 @@ win-messages-not-forwarded = Det gick inte att vidarebefordra meddelandena.
 
 win-sign-in-google = Logga in med Google
 win-sign-in-microsoft = Logga in med Microsoft
-win-next = &Nästa >
+# review: changed
+win-next = &Nästa
 win-your-account = ditt konto
 win-browser-sign-in = (inloggning via webbläsaren)
 win-add = &Lägg till...
@@ -111,9 +109,6 @@ win-edit = &Redigera...
 
 ## Options
 
-win-folders-hide = Dölj mapplistan
-win-folders-pin = Behåll mapplistan bredvid meddelandena
-win-folders-show = Visa mapparna
 
 
 ## The installer

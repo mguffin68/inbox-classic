@@ -8,11 +8,25 @@
 #include <windowsx.h>
 
 #include "app.h"
+#include "icons.h"
 
 #include <algorithm>
 #include <cmath>
 
 namespace {
+
+// the property of a frame's button: its icon (ToolbarIcon) plus one
+const wchar_t* const kButtonIcon = L"InboxClassicStackIcon";
+
+// the icon of a frame's button, from the command bar's icons, made once each
+HICON ButtonIcon(int icon) {
+    static std::unordered_map<int, HICON> made;
+    HICON& made_icon = made[icon];
+    if (!made_icon) {
+        made_icon = ImageList_GetIcon(IconList(IconSet::Toolbar), icon, ILD_NORMAL);
+    }
+    return made_icon;
+}
 
 constexpr wchar_t kClass[] = L"InboxClassicStack";
 // the geometry at 96 DPI: the margins, the room between the items, the room inside a message of a conversation (where
@@ -33,7 +47,7 @@ constexpr int kButtonHeight = 23;
 constexpr int kGlyph = 14;
 // a body before it was measured
 constexpr int kBodyDefault = 120;
-// a classic 3D edge (EDGE_SUNKEN, EDGE_ETCHED) is two pixels at any DPI
+// the room a card's line keeps around the rows in it, at any DPI
 constexpr int kEdge = 2;
 // the stack's own messages: the wheel the hook took (wParam the delta), a click the hook saw (lParam the window under
 // it), the layout for the heights measured in one tick; and the measuring timer
@@ -107,7 +121,7 @@ void ConversationStack::Create(HWND parent, PeCore* core, Hooks hooks) {
         RegisterClassW(&type);
         registered = true;
     }
-    // sunken, as the folder tree and the list beside it and Outlook Express's preview pane
+    // framed by a line, as the folder tree and the list beside it (look.cpp)
     hwnd_ = CreateWindowExW(WS_EX_CONTROLPARENT | WS_EX_CLIENTEDGE, kClass, L"", WS_CHILD | WS_VSCROLL | WS_TABSTOP | WS_CLIPCHILDREN | WS_CLIPSIBLINGS, 0, 0,
                             0, 0, parent, nullptr, GetModuleHandleW(nullptr), this);
     LOGFONTW font = {};
@@ -211,17 +225,27 @@ void ConversationStack::Show(PeMessageView* view, bool pictures, bool start) {
             }
         }
         // its buttons: Reply, Reply All, Forward and More; a draft's Edit and More
-        std::vector<std::pair<std::wstring, WORD>> buttons;
+        struct ButtonOf {
+            std::wstring label;
+            WORD command;
+            int icon;
+        };
+        std::vector<ButtonOf> buttons;
         if (entry.draft) {
-            buttons.push_back({core::T(PE_TEXT_UI_CONVERSATION_EDIT), WORD{0}});
+            buttons.push_back({core::T(PE_TEXT_UI_CONVERSATION_EDIT), WORD{0}, ICON_MAIL_EDIT});
         } else {
-            buttons.push_back({core::T(PE_TEXT_UI_TB_REPLY), WORD{IDM_REPLY}});
-            buttons.push_back({core::T(PE_TEXT_UI_TB_REPLY_ALL), WORD{IDM_REPLY_ALL}});
-            buttons.push_back({core::T(PE_TEXT_UI_TB_FORWARD), WORD{IDM_FORWARD}});
+            buttons.push_back({core::T(PE_TEXT_UI_TB_REPLY), WORD{IDM_REPLY}, ICON_ARROW_REPLY});
+            buttons.push_back({core::T(PE_TEXT_UI_TB_REPLY_ALL), WORD{IDM_REPLY_ALL}, ICON_ARROW_REPLY_ALL});
+            buttons.push_back({core::T(PE_TEXT_UI_TB_FORWARD), WORD{IDM_FORWARD}, ICON_ARROW_FORWARD});
         }
-        buttons.push_back({core::T(PE_TEXT_UI_CONVERSATION_MORE) + L" \x25BE", WORD{1}});
-        for (auto& [label, command] : buttons) {
-            HWND button = CreateChild(hwnd_, L"BUTTON", label.c_str(), WS_TABSTOP | BS_PUSHBUTTON, nextId_, {});
+        buttons.push_back({core::T(PE_TEXT_UI_CONVERSATION_MORE) + L" \x25BE", WORD{1}, ICON_MORE_HORIZONTAL});
+        for (auto& [label, command, icon] : buttons) {
+            // icon buttons with the words a tooltip (and the button's name), as Windows 11's and new Outlook's, drawn flat
+            // with the icon (WM_DRAWITEM), a tint under the mouse, as Windows 11's subtle buttons
+            HWND button = CreateChild(hwnd_, L"BUTTON", label.c_str(), WS_TABSTOP | BS_OWNERDRAW, nextId_, {});
+            SetPropW(button, kButtonIcon, reinterpret_cast<HANDLE>(static_cast<INT_PTR>(icon + 1)));
+            look::TrackHover(button);
+            AddTip(hwnd_, button, label);
             frame.buttons.push_back({button, command});
             nextId_ = nextId_ >= 30000 ? 100 : nextId_ + 1;
         }
@@ -370,8 +394,8 @@ void ConversationStack::Layout() {
     RECT client;
     GetClientRect(hwnd_, &client);
     int width = client.right - client.left;
-    // a conversation's messages inside the margins; a message alone across the pane, as Outlook Express's preview: its
-    // header a gray band, its body under it from edge to edge
+    // a conversation's messages inside the margins; a message alone across the pane: its header, its body under it
+    // from edge to edge
     int left = conversation_ ? Scale(kMargin) : 0;
     int inner = conversation_ ? std::max(0, width - 2 * Scale(kMargin)) : width;
     int pad = conversation_ ? Scale(kPad) : 0;
@@ -399,7 +423,7 @@ void ConversationStack::Layout() {
             break;
         }
         case Item::RowItem: {
-            // rows next to each other touch: one sunken white box, as a list, a line between them
+            // rows next to each other touch: one card, as a list, a line between them
             Row& row = rows_[item.place];
             row.first = i == 0 || items_[i - 1].kind != Item::RowItem;
             row.last = i + 1 == items_.size() || items_[i + 1].kind != Item::RowItem;
@@ -425,7 +449,7 @@ void ConversationStack::Layout() {
             int right = HeaderRight(left + inner);
             int buttonTop = band + (Scale(kHeader) - Scale(kButtonHeight)) / 2 - scroll_;
             for (auto it = frame.buttons.rbegin(); it != frame.buttons.rend(); ++it) {
-                int buttonWidth = ButtonWidth({GetWindowString(it->first)}, Scale(56));
+                int buttonWidth = Scale(kButtonHeight + 9);
                 right -= buttonWidth;
                 MoveWindow(it->first, right, buttonTop, buttonWidth, Scale(kButtonHeight), TRUE);
                 right -= Scale(4);
@@ -453,7 +477,7 @@ void ConversationStack::Layout() {
                     inside += files + Scale(6);
                 }
             }
-            // its body: in a conversation in a sunken white well; alone under the band's line, from edge to edge
+            // its body: in a conversation in its card; alone under the header's line, from edge to edge
             int edge = conversation_ ? kEdge : 1;
             int inset = conversation_ ? pad + kEdge : 0;
             int body = frame.height > 0 ? frame.height : Scale(kBodyDefault);
@@ -472,7 +496,8 @@ void ConversationStack::Layout() {
             if (!frame.entry.selected && !frame.files.empty()) {
                 inside += Scale(kFoundIn + 2);
             }
-            frame.rect = {left, top, left + inner, inside + pad};
+            // a card's body ends with the document's own margin: the card's padding is above its header only
+            frame.rect = {left, top, left + inner, inside + (conversation_ ? Scale(2) : pad)};
             y = frame.rect.bottom + Scale(kSpacing);
             break;
         }
@@ -723,7 +748,9 @@ void ConversationStack::MeasureBodies() {
             }
             Frame& measured = found->second;
             measured.scrollsItself = scrollsItself;
-            int height = std::max(Scale(48), pixels);
+            // as tall as its document (its own 8 pixel margins), so a short message's card has the same room under
+            // its words as over its header; the floor only keeps an empty document visible
+            int height = std::max(Scale(24), pixels);
             if (std::abs(height - measured.height) < 2) {
                 measured.settled = slow && ++measured.steady >= kSteadyReadings;
                 return;
@@ -837,15 +864,10 @@ void ConversationStack::InvalidateRow(int row) {
     InvalidateRect(hwnd_, &box, FALSE);
 }
 
-void ConversationStack::PaintPicture(HDC dc, const RECT& box, const Entry& entry, bool framed) {
+void ConversationStack::PaintPicture(HDC dc, const RECT& box, const Entry& entry) {
     int size = box.right - box.left;
-    // a header's picture on the gray: on white in a thin sunken frame, as a picture in a classic dialog
-    if (framed) {
-        RECT edge = box;
-        InflateRect(&edge, 1, 1);
-        look::Frame(dc, edge, look::Edge::Pressed);
-        FillRect(dc, &box, look::Brush(look::Role::Window));
-    }
+    // a circle on the window's color, as Windows 11's (and the Mac's and Linux's) contacts
+    COLORREF around = look::Color(look::Role::Window);
     if (entry.selected && selectedPicture_ && selectedPictureSize_ > 0) {
         if (!pictureDc_) {
             pictureDc_ = CreateCompatibleDC(dc);
@@ -854,17 +876,19 @@ void ConversationStack::PaintPicture(HDC dc, const RECT& box, const Entry& entry
         BLENDFUNCTION blend = {AC_SRC_OVER, 0, 255, AC_SRC_ALPHA};
         AlphaBlend(dc, box.left, box.top, size, size, pictureDc_, 0, 0, selectedPictureSize_, selectedPictureSize_, blend);
         SelectObject(pictureDc_, old);
+        look::CircleOff(dc, box, around);
         return;
     }
-    // else its picture, or the initials, quiet, on a square a shade off the white, as the list draws them
-    DrawSenderPicture(dc, box, pictures_->Get(entry.picture, size), pictureDc_, entry.initials, bold_,
-                      look::Color(framed ? look::Role::Window : look::Role::Face), look::Color(look::Role::GrayText));
+    // else its picture, or the initials, quiet, a shade off the white, as the list draws them
+    DrawSenderPicture(dc, box, pictures_->Get(entry.picture, size), pictureDc_, entry.initials, bold_, look::Color(look::Role::Face),
+                      look::Color(look::Role::GrayText));
+    look::CircleOff(dc, box, around);
 }
 
 void ConversationStack::PaintRow(HDC dc, const Row& row, int offset) {
     RECT box = row.rect;
     OffsetRect(&box, 0, -offset);
-    // a line between the rows of a box (Paint draws its sunken edge); the row under the mouse a shade of gray, no accent
+    // a line between the rows of a card (Paint draws its line); the row under the mouse a shade of gray, no accent
     bool hot = hot_ >= 0 && static_cast<size_t>(hot_) < rows_.size() && &rows_[hot_] == &row;
     SetDCBrushColor(dc, look::Color(hot ? look::Role::HotRow : look::Role::Well));
     FillRect(dc, &box, static_cast<HBRUSH>(GetStockObject(DC_BRUSH)));
@@ -879,7 +903,7 @@ void ConversationStack::PaintRow(HDC dc, const Row& row, int offset) {
     x += Scale(kArrow + 2);
     int picture = Scale(kRowPicture);
     PaintPicture(dc, {x, box.top + (box.bottom - box.top - picture) / 2, x + picture, box.top + (box.bottom - box.top - picture) / 2 + picture},
-                 entry, false);
+                 entry);
     x += picture + Scale(8);
     // the date at the right
     std::wstring date = entry.date > 0 ? ListDate(entry.date) : L"";
@@ -929,18 +953,19 @@ void ConversationStack::PaintFrame(HDC dc, const Frame& frame, int offset) {
     RECT box = frame.rect;
     OffsetRect(&box, 0, -offset);
     bool selected = frame.entry.selected;
-    // the classic look, no accent, on the pane's gray: a message alone a header band as Outlook Express's preview pane,
-    // its body under a line; a conversation's message its header on the gray and its body in a sunken white well, the
-    // selected one in an etched frame, as a group box
-    if (conversation_ && selected) {
-        look::Frame(dc, box, look::Edge::Etched);
+    // a conversation's messages cards of one line on the window's color, the selected one's line the accent, each body
+    // in its card; a message alone its header over its body, a line between them
+    if (conversation_) {
+        HGDIOBJ brush = SelectObject(dc, GetStockObject(NULL_BRUSH));
+        HGDIOBJ pen = SelectObject(dc, GetStockObject(DC_PEN));
+        SetDCPenColor(dc, look::Color(selected ? look::Role::Accent : look::Role::Line));
+        RoundRect(dc, box.left, box.top, box.right, box.bottom, Scale(8), Scale(8));
+        SelectObject(dc, pen);
+        SelectObject(dc, brush);
     }
     RECT body = frame.bodyRect;
     OffsetRect(&body, 0, -offset);
     if (conversation_) {
-        RECT well = body;
-        InflateRect(&well, kEdge, kEdge);
-        look::Frame(dc, well, look::Edge::Sunken);
         // white where no body window is yet (one let go far from what is seen draws nothing)
         if (!frame.host) {
             FillRect(dc, &body, look::Brush(look::Role::Well));
@@ -965,7 +990,7 @@ void ConversationStack::PaintFrame(HDC dc, const Frame& frame, int offset) {
     }
     int picture = Scale(kFramePicture);
     int pictureTop = top + (Scale(kHeader) - picture) / 2;
-    PaintPicture(dc, {x, pictureTop, x + picture, pictureTop + picture}, entry, true);
+    PaintPicture(dc, {x, pictureTop, x + picture, pictureTop + picture}, entry);
     x += picture + Scale(10);
     // the room left of its buttons
     int right = HeaderRight(box.right);
@@ -1023,8 +1048,8 @@ void ConversationStack::Paint(HDC target, const RECT& dirty) {
     HDC dc = CreateCompatibleDC(target);
     HBITMAP bitmap = CreateCompatibleBitmap(target, client.right, client.bottom);
     HGDIOBJ oldBitmap = SelectObject(dc, bitmap);
-    // the pane's gray; under a message alone its body's white to the bottom
-    FillRect(dc, &client, look::Brush(look::Role::Face));
+    // the window's color, the messages' cards on it; under a message alone its body's white to the bottom
+    FillRect(dc, &client, look::Brush(look::Role::Window));
     if (!conversation_ && !frames_.empty()) {
         const Frame& alone = frames_.begin()->second;
         RECT white = {0, alone.bodyRect.top - scroll_, client.right, client.bottom};
@@ -1062,7 +1087,7 @@ void ConversationStack::Paint(HDC target, const RECT& dirty) {
             break;
         }
         case Item::RowItem: {
-            // the rows next to each other one sunken white box, as a list
+            // the rows next to each other one card, as a list
             const Row& row = rows_[item.place];
             if (row.last) {
                 RECT well = {row.rect.left - kEdge, row.boxTop - kEdge - scroll_, row.rect.right + kEdge, row.rect.bottom + kEdge - scroll_};
@@ -1321,8 +1346,25 @@ LRESULT ConversationStack::Handle(UINT message, WPARAM wParam, LPARAM lParam) {
             return 0;
         }
         return SendMessageW(GetParent(hwnd_), message, wParam, lParam);
+    case WM_DRAWITEM: {
+        // a frame's own button: flat, its icon in the middle
+        const auto& item = *reinterpret_cast<const DRAWITEMSTRUCT*>(lParam);
+        if (auto icon = reinterpret_cast<INT_PTR>(GetPropW(item.hwndItem, kButtonIcon)); icon > 0) {
+            RECT face = look::FlatButton(item, (item.itemState & ODS_SELECTED) != 0, look::Role::Window);
+            int size = 0;
+            ImageList_GetIconSize(IconList(IconSet::Toolbar), &size, &size);
+            DrawIconEx(item.hDC, (face.left + face.right - size) / 2, (face.top + face.bottom - size) / 2, ButtonIcon(static_cast<int>(icon - 1)), size,
+                       size, 0, nullptr, DI_NORMAL);
+            if ((item.itemState & ODS_FOCUS) && !(item.itemState & ODS_NOFOCUSRECT)) {
+                RECT focus = item.rcItem;
+                InflateRect(&focus, -2, -2);
+                DrawFocusRect(item.hDC, &focus);
+            }
+            return TRUE;
+        }
+        return SendMessageW(GetParent(hwnd_), message, wParam, lParam);
+    }
     case WM_NOTIFY:
-    case WM_DRAWITEM:
     case WM_CTLCOLORSTATIC:
     case WM_CTLCOLORBTN:
         // the selected frame's own controls (the strip, the Reactions line): handled by the window the reader is in

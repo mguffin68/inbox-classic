@@ -513,7 +513,8 @@ ui-sync-restore-points-note = Eşitleme buradan bir şeyi kaldırmadan önce ön
 ui-sync-restore-points-empty = Henüz yok.
 ui-sync-open-point = &Aç…
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-win-sync-back = < &Geri
+# review: changed
+win-sync-back = &Geri
 ui-language-label = &Dil:
 ui-restart-note = Dili değiştirmek için Inbox Classic'i yeniden başlatın.
 ui-restart-ask = Seçtiğiniz dil ({ $language }) Inbox Classic yeniden başlatıldığında kullanılacak. Şimdi yeniden başlatılsın mı?

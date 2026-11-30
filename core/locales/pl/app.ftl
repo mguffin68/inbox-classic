@@ -525,7 +525,8 @@ ui-sync-restore-points-note = Punkty przywracania zapisują konfigurację, zanim
 ui-sync-restore-points-empty = Jeszcze brak.
 ui-sync-open-point = &Otwórz…
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-win-sync-back = < W&stecz
+# review: changed
+win-sync-back = W&stecz
 ui-language-label = &Język:
 ui-restart-note = Uruchom ponownie Inbox Classic, aby zmienić język.
 ui-restart-ask = Wybrany język: { $language }. Zmiana zacznie obowiązywać po ponownym uruchomieniu Inbox Classic. Uruchomić ponownie teraz?

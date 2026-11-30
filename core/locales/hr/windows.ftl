@@ -78,7 +78,8 @@ win-messages-not-forwarded = Poruke nije moguće proslijediti.
 
 win-sign-in-google = Prijava putem Googlea
 win-sign-in-microsoft = Prijava putem Microsofta
-win-next = &Dalje >
+# review: changed
+win-next = &Dalje
 win-your-account = vaš račun
 win-browser-sign-in = (prijava putem preglednika)
 win-add = &Dodaj...
@@ -111,12 +112,6 @@ win-agent-reads-hint = Odaberite redak u zapisniku čitanja iznad da biste vidje
 
 win-built-in = (ugrađena)
 win-edit = &Uredi...
-
-## Options
-
-win-folders-hide = Sakrij popis mapa
-win-folders-pin = Zadrži popis mapa uz poruke
-win-folders-show = Prikaži mape
 
 ## The installer
 

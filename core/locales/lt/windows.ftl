@@ -25,9 +25,6 @@ win-find-label = &Ieškoti:
 win-save-as-button = &Įrašyti kaip...
 win-too-many-files = Per daug failų vienu metu: pasirinkite mažiau.
 
-## The Outbox
-
-
 ## The compose window
 
 win-editor-failed = Laiškų rašyti negalima.
@@ -79,7 +76,8 @@ win-messages-not-forwarded = Laiškų persiųsti nepavyko.
 
 win-sign-in-google = Prisijungti naudojant Google
 win-sign-in-microsoft = Prisijungti naudojant Microsoft
-win-next = &Toliau >
+# review: changed
+win-next = &Toliau
 win-your-account = jūsų paskyra
 win-browser-sign-in = (prisijungimas naršyklėje)
 win-add = &Pridėti...
@@ -112,12 +110,6 @@ win-agent-reads-hint = Viršuje pasirinkite skaitymo veiklos įrašą, kad pamat
 
 win-built-in = (įtaisytoji)
 win-edit = &Keisti...
-
-## Options
-
-win-folders-hide = Slėpti aplankų sąrašą
-win-folders-pin = Laikyti aplankų sąrašą šalia laiškų
-win-folders-show = Rodyti aplankus
 
 ## The installer
 

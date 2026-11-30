@@ -26,9 +26,6 @@ win-find-label = &Căutare:
 win-save-as-button = &Salvare ca...
 win-too-many-files = Prea multe fișiere deodată: alegeți mai puține.
 
-## The Outbox
-
-
 ## The compose window
 
 win-editor-failed = Nu se pot redacta mesaje.
@@ -82,7 +79,8 @@ win-messages-not-forwarded = Mesajele nu au putut fi redirecționate.
 
 win-sign-in-google = Conectare cu Google
 win-sign-in-microsoft = Conectare cu Microsoft
-win-next = &Următorul >
+# review: changed
+win-next = &Următorul
 win-your-account = contul dvs.
 win-browser-sign-in = (conectare prin browser)
 win-add = &Adăugare...
@@ -115,12 +113,6 @@ win-agent-reads-hint = Selectați mai sus o activitate de citire pentru a vedea 
 
 win-built-in = (integrată)
 win-edit = &Editare...
-
-## Options
-
-win-folders-hide = Ascundere listă de foldere
-win-folders-pin = Păstrare listă de foldere lângă mesaje
-win-folders-show = Afișare foldere
 
 ## The installer
 

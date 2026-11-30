@@ -317,7 +317,7 @@ RecipientKeysAnswer RecipientKeysDialog(HWND owner, PeCore* core, const Recipien
     state.pictures = MakePictures();
     ListView_SetImageList(state.list, state.pictures, LVSIL_SMALL);
     // a key's words cut off in their column show whole in a tooltip
-    ListView_SetExtendedListViewStyle(state.list, LVS_EX_FULLROWSELECT | LVS_EX_INFOTIP);
+    ListView_SetExtendedListViewStyleEx(state.list, LVS_EX_FULLROWSELECT | LVS_EX_INFOTIP, LVS_EX_FULLROWSELECT | LVS_EX_INFOTIP);
     int listWidth = width - 2 * Scale(10) - GetSystemMetrics(SM_CXVSCROLL) - Scale(4);
     LVCOLUMNW column = {};
     column.mask = LVCF_TEXT | LVCF_WIDTH;

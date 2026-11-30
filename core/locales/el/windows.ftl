@@ -26,9 +26,6 @@ win-find-label = &Εύρεση:
 win-save-as-button = Αποθήκευση &ως...
 win-too-many-files = Πάρα πολλά αρχεία ταυτόχρονα: επιλέξτε λιγότερα.
 
-## The Outbox
-
-
 ## The compose window
 
 win-editor-failed = Δεν είναι δυνατή η σύνταξη μηνυμάτων.
@@ -77,7 +74,8 @@ win-messages-not-forwarded = Δεν ήταν δυνατή η προώθηση τ
 
 win-sign-in-google = Σύνδεση με Google
 win-sign-in-microsoft = Σύνδεση με Microsoft
-win-next = &Επόμενο >
+# review: changed
+win-next = &Επόμενο
 win-your-account = ο λογαριασμός σας
 win-browser-sign-in = (σύνδεση μέσω προγράμματος περιήγησης)
 win-add = &Προσθήκη...
@@ -110,12 +108,6 @@ win-agent-reads-hint = Επιλέξτε παραπάνω μια γραμμή α�
 
 win-built-in = (ενσωματωμένη)
 win-edit = &Επεξεργασία...
-
-## Options
-
-win-folders-hide = Απόκρυψη της λίστας φακέλων
-win-folders-pin = Διατήρηση της λίστας φακέλων δίπλα στα μηνύματα
-win-folders-show = Εμφάνιση των φακέλων
 
 ## The installer
 

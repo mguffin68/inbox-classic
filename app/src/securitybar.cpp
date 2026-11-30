@@ -17,22 +17,18 @@ struct ToneLook {
     int picture;
 };
 
-const ToneLook& ColorsOf(PeProtectionTone tone) {
-    static const ToneLook verified = {RGB(0x2e, 0x7d, 0x32), RGB(0xe8, 0xf5, 0xe9), RGB(0x1b, 0x5e, 0x20), IconSet::SecureVerified,
-                                        SECURE_SHIELD_CHECKMARK};
-    static const ToneLook good = {RGB(0x1f, 0x5f, 0xae), RGB(0xe6, 0xee, 0xfa), RGB(0x17, 0x4a, 0x87), IconSet::SecureGood, SECURE_RIBBON};
-    static const ToneLook warning = {RGB(0xb2, 0x6a, 0x00), RGB(0xff, 0xf4, 0xe0), RGB(0x7a, 0x48, 0x00), IconSet::SecureWarning,
-                                       SECURE_WARNING};
-    static const ToneLook neutral = {RGB(0x9e, 0x9e, 0x9e), RGB(0xf2, 0xf2, 0xf2), RGB(0x44, 0x44, 0x44), IconSet::SecureNeutral, -1};
+ToneLook ColorsOf(PeProtectionTone tone) {
+    using look::Color;
+    using look::Role;
     switch (tone) {
     case PE_PROTECTION_TONE_VERIFIED:
-        return verified;
+        return {Color(Role::VerifiedFrame), Color(Role::VerifiedFill), Color(Role::VerifiedText), IconSet::SecureVerified, SECURE_SHIELD_CHECKMARK};
     case PE_PROTECTION_TONE_GOOD:
-        return good;
+        return {Color(Role::GoodFrame), Color(Role::GoodFill), Color(Role::GoodText), IconSet::SecureGood, SECURE_RIBBON};
     case PE_PROTECTION_TONE_WARNING:
-        return warning;
+        return {Color(Role::WarningFrame), Color(Role::WarningFill), Color(Role::WarningText), IconSet::SecureWarning, SECURE_WARNING};
     default:
-        return neutral;
+        return {Color(Role::NeutralFrame), Color(Role::NeutralFill), Color(Role::NeutralText), IconSet::SecureNeutral, -1};
     }
 }
 
@@ -77,8 +73,8 @@ int WordsHeight(HDC dc, HFONT font, const std::wstring& words, int width) {
 }  // namespace
 
 ToneColors TonePalette(PeProtectionTone tone) {
-    const ToneLook& look = ColorsOf(tone);
-    return {look.frame, look.fill, look.words};
+    ToneLook colors = ColorsOf(tone);
+    return {colors.frame, colors.fill, colors.words};
 }
 
 IconSet RecipientKeySet(const PeComposeRecipient& recipient) {
@@ -101,13 +97,11 @@ int SecurityBarHeight(PeProtectionTone tone, bool encrypted, const std::wstring&
 }
 
 void DrawSecurityBar(HDC dc, const RECT& area, PeProtectionTone tone, bool encrypted, const std::wstring& words, HFONT font, int reserved) {
-    const ToneLook& colors = ColorsOf(tone);
-    HBRUSH fill = CreateSolidBrush(colors.fill);
-    FillRect(dc, &area, fill);
-    DeleteObject(fill);
-    HBRUSH frame = CreateSolidBrush(colors.frame);
-    FrameRect(dc, &area, frame);
-    DeleteObject(frame);
+    ToneLook colors = ColorsOf(tone);
+    SetDCBrushColor(dc, colors.fill);
+    FillRect(dc, &area, static_cast<HBRUSH>(GetStockObject(DC_BRUSH)));
+    SetDCBrushColor(dc, colors.frame);
+    FrameRect(dc, &area, static_cast<HBRUSH>(GetStockObject(DC_BRUSH)));
     // the pictures, in the middle of the first line's height
     HIMAGELIST icons = IconList(colors.icons);
     int size = IconSize(tone);

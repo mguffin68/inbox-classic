@@ -26,9 +26,6 @@ win-find-label = &Търсене:
 win-save-as-button = Запазване ка&то...
 win-too-many-files = Твърде много файлове наведнъж: изберете по-малко.
 
-## The Outbox
-
-
 ## The compose window
 
 win-editor-failed = Редакторът за съобщения не можа да бъде отворен.
@@ -77,7 +74,8 @@ win-messages-not-forwarded = Съобщенията не можаха да бъ�
 
 win-sign-in-google = Вход с Google
 win-sign-in-microsoft = Вход с Microsoft
-win-next = &Напред >
+# review: changed
+win-next = &Напред
 win-your-account = вашия акаунт
 win-browser-sign-in = (влизане чрез браузъра)
 win-add = &Добавяне...
@@ -110,12 +108,6 @@ win-agent-reads-hint = Изберете запис за четене по-гор
 
 win-built-in = (вградено)
 win-edit = &Редактиране...
-
-## Options
-
-win-folders-hide = Скриване на списъка с папки
-win-folders-pin = Постоянно показване на папките до съобщенията
-win-folders-show = Показване на папките
 
 ## The installer
 

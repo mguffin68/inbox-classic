@@ -80,7 +80,8 @@ win-messages-not-forwarded = Не удалось переслать сообще
 
 win-sign-in-google = Войти через Google
 win-sign-in-microsoft = Войти через Microsoft
-win-next = &Далее >
+# review: changed
+win-next = &Далее
 win-your-account = вашу учетную запись
 win-browser-sign-in = (вход через браузер)
 win-add = &Добавить...
@@ -113,12 +114,6 @@ win-agent-reads-hint = Выберите выше запись о чтении, �
 
 win-built-in = (встроенное)
 win-edit = &Изменить...
-
-## Options
-
-win-folders-hide = Скрыть список папок
-win-folders-pin = Закрепить список папок рядом с сообщениями
-win-folders-show = Показать папки
 
 ## The installer
 

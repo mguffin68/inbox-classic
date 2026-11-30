@@ -514,7 +514,8 @@ ui-sync-restore-points-note = Πριν ο συγχρονισμός αφαιρέ�
 ui-sync-restore-points-empty = Κανένα ακόμη.
 ui-sync-open-point = Ά&νοιγμα…
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-win-sync-back = < Πίσ&ω
+# review: changed
+win-sync-back = Πίσ&ω
 ui-language-label = &Γλώσσα:
 ui-restart-note = Επανεκκινήστε το Inbox Classic για να αλλάξει η γλώσσα.
 ui-restart-ask = Η επιλεγμένη γλώσσα ({ $language }) θα χρησιμοποιηθεί μετά την επανεκκίνηση του Inbox Classic. Να γίνει επανεκκίνηση τώρα;

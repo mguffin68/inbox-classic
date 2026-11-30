@@ -523,7 +523,8 @@ ui-sync-restore-points-note = Точки восстановления сохра
 ui-sync-restore-points-empty = Пока нет.
 ui-sync-open-point = &Открыть…
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-win-sync-back = < &Назад
+# review: changed
+win-sync-back = &Назад
 ui-language-label = &Язык:
 ui-restart-note = Чтобы сменить язык, перезапустите Inbox Classic.
 ui-restart-ask = Inbox Classic перейдет на язык «{ $language }» после перезапуска. Перезапустить сейчас?

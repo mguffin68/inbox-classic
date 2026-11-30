@@ -527,7 +527,8 @@ ui-sync-restore-points-note = Točke obnovitve shranijo vaše račune in nastavi
 ui-sync-restore-points-empty = Še nobene.
 ui-sync-open-point = O&dpri…
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-win-sync-back = < Na&zaj
+# review: changed
+win-sync-back = Na&zaj
 ui-language-label = &Jezik:
 ui-restart-note = Za spremembo jezika znova zaženite Inbox Classic.
 ui-restart-ask = Po ponovnem zagonu bo Inbox Classic uporabljal jezik: { $language }. Želite program zdaj znova zagnati?

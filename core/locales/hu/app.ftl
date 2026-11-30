@@ -512,7 +512,8 @@ ui-sync-restore-points-note = A visszaállítási pontok mentik a fiókokat és 
 ui-sync-restore-points-empty = Még nincs.
 ui-sync-open-point = &Megnyitás…
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-win-sync-back = < &Vissza
+# review: changed
+win-sync-back = &Vissza
 ui-language-label = &Nyelv:
 ui-restart-note = A nyelv módosításához indítsa újra az Inbox Classicot.
 ui-restart-ask = Az Inbox Classic újraindítás után ezen a nyelven jelenik meg: { $language }. Újraindítja most?

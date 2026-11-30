@@ -506,7 +506,8 @@ ui-sync-restore-points-note = Titik pemulihan menyimpan pengaturan Anda sebelum 
 ui-sync-restore-points-empty = Belum ada.
 ui-sync-open-point = &Buka…
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-win-sync-back = < K&embali
+# review: changed
+win-sync-back = K&embali
 ui-language-label = &Bahasa:
 ui-restart-note = Mulai ulang Inbox Classic untuk mengganti bahasa.
 ui-restart-ask = Inbox Classic menampilkan bahasa { $language } setelah dimulai ulang. Mulai ulang sekarang?

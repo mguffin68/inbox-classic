@@ -523,7 +523,8 @@ ui-sync-restore-points-note = Atjaunošanas punkti saglabā lietotnes iestatīju
 ui-sync-restore-points-empty = Vēl nav neviena.
 ui-sync-open-point = A&tvērt…
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-win-sync-back = < A&tpakaļ
+# review: changed
+win-sync-back = A&tpakaļ
 ui-language-label = &Valoda:
 ui-restart-note = Restartējiet Inbox Classic, lai mainītu valodu.
 ui-restart-ask = Pēc restartēšanas Inbox Classic būs šajā valodā: { $language }. Restartēt tūlīt?

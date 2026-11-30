@@ -677,7 +677,7 @@ ListState* g_computers = nullptr;
 HWND TwoColumnList(HWND dialog, int id, const RECT& box, double first) {
     HWND list = CreateChild(dialog, WC_LISTVIEWW, nullptr, WS_TABSTOP | LVS_REPORT | LVS_SINGLESEL | LVS_NOCOLUMNHEADER | LVS_SHOWSELALWAYS, id,
                             box, WS_EX_CLIENTEDGE);
-    ListView_SetExtendedListViewStyle(list, LVS_EX_FULLROWSELECT);
+    ListView_SetExtendedListViewStyleEx(list, LVS_EX_FULLROWSELECT, LVS_EX_FULLROWSELECT);
     int inner = box.right - box.left - GetSystemMetrics(SM_CXVSCROLL) - Scale(6);
     LVCOLUMNW column = {LVCF_WIDTH};
     column.cx = static_cast<int>(inner * first);

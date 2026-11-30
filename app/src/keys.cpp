@@ -26,8 +26,9 @@ int WarningNote(HWND dialog, int id, const std::wstring& text, int left, int top
     HWND sign = CreateChild(dialog, L"STATIC", nullptr, SS_ICON | SS_REALSIZECONTROL, 0, {left, top, left + icon, top + icon});
     SendMessageW(sign, STM_SETICON, reinterpret_cast<WPARAM>(WarningIcon(icon)), 0);
     int textLeft = left + icon + Scale(6);
-    int height = std::max(icon, static_cast<int>(MeasureText(text, right - textLeft).cy));
-    CreateChild(dialog, L"STATIC", text.c_str(), SS_LEFT | SS_NOPREFIX, id, {textLeft, top, right, top + height});
+    // SS_EDITCONTROL: a word longer than the line (an address, a long word of another language) breaks
+    int height = std::max(icon, static_cast<int>(MeasureText(text, right - textLeft, DT_EDITCONTROL).cy));
+    CreateChild(dialog, L"STATIC", text.c_str(), SS_LEFT | SS_NOPREFIX | SS_EDITCONTROL, id, {textLeft, top, right, top + height});
     return height;
 }
 
@@ -248,13 +249,13 @@ bool PassphraseDialog(HWND owner, const std::wstring& title, const std::wstring&
     int labelWidth = twice ? LabelWidth({label, againLabel}, 90) : LabelWidth({label}, 90);
     int introHeight = static_cast<int>(MeasureText(intro, width - 2 * pad).cy);
     int iconWidth = GetSystemMetrics(SM_CXSMICON) + Scale(6);
-    int problemHeight = problem.empty() ? 0 : std::max(GetSystemMetrics(SM_CYSMICON), static_cast<int>(MeasureText(problem, width - 2 * pad - iconWidth).cy)) + Scale(10);
+    int problemHeight = problem.empty() ? 0 : std::max(GetSystemMetrics(SM_CYSMICON), static_cast<int>(MeasureText(problem, width - 2 * pad - iconWidth, DT_EDITCONTROL).cy)) + Scale(10);
     int fields = twice ? 2 : 1;
     // a backup's: room under the fields for the longest of what the core says while it is typed
     core::String longest(twice ? pe_passphrase_feedback_longest() : nullptr);
     std::wstring feedback = longest ? Text(longest.get()) : L"";
     int feedbackHeight =
-        twice ? std::max(GetSystemMetrics(SM_CYSMICON), static_cast<int>(MeasureText(feedback, width - 2 * pad - labelWidth - iconWidth).cy)) : 0;
+        twice ? std::max(GetSystemMetrics(SM_CYSMICON), static_cast<int>(MeasureText(feedback, width - 2 * pad - labelWidth - iconWidth, DT_EDITCONTROL).cy)) : 0;
     int height = pad + introHeight + Scale(10) + problemHeight + fields * (row + gap) + feedbackHeight + Scale(10) + Scale(25) + pad;
     HWND dialog = CreateModalWindow(owner, kPassphraseClass, title.c_str(), width, height);
     PassphraseState state{title, twice};
@@ -353,7 +354,7 @@ std::string NewKeyDialog(HWND owner, PeCore* core, int64_t account = 0) {
     int pad = Scale(10), width = Scale(440), row = Scale(22);
     int labelWidth = LabelWidth({forLabel}, 90);
     int iconWidth = GetSystemMetrics(SM_CXSMICON) + Scale(6);
-    int noteHeight = note.empty() ? 0 : std::max(GetSystemMetrics(SM_CYSMICON), static_cast<int>(MeasureText(note, width - 2 * pad - iconWidth).cy)) + Scale(12);
+    int noteHeight = note.empty() ? 0 : std::max(GetSystemMetrics(SM_CYSMICON), static_cast<int>(MeasureText(note, width - 2 * pad - labelWidth - iconWidth, DT_EDITCONTROL).cy)) + Scale(12);
     int height = pad + row + Scale(12) + noteHeight + Scale(6) + Scale(25) + pad;
     HWND dialog = CreateModalWindow(owner, kNewKeyClass, core::Plain(PE_TEXT_UI_KEYS_NEW_TITLE).c_str(), width, height);
     int top = pad;

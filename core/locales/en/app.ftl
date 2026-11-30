@@ -531,7 +531,7 @@ ui-sync-restore-points-note = Restore points save your setup before sync removes
 ui-sync-restore-points-empty = None yet.
 ui-sync-open-point = &Open…
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-win-sync-back = < &Back
+win-sync-back = &Back
 ui-language-label = &Language:
 ui-restart-note = Restart Inbox Classic to change the language.
 ui-restart-ask = Inbox Classic shows { $language } once it restarts. Restart now?

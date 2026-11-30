@@ -506,7 +506,8 @@ ui-sync-restore-points-note = Trước khi một lần đồng bộ xóa thứ g
 ui-sync-restore-points-empty = Chưa có.
 ui-sync-open-point = &Mở…
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-win-sync-back = < Quay &lại
+# review: changed
+win-sync-back = Quay &lại
 ui-language-label = &Ngôn ngữ:
 ui-restart-note = Khởi động lại Inbox Classic để đổi ngôn ngữ.
 ui-restart-ask = Inbox Classic sẽ hiển thị bằng { $language } sau khi khởi động lại. Khởi động lại ngay?

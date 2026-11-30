@@ -25,9 +25,6 @@ win-find-label = Ots&i:
 win-save-as-button = Salvesta &nimega...
 win-too-many-files = Liiga palju faile korraga: valige vähem.
 
-## Väljundkaust
-
-
 ## Kirjutamise aken
 
 win-editor-failed = Kirju ei saa kirjutada.
@@ -75,7 +72,8 @@ win-messages-not-forwarded = Kirju ei saanud edastada.
 
 win-sign-in-google = Logi sisse Google'iga
 win-sign-in-microsoft = Logi sisse Microsoftiga
-win-next = &Edasi >
+# review: changed
+win-next = &Edasi
 win-your-account = teie konto
 win-browser-sign-in = (brauseris sisselogimine)
 win-add = &Lisa...
@@ -108,12 +106,6 @@ win-agent-reads-hint = Valige ülalt lugemiste kirje, et vaadata üksikasju.
 
 win-built-in = (sisseehitatud)
 win-edit = &Muuda...
-
-## Suvandid
-
-win-folders-hide = Peida kaustade loend
-win-folders-pin = Kinnita kaustade loend kirjade kõrvale
-win-folders-show = Näita kaustu
 
 ## The installer
 

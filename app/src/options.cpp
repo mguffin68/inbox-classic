@@ -741,12 +741,11 @@ struct PageBuilder {
 };
 
 // the space between controls; the indent of the words beside a check box, and of a check box under the one it
-// depends on; a group box's margins and the space between groups
+// depends on; a group's heading and the space between groups
 constexpr int kGap = 6;
 constexpr int kCheckIndent = 18;
-constexpr int kGroupMargin = 10;
 constexpr int kGroupTop = 20;
-constexpr int kGroupGap = 8;
+constexpr int kGroupGap = 14;
 constexpr int kButtonHeight = 25;
 
 HWND AddControl(PageBuilder& b, const wchar_t* className, const std::wstring& text, DWORD style, int id, const RECT& bounds) {
@@ -910,9 +909,9 @@ PeSetting SecondColumn(const PeSettingsGroupInfo& group) {
 void AddGroup(PageBuilder& b, const PeSettingsGroupInfo& group) {
     HWND box = nullptr;
     int top = b.y;
-    int margin = group.titled ? Scale(kGroupMargin) : 0;
-    b.x0 = b.left + margin;
-    b.x1 = b.right - margin;
+    // a titled group is a heading over its controls (look.cpp draws its group box so), in line with them
+    b.x0 = b.left;
+    b.x1 = b.right;
     b.when = group.group == PE_SETTINGS_GROUP_SYNC_WHAT ? PageBuilder::When::SyncOn : PageBuilder::When::Always;
     if (group.titled) {
         box = AddControl(b, L"BUTTON", core::T(group.label), BS_GROUPBOX, 0, {b.left, top, b.right, top + Scale(kGroupTop)});
@@ -952,7 +951,7 @@ void AddGroup(PageBuilder& b, const PeSettingsGroupInfo& group) {
         AddSetting(b, info);
     }
     b.y = std::max(b.y, firstColumnEnd);
-    b.x0 = b.left + margin;
+    b.x0 = b.left;
     b.x1 = right;
     EndButtons(b);
     b.when = group.group == PE_SETTINGS_GROUP_SYNC_WHAT ? PageBuilder::When::SyncOn : PageBuilder::When::Always;
@@ -963,8 +962,8 @@ void AddGroup(PageBuilder& b, const PeSettingsGroupInfo& group) {
         AddNote(b, core::T(group.note), b.x0, id);
         b.y += Scale(kGap);
     }
-    // the space after the last control becomes the box's bottom margin
-    b.y += margin - Scale(kGap);
+    // no space after the last control: the gap to the next group follows
+    b.y -= Scale(kGap);
     if (box) {
         MoveWindow(box, b.left, top, b.right - b.left, b.y - top, FALSE);
     }
@@ -982,10 +981,7 @@ int LabelColumn(OptionsState& state, PeSettingsPage page, int width) {
         }
         state.items[info.setting] = ChoiceItems(state, info.setting);
         widest = std::max(widest, static_cast<int>(MeasureText(core::T(info.label)).cx));
-        // a group without a box has its margins for its lists
-        int margins = kSettingsGroups[info.group].titled ? 0 : 2 * Scale(kGroupMargin);
-        int list = LabelWidth(state.items[info.setting], 0, 0) + GetSystemMetrics(SM_CXVSCROLL) + Scale(8);
-        room = std::max(room, list - margins);
+        room = std::max(room, LabelWidth(state.items[info.setting], 0, 0) + GetSystemMetrics(SM_CXVSCROLL) + Scale(8));
     }
     int column = widest + Scale(kGap) + Scale(4);
     return width - column >= room ? column : 0;
@@ -997,7 +993,7 @@ int BuildPage(OptionsState& state, PeSettingsPage page, int left, int right, int
     b.left = left;
     b.right = right;
     b.y = top;
-    b.labelColumn = LabelColumn(state, page, right - left - 2 * Scale(kGroupMargin));
+    b.labelColumn = LabelColumn(state, page, right - left);
     for (const PeSettingsGroupInfo& group : kSettingsGroups) {
         if (group.page == page) {
             AddGroup(b, group);
@@ -1144,7 +1140,15 @@ LRESULT CALLBACK OptionsProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPar
     case WM_MODAL_KEY:
         return PageKey(*state, wParam);
     case WM_CTLCOLORSTATIC:
-        return ButtonFaceColor(reinterpret_cast<HDC>(wParam));
+    case WM_CTLCOLORBTN:
+        // the pages' controls lie on the tab strip's pane, OK, Cancel and Apply on the dialog's face
+        if (int id = GetDlgCtrlID(reinterpret_cast<HWND>(lParam)); id != IDOK && id != IDCANCEL && id != IDC_OPTIONS_APPLY) {
+            return TabPaneColor(reinterpret_cast<HDC>(wParam));
+        }
+        if (message == WM_CTLCOLORSTATIC) {
+            return ButtonFaceColor(reinterpret_cast<HDC>(wParam));
+        }
+        break;
     }
     return DefWindowProcW(hwnd, message, wParam, lParam);
 }

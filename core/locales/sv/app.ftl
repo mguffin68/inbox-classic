@@ -514,7 +514,8 @@ ui-sync-restore-points-note = Återställningspunkter sparar din konfiguration i
 ui-sync-restore-points-empty = Inga ännu.
 ui-sync-open-point = Ö&ppna…
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-win-sync-back = < &Föregående
+# review: changed
+win-sync-back = &Föregående
 ui-language-label = S&pråk:
 ui-restart-note = Starta om Inbox Classic för att byta språk.
 ui-restart-ask = Inbox Classic visas på { $language } efter en omstart. Vill du starta om nu?

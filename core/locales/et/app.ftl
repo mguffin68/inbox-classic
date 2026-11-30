@@ -509,7 +509,8 @@ ui-sync-restore-points-note = Taastepunktid salvestavad teie seadistuse enne, ku
 ui-sync-restore-points-empty = Veel pole.
 ui-sync-open-point = &Ava…
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-win-sync-back = < T&agasi
+# review: changed
+win-sync-back = T&agasi
 ui-language-label = &Keel:
 ui-restart-note = Keele vahetamiseks tuleb Inbox Classic taaskäivitada.
 ui-restart-ask = Valitud keel ({ $language }) rakendub pärast Inbox Classicu taaskäivitamist. Kas taaskäivitada kohe?

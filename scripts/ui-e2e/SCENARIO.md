@@ -35,9 +35,9 @@ Screenshots: `main-1-inbox`
 Screenshots: `read-1-html`
 
 - showing the message marked it read on the server
-- the paper clip of the attachments is there
+- the attachments are there
 - the information bar says pictures are blocked
-- the title names the folder, as the folder bar does
+- the title names the folder
 - the banner sent inside the message (`cid:banner@example.com`) is drawn by Inbox Classic: its `src` is a preview address (`/pv/...`) and it loads, 560 pixels wide
 - no picture of the document has a `data:` or `cid:` source
 - printing the newsletter puts the banner into the printout as a `data:image/png` picture (Windows counts it with the `kTestPrint` hook)
@@ -477,7 +477,7 @@ Screenshots: `find-1-results`, `find-3-no-results`, `find-2-every-folder`
 - typing in it narrows the list to what has it (the subject)
 - it searches every folder: the list has a Folder column
 - the search bar says what was found for what
-- the folder bar says where
+- the title says where
 - and so does the title
 - the sender address is found too
 - and nothing when nothing has it
@@ -489,7 +489,7 @@ Screenshots: `find-1-results`, `find-3-no-results`, `find-2-every-folder`
 - which empties it and shows the folder
 - words of the text are found
 - Gmail operators work: from:
-- in:inbox: the folder bar and the search bar say the Inbox
+- in:inbox: the title and the search bar say the Inbox
 - the messages of other folders are found too
 - is:unread lists the unread messages
 - a result is shown in the reading pane
@@ -915,9 +915,9 @@ Screenshot: `layout-3-folders-hidden`
 - the folder list starts beside the messages, View > Folder List checked
 - View > Folder List (F9) hides it, and that is kept for the next start; the messages and the reading pane take the
   width
-- a folder is still chosen while it is hidden: from the folder bar's drop-down on Windows (Esc closes it), the folder
-  button's popover on Linux, Go to Folder on the Mac
-- the toolbar's sidebar button (the Mac and Linux) or View > Folder List brings it back
+- a folder is still chosen while it is hidden: the folder button's popover on Linux, Go to Folder on Windows and the
+  Mac
+- the toolbar's sidebar button (Folders on Windows) or View > Folder List brings it back
 
 ## 34g5. The column layout
 
@@ -928,7 +928,8 @@ The test pins View > Layout > Classic at its start, so every other step's screen
 - View > Layout > Columns: the message list stands beside the reading pane; its rows have three lines (who and when,
   the subject and its marks, the first words of the message), and a message whose text is known shows its first words
 - View > Sort By > Subject: the Sorted by button above the list says Subject and the order changes; Date again
-- a conversation opened in the column layout: its messages follow it, indented
+- a conversation in the column layout stays one row: Right opens nothing, and a click anywhere on the row (its start,
+  middle and end) only selects it
 - View > Layout > Automatic: a window 1500 wide shows the column layout, 1100 wide the classic one; the status bar
   says the column layout note once
 - View > Layout > Classic: back as before
@@ -1073,9 +1074,9 @@ Screenshots: `all-inboxes-3-accounts`, `account-menu`, `folders-5-collapsed`
 - All Inboxes has a row for each account under it, in the accounts' order, named as the account is
 - each row shows its Inbox's unread count
 - the second account's row lists that account's Inbox alone (the first account's message is not in it)
-- the folder bar names the Inbox and the account ("Inbox - " and the account's name)
+- the title names the Inbox and the account ("Inbox - " and the account's name)
 - All Inboxes again lists both accounts' Inboxes
-- the second account's row under All Inboxes has Account Properties at the end of its right-click menu; it opens that account's Properties, whose Account name field is filled with its name; set to "Second", the account's heading, its row under All Inboxes and the folder bar ("Inbox - Second") say "Second"
+- the second account's row under All Inboxes has Account Properties at the end of its right-click menu; it opens that account's Properties, whose Account name field is filled with its name; set to "Second", the account's heading, its row under All Inboxes and the title ("Inbox - Second") say "Second"
 - the first account's right-click menu has Send and Receive, Mark All Read, New Folder and Properties
 - its Mark All Read marks every folder of the first account read on the server, the second account's mail stays unread
 - its Properties opens that account's Properties
@@ -1110,7 +1111,7 @@ A message is in each account's Sent Items and a draft in the first account's Dra
 - All Sent and All Drafts follow All Inboxes, before Flagged, closed at first; opened, each has a row per account named as the account is
 - the account headings list neither Sent Items nor Drafts
 - All Sent lists both accounts' sent messages, newest first, with the To column and the Account column
-- the row of one account under All Sent lists that account's Sent Items alone, and the folder bar says "Sent Items - " and the account's name
+- the row of one account under All Sent lists that account's Sent Items alone, and the title says "Sent Items - " and the account's name
 - All Drafts lists the draft, and opening it opens the compose window from the first account, with the draft's text
 - All Sent and All Drafts have no right-click menu; the rows under them have the folder's menu
 - a folder chosen while the row above it is closed (Go to Folder picks the first account's Sent Items with All Sent closed) is shown: All Sent opens and the row is selected
@@ -1172,7 +1173,7 @@ Screenshots: `status-1-sign-in`, `status-2-cancelled`, `status-3-oauth`, `status
 - ImapKit refuses the account's password: Send/Recv asks once for the password; Cancel leaves a warning mark on the account's row (its Inbox when it is the only account) with the reason as its tooltip, a bar over its list (the account is not signed in, its mail may be out of date) with Enter Password, and the status bar saying the account needs a sign-in, not Done
 - the next Send/Recv asks nothing more, and the mark, the bar and the status bar stay
 - Compose from the account notes under From that it is not signed in; Send keeps the message in the Outbox, which gives the same reason
-- Enter Password with the new password signs it in: the mark and the bar go, the status bar says Done
+- Enter Password with the new password signs it in: the mark and the bar go, the status bar says Done (nothing on Windows, whose idle status bar is empty)
 - the OAuth account's refresh token revoked: the bar offers Sign In Again, which signs in through the browser (the test's sign-in page) and takes the mark away
 - the token endpoint answers 503: no mark (not a refused sign-in)
 - ImapKit answers the OAuth account's sign-in with Microsoft's "User is authenticated but not connected": no dialog and no mark after one sync (not IMAP turned off); after two the quiet gray mark, whose tooltip ends with the last error ("Last error (time): ... User is authenticated but not connected."), the bar with Try Again and the last error under its words, Sign In Again on (Tools, and the account's Properties, which show the last error too); the rule taken away, the account connects again
@@ -1326,6 +1327,8 @@ Screenshots: `tray-1-notification`, `tray-2-taskbar` (not yet on the Mac, not ye
 - and the app keeps running
 - a click on the icon shows the window again
 - with the new message in the list, which came without a sync
+- the taskbar button shows the unread count as a badge (Windows: a red rounded square filling the overlay, its corners
+  and the number smooth, partly covered pixels on its edges)
 
 ## 51. Closing
 
