@@ -18,16 +18,6 @@ namespace {
 // the property of a frame's button: its icon (ToolbarIcon) plus one
 const wchar_t* const kButtonIcon = L"InboxClassicStackIcon";
 
-// the icon of a frame's button, from the command bar's icons, made once each
-HICON ButtonIcon(int icon) {
-    static std::unordered_map<int, HICON> made;
-    HICON& made_icon = made[icon];
-    if (!made_icon) {
-        made_icon = ImageList_GetIcon(IconList(IconSet::Toolbar), icon, ILD_NORMAL);
-    }
-    return made_icon;
-}
-
 constexpr wchar_t kClass[] = L"InboxClassicStack";
 // the geometry at 96 DPI: the margins, the room between the items, the room inside a message of a conversation (where
 // the selected one's etched frame goes), a row's height, a frame's header (without and with the line saying where it is
@@ -1353,8 +1343,9 @@ LRESULT ConversationStack::Handle(UINT message, WPARAM wParam, LPARAM lParam) {
             RECT face = look::FlatButton(item, (item.itemState & ODS_SELECTED) != 0, look::Role::Window);
             int size = 0;
             ImageList_GetIconSize(IconList(IconSet::Toolbar), &size, &size);
-            DrawIconEx(item.hDC, (face.left + face.right - size) / 2, (face.top + face.bottom - size) / 2, ButtonIcon(static_cast<int>(icon - 1)), size,
-                       size, 0, nullptr, DI_NORMAL);
+            // from the command bar's icons as they are now: in the ink of the mode, which can change while the app runs
+            ImageList_Draw(IconList(IconSet::Toolbar), static_cast<int>(icon - 1), item.hDC, (face.left + face.right - size) / 2,
+                           (face.top + face.bottom - size) / 2, ILD_TRANSPARENT);
             if ((item.itemState & ODS_FOCUS) && !(item.itemState & ODS_NOFOCUSRECT)) {
                 RECT focus = item.rcItem;
                 InflateRect(&focus, -2, -2);

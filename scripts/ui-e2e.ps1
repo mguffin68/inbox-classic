@@ -1497,7 +1497,7 @@ try {
         for ($x = 0; $x -lt $w; $x += 3) { for ($y = 0; $y -lt $h; $y += 3) { $values.Add((Luma $bitmap.GetPixel($x, $y))) } }
         $bitmap.Dispose()
         $values.Sort()
-        @{ Surface = [int]$values[[int]($values.Count / 2)]; Brightest = [int]$values[$values.Count - 1] }
+        @{ Surface = [int]$values[[int]($values.Count / 2)]; Brightest = [int]$values[$values.Count - 1]; Darkest = [int]$values[0] }
     }
     # $what in $area of the window $top is a dark surface; with $Words, its words read on it (light on the dark)
     function CheckDark([IntPtr]$top, $area, [string]$what, [switch]$Words) {
@@ -1752,14 +1752,20 @@ try {
             }
         }
 
-        # Windows back to light while the app runs: it follows at once, and into dark again
+        # Windows back to light while the app runs: it follows at once, and into dark again; the icons of the message's
+        # buttons (Reply, Reply All, Forward, More) drawn in the ink of each mode, light on dark, dark on light
+        $replyButton = { $s = FirstOf $script:main 'InboxClassicStack'; if ($s) { FirstOf $s 'Button' } }
+        $inked = { param([bool]$dark) $b = & $replyButton; if ($b) { $t = Tones $script:main (Part $b); if ($dark) { $t.Brightest -gt 170 } else { $t.Darkest -lt 110 } } }
+        Check ([bool](WaitFor { & $inked $true } 10)) "dark: the message's buttons show their icons, light"
         SetAppMode 1
         Check (-not (LookIsDark -Refresh)) 'dark: the app follows Windows back to light while it runs'
         Check ([bool](WaitFor { if ((Tones $script:main (Part $script:list)).Surface -gt 180) { $true } } 10)) 'dark: the message list is light again'
+        Check ([bool](WaitFor { & $inked $false } 10)) "dark: the message's buttons show their icons, dark, after the switch to light"
         Shot $script:main 'dark-win-light-again'
         SetAppMode 0
         Check (LookIsDark -Refresh) 'dark: and into dark again'
         Check ([bool](WaitFor { if ((Tones $script:main (Part $script:list)).Surface -lt 70) { $true } } 10)) 'dark: the message list is dark again'
+        Check ([bool](WaitFor { & $inked $true } 10)) "dark: the message's buttons show their icons, light, after the switch back to dark"
         Quit $script:main 'dark mode'
         RestoreAppMode
         Remove-ItemProperty -Path $preferencesKey -Name GroupByConversation -ErrorAction SilentlyContinue
