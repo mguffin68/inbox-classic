@@ -35,6 +35,7 @@ enum class Role {
     NoteGrayText,      // quiet words on them (an account bar's last error)
     Menu,              // a menu's background, under its pictures
     ErrorText,         // words that say something went wrong
+    Initials,          // the circle of a sender without a picture, under their initials in gray text
     // the security bar over a signed or encrypted message, in the tones of the labels of its parts (pe-html secure.rs):
     // the frame, the fill and the words of each
     VerifiedFrame,

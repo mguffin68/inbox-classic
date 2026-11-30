@@ -469,7 +469,7 @@ void Mailbox::DrawRowPicture(HDC dc, const RECT& box, const PeMessage& row, bool
                                   : GetFocus() == list_ ? look::Role::SelectedText
                                                         : look::Role::SelectedIdleText);
     DrawSenderPicture(dc, box, pictures_.Get(row.picture, box.right - box.left), pictureDc_, Text(row.initials), bold_,
-                      Mix(back, selected ? ink : look::Color(look::Role::Face), selected ? 40 : 255), ink);
+                      Mix(back, selected ? ink : look::Color(look::Role::Initials), selected ? 40 : 255), ink);
 }
 
 void Mailbox::PictureReady(uint64_t request) {

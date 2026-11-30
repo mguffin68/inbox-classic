@@ -48,6 +48,8 @@ void DarkColors() {
     Check(Contrast(dark::kGrayText, dark::kPane) >= 4.5, "dark: gray text on a tab's pane");
     Check(Contrast(dark::kGrayText, dark::kField) >= 4.5, "dark: gray text in a field");
     Check(Luminance(dark::kField) > Luminance(dark::kFace), "dark: a field stands out of the face");
+    Check(Contrast(dark::kGrayText, dark::kInitials) >= 4.5, "dark: initials on their circle");
+    Check(Luminance(dark::kInitials) > Luminance(dark::kHotRow), "dark: the circle of initials shows on a hot row");
     Check(Contrast(dark::kGrayText, dark::kSelectedIdle) >= 4.5, "dark: gray text on an idle selection");
     COLORREF tint = DarkSelectionTint(light::kAccent);
     Check(Contrast(dark::kText, tint) >= 7, "dark: text on a selected row");

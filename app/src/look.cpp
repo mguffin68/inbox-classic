@@ -32,7 +32,7 @@ constexpr std::array<int, kRoles> kSystem = {
     COLOR_WINDOW,        COLOR_WINDOW,     COLOR_WINDOWTEXT, COLOR_BTNFACE, COLOR_BTNTEXT,  COLOR_GRAYTEXT, COLOR_BTNSHADOW,
     COLOR_BTNFACE,       COLOR_HIGHLIGHT,  COLOR_HIGHLIGHTTEXT, COLOR_BTNFACE, COLOR_BTNTEXT, kMixed,
     COLOR_HOTLIGHT,      COLOR_WINDOW,     COLOR_INFOBK,  COLOR_INFOTEXT, COLOR_INFOTEXT, COLOR_MENU,
-    COLOR_BTNTEXT,
+    COLOR_BTNTEXT,       COLOR_BTNFACE,
     // the security bar's tones: colors of their own
     kMixed, kMixed, kMixed, kMixed, kMixed, kMixed, kMixed, kMixed, kMixed, kMixed, kMixed, kMixed,
 };
@@ -146,6 +146,7 @@ Colors LightColors() {
     set(Role::Note, NoteTint(accent));
     set(Role::Menu, light::kMenu);
     set(Role::ErrorText, kErrorLight);
+    set(Role::Initials, GetSysColor(COLOR_BTNFACE));
     return colors;
 }
 
@@ -173,6 +174,7 @@ Colors DarkColors() {
     set(Role::Note, DarkNoteTint(accent));
     set(Role::Menu, dark::kMenu);
     set(Role::ErrorText, kErrorDark);
+    set(Role::Initials, dark::kInitials);
     return colors;
 }
 
@@ -465,24 +467,37 @@ COLORREF FaceTint(int weight) {
     return Mix(Color(Role::Face), Color(Role::Text), weight);
 }
 
-// an etched line (SS_ETCHEDHORZ): one pixel in the color of lines, on what it lies on
+// an etched line (SS_ETCHEDHORZ): one pixel in the color of lines, on what it lies on. The static keeps its etch's
+// shadow in a border of its own (a gray row above the line), so the whole window is drawn, border and all
+void PaintRule(HWND hwnd) {
+    HDC dc = GetWindowDC(hwnd);
+    RECT area;
+    GetWindowRect(hwnd, &area);
+    OffsetRect(&area, -area.left, -area.top);
+    auto brush = reinterpret_cast<HBRUSH>(SendMessageW(GetParent(hwnd), WM_CTLCOLORSTATIC, reinterpret_cast<WPARAM>(dc),
+                                                       reinterpret_cast<LPARAM>(hwnd)));
+    FillRect(dc, &area, brush ? brush : Brush(Role::Face));
+    area.bottom = area.top + 1;
+    SetDCBrushColor(dc, Color(Role::Line));
+    FillRect(dc, &area, static_cast<HBRUSH>(GetStockObject(DC_BRUSH)));
+    ReleaseDC(hwnd, dc);
+}
+
 LRESULT CALLBACK RuleProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam, UINT_PTR, DWORD_PTR) {
-    if (message == WM_PAINT) {
+    switch (message) {
+    case WM_PAINT: {
         PAINTSTRUCT paint;
-        HDC dc = BeginPaint(hwnd, &paint);
-        RECT area;
-        GetClientRect(hwnd, &area);
-        auto brush = reinterpret_cast<HBRUSH>(SendMessageW(GetParent(hwnd), WM_CTLCOLORSTATIC, reinterpret_cast<WPARAM>(dc),
-                                                           reinterpret_cast<LPARAM>(hwnd)));
-        FillRect(dc, &area, brush ? brush : Brush(Role::Face));
-        area.bottom = area.top + 1;
-        SetDCBrushColor(dc, Color(Role::Line));
-        FillRect(dc, &area, static_cast<HBRUSH>(GetStockObject(DC_BRUSH)));
+        BeginPaint(hwnd, &paint);
         EndPaint(hwnd, &paint);
+        PaintRule(hwnd);
         return 0;
     }
-    if (message == WM_NCDESTROY) {
+    case WM_NCPAINT:
+        PaintRule(hwnd);
+        return 0;
+    case WM_NCDESTROY:
         RemoveWindowSubclass(hwnd, RuleProc, 0);
+        break;
     }
     return DefSubclassProc(hwnd, message, wParam, lParam);
 }

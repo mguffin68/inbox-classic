@@ -1553,11 +1553,23 @@ try {
         $script:tree = Control $script:main $IDC_TREE
         $script:list = Control $script:main $IDC_LIST
         Check (LookIsDark) 'dark: the app follows Windows into dark mode'
-        # the passwords (kept in memory only) asked for again: each account's, the first prompt's picture taken
-        for ($i = 0; $i -lt 2; $i++) {
-            $logon = WaitForm 'Logon' $(if ($i -eq 0) { 30 } else { 5 })
-            if (-not $logon) { break }
-            if ($i -eq 0) {
+        # the passwords (kept in memory only) asked for again, each account's, the first prompt's picture taken; an
+        # account of a browser sign-in (left by the steps before, in a whole run) asks with a message box: No
+        $shot = $false
+        for ($i = 0; $i -lt 4; $i++) {
+            $prompt = WaitFor {
+                $f = [Native.Win]::FindWindow('InboxClassicForm', 'Logon')
+                if ($f -ne [IntPtr]::Zero -and [Native.Win]::IsWindowVisible($f)) { @{ logon = $f } } elseif ($b = OwnBox $script:main) { @{ box = $b } }
+            } $(if ($i -eq 0) { 30 } else { 10 })
+            if (-not $prompt) { break }
+            if ($prompt.box) {
+                Click $prompt.box 7
+                [void](WaitFor { -not [Native.Win]::IsWindow($prompt.box) } 10)
+                continue
+            }
+            $logon = $prompt.logon
+            if (-not $shot) {
+                $shot = $true
                 Shot $logon 'dark-win-logon'
                 CheckDark $logon (Part $logon) 'the password prompt' -Words
             }
@@ -1637,7 +1649,7 @@ try {
             CheckDark $compose (Part (Control $compose $IDC_SUBJECT)) 'the Subject field' -Words
             $editor = Control $compose $IDC_BODY
             CheckDark $compose (Part $editor 0 0 1 0.5) 'the text being written' -Words
-            CloseCompose $compose
+            [void](CloseCompose $compose)
         } else {
             Check $false 'dark: a compose window opens'
         }

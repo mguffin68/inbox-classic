@@ -48,6 +48,8 @@ constexpr COLORREF kSelectedIdle = RGB(0x38, 0x38, 0x38);
 constexpr COLORREF kMenu = RGB(0x2B, 0x2B, 0x2B);
 // a tab strip's pane, a layer over the face as Settings' cards
 constexpr COLORREF kPane = RGB(0x2B, 0x2B, 0x2B);
+// the circle of a sender's initials: lifted off the window
+constexpr COLORREF kInitials = RGB(0x3A, 0x3A, 0x3A);
 // a text field, as WinUI's dark text boxes: a step over the face
 constexpr COLORREF kField = RGB(0x2D, 0x2D, 0x2D);
 // the accent's lighter step when Windows names none (Windows' blue), the color links are drawn in

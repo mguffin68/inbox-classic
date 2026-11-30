@@ -880,7 +880,7 @@ void ConversationStack::PaintPicture(HDC dc, const RECT& box, const Entry& entry
         return;
     }
     // else its picture, or the initials, quiet, a shade off the white, as the list draws them
-    DrawSenderPicture(dc, box, pictures_->Get(entry.picture, size), pictureDc_, entry.initials, bold_, look::Color(look::Role::Face),
+    DrawSenderPicture(dc, box, pictures_->Get(entry.picture, size), pictureDc_, entry.initials, bold_, look::Color(look::Role::Initials),
                       look::Color(look::Role::GrayText));
     look::CircleOff(dc, box, around);
 }
