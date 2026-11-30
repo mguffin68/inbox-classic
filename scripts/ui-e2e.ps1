@@ -1012,6 +1012,21 @@ function Pattern([string]$message, [hashtable]$values = @{}) {
 }
 # the English words of the app, which the checks of the run in English look for
 $en = Catalog 'en'
+# Contact Properties' key rows (app.h IDC_CONTACT_KEY_ROW, addressbook.cpp KeyPart): the id of a part of row `row`
+$kKeyAddress = 0; $kKeyWords = 1; $kKeyVerify = 2; $kKeyFind = 3; $kKeyPending = 4; $kKeyUseNew = 5; $kKeyKeep = 6
+function KeyRowId([int]$row, [int]$part) { 4100 + 10 * $row + $part }
+# what a key row says of a key in use: its state, and under it the last four groups of its fingerprint (`short`, a
+# pattern when not given) with where it came from
+function KeyWordsPattern([string]$state, [string]$source, [string]$short = $null) {
+    $groups = if ($short) { [regex]::Escape($short) } else { '([0-9A-F]{4} ){3}[0-9A-F]{4}' }
+    '^' + [regex]::Escape($en[$state]) + '\r\n' + $groups + ' \u00B7 ' + [regex]::Escape($en[$source]) + '$'
+}
+# the last four groups of a fingerprint, as a key row shows them
+function ShortPrint([string]$fingerprint) {
+    $hex = ($fingerprint -replace '\s', '').ToUpperInvariant()
+    $tail = $hex.Substring($hex.Length - 16)
+    ($tail -split '(.{4})' | Where-Object { $_ }) -join ' '
+}
 # the message's own drawn picture (a brand's logo, a contact's picture) shown: in its frame of the stack, or beside the
 # header (IDC_LOGO, 213) when the stack is not shown
 function PictureShown { [Native.Win]::SendText($main, 0x5354434B, 'picture') -eq 1 -or (Visible $main 213) }
@@ -3032,8 +3047,10 @@ public static class Dragger {
         Click $book $IDC_BOOK_PROPERTIES
         $contact = WaitShown 'InboxClassicContact' 10
         if ($contact) {
-            $line = GetText $contact $IDC_CONTACT_KEY
-            Check ($line -match '^bob@example\.net:\s+([0-9A-F]{4} ){9}[0-9A-F]{4} \(Valid, verified\)$') "his Properties show his key's fingerprint and Valid, verified ($line)"
+            $address = GetText $contact (KeyRowId 0 $kKeyAddress)
+            $line = GetText $contact (KeyRowId 0 $kKeyWords)
+            Check ($address -eq 'bob@example.net' -and $line -match (KeyWordsPattern 'pgp-recipient-verified' 'pgp-source-file')) "his Properties show a row for his address: Key verified, his key in short and where it came from ($address / $($line -replace "`r`n", ' / '))"
+            Check ((Visible $contact (KeyRowId 0 $kKeyVerify)) -and [Native.Win]::GetDlgItem($contact, (KeyRowId 0 $kKeyFind)) -eq [IntPtr]::Zero) 'with Verify, and no Find Key'
             Shot $contact 'keys-11-contact'
             Click $contact 2
             [void](WaitFor { -not [Native.Win]::IsWindow($contact) } 5)
@@ -3829,8 +3846,7 @@ public static class Dragger {
 
     Step 'finding, publishing and passing on keys'
     # app.h: Publish and Import from Clipboard of Encryption Keys, Find Key of Contact Properties and its words
-    $IDC_KEYS_PUBLISH = 879; $IDC_KEYS_PASTE = 920; $IDC_CONTACT_FIND_KEY = 745; $IDC_CONTACT_KEY_SAID = 746
-    $IDC_CONTACT_KEY_VERIFY = 786; $IDC_CONTACT_KEY_PENDING = 787; $IDC_CONTACT_KEY_USE_NEW = 788; $IDC_CONTACT_KEY_KEEP = 789
+    $IDC_KEYS_PUBLISH = 879; $IDC_KEYS_PASTE = 920; $IDC_CONTACT_KEY_SAID = 746
     $pgpBase = "http://127.0.0.1:$($ports.pgp)"
     # a key file of scripts/ui-e2e/pgp put on the harness's key server (by its address too, and in its Web Key
     # Directory, when asked): the harness's answer, with the key's fingerprint
@@ -4036,26 +4052,51 @@ public static class Dragger {
     Check ($dave.Row -eq 'Dave | dave@example.com | Contact | Valid' -and $dave.Source -eq 'From keys.openpgp.org') "Encryption Keys lists Dave's key, from keys.openpgp.org ($($dave.Row); $($dave.Source))"
     RemoveSecure 'secure-no-key.eml' 'A key you do not have'
 
-    # Find Key in a contact's Properties: her provider's directory answers, the key server is not asked
-    [void](ServeKey 'grace.asc' 'grace@example.net' $true)
+    # Find Key on a row of a contact's Properties: her provider's directory answers, the key server is not asked
+    $graceKey = ServeKey 'grace.asc' 'grace@example.net' $true
     $book = OpenBook
     if ($book) {
         AddCard $book 'Grace' 'Example' 'grace@example.net'
         $contact = CardProperties $book 'Grace Example'
         Check ($null -ne $contact) "Grace's card opens"
         if ($contact) {
-            Check ((GetText $contact $IDC_CONTACT_KEY) -eq 'No key' -and (Enabled $contact $IDC_CONTACT_FIND_KEY)) "her Properties say No key, with Find Key ($(GetText $contact $IDC_CONTACT_KEY))"
-            Check ((GetText $contact $IDC_CONTACT_FIND_KEY) -eq '&Find Key') "Find Key has its access key ($(GetText $contact $IDC_CONTACT_FIND_KEY))"
+            $find = KeyRowId 0 $kKeyFind
+            Check ((GetText $contact (KeyRowId 0 $kKeyAddress)) -eq 'grace@example.net' -and (GetText $contact (KeyRowId 0 $kKeyWords)) -eq $en['pgp-recipient-missing'] -and (Enabled $contact $find)) "her row says No key, with a Find Key of its own ($(GetText $contact (KeyRowId 0 $kKeyWords)))"
+            Check ((GetText $contact $find) -eq '&Find Key') "Find Key has its access key ($(GetText $contact $find))"
             $from = (Lookups).Count
-            Click $contact $IDC_CONTACT_FIND_KEY
-            $line = WaitFor { $t = GetText $contact $IDC_CONTACT_KEY; if ($t -match '([0-9A-F]{4} ){9}[0-9A-F]{4}') { $t } } 20
-            Check ($line -match '^grace@example\.net:\s+([0-9A-F]{4} ){9}[0-9A-F]{4} \(Valid\)$') "found, the key's fingerprint and Valid ($($line -replace "`r`n", ' / '))"
-            Check ((Visible $contact $IDC_CONTACT_KEY_VERIFY)) 'with Verify beside it'
+            Click $contact $find
+            $want = KeyWordsPattern 'pgp-recipient-found' 'pgp-source-wkd' (ShortPrint $graceKey.fingerprint)
+            $line = WaitFor { $t = GetText $contact (KeyRowId 0 $kKeyWords); if ($t -match $want) { $t } } 20
+            Check ($null -ne $line) "found, her row says Key not verified, her key in short and her mail provider ($((GetText $contact (KeyRowId 0 $kKeyWords)) -replace "`r`n", ' / '))"
+            Check ((Visible $contact (KeyRowId 0 $kKeyVerify)) -and [Native.Win]::GetDlgItem($contact, $find) -eq [IntPtr]::Zero) 'with Verify in place of Find Key'
             Write-Host "   what it says: $(GetText $contact $IDC_CONTACT_KEY_SAID)"
             $asked = @(LookupsSince $from)
             Check ($asked.Count -eq 1 -and $asked[0].kind -eq 'wkd' -and $asked[0].value -eq 'grace@example.net' -and $asked[0].found) "her provider's directory answered alone ($(LookupText $asked))"
             Shot $contact 'keys-15-contact-find'
+
+            # a key row for each address: another address added (not saved) gets a row of its own and its own Find Key
+            SetText $contact $IDC_CONTACT_ADDRESS 'grace@home.example'
+            Click $contact $IDC_CONTACT_ADD
+            $second = WaitFor { $t = GetText $contact (KeyRowId 1 $kKeyAddress); if ($t) { $t } } 10
+            Check ($second -eq 'grace@home.example' -and (GetText $contact (KeyRowId 1 $kKeyWords)) -eq $en['pgp-recipient-missing'] -and (Enabled $contact (KeyRowId 1 $kKeyFind))) "the address added has a row of its own: No key, with Find Key ($second / $(GetText $contact (KeyRowId 1 $kKeyWords)))"
+            Check ((GetText $contact (KeyRowId 0 $kKeyWords)) -match $want) "her first row keeps her key ($((GetText $contact (KeyRowId 0 $kKeyWords)) -replace "`r`n", ' / '))"
+            $from = (Lookups).Count
+            Click $contact (KeyRowId 1 $kKeyFind)
+            # the row says none was found today and what to do; nothing under the rows says it again
+            $notFound = Pattern $en['pgp-contact-not-found']
+            $line = WaitFor { $t = GetText $contact (KeyRowId 1 $kKeyWords); if ($t -match "$notFound$") { $t } } 20
+            Check ($null -ne $line) "its row says plainly that none was found today, and what to do ($(GetText $contact (KeyRowId 1 $kKeyWords)))"
+            Check ([bool](WaitFor { -not (Enabled $contact (KeyRowId 1 $kKeyFind)) } 5)) 'its Find Key greyed for a minute'
+            Check (-not (GetText $contact $IDC_CONTACT_KEY_SAID)) "and no line under the rows says it again ($(GetText $contact $IDC_CONTACT_KEY_SAID))"
+            $asked = @(LookupsSince $from)
+            Check ($asked.Count -eq 2 -and $asked[0].kind -eq 'wkd' -and $asked[0].value -eq 'grace@home.example' -and -not $asked[0].found -and $asked[1].kind -eq 'email' -and $asked[1].value -eq 'grace@home.example' -and -not $asked[1].found) "its directory, then the key server, were asked, neither had one ($(LookupText $asked))"
+            Shot $contact 'keys-20-contact-addresses'
             CloseContact $contact
+            $contact = CardProperties $book 'Grace Example'
+            if ($contact) {
+                Check ([Native.Win]::GetDlgItem($contact, (KeyRowId 1 $kKeyAddress)) -eq [IntPtr]::Zero) 'Cancel left her card with its one address'
+                CloseContact $contact
+            }
         }
         CloseBook $book
     }
@@ -4135,8 +4176,8 @@ public static class Dragger {
         AddCard $book 'Frank' 'Example' 'frank@example.org'
         $contact = CardProperties $book 'Frank Example'
         if ($contact) {
-            $frankLine = GetText $contact $IDC_CONTACT_KEY
-            Check ($frankLine -match '^frank@example\.org:\s+([0-9A-F]{4} ){9}[0-9A-F]{4} \(Valid\)$') "his Properties show the key and Valid ($($frankLine -replace "`r`n", ' / '))"
+            $frankLine = GetText $contact (KeyRowId 0 $kKeyWords)
+            Check ((GetText $contact (KeyRowId 0 $kKeyAddress)) -eq 'frank@example.org' -and $frankLine -match (KeyWordsPattern 'pgp-recipient-found' 'pgp-source-autocrypt')) "his row says Key not verified, his key in short, from Autocrypt ($($frankLine -replace "`r`n", ' / '))"
             Shot $contact 'keys-18-learned'
             CloseContact $contact
         }
@@ -4151,18 +4192,19 @@ public static class Dragger {
     if ($book) {
         $contact = CardProperties $book 'Frank Example'
         if ($contact) {
+            $IDC_CONTACT_KEY_PENDING = KeyRowId 0 $kKeyPending; $IDC_CONTACT_KEY_USE_NEW = KeyRowId 0 $kKeyUseNew; $IDC_CONTACT_KEY_KEEP = KeyRowId 0 $kKeyKeep
             $pending = WaitFor { if (Visible $contact $IDC_CONTACT_KEY_PENDING) { GetText $contact $IDC_CONTACT_KEY_PENDING } } 10
-            Check ((GetText $contact $IDC_CONTACT_KEY) -eq $frankLine) "the key noted is still in use ($((GetText $contact $IDC_CONTACT_KEY) -replace "`r`n", ' / '))"
+            Check ((GetText $contact (KeyRowId 0 $kKeyWords)) -eq $frankLine) "the key noted is still in use ($((GetText $contact (KeyRowId 0 $kKeyWords)) -replace "`r`n", ' / '))"
             Check ($pending -match '^A different key for frank@example\.org was found on .+\.$') "a different key waits ($pending)"
             Check ((GetText $contact $IDC_CONTACT_KEY_USE_NEW) -eq 'Use the &New Key' -and (GetText $contact $IDC_CONTACT_KEY_KEEP) -eq '&Keep the Current One') 'with Use the New Key and Keep the Current One'
             Shot $contact 'keys-19-changed-key'
             Click $contact $IDC_CONTACT_KEY_KEEP
-            Check ([bool](WaitFor { -not (Visible $contact $IDC_CONTACT_KEY_PENDING) -and -not (Visible $contact $IDC_CONTACT_KEY_KEEP) } 5)) 'Keep the Current One takes the note and its buttons away'
+            Check ([bool](WaitFor { [Native.Win]::GetDlgItem($contact, $IDC_CONTACT_KEY_PENDING) -eq [IntPtr]::Zero -and [Native.Win]::GetDlgItem($contact, $IDC_CONTACT_KEY_KEEP) -eq [IntPtr]::Zero } 5)) 'Keep the Current One takes the note and its buttons away'
             CloseContact $contact
         }
         $contact = CardProperties $book 'Frank Example'
         if ($contact) {
-            Check ((GetText $contact $IDC_CONTACT_KEY) -eq $frankLine -and [Native.Win]::GetDlgItem($contact, $IDC_CONTACT_KEY_PENDING) -eq [IntPtr]::Zero) 'opened again, his key is the one noted, nothing waits'
+            Check ((GetText $contact (KeyRowId 0 $kKeyWords)) -eq $frankLine -and [Native.Win]::GetDlgItem($contact, $IDC_CONTACT_KEY_PENDING) -eq [IntPtr]::Zero) 'opened again, his key is the one noted, nothing waits'
             CloseContact $contact
         }
         # the cards of this step go again: the Address Book's steps start with an empty book
@@ -7772,10 +7814,30 @@ public static class Dragger {
         Key $menu $VK_ESCAPE
         [void](WaitFor { [Native.Win]::FindWindow('#32768', [NullString]::Value) -eq [IntPtr]::Zero } 5)
     }
+    # Contact Properties (app.h): the names and the addresses' list
+    $IDC_CONTACT_FIRST = 720; $IDC_CONTACT_LAST = 721; $IDC_CONTACT_DISPLAY = 722; $IDC_CONTACT_ADDRESSES = 727
     Command $main $IDM_ADD_SENDER_TO_BOOK
     Check ([bool](WaitFor { (StatusPart $mainStatus 0) -eq 'Sender was added to the Address Book.' } 10)) "Add Sender to Address Book adds Sender ($(StatusPart $mainStatus 0))"
+    # the new contact opens at once: the name whole, no first or last name made of it, the sender's address
+    $contact = WaitShown 'InboxClassicContact' 10
+    Check ($null -ne $contact) 'and opens the new contact'
+    if ($contact) {
+        $addresses = [Native.Win]::GetDlgItem($contact, $IDC_CONTACT_ADDRESSES)
+        $listed = if ((ListBoxCount $addresses) -eq 1) { ListBoxText $addresses 0 } else { "$(ListBoxCount $addresses) addresses" }
+        Check ((GetText $contact $IDC_CONTACT_DISPLAY) -eq 'Sender' -and (GetText $contact $IDC_CONTACT_FIRST) -eq '' -and (GetText $contact $IDC_CONTACT_LAST) -eq '') "its name shown is the sender's whole, first and last name empty ($(GetText $contact $IDC_CONTACT_DISPLAY) / $(GetText $contact $IDC_CONTACT_FIRST) / $(GetText $contact $IDC_CONTACT_LAST))"
+        Check ($listed -eq ($en['ui-contact-default'].Replace('{ $address }', 'sender@example.com'))) "its address is the sender's ($listed)"
+        Shot $contact 'contacts-7-sender-added'
+        Click $contact 2
+        Check ([bool](WaitFor { -not [Native.Win]::IsWindow($contact) } 10)) 'Cancel closes it'
+    }
     Command $main $IDM_ADD_SENDER_TO_BOOK
     Check ([bool](WaitFor { (StatusPart $mainStatus 0) -eq 'Sender is already in the Address Book.' } 10)) "and again says the sender is in it already ($(StatusPart $mainStatus 0))"
+    $contact = WaitShown 'InboxClassicContact' 10
+    Check ($null -ne $contact -and (GetText $contact $IDC_CONTACT_DISPLAY) -eq 'Sender') "and opens that contact ($(if ($contact) { GetText $contact $IDC_CONTACT_DISPLAY }))"
+    if ($contact) {
+        Click $contact 2
+        [void](WaitFor { -not [Native.Win]::IsWindow($contact) } 10)
+    }
     [void][Native.Win]::SendMessage($findBox, $WM_SETTEXT, [IntPtr]::Zero, '')
     if ($book) {
         Check ([bool](WaitFor { (ListCount $bookList) -eq 2 } 5)) "without a second card ($((Names $bookList) -join ', '))"
