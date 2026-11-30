@@ -5898,7 +5898,8 @@ public static class Dragger {
     Command $main $IDM_MARK_UNREAD
     Check ([bool](WaitFor { -not (Seen $firstPattern) } 20)) "the first message is unread before it is opened ($firstSubject)"
     [void][Native.Win]::SetForegroundWindow($main)
-    Write-Host "   (before Enter: row $(SelectedRow) selected, the pane shows the first: $(Shown $firstSubject), row 1: $secondSubject)"
+    $openBefore = @(AppWindows | Where-Object { $_ -ne $main } | ForEach-Object { WindowText $_ }) -join ' | '
+    Write-Host "   (before Enter: row $(SelectedRow) selected, the pane shows the first: $(Shown $firstSubject), the list has the focus: $([Native.Win]::FocusOf($list) -eq $list), windows open: $openBefore)"
     Key $list $VK_RETURN
     $messageWindow = WaitShown 'InboxClassicMessage' 10
     Check ($null -ne $messageWindow) 'Enter opens the message in a window of its own'
@@ -6550,7 +6551,10 @@ public static class Dragger {
             [void][Native.Win]::ClientToScreen($list, [ref]$at)
             [Native.Win]::MouseClick($at.X, $at.Y)
             Start-Sleep -Milliseconds 400
-            if ((Rows) -ne $rowsBefore -or (SelectedRow) -ne [int]$head[0]) { $clicked += "$share`: $(Rows) rows, row $(SelectedRow)" }
+            if ((Rows) -ne $rowsBefore -or (SelectedRow) -ne [int]$head[0]) {
+                $top = [int][Native.Win]::SendMessage($list, 0x1027, [IntPtr]::Zero, [IntPtr]::Zero)
+                $clicked += "$share`: $(Rows) rows, row $(SelectedRow) (row $($head[0]) at $($box.Left),$($box.Top)-$($box.Right),$($box.Bottom), client $($client.Right)x$($client.Bottom), clicked $($at.X),$($at.Y) on screen, top row $top)"
+            }
         }
         Check ($clicked.Count -eq 0) "a click anywhere on its row selects it and opens nothing ($($clicked -join ' | '))"
         Shot $main 'layout-5-conversation'
