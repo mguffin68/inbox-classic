@@ -627,11 +627,7 @@ impl Core {
     /// Recipients' Keys' Find Key: one address looked up again although it was not found today, or its key can no
     /// longer be used (not within a minute of the last time, which the key server allows once). `KeysFound` follows.
     pub fn compose_find_key(&self, address: &str) -> Result<Option<u64>> {
-        let address = normal_address(address);
-        if !self.may_ask_again(&address, unix_now())? {
-            return Ok(None);
-        }
-        self.pgp_find_again(&[address], crate::lookup::Misses::Said)
+        self.find_key_again(address, crate::lookup::Misses::Said)
     }
 
     /// Insert > Attach My Public Key: the public key of the address the message goes from, written out as a file to

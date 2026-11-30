@@ -9,6 +9,7 @@ use pe_i18n::{Text, tr_args};
 use pe_store::normal_address;
 
 use crate::compose_keys::RecipientKey;
+use crate::keys::{KeySource, fingerprint_tail};
 use crate::protect::Tone;
 use crate::worker::unix_now;
 use crate::{Core, Result};
@@ -40,12 +41,6 @@ pub struct AddressKey {
     pub can_verify: bool,
 }
 
-/// The last four groups of a grouped fingerprint: enough to tell keys apart at a glance, Verify shows them all
-fn short(grouped: &str) -> String {
-    let groups: Vec<&str> = grouped.split_whitespace().collect();
-    groups[groups.len().saturating_sub(4)..].join(" ")
-}
-
 impl Core {
     /// The key of each of `addresses` (a card's, as its window has them now, the default first), a row each; an
     /// address given twice is a row each, one that is not a mailbox a row with no key and no Find Key
@@ -72,15 +67,16 @@ impl Core {
                 self.store().pgp_peer(&address)?.and_then(|peer| peer.fingerprint)
             }
         };
+        // from the stored key itself: its fingerprint and where it came from, nothing a key says of itself
         let detail = match &fingerprint {
-            Some(fingerprint) => self
-                .pgp_key(fingerprint)
-                .map(|info| format!("{} \u{b7} {}", short(&info.grouped), info.source))
-                .unwrap_or_default(),
+            Some(fingerprint) => self.store().pgp_key(fingerprint)?.map_or_else(String::new, |stored| {
+                let tail = fingerprint_tail(&pe_pgp::grouped(fingerprint));
+                format!("{tail} \u{b7} {}", KeySource::words(&stored.source))
+            }),
             None => String::new(),
         };
         let offers_find = !key.usable() && key != RecipientKey::Own && crate::book::is_mailbox(shown);
-        let can_find = offers_find && key != RecipientKey::Looking && self.may_ask_again(&address, now)?;
+        let can_find = offers_find && self.may_ask_again(&address, now)?;
         Ok(AddressKey {
             address: shown.trim().to_string(),
             can_verify: fingerprint.is_some(),
@@ -104,12 +100,8 @@ impl Core {
     /// the last time, nor while it is looked up. [`crate::Event::KeysFound`] follows with the request; None when it
     /// can not be asked now ([`AddressKey::can_find`]).
     pub fn contact_find_key(&self, address: &str) -> Result<Option<u64>> {
-        let address = normal_address(address);
-        if !self.may_ask_again(&address, unix_now())? {
-            return Ok(None);
-        }
-        // the row says what was not found, so the words under the rows do not say it again
-        self.pgp_find_again(&[address], crate::lookup::Misses::OnRows)
+        // the row says what became of the address, so the words under the rows do not say it again
+        self.find_key_again(address, crate::lookup::Misses::OnRows)
     }
 }
 
@@ -120,9 +112,9 @@ mod tests {
     #[test]
     fn the_short_form_is_the_last_four_groups() {
         assert_eq!(
-            short("8A3F 21C0 9F3A 77B2 0D4E  1111 2222 3333 4444 5555"),
+            fingerprint_tail("8A3F 21C0 9F3A 77B2 0D4E  1111 2222 3333 4444 5555"),
             "2222 3333 4444 5555"
         );
-        assert_eq!(short("AB CD"), "AB CD");
+        assert_eq!(fingerprint_tail("AB CD"), "AB CD");
     }
 }

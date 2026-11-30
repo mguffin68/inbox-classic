@@ -20,8 +20,9 @@ const MISS_KEPT: i64 = 24 * 60 * 60;
 /// minute for an address
 const ASKED_KEPT: i64 = 60;
 
-/// Whether a lookup's words name the addresses it found no key for: not where each address has a row of its own
-/// that says so (a contact's keys, `card_keys.rs`)
+/// Whether a lookup's words say what became of each address (a key found, one waiting, none): not where each
+/// address has a row of its own that says so (a contact's keys, `card_keys.rs`), whose words keep only what is about
+/// none of them (no connection)
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Misses {
     Said,
@@ -101,6 +102,17 @@ impl Core {
     /// whose key can no longer encrypt (expired, revoked) is asked too, for a newer key
     pub(crate) fn pgp_find_again(&self, addresses: &[String], misses: Misses) -> Result<Option<u64>> {
         self.find_addresses(addresses, ASKED_KEPT, true, misses)
+    }
+
+    /// Find Key for one address (Recipients' Keys, a contact's row): looked up again although it was not found today,
+    /// or its key can no longer be used; not while it is looked up, nor within a minute of the last time (which the
+    /// key server allows once). [`Event::KeysFound`] follows; None when it can not be asked now.
+    pub(crate) fn find_key_again(&self, address: &str, misses: Misses) -> Result<Option<u64>> {
+        let address = pe_store::normal_address(address);
+        if !self.may_ask_again(&address, unix_now())? {
+            return Ok(None);
+        }
+        self.pgp_find_again(&[address], misses)
     }
 
     /// Whether `address` was looked up in the last minute: Find Key waits for that
@@ -417,6 +429,10 @@ fn learn_found(
             Text::PgpImportedPending,
             &[("addresses", (&waiting.join(", ")).into())],
         ));
+    }
+    if misses == Misses::OnRows {
+        // each address's row says what became of it (a key, one waiting, none found): only what is about no row
+        text.clear();
     }
     if !missing.is_empty() && misses == Misses::Said {
         text.push(tr_args(

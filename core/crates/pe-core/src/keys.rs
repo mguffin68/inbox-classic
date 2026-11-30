@@ -63,7 +63,7 @@ impl KeySource {
     }
 
     /// Where a stored key came from, in words
-    fn words(code: &str) -> String {
+    pub(crate) fn words(code: &str) -> String {
         tr(SOURCES
             .iter()
             .find(|(_, c, _)| *c == code)
@@ -578,8 +578,7 @@ impl<'a> Book<'a> {
         } else {
             state_text.clone()
         };
-        let tail: Vec<&str> = grouped.split(' ').filter(|group| !group.is_empty()).collect();
-        let choice = format!("{name} ({})", tail[tail.len().saturating_sub(4)..].join(" "));
+        let choice = format!("{name} ({})", fingerprint_tail(&grouped));
         let address_lines = addresses
             .iter()
             .map(|(address, verified)| match (own, verified) {
@@ -1023,6 +1022,13 @@ impl<'a> Book<'a> {
         peer.pending_since = None;
         Ok(self.store.set_pgp_peer(&peer)?)
     }
+}
+
+/// The last four groups of a grouped fingerprint: enough to tell keys apart at a glance (a choice of keys, a
+/// contact's key rows); Verify shows them all
+pub fn fingerprint_tail(grouped: &str) -> String {
+    let groups: Vec<&str> = grouped.split_whitespace().collect();
+    groups[groups.len().saturating_sub(4)..].join(" ")
 }
 
 /// What went wrong reading keys, in words

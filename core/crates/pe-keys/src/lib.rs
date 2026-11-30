@@ -146,8 +146,8 @@ fn answer(
 /// nothing listens, or its certificate is not one for it (a domain's own web site, not set up for the directory)
 fn no_directory(error: &http::HttpError) -> bool {
     match error {
-        http::HttpError::Net(error @ pe_net::Error::Io(_)) => error.host_absent(),
         http::HttpError::Net(pe_net::Error::Tls(_)) | http::HttpError::BadUrl | http::HttpError::Malformed => true,
+        http::HttpError::Net(error) => error.host_absent(),
         _ => false,
     }
 }
