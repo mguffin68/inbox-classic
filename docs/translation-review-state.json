@@ -1,6 +1,6 @@
 {
   "round": 13,
-  "status": "in_progress",
+  "status": "complete",
   "starting_commit": "3bad9582058bedb5b1fcebfddaf12737c927c1d1",
   "starting_review_baseline": "440eeee74419176a8c9dc205a2986e53a7613805",
   "previous_round": 12,
@@ -4348,12 +4348,13 @@
   },
   "validation_policy": "No tests, builds, CI queries or manually triggered workflows. Translation static checks and caller inspection only.",
   "evidence_checkpoint": "/Users/andris/Projects/PostalExpress/build/i18n-round13-20261130",
-  "next_batch": "Commit reviewed content, advance REVIEWED to that concrete commit, verify zero pending changes, then archive and commit round 13 metadata. Do not push.",
+  "next_batch": "Current master is complete. Review PR #295 strings/help after integration, and check later source changes in a new round. Do not push these commits.",
   "publication": {
     "authorized": false,
     "instruction": "Commit to master; do not push",
     "pushed": false,
-    "target": "local master"
+    "target": "local master",
+    "reviewed_content_commit": "6b2ee7d1dc39c073b0f885c440208ac8df89ba33"
   },
   "parallel_review": true,
   "created_at": "2026-11-30T06:20:11.539356+00:00",
@@ -4821,5 +4822,24 @@
     "Static mnemonic checks cannot substitute for native UI verification.",
     "Previously reviewed localized example/reference differences remain recorded; no new unreconciled differences.",
     "PR #295 remains unmerged and needs a separate review of its Windows appearance strings and help after integration."
-  ]
+  ],
+  "reviewed_content_commit": "6b2ee7d1dc39c073b0f885c440208ac8df89ba33",
+  "reviewed_baseline": "6b2ee7d1dc39c073b0f885c440208ac8df89ba33",
+  "completed_at": "2026-11-30T06:44:44.737493+00:00",
+  "final_baseline_check": {
+    "command": "node scripts/i18n-review.mjs --check",
+    "exit_code": 0,
+    "summary": "0 messages and 0 help passages wait for a review; 0 new or changed without a mark",
+    "log_sha256": "b1c34ba0bdb98083b3495bd5142c475b9a57f7e00a57bfe38fadbde7c1539398"
+  },
+  "review_html": {
+    "path": "build/i18n-round13-20261130/review.html",
+    "sha256": "4b2c87cea2a338ce16c55412575d7e9f4fa15eeda1ed3ae371b05ae25a7b201c",
+    "pending_messages": 0,
+    "pending_help_passages": 0
+  },
+  "archive": {
+    "state": "docs/translation-review-round13-state.json",
+    "progress": "docs/translation-review-round13-progress.md"
+  }
 }
