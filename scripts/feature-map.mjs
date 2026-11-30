@@ -795,10 +795,11 @@ const sections = [
             {
                 shot: 'threads-2-one-row',
                 name: 'A conversation stays one row',
-                what: "A conversation is one row of the list, never expanded: the + in front of it (a chevron on the Mac and Linux) only marks a conversation of several messages, and a click on it, Right and Left leave the row as it is, while the reading pane shows every message. Next Unread, Show Message, a notification or the bounce link going to a message of a conversation select the conversation's row and that message in the reading pane.",
+                what: "A conversation is one row of the list, never expanded: the + in front of it (a chevron on Windows, the Mac and Linux) only marks a conversation of several messages, and a click on it, Right and Left leave the row as it is, while the reading pane shows every message. Next Unread, Show Message, a notification or the bounce link going to a message of a conversation select the conversation's row and that message in the reading pane.",
                 how: 'Select the row; the reading pane shows the whole conversation.',
                 checked: [
                     'The + or chevron is a mark, not a control, and the row does not expand',
+                    'A click anywhere on the row selects it, in the Columns layout too',
                     'The reading pane shows every message of the conversation',
                     'A message of the conversation shown from elsewhere selects its row and that message in the reading pane'
                 ]

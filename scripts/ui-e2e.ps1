@@ -1339,11 +1339,8 @@ try {
         # does for a user (at its middle down, the header's height is the system's)
         [void][Native.Win]::SendMessage($list, 0x1013, [IntPtr]$row, [IntPtr]::Zero)
         $shown = [Native.Win]::RemoteRect($list, 0x100E, [IntPtr]([int][Native.Win]::SendMessage($list, 0x1027, [IntPtr]::Zero, [IntPtr]::Zero)), 0)
-        # across: in the Classic layout the row's middle, as the marks' columns at its start (flag, read) act on a
-        # click; in Columns (one column, LVM_GETHEADER's HDM_GETITEMCOUNT) its start, the conversation's box at its end
-        $columns = [int][Native.Win]::SendMessage([Native.Win]::SendMessage($list, 0x101F, [IntPtr]::Zero, [IntPtr]::Zero), 0x1200, [IntPtr]::Zero, [IntPtr]::Zero)
-        $x = if ($columns -gt 1) { [int](($shown.Left + $shown.Right) / 2) } else { 60 }
-        $point = [IntPtr]((([int](($shown.Top + $shown.Bottom) / 2)) -shl 16) -bor $x)
+        # the middle of the row across too: the marks' columns at the start of a Classic row act on a click
+        $point = [IntPtr]((([int](($shown.Top + $shown.Bottom) / 2)) -shl 16) -bor [int](($shown.Left + $shown.Right) / 2))
         [void][Native.Win]::PostMessage($list, 0x0201, [IntPtr]1, $point)
         [void][Native.Win]::PostMessage($list, 0x0202, [IntPtr]::Zero, $point)
         [void](WaitFor { [Native.Win]::FocusOf($list) -eq $list } 3)
@@ -6536,7 +6533,22 @@ public static class Dragger {
         SelectRow ([int]$head[0])
         Key $list $VK_RIGHT
         Start-Sleep -Milliseconds 1000
-        Check ((Rows) -eq $rowsBefore -and (SelectedRow) -eq [int]$head[0]) "in Columns too the conversation stays one row ($(Rows) rows)"
+        Check ((Rows) -eq $rowsBefore -and (SelectedRow) -eq [int]$head[0]) "in Columns too the conversation stays one row ($(Rows) rows, row $(SelectedRow) selected)"
+        # a click anywhere on the conversation's row (its start, middle and end, the box's place too) only selects it:
+        # rows never open in the list
+        $clicked = @()
+        foreach ($share in 0.05, 0.5, 0.97) {
+            [void][Native.Win]::SendMessage($list, 0x1013, [IntPtr]$head[0], [IntPtr]::Zero)
+            $box = [Native.Win]::RemoteRect($list, 0x100E, [IntPtr]$head[0], 0)
+            $client = New-Object Native.Win+RECT
+            [void][Native.Win]::GetClientRect($list, [ref]$client)
+            $at = [IntPtr]((([int](($box.Top + $box.Bottom) / 2)) -shl 16) -bor [int]($client.Right * $share))
+            [void][Native.Win]::SendMessage($list, 0x0201, [IntPtr]1, $at)
+            [void][Native.Win]::SendMessage($list, 0x0202, [IntPtr]::Zero, $at)
+            Start-Sleep -Milliseconds 300
+            if ((Rows) -ne $rowsBefore -or (SelectedRow) -ne [int]$head[0]) { $clicked += "$share`: $(Rows) rows, row $(SelectedRow)" }
+        }
+        Check ($clicked.Count -eq 0) "a click anywhere on its row selects it and opens nothing ($($clicked -join ' | '))"
         Shot $main 'layout-5-conversation'
     } else {
         Check $false 'the conversation has one row'

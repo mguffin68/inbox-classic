@@ -165,10 +165,11 @@ PeSortField SortOf(int column) {
 
 // the message list: its keys and clicks for the conversations first
 LRESULT CALLBACK ListProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam, UINT_PTR, DWORD_PTR data) {
-    if (reinterpret_cast<Mailbox*>(data)->OnListInput(message, wParam, lParam)) {
+    auto* self = reinterpret_cast<Mailbox*>(data);
+    if (self->OnListInput(message, wParam, lParam)) {
         return 0;
     }
-    LRESULT result = DefSubclassProc(hwnd, message, wParam, lParam);
+    LRESULT result = DefSubclassProc(hwnd, message, wParam, self->ListMousePoint(message, lParam));
     // the selected rows change colour with the focus, the start of their first column too
     if (message == WM_SETFOCUS || message == WM_KILLFOCUS) {
         InvalidateRect(hwnd, nullptr, FALSE);
@@ -3245,6 +3246,14 @@ bool Mailbox::OnListInput(UINT message, WPARAM, LPARAM) {
         return true;
     }
     return false;
+}
+
+LPARAM Mailbox::ListMousePoint(UINT message, LPARAM lParam) const {
+    if (!columns_ || message < WM_MOUSEFIRST || message > WM_MBUTTONDBLCLK) {
+        return lParam;
+    }
+    // inside the first column, at the same height
+    return MAKELPARAM(Scale(4), HIWORD(lParam));
 }
 
 std::wstring Mailbox::Counts() const {

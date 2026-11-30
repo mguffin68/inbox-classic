@@ -1075,6 +1075,9 @@ public:
     void SetUnreadOnly(bool on);
     // the list subclassed: no clicks, keys or scrolling while the list of a folder chosen waits; true when taken
     bool OnListInput(UINT message, WPARAM wParam, LPARAM lParam);
+    // where the list hit-tests a mouse message: in Columns, whose rows are drawn across the list's width over columns
+    // only its own, the row's start, so a click anywhere on a row selects it
+    LPARAM ListMousePoint(UINT message, LPARAM lParam) const;
     // the Columns layout (`on`): the list a row of three lines a message, without column headings, "Sorted by" over
     // it; or the classic columns. The selection and the row in view stay
     void SetColumns(bool on);

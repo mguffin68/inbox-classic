@@ -928,7 +928,8 @@ The test pins View > Layout > Classic at its start, so every other step's screen
 - View > Layout > Columns: the message list stands beside the reading pane; its rows have three lines (who and when,
   the subject and its marks, the first words of the message), and a message whose text is known shows its first words
 - View > Sort By > Subject: the Sorted by button above the list says Subject and the order changes; Date again
-- a conversation opened in the column layout: its messages follow it, indented
+- a conversation in the column layout stays one row: Right opens nothing, and a click anywhere on the row (its start,
+  middle and end) only selects it
 - View > Layout > Automatic: a window 1500 wide shows the column layout, 1100 wide the classic one; the status bar
   says the column layout note once
 - View > Layout > Classic: back as before
