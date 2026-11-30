@@ -741,6 +741,13 @@ function CloseStrays([string]$where, [switch]$Writing) {
         $closed = CloseDialog $dialog
         Write-Host "   (closing a dialog left open, $where`: $what $(if ($words) { "saying '$words'" }), $(if ($closed) { 'closed' } else { 'did not close' }))"
     }
+    # a message window a step left open (Next and Esc of the next one would find it first)
+    foreach ($w in @([Native.Win]::TopWindowsOf($ids, 'InboxClassicMessage'))) {
+        if (-not [Native.Win]::IsWindowVisible($w)) { continue }
+        Write-Host "   (closing a message window left open, $where`: $(WindowText $w))"
+        [void][Native.Win]::PostMessage($w, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero)
+        [void](WaitFor { -not [Native.Win]::IsWindow($w) } 5)
+    }
     if ($Writing) {
         foreach ($c in (ComposeWindows)) {
             $what = Describe $c
@@ -1339,8 +1346,11 @@ try {
         # does for a user (at its middle down, the header's height is the system's)
         [void][Native.Win]::SendMessage($list, 0x1013, [IntPtr]$row, [IntPtr]::Zero)
         $shown = [Native.Win]::RemoteRect($list, 0x100E, [IntPtr]([int][Native.Win]::SendMessage($list, 0x1027, [IntPtr]::Zero, [IntPtr]::Zero)), 0)
-        # the middle of the row across too: the marks' columns at the start of a Classic row act on a click
-        $point = [IntPtr]((([int](($shown.Top + $shown.Bottom) / 2)) -shl 16) -bor [int](($shown.Left + $shown.Right) / 2))
+        # the middle of the row across too: the marks' columns at the start of a Classic row act on a click.
+        # RemoteRect gives it on the screen, the click takes the list's own coordinates
+        $origin = New-Object Native.Win+POINT
+        [void][Native.Win]::ClientToScreen($list, [ref]$origin)
+        $point = [IntPtr]((([int](($shown.Top + $shown.Bottom) / 2) - $origin.Y) -shl 16) -bor ([int](($shown.Left + $shown.Right) / 2) - $origin.X))
         [void][Native.Win]::PostMessage($list, 0x0201, [IntPtr]1, $point)
         [void][Native.Win]::PostMessage($list, 0x0202, [IntPtr]::Zero, $point)
         [void](WaitFor { [Native.Win]::FocusOf($list) -eq $list } 3)
@@ -6546,9 +6556,9 @@ public static class Dragger {
             $box = [Native.Win]::RemoteRect($list, 0x100E, [IntPtr]$head[0], 0)
             $client = New-Object Native.Win+RECT
             [void][Native.Win]::GetClientRect($list, [ref]$client)
+            # RemoteRect gives the row on the screen
             $at = New-Object Native.Win+POINT
-            $at.X = [int]($client.Right * $share); $at.Y = [int](($box.Top + $box.Bottom) / 2)
-            [void][Native.Win]::ClientToScreen($list, [ref]$at)
+            $at.X = $box.Left + [int](($box.Right - $box.Left) * $share); $at.Y = [int](($box.Top + $box.Bottom) / 2)
             [Native.Win]::MouseClick($at.X, $at.Y)
             Start-Sleep -Milliseconds 400
             if ((Rows) -ne $rowsBefore -or (SelectedRow) -ne [int]$head[0]) {
