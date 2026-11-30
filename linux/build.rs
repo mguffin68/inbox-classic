@@ -39,7 +39,12 @@ fn main() {
         }
     });
     for language in languages {
-        for provider in ["google-sign-in", "google-sign-in-dark", "microsoft-sign-in", "microsoft-sign-in-dark"] {
+        for provider in [
+            "google-sign-in",
+            "google-sign-in-dark",
+            "microsoft-sign-in",
+            "microsoft-sign-in-dark",
+        ] {
             let name = format!("brands/{provider}{language}.png");
             writeln!(xml, "    <file alias=\"{name}\">app/res/{name}</file>").unwrap();
         }

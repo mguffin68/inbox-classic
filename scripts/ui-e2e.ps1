@@ -1553,32 +1553,33 @@ try {
         $script:tree = Control $script:main $IDC_TREE
         $script:list = Control $script:main $IDC_LIST
         Check (LookIsDark) 'dark: the app follows Windows into dark mode'
-        # the passwords (kept in memory only) asked for again, each account's, the first prompt's picture taken; an
-        # account of a browser sign-in (left by the steps before, in a whole run) asks with a message box: No
-        $shot = $false
-        for ($i = 0; $i -lt 4; $i++) {
-            $prompt = WaitFor {
-                $f = [Native.Win]::FindWindow('InboxClassicForm', 'Logon')
-                if ($f -ne [IntPtr]::Zero -and [Native.Win]::IsWindowVisible($f)) { @{ logon = $f } } elseif ($b = OwnBox $script:main) { @{ box = $b } }
-            } $(if ($i -eq 0) { 30 } else { 10 })
-            if (-not $prompt) { break }
-            if ($prompt.box) {
-                Click $prompt.box 7
-                [void](WaitFor { -not [Native.Win]::IsWindow($prompt.box) } 10)
-                continue
+        # the passwords (kept in memory only) asked for again, each account's whenever its prompt comes; an account of a
+        # browser sign-in (left by the steps before, in a whole run) asks with a message box: No. The first prompt's
+        # picture taken
+        $script:logonShot = $false
+        function AnswerSignIns {
+            $f = [Native.Win]::FindWindow('InboxClassicForm', 'Logon')
+            if ($f -ne [IntPtr]::Zero -and [Native.Win]::IsWindowVisible($f)) {
+                if (-not $script:logonShot) {
+                    $script:logonShot = $true
+                    Shot $f 'dark-win-logon'
+                    CheckDark $f (Part $f) 'the password prompt' -Words
+                }
+                SetText $f 100 $(if ((Statics $f) -match 'Work') { 'testpass2' } else { 'testpass' })
+                Click $f 1
+                [void](WaitFor { -not [Native.Win]::IsWindow($f) } 10)
+            } elseif ($b = OwnBox $script:main) {
+                Click $b 7
+                [void](WaitFor { -not [Native.Win]::IsWindow($b) } 10)
             }
-            $logon = $prompt.logon
-            if (-not $shot) {
-                $shot = $true
-                Shot $logon 'dark-win-logon'
-                CheckDark $logon (Part $logon) 'the password prompt' -Words
-            }
-            SetText $logon 100 $(if ((Statics $logon) -match 'Work') { 'testpass2' } else { 'testpass' })
-            Click $logon 1
-            [void](WaitFor { -not [Native.Win]::IsWindow($logon) } 10)
         }
+        [void](WaitFor { $null = AnswerSignIns; $script:logonShot } 30)
         Command $script:main $IDM_SYNC
         SelectFolder 0
+        # the messages added, once the sync after the sign-ins has brought them (at the end of a whole run, with two
+        # accounts to sign in again, that can take a while on a busy runner); a prompt that comes meanwhile answered
+        $listed = WaitFor { $null = AnswerSignIns; @(SubjectRows $topic).Count -and @(SubjectRows $alone).Count -and @(SubjectRows $letterSubject).Count } 120
+        Check ([bool]$listed) 'dark: the messages added are listed'
 
         # the main window with a conversation, its cards in the reading pane
         Check (SelectSubject $topic) "dark: the conversation is shown ($topic)"
