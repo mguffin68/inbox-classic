@@ -26,9 +26,6 @@ win-find-label = &Find:
 win-save-as-button = Ge&m som...
 win-too-many-files = For mange filer på én gang: vælg færre.
 
-## The Outbox
-
-
 ## The compose window
 
 win-editor-failed = Der kan ikke skrives meddelelser.
@@ -80,7 +77,8 @@ win-messages-not-forwarded = Meddelelserne kunne ikke videresendes.
 
 win-sign-in-google = Log ind med Google
 win-sign-in-microsoft = Log på med Microsoft
-win-next = &Næste >
+# review: changed
+win-next = &Næste
 win-your-account = din konto
 win-browser-sign-in = (login via browser)
 win-add = &Tilføj...
@@ -116,9 +114,6 @@ win-edit = &Rediger...
 
 ## Options
 
-win-folders-hide = Skjul mappelisten
-win-folders-pin = Fastgør mappelisten ved siden af meddelelserne
-win-folders-show = Vis mapperne
 
 # the installer's own words (installer/inbox-classic.nsi), made into installer/languages.nsh by the build;
 # { $version } and { $installed } are version numbers, 0.18.0

@@ -28,9 +28,6 @@ win-find-label = Pron&ađi:
 win-save-as-button = Sačuvaj &kao...
 win-too-many-files = Previše datoteka odjednom: izaberite manje.
 
-## The Outbox
-
-
 ## The compose window
 
 win-editor-failed = Uređivač poruka nije moguće pokrenuti.
@@ -84,7 +81,8 @@ win-messages-not-forwarded = Poruke nije moguće proslediti.
 
 win-sign-in-google = Prijavite se pomoću Google naloga
 win-sign-in-microsoft = Prijavite se pomoću Microsoft naloga
-win-next = &Dalje >
+# review: changed
+win-next = &Dalje
 win-your-account = vaš nalog
 win-browser-sign-in = (prijava putem pregledača)
 win-add = &Dodaj...
@@ -117,12 +115,6 @@ win-agent-reads-hint = Izaberite stavku dnevnika čitanja iznad da biste videli 
 
 win-built-in = (ugrađena)
 win-edit = &Uredi...
-
-## Options
-
-win-folders-hide = Sakrij listu fascikli
-win-folders-pin = Drži listu fascikli pored poruka
-win-folders-show = Prikaži fascikle
 
 ## The installer
 

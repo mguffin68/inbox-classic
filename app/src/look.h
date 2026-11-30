@@ -1,48 +1,66 @@
-// The colors and edges of what the app draws itself, named by what they are for. Classic takes them from the system's
-// colors and 3D edges, as Outlook Express drew them; every self-drawn part asks here instead of calling GetSysColor,
-// GetSysColorBrush or DrawEdge itself, so that another look is a change to look.cpp alone.
+// The colors, edges and Windows 11 conventions of what the app draws itself, named by what they are for: every
+// self-drawn part asks here instead of calling GetSysColor, GetSysColorBrush or DrawEdge itself, so that a change of
+// look (dark mode) is a change to look.cpp alone. The common controls are version 6 (app.manifest), themed as Windows 11
+// draws its own apps; the parts the app draws match them.
 #pragma once
 
 #include <windows.h>
 
+#include <commctrl.h>
+
+#include "lookrules.h"
+
 namespace look {
 
-enum class Look { Classic, Modern };
-
-// what a color is for; in Classic each is one system color (named after the role)
+// what a color is for (Windows 11's light values in lookrules.h; the system's colors under high contrast)
 enum class Role {
-    Window,            // COLOR_WINDOW: lists, fields and the background of what they show
-    Text,              // COLOR_WINDOWTEXT
-    Face,              // COLOR_BTNFACE: dialogs, panes, buttons
-    FaceText,          // COLOR_BTNTEXT
-    GrayText,          // COLOR_GRAYTEXT
-    Line,              // COLOR_BTNSHADOW: thin frames and rules
-    Divider,           // COLOR_BTNFACE: the hairline between the rows of a list
-    Selected,          // COLOR_HIGHLIGHT: a selected row while its list has the keyboard
-    SelectedText,      // COLOR_HIGHLIGHTTEXT
-    SelectedIdle,      // COLOR_BTNFACE: a selected row while its list does not have the keyboard
-    SelectedIdleText,  // COLOR_BTNTEXT
-    HotRow,            // halfway from COLOR_WINDOW to COLOR_BTNFACE: the row under the mouse
-    Accent,            // COLOR_HOTLIGHT: links and marks
-    Band,              // COLOR_BTNFACE: the bands of headers
-    Well,              // COLOR_WINDOW: the sunken wells under them
-    Note,              // COLOR_INFOBK: tips and notes
-    NoteText,          // COLOR_INFOTEXT
-    Menu,              // COLOR_MENU
+    Window,            // lists, fields and the background of what they show
+    Text,              // the words on them
+    Face,              // the window's face: dialogs, bars, buttons
+    FaceText,          // the words on it
+    GrayText,          // quiet words: dates, notes, labels of details
+    Line,              // one-pixel frames and rules
+    Divider,           // the hairline between the rows of a list
+    Selected,          // a selected row while its list has the keyboard: the accent faded to a tint
+    SelectedText,      // the words on it
+    SelectedIdle,      // a selected row while its list does not have the keyboard
+    SelectedIdleText,  // the words on it
+    HotRow,            // the row under the mouse
+    Accent,            // links and the marks of a selection
+    Well,              // where a message's body lies
+    Note,              // information bars and notes
+    NoteText,          // the words on them
+    Menu,              // a menu's background, under its pictures
+    // the security bar over a signed or encrypted message, in the tones of the labels of its parts (pe-html secure.rs):
+    // the frame, the fill and the words of each
+    VerifiedFrame,
+    VerifiedFill,
+    VerifiedText,
+    GoodFrame,
+    GoodFill,
+    GoodText,
+    WarningFrame,
+    WarningFill,
+    WarningText,
+    NeutralFrame,
+    NeutralFill,
+    NeutralText,
     Count
 };
 
-// the edges DrawEdge drew
+// the edges the self-drawn parts have
 enum class Edge {
-    Pressed,  // BDR_SUNKENOUTER around: a flat button held down or turned on
-    Raised,   // BDR_RAISEDINNER around: a caption bar
-    Etched,   // EDGE_ETCHED around: a header band
-    Rule,     // EDGE_ETCHED along the top: a dividing line
-    Sunken,   // EDGE_SUNKEN around: a well
+    Pressed,  // a flat button held down or turned on: a rounded tint
+    Raised,   // a caption bar: a line under it
+    Etched,   // a card: one line with rounded corners
+    Rule,     // a dividing line along the top
+    Sunken,   // a well: as a card
 };
 
-// the look the windows are drawn in
-Look Current();
+// the window thread's hooks set up, before any window (wWinMain): the windows it makes get look's subclasses (class
+// backgrounds that follow the colors, flat client edges, group boxes as headings, etched lines, status bars, toolbars'
+// hover)
+void Start();
 COLORREF Color(Role role);
 // a brush of `role`'s color, owned here: never deleted by the caller, and good until the next Refresh()
 HBRUSH Brush(Role role);
@@ -50,8 +68,38 @@ HBRUSH Brush(Role role);
 HBRUSH ClassBackground(Role role);
 // the edge `kind` drawn around (or along) `rect`
 void Frame(HDC dc, const RECT& rect, Edge kind);
+// a flat push button the app draws itself (the chevron, Sorted by, a message's buttons): its face of `back`, a rounded
+// tint under the mouse or pressed; the rectangle its content goes in
+RECT FlatButton(const DRAWITEMSTRUCT& item, bool pressed, Role back = Role::Face);
+// a button or link drawn again as the mouse comes onto it and leaves it, and whether the mouse is over it
+void TrackHover(HWND control);
+bool Hot(HWND control);
+// the face of an owner-drawn push button, themed, hot under the mouse; `partner` the other part of a split button: the
+// two drawn as one button, a line between them
+void PushButtonFace(const DRAWITEMSTRUCT& item, bool pushed, HWND partner = nullptr);
 // the colors read again after the system's changed (WM_SYSCOLORCHANGE, WM_SETTINGCHANGE); every window of the
 // thread is drawn again when they differ
 void Refresh();
+
+// what a top-level window is, for its frame: the title bar and the menu bar on the window's face, one surface with the
+// command bar under them; small round corners of a popup
+enum class WindowKind { Main, Dialog, Popup };
+void DecorateWindow(HWND window, WindowKind kind);
+// the folder tree as File Explorer's navigation pane (its theme, whole rows, no lines) and the lists double buffered,
+// both without the dotted focus rectangle until the keyboard is used
+void ThemeTree(HWND tree);
+void ThemeList(HWND list);
+// a row of a tree in custom draw, as File Explorer's navigation pane draws it: the selected and the hot row a rounded
+// tint (not the theme's bordered box), its words on it. ITEMPREPAINT: true when the row is selected, which then wants
+// NavigationMarker at ITEMPOSTPAINT: the short accent bar at its left
+bool NavigationRow(NMTVCUSTOMDRAW* draw);
+void NavigationMarker(const NMTVCUSTOMDRAW* draw);
+// a window's flat edge with round corners, as Windows 11's search boxes
+void RoundEdge(HWND window);
+// what is drawn in the square `box` cut to a circle, smoothly, `outside` around it: a sender's picture as Windows 11's
+// (and the Mac's and Linux's) contacts show it
+void CircleOff(HDC dc, const RECT& box, COLORREF outside);
+// the brush of a tab strip's pane as the theme draws it (Windows 11: a near white), for the controls that lie on it
+HBRUSH TabPaneBrush();
 
 }  // namespace look

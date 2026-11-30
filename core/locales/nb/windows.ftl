@@ -26,9 +26,6 @@ win-find-label = F&inn:
 win-save-as-button = La&gre som...
 win-too-many-files = For mange filer på en gang: velg færre.
 
-## The Outbox
-
-
 ## The compose window
 
 win-editor-failed = Kunne ikke starte meldingsredigeringen.
@@ -77,7 +74,8 @@ win-messages-not-forwarded = Meldingene kunne ikke videresendes.
 
 win-sign-in-google = Logg på med Google
 win-sign-in-microsoft = Logg på med Microsoft
-win-next = &Neste >
+# review: changed
+win-next = &Neste
 win-your-account = kontoen din
 win-browser-sign-in = (pålogging i nettleser)
 win-add = &Legg til...
@@ -110,12 +108,6 @@ win-agent-reads-hint = Velg en oppføring fra leseloggen ovenfor for å se detal
 
 win-built-in = (innebygd)
 win-edit = &Rediger...
-
-## Options
-
-win-folders-hide = Skjul mappelisten
-win-folders-pin = Hold mappelisten ved siden av meldingene
-win-folders-show = Vis mappene
 
 ## The installer
 

@@ -25,9 +25,6 @@ win-find-label = &Keresés:
 win-save-as-button = Mentés &másként...
 win-too-many-files = Túl sok fájl egyszerre: válasszon kevesebbet.
 
-## The Outbox
-
-
 ## The compose window
 
 win-editor-failed = Nem lehet üzenetet írni.
@@ -76,7 +73,8 @@ win-messages-not-forwarded = Az üzeneteket nem sikerült továbbítani.
 
 win-sign-in-google = Bejelentkezés Google-fiókkal
 win-sign-in-microsoft = Bejelentkezés Microsoft-fiókkal
-win-next = &Tovább >
+# review: changed
+win-next = &Tovább
 win-your-account = a fiókja
 win-browser-sign-in = (böngészős bejelentkezés)
 win-add = &Hozzáadás...
@@ -109,12 +107,6 @@ win-agent-reads-hint = Válasszon ki fent egy olvasási összesítőt a részlet
 
 win-built-in = (beépített)
 win-edit = &Szerkesztés...
-
-## Options
-
-win-folders-hide = A mappalista elrejtése
-win-folders-pin = A mappalista rögzítése az üzenetek mellett
-win-folders-show = A mappák megjelenítése
 
 ## The installer
 

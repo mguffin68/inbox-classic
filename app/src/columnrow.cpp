@@ -128,7 +128,7 @@ void DrawDot(HDC dc, int x, int y, int size, COLORREF color) {
 
 // the marks of the second line from the right: the conversation's mark (watched or ignored), the flag in its colour,
 // the paper clip or a bounce's mark, the lock or the seal. How wide they are together
-int DrawMarks(const RowPaint& paint, const PeMessage& row, bool selected, HIMAGELIST strip, int iconSize) {
+int DrawMarks(const RowPaint& paint, const PeMessage& row, HIMAGELIST strip, int iconSize) {
     std::vector<int> icons;
     if (row.mark == PE_THREAD_MARK_WATCH) {
         icons.push_back(LIST_GLASSES);
@@ -152,9 +152,9 @@ int DrawMarks(const RowPaint& paint, const PeMessage& row, bool selected, HIMAGE
     for (int icon : icons) {
         x -= iconSize;
         if (icon >= 0) {
-            DrawListMark(paint.dc, strip, icon, x, top, iconSize, selected);
+            DrawListMark(paint.dc, strip, icon, x, top);
         } else {
-            DrawFlagMark(paint.dc, x, top, iconSize, selected, row.flag_color);
+            DrawFlagMark(paint.dc, x, top, iconSize, row.flag_color);
         }
         x -= gap;
     }
@@ -298,7 +298,7 @@ void Mailbox::DrawColumnsRow(HDC dc, int index, const PeMessage& row) {
     int dateWidth = DrawRight(paint, 0, paint.right, paint.right - paint.left, date, normal_, faint);
     DrawLine(paint, 0, paint.left, paint.right - dateWidth - Scale(10), RowPerson(row), font, fore);
     // the subject, the marks at the right (the folder before them in a list of several folders)
-    int marks = DrawMarks(paint, row, selected, listIcons_, iconSize_);
+    int marks = DrawMarks(paint, row, listIcons_, iconSize_);
     int folderRight = paint.right - marks - (marks ? Scale(6) : 0);
     int folderWidth = SeveralFolders()
                           ? DrawRight(paint, 1, folderRight, (folderRight - paint.left) * 2 / 5, RowFolder(row.folder), normal_, faint)
@@ -327,6 +327,18 @@ void Mailbox::DrawColumnsRow(HDC dc, int index, const PeMessage& row) {
 
 // ---- the layout and the order ----
 
+void Mailbox::SetRowImages() {
+    // the rows as tall as the small image list makes them: Columns' three lines, else 24 pixels as File Explorer's
+    // compact lists, so many messages fit
+    HIMAGELIST& spacer = columns_ ? rowSpacer_ : classicRows_;
+    if (!spacer) {
+        spacer = ImageList_Create(1, columns_ ? ColumnsRowHeight() : Scale(24), ILC_COLOR, 1, 0);
+    }
+    ListView_SetImageList(list_, spacer, LVSIL_SMALL);
+    // the paper clip's and the flag's headings keep their icons (the list gives its header its small image list)
+    Header_SetImageList(ListView_GetHeader(list_), listIcons_);
+}
+
 void Mailbox::SetColumns(bool on) {
     if (on == columns_) {
         return;
@@ -335,11 +347,7 @@ void Mailbox::SetColumns(bool on) {
     int focused = ListView_GetNextItem(list_, -1, LVNI_FOCUSED);
     // from the top: a scroll position of the other rows' height would leave the list part of a row down
     ListView_EnsureVisible(list_, 0, FALSE);
-    // the rows as tall as the small image list makes them
-    if (on && !rowSpacer_) {
-        rowSpacer_ = ImageList_Create(1, ColumnsRowHeight(), ILC_COLOR, 1, 0);
-    }
-    ListView_SetImageList(list_, on ? rowSpacer_ : listIcons_, LVSIL_SMALL);
+    SetRowImages();
     // no headings in Columns ("Sorted by" says the order): the style, and the header window itself hidden, as the
     // classic list view otherwise keeps the header's room above its first row; done with drawing on, so the list
     // takes the change in at once
@@ -429,12 +437,7 @@ void Mailbox::ShowSortMenu() {
 
 // "Sorted by Date" flat on the window's face, the arrow of a menu after it, sunk while pressed
 void Mailbox::DrawSortButton(const DRAWITEMSTRUCT& item) const {
-    RECT face = item.rcItem;
-    FillRect(item.hDC, &face, look::Brush(look::Role::Face));
-    if (item.itemState & ODS_SELECTED) {
-        look::Frame(item.hDC, face, look::Edge::Pressed);
-        OffsetRect(&face, 1, 1);
-    }
+    RECT face = look::FlatButton(item, (item.itemState & ODS_SELECTED) != 0);
     std::wstring text = SortedByText();
     RECT words = face;
     words.left += Scale(4);

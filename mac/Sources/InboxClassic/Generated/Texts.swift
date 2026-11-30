@@ -1660,16 +1660,13 @@ enum Text: UInt32 {
     case winAgentReadsHint = 1654
     case winBuiltIn = 1655
     case winEdit = 1656
-    case winFoldersHide = 1657
-    case winFoldersPin = 1658
-    case winFoldersShow = 1659
-    case winInstallerStart = 1660
-    case winInstallerWelcomeNew = 1661
-    case winInstallerWelcomeSame = 1662
-    case winInstallerWelcomeUpdate = 1663
-    case winInstallerOlderAsk = 1664
-    case winInstallerStillRunning = 1665
-    case winInstallerRemoveMailAsk = 1666
+    case winInstallerStart = 1657
+    case winInstallerWelcomeNew = 1658
+    case winInstallerWelcomeSame = 1659
+    case winInstallerWelcomeUpdate = 1660
+    case winInstallerOlderAsk = 1661
+    case winInstallerStillRunning = 1662
+    case winInstallerRemoveMailAsk = 1663
 
     /// In the language in use, menu marks (&) left out
     var text: String {

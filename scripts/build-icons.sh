@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Turns the toolbar icons (Fluent UI System Icons, SVG, in app/res/icons) into the bitmap strips the classic
-# toolbars take, and writes app/src/icons.h with their order and sizes and app/res/toolbar.rc with the strips as
-# resources. Run after changing an icon or the lists below; the
-# strips and the header are committed, so the Windows build needs neither the SVGs' tools nor this script.
+# Turns the toolbar icons (Fluent UI System Icons, SVG, in app/res/icons) into the strips the image lists take, and
+# writes app/src/icons.h with their order and sizes and app/res/toolbar.rc with the strips as resources. Run after
+# changing an icon or the lists below; the strips and the header are committed, so the Windows build needs neither the
+# SVGs' tools nor this script.
 #
-# The classic common controls (no ComCtl6) draw image lists without alpha. Each icon is therefore drawn over the
-# button face color, which is then the transparent color of the strip: the smoothed edges blend into the toolbar.
+# Each strip is a 32-bit PNG with alpha, the icons over nothing, which Common Controls 6 draws from ILC_COLOR32 image
+# lists (ui.cpp IconList): they sit on whatever the parts are drawn in.
 #
 #   scripts/build-icons.sh        (needs rsvg-convert and ImageMagick: brew install librsvg imagemagick)
 set -euo pipefail
@@ -13,14 +13,12 @@ cd "$(dirname "$0")/.."
 
 SVG=app/res/icons
 OUT=app/res/toolbar
-FACE='#F0F0F0'
-# the background of the folder tree and the message list, the transparent color of their strips
-WINDOW='#FFFFFF'
 # the icons' own color, Fluent's neutral foreground
 INK='#242424'
 
-# the big buttons of the main window and the compose window, in strip order
-TOOLBAR=(mail_add arrow_reply arrow_reply_all arrow_forward print delete arrow_sync mail_read mail_unread send save attach mail_prohibited mail_checkmark archive arrow_up arrow_down person_add people_add contact_card mail_edit filter panel_left ribbon lock_closed)
+# the buttons of the command bars of the main window and the compose window, in strip order, then the More of a
+# message's buttons in the reading pane (three dots, drawn here as Fluent's more_horizontal)
+TOOLBAR=(mail_add arrow_reply arrow_reply_all arrow_forward print delete arrow_sync mail_read mail_unread send save attach mail_prohibited mail_checkmark archive arrow_up arrow_down person_add people_add contact_card mail_edit filter panel_left ribbon lock_closed more_horizontal)
 # the folder tree: the account, then a folder of each kind; the address book's tree: all contacts, a group
 FOLDERS=(mailbox folder mail_inbox send drafts delete mail_prohibited archive flag mail_multiple book_contacts people)
 # the message list: attachment, flag, the search field, a bounce, a watched and an ignored conversation, and the
@@ -58,8 +56,8 @@ source() {
 
 # badge SIZE OUT: the overlay of a file of the strip that came from an encrypted part, a whole frame for the image
 # list's overlay: Fluent's filled lock in the blue of an encrypted part's label (pe-html secure.rs, the security bar's
-# tone), a little over half the frame, in its bottom right corner, with a ring of near white (not the strip's
-# transparent white) so it stands apart from the file's icon under it
+# tone), a little over half the frame, in its bottom right corner, with a ring of near white so it stands apart from
+# the file's icon under it
 badge() {
     local size=$1 out=$2 lock=$(( (size * 5 + 4) / 8 )) svg
     if [ "$lock" -le 12 ]; then svg="$SVG/lock_closed_filled_12.svg"; else svg="$SVG/lock_closed_filled_16.svg"; fi
@@ -71,44 +69,43 @@ badge() {
     # white again, and so see-through)
     magick "$work/halo-$size.png" -bordercolor none -border 1 -alpha extract -morphology Dilate Square:1 -threshold 1% \
         -background '#FCFCFC' -alpha shape "$work/halo-$size.png"
-    magick -size "${size}x${size}" xc:white "$work/halo-$size.png" -gravity SouthEast -composite \
-        "$work/badge-$size.png" -gravity SouthEast -geometry +1+1 -composite -alpha remove "$out"
+    magick -size "${size}x${size}" xc:none "$work/halo-$size.png" -gravity SouthEast -composite \
+        "$work/badge-$size.png" -gravity SouthEast -geometry +1+1 -composite "$out"
 }
 
-# strip NAME SIZE BACKGROUND ICON...: the icons side by side at SIZE pixels over BACKGROUND, a 24-bit BMP
+# strip NAME SIZE ICON...: the icons side by side at SIZE pixels over nothing, a 32-bit PNG with alpha
 strip() {
-    local name=$1 size=$2 background=$3
-    shift 3
+    local name=$1 size=$2
+    shift 2
     local frames=()
     for icon in "$@"; do
         if [ "$icon" = lock_badge ]; then
             badge "$size" "$work/$icon-$size.png"
-            frames+=("$work/$icon-$size.png")
-            continue
+        else
+            sed "s/#212121/$INK/g" "$(source "$icon" "$size")" > "$work/$icon.svg"
+            rsvg-convert -w "$size" -h "$size" "$work/$icon.svg" -o "$work/$icon-$size.png"
         fi
-        sed "s/#212121/$INK/g" "$(source "$icon" "$size")" > "$work/$icon.svg"
-        rsvg-convert -w "$size" -h "$size" -b "$background" "$work/$icon.svg" -o "$work/$icon-$size.png"
         frames+=("$work/$icon-$size.png")
     done
-    magick "${frames[@]}" +append -background "$background" -alpha remove -type TrueColor "BMP3:$OUT/$name-$size.bmp"
+    magick "${frames[@]}" -background none +append -strip "PNG32:$OUT/$name-$size.png"
 }
 
-# kind NAME FIRST_ID BACKGROUND ARRAY ENUM PREFIX SIZE... -- ICON...: the strips of one kind, one per size (100%,
-# 125%, 150% and 200%), with their lines of the resource script, their table and the enum of their icons
+# kind NAME FIRST_ID ARRAY ENUM PREFIX SIZE... -- ICON...: the strips of one kind, one per size (100%, 125%, 150%
+# and 200%), with their lines of the resource script, their table and the enum of their icons
 kind() {
-    local name=$1 id=$2 background=$3 array=$4 enum=$5 prefix=$6
-    shift 6
+    local name=$1 id=$2 array=$3 enum=$4 prefix=$5
+    shift 5
     local sizes=() rows=()
     while [ "$1" != -- ]; do sizes+=("$1"); shift; done
     shift
     for size in "${sizes[@]}"; do
-        strip "$name" "$size" "$background" "$@"
-        echo "$id BITMAP \"toolbar/$name-$size.bmp\"" >> "$work/rc"
-        rows+=("{$id, $size, 0x${background#\#}}")
+        strip "$name" "$size" "$@"
+        echo "$id RCDATA \"toolbar/$name-$size.png\"" >> "$work/rc"
+        rows+=("{$id, $size}")
         id=$((id + 1))
     done
     (IFS=,; echo "constexpr IconStrip $array[] = {${rows[*]}};" | sed 's/},{/}, {/g') >> "$work/tables"
-    # the same icons again over another background: their order is told once
+    # the same icons again in another tone: their order is told once
     [ -n "${SKIP_ENUM:-}" ] && return
     {
         echo
@@ -123,20 +120,22 @@ kind() {
 : > "$work/tables"
 : > "$work/enums"
 SMALL_SIZES=(16 20 24 32)
-kind toolbar 10 "$FACE" kToolbarStrips ToolbarIcon ICON 24 30 36 48 -- "${TOOLBAR[@]}"
-kind format 20 "$FACE" kFormatStrips FormatIcon FORMAT "${SMALL_SIZES[@]}" -- "${FORMAT[@]}"
-kind folders 30 "$WINDOW" kFolderStrips FolderIcon FOLDER "${SMALL_SIZES[@]}" -- "${FOLDERS[@]}"
-kind list 40 "$WINDOW" kListStrips ListIcon LIST "${SMALL_SIZES[@]}" -- "${LIST[@]}"
-kind files 90 "$WINDOW" kFileStrips FileIcon KIND "${SMALL_SIZES[@]}" -- "${FILES[@]}"
+# the command bars' at Windows 11's size, 20 pixels at 100%
+kind toolbar 10 kToolbarStrips ToolbarIcon ICON 20 24 30 40 -- "${TOOLBAR[@]}"
+kind format 20 kFormatStrips FormatIcon FORMAT "${SMALL_SIZES[@]}" -- "${FORMAT[@]}"
+kind folders 30 kFolderStrips FolderIcon FOLDER "${SMALL_SIZES[@]}" -- "${FOLDERS[@]}"
+kind list 40 kListStrips ListIcon LIST "${SMALL_SIZES[@]}" -- "${LIST[@]}"
+kind files 90 kFileStrips FileIcon KIND "${SMALL_SIZES[@]}" -- "${FILES[@]}"
 # the security bar's tones, as the labels of the message's parts have them (core/crates/pe-html/src/secure.rs)
-INK='#1B5E20' kind secure-verified 50 '#E8F5E9' kSecureVerifiedStrips SecureIcon SECURE "${SMALL_SIZES[@]}" -- "${SECURE[@]}"
-INK='#174A87' SKIP_ENUM=1 kind secure-good 60 '#E6EEFA' kSecureGoodStrips SecureIcon SECURE "${SMALL_SIZES[@]}" -- "${SECURE[@]}"
-INK='#7A4800' SKIP_ENUM=1 kind secure-warning 70 '#FFF4E0' kSecureWarningStrips SecureIcon SECURE "${SMALL_SIZES[@]}" -- "${SECURE[@]}"
-INK='#444444' SKIP_ENUM=1 kind secure-neutral 80 '#F2F2F2' kSecureNeutralStrips SecureIcon SECURE "${SMALL_SIZES[@]}" -- "${SECURE[@]}"
-INK='#6D6D6D' kind marks 100 "$WINDOW" kMarkStrips MarkIcon MARK "${SMALL_SIZES[@]}" -- "${MARKS[@]}"
+INK='#1B5E20' kind secure-verified 50 kSecureVerifiedStrips SecureIcon SECURE "${SMALL_SIZES[@]}" -- "${SECURE[@]}"
+INK='#174A87' SKIP_ENUM=1 kind secure-good 60 kSecureGoodStrips SecureIcon SECURE "${SMALL_SIZES[@]}" -- "${SECURE[@]}"
+INK='#7A4800' SKIP_ENUM=1 kind secure-warning 70 kSecureWarningStrips SecureIcon SECURE "${SMALL_SIZES[@]}" -- "${SECURE[@]}"
+INK='#444444' SKIP_ENUM=1 kind secure-neutral 80 kSecureNeutralStrips SecureIcon SECURE "${SMALL_SIZES[@]}" -- "${SECURE[@]}"
+INK='#6D6D6D' kind marks 100 kMarkStrips MarkIcon MARK "${SMALL_SIZES[@]}" -- "${MARKS[@]}"
 
 {
-    echo '// Generated by scripts/build-icons.sh: the toolbar strips (icons/*.svg), one per size, 100% to 200%'
+    echo '// Generated by scripts/build-icons.sh: the toolbar strips (icons/*.svg), one per size, 100% to 200%, PNGs with'
+    echo '// alpha'
     cat "$work/rc"
 } > app/res/toolbar.rc
 
@@ -146,10 +145,9 @@ INK='#6D6D6D' kind marks 100 "$WINDOW" kMarkStrips MarkIcon MARK "${SMALL_SIZES[
     echo '#pragma once'
     echo
     echo 'struct IconStrip {'
+    echo '    // a 32-bit PNG with alpha (RCDATA)'
     echo '    int resource;'
     echo '    int size;'
-    echo '    // what the icons were drawn over, 0xRRGGBB: the transparent color of the strip'
-    echo '    unsigned background;'
     echo '};'
     cat "$work/tables"
     cat "$work/enums"

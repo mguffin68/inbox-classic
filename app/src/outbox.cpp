@@ -163,7 +163,7 @@ void OutboxDialog(HWND owner, PeCore* core) {
     AddColumn(state.list, COL_TO, core::T(PE_TEXT_UI_COL_TO).c_str(), 110);
     AddColumn(state.list, COL_QUEUED, core::T(PE_TEXT_UI_COL_QUEUED).c_str(), 100);
     AddColumn(state.list, COL_STATUS, core::T(PE_TEXT_UI_COL_STATUS).c_str(), 100);
-    ListView_SetExtendedListViewStyle(state.list, LVS_EX_FULLROWSELECT | LVS_EX_INFOTIP);
+    ListView_SetExtendedListViewStyleEx(state.list, LVS_EX_FULLROWSELECT | LVS_EX_INFOTIP, LVS_EX_FULLROWSELECT | LVS_EX_INFOTIP);
     state.send = CreateChild(dialog, L"BUTTON", core::T(PE_TEXT_UI_OUTBOX_SEND_ALL).c_str(), WS_TABSTOP, IDC_OUTBOX_SEND,
                              {width - pad - buttonWidth, pad, width - pad, pad + Scale(25)});
     state.remove = CreateChild(dialog, L"BUTTON", core::T(PE_TEXT_WIN_DELETE_BUTTON).c_str(), WS_TABSTOP, IDC_OUTBOX_DELETE,

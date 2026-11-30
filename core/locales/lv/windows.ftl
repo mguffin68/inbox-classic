@@ -27,9 +27,6 @@ win-find-label = &Meklēt:
 win-save-as-button = &Saglabāt kā...
 win-too-many-files = Pārāk daudz failu vienlaikus: izvēlieties mazāk.
 
-## The Outbox
-
-
 ## The compose window
 
 win-editor-failed = Ziņojumus nevar rakstīt.
@@ -83,7 +80,8 @@ win-messages-not-forwarded = Ziņojumus nevarēja pārsūtīt.
 
 win-sign-in-google = Pierakstīties ar Google
 win-sign-in-microsoft = Pierakstīties ar Microsoft
-win-next = &Tālāk >
+# review: changed
+win-next = &Tālāk
 win-your-account = jūsu konts
 win-browser-sign-in = (pierakstīšanās pārlūkā)
 win-add = &Pievienot...
@@ -116,12 +114,6 @@ win-agent-reads-hint = Atlasiet lasīšanas ierakstu augšējā sarakstā, lai s
 
 win-built-in = (iebūvēta)
 win-edit = &Rediģēt...
-
-## Options
-
-win-folders-hide = Paslēpt mapju sarakstu
-win-folders-pin = Piespraust mapju sarakstu blakus ziņojumiem
-win-folders-show = Rādīt mapes
 
 ## The installer
 

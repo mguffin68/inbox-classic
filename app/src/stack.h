@@ -1,6 +1,6 @@
 // The reading pane's message, or its whole conversation, as a native stack (docs/conversation-view-plan.md): a child
-// window of the pane that draws the conversation's rows and the headers of its frames itself, in the classic look,
-// with a push button for each thing a frame offers (Reply, Reply All, Forward, More; Edit for a draft) and a WebView2
+// window of the pane that draws the conversation's rows and the headers of its frames itself, as cards, with an icon
+// button for each thing a frame offers (Reply, Reply All, Forward, More; Edit for a draft) and a WebView2
 // for each open message's body (preview.h) as tall as its document, the stack scrolling as one. The words and the
 // choices are the core's (pe_conversation_entry); a click is handed to the reader, which asks the core
 // (pe_conversation_click) and shows the view again, the frames of the same messages kept with their WebView2s.
@@ -168,7 +168,7 @@ private:
     void Paint(HDC dc, const RECT& dirty);
     void PaintFrame(HDC dc, const Frame& frame, int offset);
     void PaintRow(HDC dc, const Row& row, int offset);
-    void PaintPicture(HDC dc, const RECT& box, const Entry& entry, bool framed);
+    void PaintPicture(HDC dc, const RECT& box, const Entry& entry);
     int PictureLeft(int boxLeft) const;
     int HeaderRight(int boxRight) const;
     void ScrollTo(int y);

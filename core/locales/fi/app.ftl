@@ -517,7 +517,8 @@ ui-sync-restore-points-note = Palautuspisteet tallentavat tilit ja asetukset enn
 ui-sync-restore-points-empty = Ei vielä yhtään.
 ui-sync-open-point = &Avaa…
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-win-sync-back = < &Takaisin
+# review: changed
+win-sync-back = &Takaisin
 ui-language-label = Ki&eli:
 ui-restart-note = Kieli vaihtuu, kun Inbox Classic käynnistetään uudelleen.
 ui-restart-ask = Valittu kieli ({ $language }) otetaan käyttöön, kun Inbox Classic käynnistetään uudelleen. Käynnistetäänkö ohjelma uudelleen nyt?

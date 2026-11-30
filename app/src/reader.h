@@ -136,6 +136,7 @@ public:
     bool OnCommand(WORD id, WORD code);
     bool OnNotify(NMHDR* header, LRESULT& result);
     bool OnDrawItem(const DRAWITEMSTRUCT& item);
+    void DrawInfoBarWords(const DRAWITEMSTRUCT& item) const;
     bool OnSetCursor(HWND window) const;
     bool OnCtlColor(HWND window, HDC dc, LRESULT& brush) const;
     bool OnTimer(UINT_PTR id);

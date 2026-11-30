@@ -27,9 +27,6 @@ win-find-label = &Знайти:
 win-save-as-button = Зберегти &як...
 win-too-many-files = Забагато файлів одночасно: виберіть менше.
 
-## The Outbox
-
-
 ## The compose window
 
 win-editor-failed = Неможливо писати повідомлення.
@@ -87,7 +84,8 @@ win-messages-not-forwarded = Не вдалося переслати повідо
 
 win-sign-in-google = Увійти через Google
 win-sign-in-microsoft = Увійти через Microsoft
-win-next = &Далі >
+# review: changed
+win-next = &Далі
 win-your-account = ваш обліковий запис
 win-browser-sign-in = (вхід через браузер)
 win-add = &Додати...
@@ -120,12 +118,6 @@ win-agent-reads-hint = Виберіть вище рядок читання, що
 
 win-built-in = (вбудований)
 win-edit = &Змінити...
-
-## Options
-
-win-folders-hide = Сховати список папок
-win-folders-pin = Закріпити список папок поруч із повідомленнями
-win-folders-show = Показати папки
 
 ## The installer
 

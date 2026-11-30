@@ -129,6 +129,7 @@ void OpenPrintWindow(HWND owner, ICoreWebView2Environment* environment, const ch
     if (!hwnd) {
         return;
     }
+    look::DecorateWindow(hwnd, look::WindowKind::Main);
     auto* state = new PrintState{Text(page.get()), remoteImages};
     SetWindowLongPtrW(hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(state));
     g_newest = state;

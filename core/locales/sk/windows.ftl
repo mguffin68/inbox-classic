@@ -25,9 +25,6 @@ win-find-label = &Hľadať:
 win-save-as-button = &Uložiť ako...
 win-too-many-files = Príliš veľa súborov naraz: vyberte menej.
 
-## The Outbox
-
-
 ## The compose window
 
 win-editor-failed = Správy nemožno písať.
@@ -79,7 +76,8 @@ win-messages-not-forwarded = Správy sa nepodarilo preposlať.
 
 win-sign-in-google = Prihlásiť sa cez Google
 win-sign-in-microsoft = Prihlásiť sa cez Microsoft
-win-next = Ď&alej >
+# review: changed
+win-next = Ď&alej
 win-your-account = vaše konto
 win-browser-sign-in = (prihlásenie cez prehliadač)
 win-add = &Pridať...
@@ -112,12 +110,6 @@ win-agent-reads-hint = Vyberte vyššie záznam o čítaní a zobrazia sa podrob
 
 win-built-in = (vstavaná)
 win-edit = &Upraviť...
-
-## Options
-
-win-folders-hide = Skryť zoznam priečinkov
-win-folders-pin = Ponechať zoznam priečinkov vedľa správ
-win-folders-show = Zobraziť priečinky
 
 ## The installer
 

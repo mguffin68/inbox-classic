@@ -171,7 +171,7 @@ int AccessDialog(HWND owner, PeCore* core, AccessMode mode, const std::wstring& 
     y += Scale(18);
     state.accounts = CreateChild(dialog, WC_LISTVIEWW, L"", WS_TABSTOP | LVS_REPORT | LVS_NOCOLUMNHEADER | LVS_SINGLESEL | LVS_SHOWSELALWAYS,
                                  IDC_AGENT_ACCOUNTS, {pad, y, width - pad, y + Scale(92)}, WS_EX_CLIENTEDGE);
-    ListView_SetExtendedListViewStyle(state.accounts, LVS_EX_CHECKBOXES | LVS_EX_FULLROWSELECT);
+    ListView_SetExtendedListViewStyleEx(state.accounts, LVS_EX_CHECKBOXES | LVS_EX_FULLROWSELECT, LVS_EX_CHECKBOXES | LVS_EX_FULLROWSELECT);
     AddColumn(state.accounts, 0, core::T(PE_TEXT_UI_COL_ACCOUNT).c_str(), 400);
     ListView_SetColumnWidth(state.accounts, 0, LVSCW_AUTOSIZE_USEHEADER);
     core::AccountList list(pe_accounts(core));
@@ -450,7 +450,7 @@ void UnsubscribeDialog(HWND owner, PeCore* core, uint64_t request) {
     // subject it came with, and the host the request goes to
     state.lists = CreateReportList(dialog, IDC_AGENT_LISTS, {pad, y, width - pad, y + listHeight});
     // a name or subject too long for its column shows whole under the mouse
-    ListView_SetExtendedListViewStyle(state.lists, LVS_EX_FULLROWSELECT | LVS_EX_LABELTIP);
+    ListView_SetExtendedListViewStyleEx(state.lists, LVS_EX_FULLROWSELECT | LVS_EX_LABELTIP, LVS_EX_FULLROWSELECT | LVS_EX_LABELTIP);
     LOGFONTW face = {};
     GetObjectW(reinterpret_cast<HFONT>(SendMessageW(state.lists, WM_GETFONT, 0, 0)), sizeof(face), &face);
     face.lfWeight = FW_BOLD;
@@ -986,7 +986,7 @@ void AgentsDialog(HWND owner, PeCore* core) {
     AddColumn(state.hosts, 0, core::T(PE_TEXT_UI_COL_PROGRAM).c_str(), 120);
     AddColumn(state.hosts, 1, core::T(PE_TEXT_UI_COL_MAY).c_str(), 290);
     AddColumn(state.hosts, 2, core::T(PE_TEXT_UI_COL_LAST_USED).c_str(), 110);
-    ListView_SetExtendedListViewStyle(state.hosts, LVS_EX_FULLROWSELECT | LVS_EX_INFOTIP);
+    ListView_SetExtendedListViewStyleEx(state.hosts, LVS_EX_FULLROWSELECT | LVS_EX_INFOTIP, LVS_EX_FULLROWSELECT | LVS_EX_INFOTIP);
     state.change = CreateChild(dialog, L"BUTTON", change.c_str(), WS_TABSTOP, IDC_AGENTS_CHANGE, {width - pad - button, y, width - pad, y + Scale(25)});
     state.remove = CreateChild(dialog, L"BUTTON", remove.c_str(), WS_TABSTOP, IDC_AGENTS_REMOVE,
                                {width - pad - button, y + Scale(31), width - pad, y + Scale(56)});

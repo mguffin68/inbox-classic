@@ -161,7 +161,7 @@ const sections = [
             {
                 shot: 'main-1-inbox',
                 name: 'Folders and the message list',
-                what: 'Laid out as Outlook Express: the folder list starts with the Inbox and Flagged, then the other folders, each with its icon (Inbox, Sent Items, Drafts, Archive, Junk E-mail, Deleted Items), folders with unread mail bold with the count. The grey folder bar and the title name the selected folder. In the list unread mail is bold, with columns for the paper clip and the flag. Click a column heading to sort, again to reverse. With nothing selected the reading pane says so. The toolbar has the Fluent icons over their labels, in groups.',
+                what: 'Laid out as Outlook Express: the folder list starts with the Inbox and Flagged, then the other folders, each with its icon (Inbox, Sent Items, Drafts, Archive, Junk E-mail, Deleted Items), folders with unread mail bold with the count. The title names the selected folder. In the list unread mail is bold, with columns for the paper clip and the flag. Click a column heading to sort, again to reverse. With nothing selected the reading pane says so. The toolbar (on Windows a command bar as Windows 11's) has the Fluent icons with their labels, in groups.',
                 how: 'Always there. Drag the borders between the parts to resize them.',
                 checked: ['All 7 folders of the account appear', 'The messages are listed', 'The title names the folder']
             },
@@ -266,11 +266,11 @@ const sections = [
             {
                 shot: 'all-inboxes-3-accounts',
                 name: 'All Inboxes by account',
-                what: "Under All Inboxes each account's Inbox has a row of its own, named as the account is, with its unread count: the one place each account's Inbox is, as the account's heading lists its other folders. All Inboxes lists every Inbox's mail; a row under it lists that Inbox alone, and the folder bar names the Inbox and the account. The folder list remembers which rows were open. Each account has an Account name of its own (Gmail, Work), set in its Properties, which Account Properties in the right-click menu of the account's row opens; a new one starts with its provider's name or its domain.",
+                what: "Under All Inboxes each account's Inbox has a row of its own, named as the account is, with its unread count: the one place each account's Inbox is, as the account's heading lists its other folders. All Inboxes lists every Inbox's mail; a row under it lists that Inbox alone, and the title names the Inbox and the account. The folder list remembers which rows were open. Each account has an Account name of its own (Gmail, Work), set in its Properties, which Account Properties in the right-click menu of the account's row opens; a new one starts with its provider's name or its domain.",
                 how: "Open All Inboxes in the folder tree and select an account's row under it; right-click it and choose Account Properties for the Account name.",
                 checked: [
                     'All Inboxes has a row for each account, with its unread count',
-                    "An account's row lists its Inbox alone, the folder bar names it",
+                    "An account's row lists its Inbox alone, the title names it",
                     "The row's menu ends with Account Properties, which opens that account's Properties",
                     "The Account name set in Properties is the account's heading and its row's name"
                 ]
@@ -375,7 +375,7 @@ const sections = [
                     'A subject word finds that message only',
                     'It searches every folder, with a Folder column',
                     'A sender address is found',
-                    'A yellow bar over the list says what was found for which words, the folder bar where',
+                    'A bar over the list says what was found for which words, the title where',
                     'Clear search on it ends the search',
                     'Clearing it, or its × button, shows the folder again',
                     'Words of the text are found, once the background indexing read them'
@@ -571,7 +571,7 @@ const sections = [
             {
                 shot: 'layout-3-folders-hidden',
                 name: 'Hiding the folder list',
-                what: 'More room for the messages: View > Folder List (F9, Control-Command-S on the Mac) hides the folder list and brings it back, remembered. While it is hidden, a folder is chosen from the folder bar (Windows), the folder button (Linux) or Go to Folder.',
+                what: 'More room for the messages: View > Folder List (F9, Control-Command-S on the Mac) hides the folder list and brings it back, remembered. While it is hidden, a folder is chosen from the folder button (Linux) or Go to Folder.',
                 how: "View > Folder List, the close box on its Folders caption (Windows), or the toolbar's sidebar button (the Mac and Linux).",
                 checked: ['The list hides and comes back', 'A folder is still chosen while it is hidden', 'The choice is kept']
             },
@@ -2063,7 +2063,7 @@ const behind = [
 // the screenshots a platform's UI test does not take yet, each a gap to close, or of a feature it does not have
 const notYet = {
     windows: [
-        // the Mac and Linux only: Windows keeps the classic light look
+        // the Mac and Linux only: dark mode on Windows comes in a later step
         'dark-1-plain',
         'dark-2-written',
         'dark-3-newsletter',

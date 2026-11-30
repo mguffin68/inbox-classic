@@ -8,3 +8,5 @@ rem test may be running)
 powershell -NoProfile -Command "$own = Join-Path (Get-Location) 'build\InboxClassic.exe'; $p = Get-Process InboxClassic -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $own }; if ($p) { $p | Stop-Process -Force; Start-Sleep 1 }"
 cmake -S app -B build -G Ninja -DCMAKE_BUILD_TYPE=Release || exit /b 1
 cmake --build build || exit /b 1
+rem the rules of the look (app/tests/look_test.cpp)
+build\LookTest.exe || exit /b 1

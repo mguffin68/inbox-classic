@@ -367,7 +367,7 @@ bool RunPick(HWND owner, PickState& state) {
     int listTop = pad + labelHeight + rowHeight + gap;
     state.list = CreateChild(dialog, WC_LISTVIEWW, nullptr, WS_TABSTOP | LVS_REPORT | LVS_SHOWSELALWAYS | LVS_NOSORTHEADER, IDC_PICK_LIST,
                              {pad, listTop, pad + leftWidth, bottom}, WS_EX_CLIENTEDGE);
-    ListView_SetExtendedListViewStyle(state.list, LVS_EX_FULLROWSELECT);
+    ListView_SetExtendedListViewStyleEx(state.list, LVS_EX_FULLROWSELECT, LVS_EX_FULLROWSELECT);
     AddColumn(state.list, 0, core::T(PE_TEXT_UI_COL_NAME).c_str(), 140);
     AddColumn(state.list, 1, core::T(PE_TEXT_UI_COL_EMAIL).c_str(), 140);
     ListView_SetColumnWidth(state.list, 1, LVSCW_AUTOSIZE_USEHEADER);
@@ -1112,7 +1112,7 @@ int BuildPhones(HWND dialog, const ContactLayout& at, int y) {
     HWND phones = CreateChild(dialog, WC_LISTVIEWW, nullptr,
                               WS_TABSTOP | LVS_REPORT | LVS_SINGLESEL | LVS_SHOWSELALWAYS | LVS_NOCOLUMNHEADER, IDC_CONTACT_PHONES,
                               {at.pad, y, left - at.gap, y + at.phones}, WS_EX_CLIENTEDGE);
-    ListView_SetExtendedListViewStyle(phones, LVS_EX_FULLROWSELECT);
+    ListView_SetExtendedListViewStyleEx(phones, LVS_EX_FULLROWSELECT, LVS_EX_FULLROWSELECT);
     AddColumn(phones, 0, L"", 100);
     AddColumn(phones, 1, L"", 100);
     ListView_SetColumnWidth(phones, 1, LVSCW_AUTOSIZE_USEHEADER);
@@ -1628,7 +1628,7 @@ void DrawKeyMark(const Book* book, HDC dc, int index) {
     int size = 0;
     ImageList_GetIconSize(marks, &size, &size);
     int left = icon.left + (icon.right - icon.left - size) / 2, top = icon.top + (icon.bottom - icon.top - size) / 2;
-    DrawListMark(dc, marks, mark, left, top, size, selected);
+    DrawListMark(dc, marks, mark, left, top);
 }
 
 // the people of the group shown, or of the book, that the find box finds; `select` (a card) selected when it is there
@@ -1955,7 +1955,7 @@ void CreateBook(Book* book) {
     TreeView_SetImageList(book->tree, IconList(IconSet::Folders), TVSIL_NORMAL);
     book->list = CreateChild(hwnd, WC_LISTVIEWW, nullptr, WS_TABSTOP | LVS_REPORT | LVS_SHOWSELALWAYS | LVS_SHAREIMAGELISTS, IDC_BOOK_LIST,
                              {}, WS_EX_CLIENTEDGE);
-    ListView_SetExtendedListViewStyle(book->list, LVS_EX_FULLROWSELECT | LVS_EX_INFOTIP);
+    ListView_SetExtendedListViewStyleEx(book->list, LVS_EX_FULLROWSELECT | LVS_EX_INFOTIP, LVS_EX_FULLROWSELECT | LVS_EX_INFOTIP);
     // the room before each name for its key mark (drawn by DrawKeyMark)
     ListView_SetImageList(book->list, IconList(IconSet::List), LVSIL_SMALL);
     AddColumn(book->list, 0, core::T(PE_TEXT_UI_COL_NAME).c_str(), 180);
@@ -2053,6 +2053,7 @@ void OpenAddressBook(PeCore* core) {
     if (!hwnd) {
         return;
     }
+    look::DecorateWindow(hwnd, look::WindowKind::Main);
     auto* book = new Book{core, hwnd};
     SetWindowLongPtrW(hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(book));
     g_book = hwnd;

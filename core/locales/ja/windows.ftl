@@ -58,7 +58,8 @@ win-messages-not-forwarded = メッセージを転送できませんでした。
 
 win-sign-in-google = Googleでサインイン
 win-sign-in-microsoft = Microsoftでサインイン
-win-next = 次へ(&N) >
+# review: changed
+win-next = 次へ(&N)
 win-your-account = アカウント
 win-browser-sign-in = （ブラウザーでのサインイン）
 win-add = 追加(&A)...
@@ -90,12 +91,6 @@ win-agent-reads-hint = 読み取られた内容を表示するには、上の読
 
 win-built-in = （組み込み）
 win-edit = 編集(&E)...
-
-## Options
-
-win-folders-hide = フォルダー一覧を非表示にする
-win-folders-pin = フォルダー一覧をメッセージの横に固定する
-win-folders-show = フォルダーを表示
 
 ## The installer
 

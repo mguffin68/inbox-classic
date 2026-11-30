@@ -383,24 +383,32 @@ $IDC_SEND = 300; $IDC_ATTACH = 301; $IDC_FILES = 307; $IDC_FROM = 310; $IDC_SHOW
 New-Item -ItemType Directory -Force -Path $Out | Out-Null
 # the app's preferences, where Options keeps the language: the one of whoever runs the test is put back at the end
 $preferencesKey = 'HKCU:\Software\Postal Systems\InboxClassic'
-$savedLanguage = (Get-ItemProperty -Path $preferencesKey -Name Language -ErrorAction SilentlyContinue).Language
-# and Group messages by conversation, left out for the run so it is on, as it is out of the box
-$savedGrouping = (Get-ItemProperty -Path $preferencesKey -Name GroupByConversation -ErrorAction SilentlyContinue).GroupByConversation
-# and the folder tree's closed rows, left out so every row starts open
-$savedClosedRows = (Get-ItemProperty -Path $preferencesKey -Name ClosedFolderRows -ErrorAction SilentlyContinue).ClosedFolderRows
-# and the sign-in codes in notifications, left out so they are off, as out of the box
-$savedCodes = (Get-ItemProperty -Path $preferencesKey -Name CodesInNotifications -ErrorAction SilentlyContinue).CodesInNotifications
-# and View > Hide Read Messages, left out so every message is listed, as out of the box
-$savedHideRead = (Get-ItemProperty -Path $preferencesKey -Name HideReadMessages -ErrorAction SilentlyContinue).HideReadMessages
-# and View > Folder List, left out so the folder list is shown, as out of the box
-$savedFolderList = (Get-ItemProperty -Path $preferencesKey -Name FolderList -ErrorAction SilentlyContinue).FolderList
-# and View > Layout, Classic during the test so every screenshot but the layout's own is as before; the list's width
-# in Columns and whether the columns note was shown, left out as out of the box
-$savedLayout = @{}
-# and the senders' pictures of the list, left out so they are shown, as out of the box
-foreach ($name in 'Layout', 'ListWidth', 'ColumnsNoteShown', 'ListPictures') {
-    $savedLayout[$name] = (Get-ItemProperty -Path $preferencesKey -Name $name -ErrorAction SilentlyContinue).$name
+# all of them kept in a file before anything changes, and put back from it at the end: a run stopped midway (its finally
+# block never runs) leaves the file, and the next run puts its settings back first. reg.exe, no Add-Type
+$savedPreferences = Join-Path $env:TEMP 'inbox-classic-ui-e2e-saved.reg'
+$preferencesRegKey = 'HKCU\Software\Postal Systems\InboxClassic'
+# reg.exe through cmd, its words (on standard error even when it succeeds) thrown away: PowerShell would take them for an
+# error and stop; its exit code says how it went
+function RunReg([string]$arguments) {
+    & cmd.exe /c "reg.exe $arguments >nul 2>&1"
+    $LASTEXITCODE -eq 0
 }
+function RestorePreferences {
+    if (-not (Test-Path $savedPreferences)) { return }
+    [void](RunReg "delete `"$preferencesRegKey`" /f")
+    # an empty file: there was no key
+    if ((Get-Item $savedPreferences).Length -gt 0 -and -not (RunReg "import `"$savedPreferences`"")) {
+        Write-Host "the app's settings could not be put back from $savedPreferences"
+        return
+    }
+    Remove-Item -Force $savedPreferences
+}
+RestorePreferences
+if (-not (RunReg "export `"$preferencesRegKey`" `"$savedPreferences`" /y")) { New-Item -ItemType File -Force -Path $savedPreferences | Out-Null }
+# what the run changes: Group messages by conversation, the folder tree's closed rows, the sign-in codes in
+# notifications, View > Hide Read Messages and View > Folder List left out (as out of the box), View > Layout Classic
+# so every screenshot but the layout's own is as before, the list's width in Columns, the columns note and the senders'
+# pictures left out; the language and the look the steps choose
 # a scheduled task shows no output: everything also goes to log.txt, and result.txt is written last
 Remove-Item -Force -ErrorAction SilentlyContinue (Join-Path $Out 'result.txt')
 Start-Transcript -Path (Join-Path $Out 'log.txt') -Force | Out-Null
@@ -524,6 +532,12 @@ function ListBoxText([IntPtr]$box, [int]$row) {
     $text.ToString()
 }
 # the words of a window's static texts (a message box, a form's intro)
+# whether a control's words fit it: measured in the app itself, which has the font it drew them in (this process can
+# not draw with a font the app made); FitsOwnFont's way with -Own
+function TextFits([IntPtr]$control, [string]$text, [bool]$button = $false, [bool]$box = $false, [bool]$wraps = $false, [bool]$edit = $false, [switch]$Own) {
+    $flags = [int]$button + 2 * [int]$box + 4 * [int]$wraps + 8 * [int]$edit + 16 * [int][bool]$Own
+    [Native.Win]::SendText($script:main, 0x46495453, "$($control.ToInt64()) $flags") -eq 11
+}
 function Statics([IntPtr]$window) { ([Native.Win]::FindDescendants($window, 'Static') | ForEach-Object { WindowText $_ }) -join ' ' }
 # the text of a part of a status bar: SB_GETTEXT writes it to memory of the app's own process, read back from there
 function StatusPart([IntPtr]$bar, [int]$index) {
@@ -567,7 +581,8 @@ function PushButton([IntPtr]$window, [int]$id) {
     $class = New-Object System.Text.StringBuilder 64
     [void][Native.Win]::GetClassName($control, $class, 64)
     $style = [Native.Win]::GetWindowLong($control, -16)
-    $class.ToString() -eq 'Button' -and ($style -band 0xF) -le 1 -and ($style -band 0x00010000) -ne 0
+    # a push button, or one the app draws itself as one (BS_OWNERDRAW: a split button's part)
+    $class.ToString() -eq 'Button' -and (($style -band 0xF) -le 1 -or ($style -band 0xF) -eq 0xB) -and ($style -band 0x00010000) -ne 0
 }
 # presses a button as its click ends up: BN_CLICKED to its window, which works whether or not that window is active
 # (BM_CLICK can be lost when it is not, as on the CI runner). A disabled button can not be pressed, as with the mouse:
@@ -1112,7 +1127,9 @@ try {
     # the classic layout for every step but the column layout's (a fresh machine has no key yet)
     if (-not (Test-Path $preferencesKey)) { New-Item -Path $preferencesKey -Force | Out-Null }
     Set-ItemProperty -Path $preferencesKey -Name Layout -Value 1 -Type DWord
-    $app = Start-Process -FilePath $Exe -ArgumentList $arguments -PassThru
+    # in English whatever language Options keeps for whoever runs the test (--language is for this run only, and the
+    # later starts take the language the Options step chooses)
+    $app = Start-Process -FilePath $Exe -ArgumentList ($arguments + @('--language', 'en')) -PassThru
 
     # the first page of Add Mail Account, with the address fields when $fields, else the page that offers a
     # provider's sign-in for an address found there
@@ -1318,8 +1335,12 @@ try {
     function SelectRow([int]$row) {
         # a list still loading (a search, a folder) takes the selection away when it comes
         Settled
-        # a click into the first row gives the list the keyboard, as it does for a user
-        $point = [IntPtr]((28 -shl 16) -bor 60)
+        # the row asked for on screen first (Modern's rows are taller, so fewer show), then a click into the first row
+        # shown gives the list the keyboard, as it does for a user (its middle: the rows are taller in Modern, and the
+        # header too)
+        [void][Native.Win]::SendMessage($list, 0x1013, [IntPtr]$row, [IntPtr]::Zero)
+        $shown = [Native.Win]::RemoteRect($list, 0x100E, [IntPtr]([int][Native.Win]::SendMessage($list, 0x1027, [IntPtr]::Zero, [IntPtr]::Zero)), 0)
+        $point = [IntPtr]((([int](($shown.Top + $shown.Bottom) / 2)) -shl 16) -bor 60)
         [void][Native.Win]::PostMessage($list, 0x0201, [IntPtr]1, $point)
         [void][Native.Win]::PostMessage($list, 0x0202, [IntPtr]::Zero, $point)
         [void](WaitFor { [Native.Win]::FocusOf($list) -eq $list } 3)
@@ -1375,7 +1396,7 @@ try {
     Step 'reading an HTML message'
     SelectRow 0
     Check ([bool](WaitFor { Seen $newsletter })) 'showing the message marked it read on the server'
-    Check (Visible $main $IDC_ATTACHMENTS) 'the paper clip of the attachments is there'
+    Check (Visible $main 242) 'the strip of the attachments is there'
     Check (Visible $main $IDC_PICTURES) 'the information bar says pictures are blocked'
     $title = WindowText $main
     Check ($title -eq 'Inbox - Inbox Classic') "the title names the folder, as the folder bar does ($title)"
@@ -1481,7 +1502,7 @@ try {
     Shot $main 'read-2-pictures'
 
     Step 'saving the attachment'
-    # the paper clip's menu, as its drop-down opens it
+    # the paper clip's menu (Message > Save Attachments), under the strip
     Command $main $IDC_ATTACHMENTS
     $menu = WaitWindow '#32768' $null 10
     Check ($null -ne $menu) 'the paper clip offers the files to save'
@@ -4438,7 +4459,8 @@ public static class Dragger {
     $columns = { [int][Native.Win]::SendMessage($listHeader, 0x1200, [IntPtr]::Zero, [IntPtr]::Zero) }
     Check ((& $columns) -eq $FOLDER_COLUMNS) 'a folder has no Folder column'
     # the folder bar: the static whose text starts with a space
-    $folderBar = { ([Native.Win]::FindDescendants($main, 'Static') | ForEach-Object { WindowText $_ } | Where-Object { $_.StartsWith(' ') } | Select-Object -First 1) }
+    # where the main window is: what its title names (" Inbox - Work" of "Inbox - Work - Inbox Classic")
+    $folderBar = { ' ' + ((WindowText $main) -replace ' - Inbox Classic$', '') }
     [void][Native.Win]::SendMessage($find, $WM_SETTEXT, [IntPtr]::Zero, 'lunch')
     Check ([bool](WaitFor { (Rows) -eq 1 })) 'typing in it narrows the list to what has it (the subject)'
     Check ([bool](WaitFor { (& $columns) -eq ($FOLDER_COLUMNS + 1) } 5)) 'it searches every folder: the list has a Folder column'
@@ -5172,7 +5194,7 @@ public static class Dragger {
         $lineBox = New-Object Native.Win+RECT; $bodyBox = New-Object Native.Win+RECT
         [void][Native.Win]::GetWindowRect([Native.Win]::GetDlgItem($send, $IDC_AGENT_INVITATION), [ref]$lineBox)
         [void][Native.Win]::GetWindowRect([Native.Win]::GetDlgItem($send, $IDC_AGENT_BODY), [ref]$bodyBox)
-        Check ($lineBox.Bottom -le $bodyBox.Top -and [Native.Win]::FitsOwnFont([Native.Win]::GetDlgItem($send, $IDC_AGENT_INVITATION), $invitationLine)) "above the text, whole ($($lineBox.Bottom) <= $($bodyBox.Top))"
+        Check ($lineBox.Bottom -le $bodyBox.Top -and (TextFits ([Native.Win]::GetDlgItem($send, $IDC_AGENT_INVITATION)) $invitationLine -Own)) "above the text, whole ($($lineBox.Bottom) <= $($bodyBox.Top))"
         Check ([Native.Win]::GetDlgItem($send, $IDC_AGENT_COMPOSE) -eq [IntPtr]::Zero) 'it has no Edit First'
         $defId = [int64][Native.Win]::SendMessage($send, 0x400, [IntPtr]::Zero, [IntPtr]::Zero)
         Check ((($defId -shr 16) -band 0xFFFF) -eq 0x534B -and ($defId -band 0xFFFF) -eq $IDC_AGENT_DONT_SEND) "Don't Send is the default ($('{0:X}' -f $defId))"
@@ -5234,7 +5256,7 @@ public static class Dragger {
             Check ($count -ge 2 -and (WindowText ([Native.Win]::GetDlgItem($since, $IDC_AGENT_UNDO_DETAIL))) -match (Pattern $en['agent-undo-since-detail'])) "with the count of the changes and what taking back does ($title)"
             $defId = [int64][Native.Win]::SendMessage($since, 0x400, [IntPtr]::Zero, [IntPtr]::Zero)
             Check ((($defId -shr 16) -band 0xFFFF) -eq 0x534B -and ($defId -band 0xFFFF) -eq 2 -and (Visible $since $IDC_AGENT_TAKE_BACK)) "Take Back beside Cancel, the default ($('{0:X}' -f $defId))"
-            $cut = @([Native.Win]::FindDescendants($since, 'Static') | Where-Object { $t = WindowText $_; $t -and -not [Native.Win]::FitsOwnFont($_, $t) } | ForEach-Object { WindowText $_ })
+            $cut = @([Native.Win]::FindDescendants($since, 'Static') | Where-Object { $t = WindowText $_; $t -and -not (TextFits $_ $t -Own) } | ForEach-Object { WindowText $_ })
             Check ($cut.Count -eq 0) "nothing in it is cut off ($($cut -join ' | '))"
             Shot $since 'agents-12-undo-since'
             Click $since $IDC_AGENT_TAKE_BACK
@@ -5317,7 +5339,7 @@ public static class Dragger {
                 $style = [Native.Win]::GetWindowLong($static, -16)
                 # the program's file is cut in its middle, as a path is (SS_PATHELLIPSIS)
                 if ([string]::IsNullOrWhiteSpace($text) -or ($style -band 0xC000) -eq 0x8000) { continue }
-                if (-not [Native.Win]::FitsOwnFont($static, $text)) { $cut += $text }
+                if (-not (TextFits $static $text -Own)) { $cut += $text }
             }
             Check ($cut.Count -eq 0) "nothing in the question is cut off ($shot`: $($cut -join ' | '))"
             if ($pseudo) {
@@ -5373,6 +5395,9 @@ public static class Dragger {
     function Middle($rect) { @([int](($rect.Left + $rect.Right) / 2), [int](($rect.Top + $rect.Bottom) / 2)) }
     [void][Native.Win]::SetForegroundWindow($main)
     function DragFirstRow([bool]$copy, [string]$shot) {
+        # the first row on screen (LVM_ENSUREVISIBLE), as the list may be scrolled
+        [void][Native.Win]::SendMessage($list, 0x1013, [IntPtr]0, [IntPtr]::Zero)
+        Start-Sleep -Milliseconds 300
         $row = Middle ([Native.Win]::RemoteRect($list, 0x100E, [IntPtr]0, 0))
         $row[0] = ([Native.Win]::RemoteRect($list, 0x100E, [IntPtr]0, 0)).Left + 120
         $folder = Middle ([Native.Win]::RemoteRect($tree, 0x1104, [IntPtr]1, $archiveItem.ToInt64()))
@@ -5800,7 +5825,8 @@ public static class Dragger {
     [void][Native.Win]::SetWindowPos($main, [IntPtr](-2), 0, 0, 0, 0, 0x13)
     $edgePixel = $fieldPicture.GetPixel(0, [int]($fieldPicture.Height / 2))
     $insidePixel = $fieldPicture.GetPixel([int]($fieldPicture.Width / 2), 3)
-    Check ($edgePixel.R -lt 200 -and $insidePixel.R -eq 255 -and $insidePixel.G -eq 255 -and $insidePixel.B -eq 255) "the search field is still drawn over the toolbar (edge $edgePixel, inside $insidePixel)"
+    # (its edge the 3D shadow in Classic, Modern's light gray line: darker than the toolbar's face either way)
+    Check ($edgePixel.R -lt 236 -and $insidePixel.R -eq 255 -and $insidePixel.G -eq 255 -and $insidePixel.B -eq 255) "the search field is still drawn over the toolbar (edge $edgePixel, inside $insidePixel)"
     SelectRow 0
     Shot $main 'organize-7-junk'
     Command $main $IDM_NOT_JUNK
@@ -6426,11 +6452,11 @@ public static class Dragger {
     # ---- the folder list hidden ----
 
     Step 'the folder list hidden and shown again'
-    $IDM_FOLDER_LIST = 155; $IDC_FOLDER_BAR = 235; $IDC_FOLDER_CAPTION = 236; $STN_CLICKED = 0
-    Check ((Visible $main $IDC_TREE) -and (Visible $main $IDC_FOLDER_CAPTION) -and (MenuChecked 2 $IDM_FOLDER_LIST)) 'the folder list starts beside the messages under its Folders caption, View > Folder List checked'
+    $IDM_FOLDER_LIST = 155
+    Check ((Visible $main $IDC_TREE) -and (MenuChecked 2 $IDM_FOLDER_LIST)) 'the folder list starts beside the messages, View > Folder List checked'
     Check ([int][Native.Win]::SendMessage($toolbar, $TB_ISBUTTONCHECKED, [IntPtr]$IDM_FOLDER_LIST, [IntPtr]::Zero) -ne 0) "and the toolbar's Folders button is pressed"
     Command $main $IDM_FOLDER_LIST
-    Check ([bool](WaitFor { -not (Visible $main $IDC_TREE) -and -not (Visible $main $IDC_FOLDER_CAPTION) } 5)) 'View > Folder List hides the list and its caption'
+    Check ([bool](WaitFor { -not (Visible $main $IDC_TREE) } 5)) 'View > Folder List hides the list'
     Check (-not (MenuChecked 2 $IDM_FOLDER_LIST)) 'and the menu item is no longer checked'
     Check ([int][Native.Win]::SendMessage($toolbar, $TB_ISBUTTONCHECKED, [IntPtr]$IDM_FOLDER_LIST, [IntPtr]::Zero) -eq 0) "and the toolbar's Folders button is up"
     Check ((Get-ItemProperty -Path $preferencesKey -Name FolderList -ErrorAction SilentlyContinue).FolderList -eq 0) 'and that is kept for the next start'
@@ -6438,17 +6464,8 @@ public static class Dragger {
     [void][Native.Win]::GetWindowRect($list, [ref]$listRect); [void][Native.Win]::GetWindowRect($main, [ref]$mainRect)
     Check (($listRect.Left - $mainRect.Left) -lt 40) 'the messages take the width'
     Shot $main 'layout-3-folders-hidden'
-    # the folder bar drops the list down; Esc closes it again
-    [void][Native.Win]::SendMessage($main, $WM_COMMAND, [IntPtr]($IDC_FOLDER_BAR -bor ($STN_CLICKED -shl 16)), [Native.Win]::GetDlgItem($main, $IDC_FOLDER_BAR))
-    $drop = WaitFor { $d = [Native.Win]::FindWindow('InboxClassicFolderDrop', [NullString]::Value); if ($d -ne [IntPtr]::Zero -and [Native.Win]::IsWindowVisible($d)) { $d } } 5
-    Check ([bool]$drop -and [Native.Win]::IsWindowVisible($tree)) 'a click on the folder bar drops the folder list down'
-    if ($drop) {
-        Shot $drop 'layout-3b-folder-drop'
-        [void][Native.Win]::PostMessage($drop, 0x0010, [IntPtr]::Zero, [IntPtr]::Zero)
-        Check ([bool](WaitFor { -not [Native.Win]::IsWindow($drop) -and -not (Visible $main $IDC_TREE) } 5)) 'and it closes, the list hidden again'
-    }
     Command $main $IDM_FOLDER_LIST
-    Check ([bool](WaitFor { (Visible $main $IDC_TREE) -and (Visible $main $IDC_FOLDER_CAPTION) } 5)) 'turned on, the folder list is back beside the messages'
+    Check ([bool](WaitFor { Visible $main $IDC_TREE } 5)) 'turned on, the folder list is back beside the messages'
     Check ([int][Native.Win]::SendMessage($toolbar, $TB_ISBUTTONCHECKED, [IntPtr]$IDM_FOLDER_LIST, [IntPtr]::Zero) -ne 0) "and the Folders button is pressed again"
     Check ((Get-ItemProperty -Path $preferencesKey -Name FolderList -ErrorAction SilentlyContinue).FolderList -eq 1) 'and that is kept'
 
@@ -8319,7 +8336,8 @@ public static class Dragger {
         Check ([bool]$ok) "$what (mark $(Mark $row), bar '$(Bar)', button '$(BarButton)', status bar '$(Said)')"
         if ($tip) { Check (MarkTip $row $tip) "its rows in the folder list are marked, with the tooltip '$tip'" }
     }
-    $connected = { param($row, $what) Shows $row $MARK_NONE '' '^$' '^$' (Says 'ui-done') $what }
+    # an idle status bar says nothing
+    $connected = { param($row, $what) Shows $row $MARK_NONE '' '^$' '^$' '^$' $what }
 
     # a password account beside the one signed in through the browser: Work again, on the second server (the step of
     # the accounts removed it), removed again at the end of this step
@@ -8546,7 +8564,7 @@ public static class Dragger {
         # every account connected again: no mark on any row, no bar, Done (the core has nothing to say)
         ChooseRow $all
         Check ((Mark $work) -eq $MARK_NONE -and (Mark $aliceName) -eq $MARK_NONE -and (Mark 'inboxclassic.test') -eq $MARK_NONE -and
-            -not (Visible $main $IDC_ACCOUNT_BAR) -and (Said) -eq $en['ui-done']) "at the end every account is connected: no mark, no bar, Done ($(Said))"
+            -not (Visible $main $IDC_ACCOUNT_BAR) -and (Said) -eq '') "at the end every account is connected: no mark, no bar, nothing in the status bar ($(Said))"
     } finally {
         # what this step changed on the servers, put back whatever happened above
         foreach ($undo in @(
@@ -9100,7 +9118,7 @@ public static class Dragger {
         $hasButton = { param($id) [int][Native.Win]::SendMessage($fileBar, $TB_COMMANDTOINDEX, [IntPtr]$id, [IntPtr]::Zero) -ge 0 }
         Check ((& $hasButton $IDM_REPLY) -and (& $hasButton $IDM_PRINT) -and (& $hasButton $IDM_SAVE_AS) -and -not (& $hasButton $IDM_DELETE)) 'its toolbar answers, prints and saves it, and has no Delete (it is no folder''s)'
         Start-Sleep -Seconds 2
-        Check ([bool](WaitFor { Visible $fileWindow $IDC_ATTACHMENTS } 10)) 'the file''s message shows the paper clip of its attachment'
+        Check ([bool](WaitFor { Visible $fileWindow 242 } 10)) 'the file''s message shows the strip of its attachment'
         Shot $fileWindow 'files-4-open-eml'
         # Save Attachments of the paper clip's menu (its last item) into a folder, as for a folder's message
         $emlSaveDir = Join-Path (Resolve-Path $Out) 'eml-attachments'
@@ -9327,7 +9345,7 @@ public static bool HasIcon(IntPtr window) {
                 # BS_MULTILINE: Options' check boxes wrap their words; SS_EDITCONTROL: its notes break a long word
                 $wraps = $isButton -and ($style -band 0x2000) -ne 0
                 $edit = -not $isButton -and ($style -band 0x2000) -ne 0
-                if (-not [Native.Win]::Fits($control, $text, $isButton, $hasBox, $wraps, $edit)) { $cut += $text }
+                if (-not (TextFits $control $text $isButton $hasBox $wraps $edit)) { $cut += $text }
             }
         }
         if (-not $cutOnly) { Check ($english.Count -eq 0) "${what}: no word left in English ($($english -join ' | '))" }
@@ -9455,7 +9473,7 @@ public static bool HasIcon(IntPtr window) {
                     CheckPseudo $since 'Undo Since'
                 } else {
                     $cut = @(foreach ($class in 'Static', 'Button') { [Native.Win]::FindDescendants($since, $class) | Where-Object { [Native.Win]::IsWindowVisible($_) } |
-                        Where-Object { $t = WindowText $_; $t -and -not $(if ($class -eq 'Static') { [Native.Win]::FitsOwnFont($_, $t) } else { [Native.Win]::Fits($_, $t, $true, $false) }) } |
+                        Where-Object { $t = WindowText $_; $t -and -not $(if ($class -eq 'Static') { (TextFits $_ $t -Own) } else { (TextFits $_ $t $true $false) }) } |
                         ForEach-Object { WindowText $_ } })
                     Check ($cut.Count -eq 0) "Undo Since: nothing cut off ($prefix`: $($cut -join ' | '))"
                 }
@@ -9743,43 +9761,8 @@ public static bool HasIcon(IntPtr window) {
     foreach ($process in @($app) + $started) {
         if ($process -and -not $process.HasExited) { $process.Kill() }
     }
-    if ($null -eq $savedLanguage) {
-        Remove-ItemProperty -Path $preferencesKey -Name Language -ErrorAction SilentlyContinue
-    } else {
-        Set-ItemProperty -Path $preferencesKey -Name Language -Value $savedLanguage
-    }
-    if ($null -eq $savedGrouping) {
-        Remove-ItemProperty -Path $preferencesKey -Name GroupByConversation -ErrorAction SilentlyContinue
-    } else {
-        Set-ItemProperty -Path $preferencesKey -Name GroupByConversation -Value $savedGrouping -Type DWord
-    }
-    if ($null -eq $savedClosedRows) {
-        Remove-ItemProperty -Path $preferencesKey -Name ClosedFolderRows -ErrorAction SilentlyContinue
-    } else {
-        Set-ItemProperty -Path $preferencesKey -Name ClosedFolderRows -Value $savedClosedRows
-    }
-    if ($null -eq $savedCodes) {
-        Remove-ItemProperty -Path $preferencesKey -Name CodesInNotifications -ErrorAction SilentlyContinue
-    } else {
-        Set-ItemProperty -Path $preferencesKey -Name CodesInNotifications -Value $savedCodes -Type DWord
-    }
-    if ($null -eq $savedHideRead) {
-        Remove-ItemProperty -Path $preferencesKey -Name HideReadMessages -ErrorAction SilentlyContinue
-    } else {
-        Set-ItemProperty -Path $preferencesKey -Name HideReadMessages -Value $savedHideRead -Type DWord
-    }
-    if ($null -eq $savedFolderList) {
-        Remove-ItemProperty -Path $preferencesKey -Name FolderList -ErrorAction SilentlyContinue
-    } else {
-        Set-ItemProperty -Path $preferencesKey -Name FolderList -Value $savedFolderList -Type DWord
-    }
-    foreach ($name in $savedLayout.Keys) {
-        if ($null -eq $savedLayout[$name]) {
-            Remove-ItemProperty -Path $preferencesKey -Name $name -ErrorAction SilentlyContinue
-        } else {
-            Set-ItemProperty -Path $preferencesKey -Name $name -Value $savedLayout[$name] -Type DWord
-        }
-    }
+    # the settings of whoever runs the test, as they were before it
+    RestorePreferences
     $harness.StandardInput.Close()
     if (-not $harness.WaitForExit(5000)) { $harness.Kill() }
 }

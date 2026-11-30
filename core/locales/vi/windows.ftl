@@ -23,9 +23,6 @@ win-find-label = &Tìm:
 win-save-as-button = Lưu dưới dạn&g...
 win-too-many-files = Quá nhiều tệp cùng lúc: hãy chọn ít tệp hơn.
 
-## Hộp thư đi
-
-
 ## Cửa sổ soạn thư
 
 win-editor-failed = Không thể soạn thư.
@@ -63,7 +60,8 @@ win-messages-not-forwarded = Không thể chuyển tiếp các thư.
 
 win-sign-in-google = Đăng nhập bằng Google
 win-sign-in-microsoft = Đăng nhập bằng Microsoft
-win-next = &Tiếp >
+# review: changed
+win-next = &Tiếp
 win-your-account = tài khoản của bạn
 win-browser-sign-in = (đăng nhập qua trình duyệt)
 win-add = &Thêm...
@@ -97,12 +95,6 @@ win-agent-reads-hint = Chọn một dòng hoạt động đọc ở trên để 
 
 win-built-in = (có sẵn)
 win-edit = &Sửa...
-
-## Tùy chọn
-
-win-folders-hide = Ẩn danh sách thư mục
-win-folders-pin = Giữ danh sách thư mục bên cạnh thư
-win-folders-show = Hiện thư mục
 
 ## Trình cài đặt
 

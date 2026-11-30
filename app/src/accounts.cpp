@@ -127,6 +127,7 @@ bool WaitForRequest(HWND owner, PeCore* core, uint64_t request, void (*cancel)(c
     HWND wait = CreateWindowExW(WS_EX_DLGMODALFRAME, kWaitClass, title.c_str(), style,
                                 (ownerRect.left + ownerRect.right - frameWidth) / 2, (ownerRect.top + ownerRect.bottom - frameHeight) / 2,
                                 frameWidth, frameHeight, root, nullptr, GetModuleHandleW(nullptr), nullptr);
+    look::DecorateWindow(wait, look::WindowKind::Dialog);
     CreateChild(wait, L"STATIC", text.c_str(), SS_LEFT | SS_NOPREFIX, 0, {margin, margin, width - margin, margin + textHeight});
     CreateChild(wait, L"BUTTON", cancelLabel.c_str(), WS_TABSTOP, IDCANCEL,
                 {width - margin - buttonWidth, buttonTop, width - margin, buttonBottom});

@@ -36,12 +36,6 @@ bool g_sendWaiting = false;
 // what the rules sorted since the last sync finished (new mail of IDLE, or of the sync): the status bar says it again
 // when the sync is done, rather than "Done"
 std::wstring g_rulesSaid;
-// the band under the toolbar with the name of the selected folder, as Outlook Express has it
-HWND g_folderBar = nullptr;
-// its dark grey, under white text
-constexpr COLORREF kFolderBarColor = RGB(0x80, 0x80, 0x80);
-HFONT g_folderFont = nullptr;
-HBRUSH g_folderBrush = nullptr;
 HACCEL g_accelerators = nullptr;
 core::Core g_core;
 Mailbox g_mailbox;
@@ -49,10 +43,9 @@ Mailbox g_mailbox;
 // pane sizes in pixels at 96 DPI, kept for the next start (not by the UI test)
 int g_treeWidth = 200;
 int g_listHeight = 260;
-// View > Folder List: the folder tree beside the messages under its "Folders" caption, else chosen from the folder
-// bar's drop-down; kept for the next start
+// View > Folder List: the folder tree beside the messages, or none (the toolbar's Folders button turns it on and off);
+// kept for the next start
 bool g_folderList = true;
-HWND g_folderCaption = nullptr;
 // View > Layout: what the user chose (kept, "Layout"), and what the window shows now (pe_layout_for); the list's width
 // beside the reading pane in Columns, at 96 DPI, kept as the others
 PeLayoutMode g_layoutMode = PE_LAYOUT_MODE_AUTOMATIC;
@@ -96,15 +89,16 @@ void ShowStatus(const std::wstring& text) {
     SendMessageW(g_status, SB_SETTEXTW, 0, reinterpret_cast<LPARAM>(text.c_str()));
 }
 
-// "Done", or the core's words where "Done" would be: an account that needs a sign-in or can not connect ("Work needs
-// you to sign in"), or the last failure of a connected account's work ("Work: ...") until it syncs without one
+// what an idle status bar says: nothing, as Windows 11's own, or the core's words: an account that needs a sign-in
+// or can not connect ("Work needs you to sign in"), or the last failure of a connected account's work ("Work: ...")
+// until it syncs without one
 std::wstring DoneText() {
     core::String text(g_core ? pe_accounts_status_text(g_core.get()) : nullptr);
-    return text ? Text(text.get()) : core::T(PE_TEXT_UI_DONE);
+    return text ? Text(text.get()) : L"";
 }
 
-// the answer to something the user did; one that is over (a search found, a download done) leaves "Done" (DoneText),
-// never an empty pane, which a sync may replace
+// the answer to something the user did; one that is over (a search found, a download done) leaves the idle words
+// (DoneText), which a sync may replace
 void SetStatus(const std::wstring& text) {
     ShowStatus(text.empty() ? DoneText() : text);
     g_statusIsSync = text.empty();
@@ -131,11 +125,9 @@ std::wstring StatusText(int part = 0) {
     return text;
 }
 
-// the selected folder in the folder bar and the title: "Inbox - Inbox Classic"
+// the selected folder in the title: "Inbox - Inbox Classic"
 void ShowFolderName() {
     std::wstring name = g_mailbox.SelectedName();
-    SetWindowTextW(g_folderBar, (L" " + name).c_str());
-    InvalidateRect(g_folderBar, nullptr, FALSE);
     g_mailbox.UpdateSearchBar();
     SetWindowTextW(g_main, name.empty() ? kTitle : (name + L" - " + kTitle).c_str());
 }
@@ -1001,9 +993,14 @@ void CreateToolbar(HWND hwnd) {
         std::wstring label = button.id ? core::T(button.text) : std::wstring();
         AddButton(g_toolbar, button.id, button.id ? label.c_str() : nullptr, button.style, button.icon);
     }
+    // the command bar: labels beside the main actions' icons only, the rest a tooltip, as Explorer's
+    for (int id : {IDM_FOLDER_LIST, IDM_PRINT, IDM_MARK_READ, IDM_MARK_UNREAD, IDM_HIDE_READ}) {
+        IconOnly(g_toolbar, id);
+    }
     SendMessageW(g_toolbar, TB_AUTOSIZE, 0, 0);
     // a static, so a click leaves the keyboard where it was
     g_chevron = CreateChild(hwnd, L"STATIC", L"", SS_OWNERDRAW | SS_NOTIFY, IDC_TOOLBAR_MORE, {});
+    look::TrackHover(g_chevron);
     ShowWindow(g_chevron, SW_HIDE);
 }
 
@@ -1024,12 +1021,7 @@ void PlaceChevron(int buttons) {
 
 // a flat button's face, sunk while its menu is open, with » near its top as the rebar's chevron has it
 void DrawChevron(const DRAWITEMSTRUCT& item) {
-    RECT face = item.rcItem;
-    FillRect(item.hDC, &face, look::Brush(look::Role::Face));
-    if (g_chevronDown) {
-        look::Frame(item.hDC, face, look::Edge::Pressed);
-        OffsetRect(&face, 1, 1);
-    }
+    RECT face = look::FlatButton(item, g_chevronDown);
     face.top += Scale(4);
     HGDIOBJ old = SelectObject(item.hDC, UiFont());
     SetBkMode(item.hDC, TRANSPARENT);
@@ -1070,17 +1062,12 @@ void ShowHiddenButtons() {
     DestroyMenu(menu);
 }
 
-// the area between the toolbar and the status bar
-int FolderBarHeight() {
-    return Scale(26);
-}
-
 RECT ContentArea() {
     RECT client;
     GetClientRect(g_main, &client);
     RECT bar;
     GetWindowRect(g_toolbar, &bar);
-    client.top += bar.bottom - bar.top + FolderBarHeight();
+    client.top += bar.bottom - bar.top;
     GetWindowRect(g_status, &bar);
     client.bottom -= bar.bottom - bar.top;
     return client;
@@ -1193,16 +1180,13 @@ void Layout() {
     // measured again with the buttons that are shown now: a bar autosized while all were hidden has no label row
     SendMessageW(g_toolbar, TB_AUTOSIZE, 0, 0);
     GetClientRect(g_toolbar, &bar);
-    MoveWindow(g_folderBar, 0, bar.bottom, bar.right, FolderBarHeight(), TRUE);
     SendMessageW(g_status, WM_SIZE, 0, 0);
     DecideLayout();
     Panes panes = Measure();
     const RECT& area = panes.area;
     int gap = Scale(kGap);
     int right = panes.right;
-    int captionHeight = FolderCaptionHeight();
-    MoveWindow(g_folderCaption, area.left, area.top, panes.treeWidth, captionHeight, TRUE);
-    RECT tree = g_folderList ? RECT{area.left, area.top + captionHeight, area.left + panes.treeWidth, area.bottom} : RECT{};
+    RECT tree = g_folderList ? RECT{area.left, area.top, area.left + panes.treeWidth, area.bottom} : RECT{};
     // Classic: the list above the reading pane; Columns: beside it
     bool columns = g_layout == PE_LAYOUT_COLUMNS;
     RECT list = columns ? RECT{right, area.top, right + panes.listWidth, area.bottom}
@@ -1512,10 +1496,9 @@ void SavePanes() {
     }
 }
 
-// the folder tree and its caption shown or hidden as View > Folder List says
+// the folder tree shown or hidden as View > Folder List says
 void ShowFolderPane() {
     ShowWindow(g_mailbox.Tree(), g_folderList ? SW_SHOW : SW_HIDE);
-    ShowWindow(g_folderCaption, g_folderList ? SW_SHOW : SW_HIDE);
 }
 
 void LoadPanes() {
@@ -1572,10 +1555,9 @@ void SetLayoutMode(PeLayoutMode mode) {
     Layout();
 }
 
-// View > Folder List on or off: the tree and its caption beside the messages, or hidden with the keyboard moved to
-// the list; kept for the next start
+// View > Folder List on or off: the tree beside the messages, or hidden with the keyboard moved to the list; kept for
+// the next start
 void SetFolderList(bool on) {
-    CloseFolderDrop();
     g_folderList = on;
     SetPreference(L"FolderList", on ? 1 : 0);
     if (!on && GetFocus() == g_mailbox.Tree()) {
@@ -1584,66 +1566,12 @@ void SetFolderList(bool on) {
     ShowFolderPane();
     UpdateFolderListButton();
     Layout();
-    InvalidateRect(g_folderBar, nullptr, TRUE);
-}
-
-// the folder bar clicked while the folder list is hidden: the list in a drop-down under the folder's name, as tall as
-// the panes, as wide as the list was
-void DropFolderList() {
-    RECT bar;
-    GetWindowRect(g_folderBar, &bar);
-    Panes panes = Measure();
-    RECT under = {bar.left + Scale(2), bar.top, bar.right, bar.bottom};
-    int height = std::max(Scale(200), static_cast<int>(panes.area.bottom - panes.area.top) * 3 / 4);
-    OpenFolderDrop(g_main, g_mailbox.Tree(), under, std::max(panes.treeWidth, Scale(220)), height);
-}
-
-// the folder bar: the folder's name in white on dark grey, as Outlook Express's; while the folder list is hidden, the
-// arrow after it that says a click drops the list down
-void DrawFolderBar(const DRAWITEMSTRUCT& item) {
-    RECT area = item.rcItem;
-    FillRect(item.hDC, &area, g_folderBrush);
-    std::wstring name = GetWindowString(g_folderBar);
-    HGDIOBJ old = SelectObject(item.hDC, g_folderFont);
-    SetBkMode(item.hDC, TRANSPARENT);
-    SetTextColor(item.hDC, RGB(0xFF, 0xFF, 0xFF));
-    RECT words = area;
-    words.right -= g_folderList ? 0 : Scale(24);
-    DrawTextW(item.hDC, name.c_str(), static_cast<int>(name.size()), &words,
-              DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
-    if (g_folderList) {
-        SelectObject(item.hDC, old);
-        return;
-    }
-    // the down arrow of a combo box after the name
-    RECT measured = words;
-    DrawTextW(item.hDC, name.c_str(), static_cast<int>(name.size()), &measured,
-              DT_LEFT | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS | DT_CALCRECT);
-    SelectObject(item.hDC, old);
-    RECT arrow = {std::min(measured.right, words.right) + Scale(2), area.top, 0, area.bottom};
-    arrow.right = arrow.left + Scale(16);
-    DrawMarlettGlyph(item.hDC, arrow, L'6', Scale(12), RGB(0xFF, 0xFF, 0xFF));
 }
 
 void CreateChildren(HWND hwnd) {
     CreateToolbar(hwnd);
-    // the Show and In choices lie over its right end
-    // drawn here (DrawFolderBar): while the folder list is hidden its name has the arrow of the drop-down
-    g_folderBar = CreateChild(hwnd, L"STATIC", L"", SS_OWNERDRAW | SS_NOTIFY | WS_CLIPSIBLINGS, IDC_FOLDER_BAR, {});
-    NONCLIENTMETRICSW metrics = {sizeof(metrics)};
-    SystemParametersInfoForDpi(SPI_GETNONCLIENTMETRICS, sizeof(metrics), &metrics, 0, GetDpiForWindow(hwnd));
-    metrics.lfMessageFont.lfHeight = -Scale(16);
-    metrics.lfMessageFont.lfWeight = FW_BOLD;
-    // the folder's name in the language's own face too where it has one
-    if (UiFontChosen()) {
-        wcsncpy_s(metrics.lfMessageFont.lfFaceName, core::WindowsFont().c_str(), _TRUNCATE);
-        metrics.lfMessageFont.lfCharSet = DEFAULT_CHARSET;
-    }
-    g_folderFont = CreateFontIndirectW(&metrics.lfMessageFont);
-    g_folderBrush = CreateSolidBrush(kFolderBarColor);
-    SendMessageW(g_folderBar, WM_SETFONT, reinterpret_cast<WPARAM>(g_folderFont), FALSE);
     // tips: the whole text of a pane that is cut short (a long subject in the outgoing pane)
-    g_status = CreateWindowExW(0, STATUSCLASSNAMEW, nullptr, WS_CHILD | WS_VISIBLE | SBARS_SIZEGRIP | SBARS_TOOLTIPS, 0, 0, 0, 0, hwnd, nullptr,
+    g_status = CreateWindowExW(0, STATUSCLASSNAMEW, nullptr, WS_CHILD | WS_VISIBLE | SBARS_TOOLTIPS, 0, 0, 0, 0, hwnd, nullptr,
                                GetModuleHandleW(nullptr), nullptr);
     g_undoSend = CreateWindowExW(0, L"BUTTON", core::T(PE_TEXT_UI_UNDO_BUTTON).c_str(), WS_CHILD | BS_PUSHBUTTON, 0, 0, 0, 0, g_status,
                                  reinterpret_cast<HMENU>(static_cast<INT_PTR>(IDC_UNDO_SEND)), GetModuleHandleW(nullptr), nullptr);
@@ -1652,7 +1580,6 @@ void CreateChildren(HWND hwnd) {
     g_mailbox.Create(hwnd, g_core.get());
     // a click on an account's mark in the tree, the bar's button over the list
     g_mailbox.onStatusAction = [](int64_t account) { RunStatusAction(account); };
-    g_folderCaption = CreateFolderCaption(hwnd, false, reinterpret_cast<HFONT>(SendMessageW(g_mailbox.Tree(), WM_GETFONT, 0, 0)));
     LoadPanes();
     UpdateUnreadOnlyButton();
 }
@@ -1813,6 +1740,12 @@ constexpr ULONG_PTR kTestRowPicture = 0x50494354;
 constexpr ULONG_PTR kTestRowField = 0x544C424C;
 // with --test-hooks only: where the list's top row starts, and whether its header is shown (TestListTop)
 constexpr ULONG_PTR kTestListTop = 0x4C544F50;
+// with --test-hooks only: whether a control's words fit it, measured here in the font it has (the UI test's own process
+// can not draw with a font this one made): "<window> <flags>", the flags 1 a button, 2 with a box, 4 its
+// words wrap, 8 a static that breaks a long word (SS_EDITCONTROL), 16 measured as the static wraps or cuts its words
+// itself; 11 when they fit, 10 when not
+constexpr ULONG_PTR kTestFits = 0x46495453;
+bool TestFits(const std::wstring& ask);
 // with --test-hooks only: the compose windows gone as a crash takes them, and opened again (TestAbandonCompose); how
 // many are open after, plus 10
 constexpr ULONG_PTR kTestCrashCompose = 0x43524153;
@@ -2243,11 +2176,6 @@ void OnCommand(WORD id, WORD code) {
     case IDM_SORT_DESCENDING:
         g_mailbox.SetAscending(id == IDM_SORT_ASCENDING);
         return;
-    case IDC_FOLDER_BAR:
-        if (code == STN_CLICKED && !g_folderList) {
-            DropFolderList();
-        }
-        return;
     case IDM_FIND_IN_MESSAGE:
         // F3 again finds the next place; the menu asks for the words
         g_mailbox.FindInMessage(g_main, code == 1);
@@ -2362,6 +2290,9 @@ LRESULT CALLBACK MainProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
             std::wstring uri(static_cast<const wchar_t*>(data->lpData), data->cbData / sizeof(wchar_t));
             return g_mailbox.TestLink(uri) ? 1 : 0;
         }
+        if (g_arguments.testHooks && data->dwData == kTestFits && data->cbData % sizeof(wchar_t) == 0) {
+            return TestFits(std::wstring(static_cast<const wchar_t*>(data->lpData), data->cbData / sizeof(wchar_t))) ? 11 : 10;
+        }
         if (g_arguments.testHooks && data->dwData == kTestListTop) {
             return g_mailbox.TestListTop();
         }
@@ -2464,11 +2395,6 @@ LRESULT CALLBACK MainProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
         if (g_mailbox.OnSetCursor(reinterpret_cast<HWND>(wParam))) {
             return TRUE;
         }
-        // the folder bar drops the folder list down while it is hidden
-        if (reinterpret_cast<HWND>(wParam) == g_folderBar && !g_folderList) {
-            SetCursor(LoadCursorW(nullptr, IDC_HAND));
-            return TRUE;
-        }
         POINT point;
         GetCursorPos(&point);
         ScreenToClient(hwnd, &point);
@@ -2559,10 +2485,6 @@ LRESULT CALLBACK MainProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
     }
     case WM_DRAWITEM: {
         const auto& item = *reinterpret_cast<const DRAWITEMSTRUCT*>(lParam);
-        if (item.hwndItem == g_folderBar) {
-            DrawFolderBar(item);
-            return TRUE;
-        }
         if (item.hwndItem == g_chevron) {
             DrawChevron(item);
             return TRUE;
@@ -2606,12 +2528,6 @@ LRESULT CALLBACK MainProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
         limits->ptMinTrackSize = {Scale(640), Scale(420)};
         return 0;
     }
-    case WM_NCACTIVATE:
-        // the window stays drawn active while the folder bar's drop-down has the keyboard, as under a menu
-        if (!wParam && FolderDropOpen()) {
-            return DefWindowProcW(hwnd, message, TRUE, lParam);
-        }
-        break;
     case WM_ACTIVATE:
         if (LOWORD(wParam) == WA_INACTIVE) {
             HWND focus = GetFocus();
@@ -2648,12 +2564,44 @@ LRESULT CALLBACK MainProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
         g_mailbox.Destroy();
         g_core.reset();
         DropQueuedEvents();
-        DeleteObject(g_folderFont);
-        DeleteObject(g_folderBrush);
         PostQuitMessage(0);
         return 0;
     }
     return DefWindowProcW(hwnd, message, wParam, lParam);
+}
+
+// whether the words of the control `ask` names fit it, as the UI test's Fits and FitsOwnFont measure them (kTestFits)
+bool TestFits(const std::wstring& ask) {
+    unsigned long long handle = 0;
+    unsigned flags = 0;
+    if (swscanf_s(ask.c_str(), L"%llu %u", &handle, &flags) != 2) {
+        return false;
+    }
+    auto* control = reinterpret_cast<HWND>(static_cast<UINT_PTR>(handle));
+    if (!IsWindow(control)) {
+        return false;
+    }
+    bool button = flags & 1, box = flags & 2, wraps = flags & 4, edit = flags & 8, own = flags & 16;
+    std::wstring text = GetWindowString(control);
+    RECT client;
+    GetClientRect(control, &client);
+    HDC dc = GetDC(control);
+    auto font = reinterpret_cast<HFONT>(SendMessageW(control, WM_GETFONT, 0, 0));
+    HGDIOBJ old = SelectObject(dc, font ? font : UiFont());
+    int width = client.right - client.left - (button ? (box ? 18 : 8) : 0);
+    bool single = button && !wraps;
+    UINT format = DT_CALCRECT;
+    if (own) {
+        LONG_PTR style = GetWindowLongPtrW(control, GWL_STYLE);
+        single = (style & 0xC000) == 0x4000;
+        edit = (style & SS_EDITCONTROL) != 0;
+        format |= DT_NOPREFIX;
+    }
+    RECT need = {0, 0, width, 0};
+    DrawTextW(dc, text.c_str(), -1, &need, format | (single ? DT_SINGLELINE : DT_WORDBREAK) | (edit ? DT_EDITCONTROL : 0));
+    SelectObject(dc, old);
+    ReleaseDC(control, dc);
+    return need.right <= width && ((single && !own) || need.bottom <= client.bottom - client.top);
 }
 
 // the app again with the options of this run (Options, another language): its window and core are gone, so it is
@@ -2718,6 +2666,8 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     }
     // the words of every window in the language in use, from here on
     StartLanguage(g_arguments.language);
+    // look's hooks of the window thread, before any window
+    look::Start();
     INITCOMMONCONTROLSEX controls = {sizeof(controls), ICC_TREEVIEW_CLASSES | ICC_LISTVIEW_CLASSES | ICC_BAR_CLASSES};
     InitCommonControlsEx(&controls);
 
@@ -2735,6 +2685,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     if (!hwnd) {
         return 1;
     }
+    look::DecorateWindow(hwnd, look::WindowKind::Main);
     RestorePlace(hwnd, show);
     g_accelerators = BuildAccelerators();
     // started for an agent: in the tray, where it checks mail as it does with its window closed

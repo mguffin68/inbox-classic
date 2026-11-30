@@ -510,7 +510,8 @@ ui-sync-restore-points-note = Les points de restauration conservent votre config
 ui-sync-restore-points-empty = Aucun pour l’instant.
 ui-sync-open-point = &Ouvrir…
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-win-sync-back = < Pré&cédent
+# review: changed
+win-sync-back = Pré&cédent
 ui-language-label = &Langue :
 ui-restart-note = Redémarrez Inbox Classic pour appliquer la nouvelle langue.
 ui-restart-ask = Inbox Classic s'affichera dans la langue choisie ({ $language }) après un redémarrage. Redémarrer maintenant ?

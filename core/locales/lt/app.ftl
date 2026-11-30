@@ -522,7 +522,8 @@ ui-sync-restore-points-note = Prieš sinchronizavimui pašalinant duomenis šiam
 ui-sync-restore-points-empty = Dar nėra.
 ui-sync-open-point = Atida&ryti…
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-win-sync-back = < A&tgal
+# review: changed
+win-sync-back = A&tgal
 ui-language-label = &Kalba:
 ui-restart-note = Paleiskite Inbox Classic iš naujo, kad pasikeistų kalba.
 ui-restart-ask = Pasirinkta kalba: { $language }. Ji įsigalios paleidus Inbox Classic iš naujo. Paleisti iš naujo dabar?

@@ -121,6 +121,7 @@ void CreateList(Completion* state) {
     state->list = CreateWindowExW(WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_TOPMOST, L"LISTBOX", nullptr,
                                   WS_POPUP | WS_BORDER | WS_VSCROLL | LBS_NOINTEGRALHEIGHT | LBS_NOTIFY, 0, 0, 0, 0, owner, nullptr,
                                   GetModuleHandleW(nullptr), nullptr);
+    look::DecorateWindow(state->list, look::WindowKind::Popup);
     SendMessageW(state->list, WM_SETFONT, SendMessageW(state->edit, WM_GETFONT, 0, 0), FALSE);
     SetWindowSubclass(state->list, ListProc, 0, reinterpret_cast<DWORD_PTR>(state));
 }

@@ -26,9 +26,6 @@ win-find-label = &Etsi:
 win-save-as-button = Tallenna &nimellä...
 win-too-many-files = Liian monta tiedostoa kerralla: valitse vähemmän.
 
-## The Outbox
-
-
 ## The compose window
 
 win-editor-failed = Viestejä ei voi kirjoittaa.
@@ -77,7 +74,8 @@ win-messages-not-forwarded = Viestejä ei voitu välittää edelleen.
 
 win-sign-in-google = Kirjaudu Googlella
 win-sign-in-microsoft = Kirjaudu Microsoftilla
-win-next = &Seuraava >
+# review: changed
+win-next = &Seuraava
 win-your-account = tilisi
 win-browser-sign-in = (kirjautuminen selaimessa)
 win-add = &Lisää...
@@ -113,9 +111,6 @@ win-edit = &Muokkaa...
 
 ## Options
 
-win-folders-hide = Piilota kansioluettelo
-win-folders-pin = Pidä kansioluettelo viestien vieressä
-win-folders-show = Näytä kansiot
 
 # the installer's own words (installer/inbox-classic.nsi), made into installer/languages.nsh by the build;
 # { $version } and { $installed } are version numbers, 0.18.0

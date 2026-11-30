@@ -60,7 +60,6 @@ add_executable(InboxClassic WIN32
     src/recipientkeys.cpp
     src/securitybar.cpp
     src/folderpicker.cpp
-    src/folderpane.cpp
     src/listpictures.cpp
     src/columnrow.cpp
     src/dragdrop.cpp
@@ -88,7 +87,13 @@ target_link_libraries(InboxClassic PRIVATE
     # what the Rust standard library needs on Windows (cargo rustc -p pe-ffi -- --print native-static-libs)
     kernel32 advapi32 ntdll userenv ws2_32 dbghelp bcrypt
     ${WEBVIEW2_DIR}/build/native/x64/WebView2LoaderStatic.lib
-    comctl32 comdlg32 shlwapi shell32 ole32 version windowscodecs msimg32 oleacc
+    comctl32 comdlg32 shlwapi shell32 ole32 version windowscodecs msimg32 oleacc dwmapi uxtheme
 )
 # the manifest comes from app.rc
 target_link_options(InboxClassic PRIVATE /MANIFEST:NO)
+
+# the rules of the look that need no window (src/lookrules.h), checked by scripts/win-build.cmd
+add_executable(LookTest tests/look_test.cpp)
+target_include_directories(LookTest PRIVATE src)
+target_compile_definitions(LookTest PRIVATE UNICODE _UNICODE WIN32_LEAN_AND_MEAN NOMINMAX)
+target_compile_options(LookTest PRIVATE /W4 /utf-8 /permissive-)

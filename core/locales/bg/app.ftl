@@ -517,7 +517,8 @@ ui-sync-restore-points-note = Точките за възстановяване �
 ui-sync-restore-points-empty = Все още няма.
 ui-sync-open-point = &Отваряне…
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-win-sync-back = < На&зад
+# review: changed
+win-sync-back = На&зад
 ui-language-label = &Език:
 ui-restart-note = Рестартирайте Inbox Classic, за да смените езика.
 ui-restart-ask = Избраният език ({ $language }) ще се използва след рестартиране на Inbox Classic. Да се рестартира ли сега?

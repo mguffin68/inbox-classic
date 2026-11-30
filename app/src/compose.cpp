@@ -659,7 +659,7 @@ int PlaceAccountNote(Compose* state, int left, int top, int right) {
 
 void DrawAccountNote(const Compose* state, const DRAWITEMSTRUCT& item) {
     DrawNoteLine(item, kAccountNoteLook, NoteIconSize(),
-                 [state](HDC dc, int left, int top) { DrawAccountMark(dc, state->noteMark, left, top, NoteIconSize(), false); });
+                 [state](HDC dc, int left, int top) { DrawAccountMark(dc, state->noteMark, left, top, NoteIconSize()); });
 }
 
 // the note as the account chosen in From is now (the core's words); the window laid out again when it changed
@@ -1393,7 +1393,7 @@ void CreateFormatBar(HWND hwnd, Writing* state) {
 }
 
 void CreateFields(HWND hwnd, Compose* state) {
-    state->status = CreateWindowExW(0, STATUSCLASSNAMEW, nullptr, WS_CHILD | WS_VISIBLE | SBARS_SIZEGRIP, 0, 0, 0, 0, hwnd,
+    state->status = CreateWindowExW(0, STATUSCLASSNAMEW, nullptr, WS_CHILD | WS_VISIBLE, 0, 0, 0, 0, hwnd,
                                     nullptr, GetModuleHandleW(nullptr), nullptr);
     // tooltips for Sign and Encrypt, whose words change with them (TTN_GETDISPINFO)
     state->toolbar = CreateBar(hwnd, CCS_NODIVIDER | CCS_TOP | TBSTYLE_TOOLTIPS, 0, BarIcons::Big);
@@ -1417,14 +1417,14 @@ void CreateFields(HWND hwnd, Compose* state) {
     for (int i = 0; i < Compose::kRows; i++) {
         if (i == Compose::kKeysRow) {
             // Keys opens Recipients' Keys, as To opens Select Recipients
-            state->labels[i] = CreateChild(hwnd, L"BUTTON", core::T(labels[i]).c_str(), BS_PUSHBUTTON, IDC_COMPOSE_KEYS_LABEL, {});
+            state->labels[i] = CreateSubtleButton(hwnd, core::T(labels[i]).c_str(), IDC_COMPOSE_KEYS_LABEL);
             continue;
         }
         if (!IsPickRow(i)) {
             state->labels[i] = CreateChild(hwnd, L"STATIC", core::T(labels[i]).c_str(), SS_LEFT, 0, {});
             continue;
         }
-        state->labels[i] = CreateChild(hwnd, L"BUTTON", core::T(labels[i]).c_str(), BS_PUSHBUTTON, IDC_PICK_TO_BUTTON + i - 1, {});
+        state->labels[i] = CreateSubtleButton(hwnd, core::T(labels[i]).c_str(), IDC_PICK_TO_BUTTON + i - 1);
         // the classic tooltips take the size of their first version
         TOOLINFOW info = {};
         info.cbSize = TTTOOLINFOW_V2_SIZE;
@@ -1773,6 +1773,9 @@ LRESULT CALLBACK ComposeProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPar
         }
         return -1;
     case WM_DRAWITEM:
+        if (DrawSubtleButton(*reinterpret_cast<DRAWITEMSTRUCT*>(lParam))) {
+            return TRUE;
+        }
         if (state && wParam == IDC_FILES) {
             DrawFile(state, *reinterpret_cast<DRAWITEMSTRUCT*>(lParam));
             return TRUE;
@@ -1993,6 +1996,7 @@ HWND OpenCompose(HWND main, PeCore* core, int64_t account, const PeDraftInfo* dr
     if (!hwnd) {
         return nullptr;
     }
+    look::DecorateWindow(hwnd, look::WindowKind::Main);
     g_composeWindows.push_back(hwnd);
     auto* state = new Compose{{}, core, account, main};
     state->window = hwnd;

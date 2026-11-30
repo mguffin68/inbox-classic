@@ -25,9 +25,6 @@ win-find-label = &Buscar:
 win-save-as-button = G&uardar como...
 win-too-many-files = Demasiados archivos a la vez: elija menos.
 
-## La Bandeja de salida
-
-
 ## La ventana de redacción
 
 win-editor-failed = No se pueden escribir mensajes.
@@ -76,7 +73,8 @@ win-messages-not-forwarded = No se pudieron reenviar los mensajes.
 
 win-sign-in-google = Iniciar sesión con Google
 win-sign-in-microsoft = Iniciar sesión con Microsoft
-win-next = &Siguiente >
+# review: changed
+win-next = &Siguiente
 win-your-account = su cuenta
 win-browser-sign-in = (inicio de sesión en el navegador)
 win-add = &Agregar...
@@ -109,12 +107,6 @@ win-agent-reads-hint = Seleccione arriba una fila de lecturas para ver lo que se
 
 win-built-in = (integrada)
 win-edit = &Editar...
-
-## Opciones
-
-win-folders-hide = Ocultar la lista de carpetas
-win-folders-pin = Fijar la lista de carpetas junto a los mensajes
-win-folders-show = Mostrar las carpetas
 
 ## The installer
 

@@ -1,0 +1,50 @@
+// The rules of the look (src/lookrules.h): Windows 11 light's colors read on each other. Built with the app and run by
+// scripts/win-build.cmd; prints each failure and exits with 1 when there is one.
+#include "lookrules.h"
+
+#include <cstdio>
+
+namespace {
+
+int g_failures = 0;
+
+void Check(bool ok, const char* what) {
+    if (!ok) {
+        std::printf("FAILED: %s\n", what);
+        g_failures++;
+    }
+}
+
+void Colors() {
+    using namespace look;
+    // text and gray text read on the window and on the faces (WCAG AA, 4.5 to 1)
+    Check(Contrast(light::kText, light::kWindow) >= 7, "text on the window");
+    Check(Contrast(light::kGrayText, light::kWindow) >= 4.5, "gray text on the window");
+    Check(Contrast(light::kGrayText, RGB(0xF0, 0xF0, 0xF0)) >= 4.5, "gray text on the face");
+    // a selected row is a tint of the accent the text reads on, and differs from the hot row and the idle selection
+    COLORREF tint = SelectionTint(light::kAccent);
+    Check(Contrast(light::kText, tint) >= 7, "text on a selected row");
+    Check(tint != light::kHotRow && tint != light::kSelectedIdle, "selection, hot row and idle selection differ");
+    Check(Contrast(light::kText, NoteTint(light::kAccent)) >= 7, "text on a note");
+    // gray words on a note too (an account bar's last error): AA
+    Check(Contrast(light::kGrayText, NoteTint(light::kAccent)) >= 4.5, "gray text on a note");
+    // links: the accent's darker step while it reads, Windows' blue when it does not (a yellow accent)
+    Check(LinkColor(light::kAccentDark) == light::kAccentDark, "Windows' blue is a link color");
+    Check(Contrast(LinkColor(RGB(0xFF, 0xD7, 0x00)), light::kWindow) >= 4.5, "a light accent's links still read");
+    Check(LinkColor(RGB(0x8E, 0x00, 0x38)) == RGB(0x8E, 0x00, 0x38), "a dark accent is the link color");
+    // the lines are visible on the window, and lighter than gray text
+    Check(light::kLine != light::kWindow && Luminance(light::kLine) > Luminance(light::kGrayText), "lines are light");
+    // the mixing ends
+    Check(Mix(RGB(0, 0, 0), RGB(255, 255, 255), 0) == RGB(0, 0, 0), "a mix of nothing");
+    Check(Mix(RGB(0, 0, 0), RGB(255, 255, 255), 255) == RGB(255, 255, 255), "a mix of all");
+}
+
+}  // namespace
+
+int main() {
+    Colors();
+    if (g_failures == 0) {
+        std::printf("look tests passed\n");
+    }
+    return g_failures == 0 ? 0 : 1;
+}

@@ -25,9 +25,6 @@ win-find-label = &Zoeken:
 win-save-as-button = Opslaan &als...
 win-too-many-files = Te veel bestanden tegelijk: kies er minder.
 
-## The Outbox
-
-
 ## The compose window
 
 win-editor-failed = Er kunnen geen berichten worden geschreven.
@@ -76,7 +73,8 @@ win-messages-not-forwarded = De berichten konden niet worden doorgestuurd.
 
 win-sign-in-google = Inloggen met Google
 win-sign-in-microsoft = Aanmelden met Microsoft
-win-next = &Volgende >
+# review: changed
+win-next = &Volgende
 win-your-account = je account
 win-browser-sign-in = (aanmelden via browser)
 win-add = &Toevoegen...
@@ -109,12 +107,6 @@ win-agent-reads-hint = Selecteer hierboven een regel met leesactiviteiten om de 
 
 win-built-in = (ingebouwd)
 win-edit = &Bewerken...
-
-## Options
-
-win-folders-hide = De mappenlijst verbergen
-win-folders-pin = De mappenlijst vastzetten naast de berichten
-win-folders-show = De mappenlijst weergeven
 
 ## The installer
 

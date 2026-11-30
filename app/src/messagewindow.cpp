@@ -514,6 +514,7 @@ MessageWindow* CreateMessageWindow(HWND main, PeCore* core, Mailbox* mailbox, co
     if (!hwnd) {
         return nullptr;
     }
+    look::DecorateWindow(hwnd, look::WindowKind::Main);
     auto* state = new MessageWindow;
     state->hwnd = hwnd;
     state->main = main;

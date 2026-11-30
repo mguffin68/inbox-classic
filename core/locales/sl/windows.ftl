@@ -27,9 +27,6 @@ win-find-label = &Najdi:
 win-save-as-button = S&hrani kot...
 win-too-many-files = Preveč datotek naenkrat: izberite manj.
 
-## The Outbox
-
-
 ## The compose window
 
 win-editor-failed = Sporočil ni mogoče pisati.
@@ -86,7 +83,8 @@ win-messages-not-forwarded = Sporočil ni bilo mogoče posredovati.
 
 win-sign-in-google = Prijava z Googlom
 win-sign-in-microsoft = Prijava z Microsoftom
-win-next = &Naprej >
+# review: changed
+win-next = &Naprej
 win-your-account = vaš račun
 win-browser-sign-in = (prijava v brskalniku)
 win-add = &Dodaj...
@@ -119,12 +117,6 @@ win-agent-reads-hint = Zgoraj izberite zapis o branju, da vidite, kaj je agent p
 
 win-built-in = (vgrajena)
 win-edit = &Uredi...
-
-## Options
-
-win-folders-hide = Skrij seznam map
-win-folders-pin = Seznam map naj bo ob sporočilih
-win-folders-show = Pokaži mape
 
 ## The installer
 

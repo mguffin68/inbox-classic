@@ -25,9 +25,6 @@ win-find-label = &Suchen:
 win-save-as-button = Speichern un&ter...
 win-too-many-files = Zu viele Dateien auf einmal: Wählen Sie weniger aus.
 
-## Der Postausgang
-
-
 ## Das Fenster zum Schreiben
 
 win-editor-failed = Nachrichten können nicht geschrieben werden.
@@ -76,7 +73,8 @@ win-messages-not-forwarded = Die Nachrichten konnten nicht weitergeleitet werden
 
 win-sign-in-google = Mit Google anmelden
 win-sign-in-microsoft = Mit Microsoft anmelden
-win-next = &Weiter >
+# review: changed
+win-next = &Weiter
 win-your-account = Ihr Konto
 win-browser-sign-in = (Anmeldung im Browser)
 win-add = &Hinzufügen...
@@ -109,12 +107,6 @@ win-agent-reads-hint = Wählen Sie oben einen Eintrag mit Lesezugriffen aus, um 
 
 win-built-in = (integriert)
 win-edit = &Bearbeiten...
-
-## Optionen
-
-win-folders-hide = Ordnerliste ausblenden
-win-folders-pin = Ordnerliste neben den Nachrichten anheften
-win-folders-show = Ordner anzeigen
 
 ## The installer
 

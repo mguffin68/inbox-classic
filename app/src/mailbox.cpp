@@ -121,7 +121,9 @@ HWND CreateFindField(HWND parent) {
         registered = true;
     }
     // a control parent, so Tab goes into its box
-    return CreateChild(parent, L"InboxClassicSearchField", L"", WS_CLIPCHILDREN, IDC_FIND_FIELD, {}, WS_EX_CLIENTEDGE | WS_EX_CONTROLPARENT);
+    HWND field = CreateChild(parent, L"InboxClassicSearchField", L"", WS_CLIPCHILDREN, IDC_FIND_FIELD, {}, WS_EX_CLIENTEDGE | WS_EX_CONTROLPARENT);
+    look::RoundEdge(field);
+    return field;
 }
 
 // the data of a tree row: its index in the rows of the tree, -1 for none
@@ -229,7 +231,7 @@ void Mailbox::Create(HWND parent, PeCore* core) {
     list_ = CreateChild(parent, WC_LISTVIEWW, nullptr,
                         WS_TABSTOP | LVS_REPORT | LVS_SHOWSELALWAYS | LVS_OWNERDATA, IDC_LIST, {},
                         WS_EX_CLIENTEDGE);
-    ListView_SetExtendedListViewStyle(list_, LVS_EX_FULLROWSELECT);
+    ListView_SetExtendedListViewStyleEx(list_, LVS_EX_FULLROWSELECT, LVS_EX_FULLROWSELECT);
     SetWindowSubclass(list_, ListProc, 0, reinterpret_cast<DWORD_PTR>(this));
     pe_list_view_set_grouped(view_.get(), GetPreference(kThreadsPreference, 1) != 0);
     hideIgnored_ = GetPreference(kHideIgnoredPreference, 0) != 0;
@@ -241,7 +243,7 @@ void Mailbox::Create(HWND parent, PeCore* core) {
     // the icons of the list: for the headers of the paper clip and flag columns, and drawn on the rows in CustomDraw
     listIcons_ = IconList(IconSet::List);
     ImageList_GetIconSize(listIcons_, &iconSize_, &iconSize_);
-    ListView_SetImageList(list_, listIcons_, LVSIL_SMALL);
+    SetRowImages();
     TreeView_SetImageList(tree_, IconList(IconSet::Folders), TVSIL_NORMAL);
     // messages dragged onto a folder, .eml files dragged onto a folder or the list
     treeSite_.mailbox = this;
@@ -275,6 +277,7 @@ void Mailbox::Create(HWND parent, PeCore* core) {
     }
     // the Columns layout's "Sorted by" over the list (SetColumns shows it)
     sortButton_ = CreateChild(parent, L"BUTTON", SortedByText().c_str(), WS_TABSTOP | BS_OWNERDRAW, IDC_SORT_BUTTON, {});
+    look::TrackHover(sortButton_);
     ShowWindow(sortButton_, SW_HIDE);
     for (const IconColumnOf& icon : kIconColumns) {
         IconColumn(list_, icon.column, icon.icon);
@@ -341,30 +344,6 @@ void Mailbox::Create(HWND parent, PeCore* core) {
     Reload();
 }
 
-// a small triangle pointing up (`up`) or down, in the gray of disabled text on the button face, as the heading draws a
-// bitmap on its right: the header of the classic controls has no sort arrows of its own (they come with Common
-// Controls 6, which the app leaves out for the classic look)
-static HBITMAP SortArrowBitmap(bool up) {
-    int width = Scale(9), height = Scale(5);
-    HDC screen = GetDC(nullptr);
-    HDC dc = CreateCompatibleDC(screen);
-    HBITMAP bitmap = CreateCompatibleBitmap(screen, width, height);
-    ReleaseDC(nullptr, screen);
-    HGDIOBJ old = SelectObject(dc, bitmap);
-    RECT all = {0, 0, width, height};
-    FillRect(dc, &all, look::Brush(look::Role::Face));
-    int base = up ? height - 1 : 0, tip = up ? 0 : height - 1;
-    POINT points[3] = {{0, base}, {width - 1, base}, {(width - 1) / 2, tip}};
-    HGDIOBJ brush = SelectObject(dc, look::Brush(look::Role::GrayText));
-    HGDIOBJ pen = SelectObject(dc, GetStockObject(NULL_PEN));
-    Polygon(dc, points, 3);
-    SelectObject(dc, pen);
-    SelectObject(dc, brush);
-    SelectObject(dc, old);
-    DeleteDC(dc);
-    return bitmap;
-}
-
 void Mailbox::UpdateSortArrow() {
     HWND header = ListView_GetHeader(list_);
     if (!header) {
@@ -385,40 +364,32 @@ void Mailbox::UpdateSortArrow() {
     default:
         break;
     }
-    HBITMAP& arrow = sortArrows_[ascending_ ? 0 : 1];
-    if (!arrow) {
-        arrow = SortArrowBitmap(ascending_);
-    }
+    // the header's own arrow on the column sorted by (Common Controls 6)
     for (int i = 0, count = Header_GetItemCount(header); i < count; i++) {
         HDITEMW item = {};
         item.mask = HDI_FORMAT;
         Header_GetItem(header, i, &item);
-        item.mask = HDI_FORMAT | HDI_BITMAP;
-        item.fmt &= ~(HDF_BITMAP | HDF_BITMAP_ON_RIGHT);
-        item.hbm = nullptr;
+        item.fmt &= ~(HDF_SORTUP | HDF_SORTDOWN);
         if (i == sorted) {
-            item.fmt |= HDF_BITMAP | HDF_BITMAP_ON_RIGHT;
-            item.hbm = arrow;
+            item.fmt |= ascending_ ? HDF_SORTUP : HDF_SORTDOWN;
         }
         Header_SetItem(header, i, &item);
     }
 }
 
 void Mailbox::Destroy() {
-    for (HBITMAP& arrow : sortArrows_) {
-        if (arrow) {
-            DeleteObject(std::exchange(arrow, nullptr));
-        }
-    }
     if (pictureDc_) {
         DeleteDC(std::exchange(pictureDc_, nullptr));
     }
     pictures_.Clear();
-    if (rowSpacer_) {
-        // the list lets go of it first: it would destroy the image list it has when it goes
+    if (rowSpacer_ || classicRows_) {
+        // the list lets go of them first: it would destroy the image list it has when it goes
         ListView_SetImageList(list_, listIcons_, LVSIL_SMALL);
-        ImageList_Destroy(rowSpacer_);
-        rowSpacer_ = nullptr;
+        for (HIMAGELIST* spacer : {&rowSpacer_, &classicRows_}) {
+            if (*spacer) {
+                ImageList_Destroy(std::exchange(*spacer, nullptr));
+            }
+        }
     }
     RevokeDropSite(tree_, treeTarget_);
     RevokeDropSite(list_, listTarget_);
@@ -1586,30 +1557,11 @@ int SecurityIcon(const PeMessage& row) {
     return -1;
 }
 
-namespace {
-
-// the plate of the list's background a mark of a selected row is drawn on
-void DrawMarkPlate(HDC dc, int left, int top, int size) {
-    HGDIOBJ oldBrush = SelectObject(dc, look::Brush(look::Role::Window));
-    HGDIOBJ oldPen = SelectObject(dc, GetStockObject(NULL_PEN));
-    RoundRect(dc, left, top, left + size + 1, top + size + 1, 4, 4);
-    SelectObject(dc, oldPen);
-    SelectObject(dc, oldBrush);
-}
-
-}  // namespace
-
-void DrawFlagMark(HDC dc, int left, int top, int size, bool selected, int color) {
-    if (selected) {
-        DrawMarkPlate(dc, left, top, size);
-    }
+void DrawFlagMark(HDC dc, int left, int top, int size, int color) {
     DrawFlag(dc, left, top, size, FlagRgb(color ? color : 1));
 }
 
-void DrawListMark(HDC dc, HIMAGELIST strip, int icon, int left, int top, int size, bool selected) {
-    if (selected) {
-        DrawMarkPlate(dc, left, top, size);
-    }
+void DrawListMark(HDC dc, HIMAGELIST strip, int icon, int left, int top) {
     ImageList_Draw(strip, icon, dc, left, top, ILD_TRANSPARENT);
 }
 
@@ -1678,6 +1630,8 @@ HBITMAP FlagBitmap(int color, bool checked) {
 void Mailbox::RowColors(NMLVCUSTOMDRAW* draw, int index, const PeMessage* row) const {
     bool selected = (ListView_GetItemState(list_, index, LVIS_SELECTED) & LVIS_SELECTED) != 0;
     draw->nmcd.uItemState &= ~CDIS_SELECTED;
+    // the selected row's tint is where the keyboard is, without a dotted rectangle, as Explorer's lists
+    draw->nmcd.uItemState &= ~CDIS_FOCUS;
     draw->clrTextBk = look::Color(selected ? SelectionColor() : look::Role::Window);
     draw->clrText = look::Color(RowTextColor(index, row));
 }
@@ -1707,8 +1661,8 @@ RECT Mailbox::ThreadBox(const RECT& cell) {
     return {left, top, left + size, top + size};
 }
 
-// as Outlook Express draws a conversation: a small box with a + before its row, a mark only (the row never opens, the
-// reading pane shows the whole conversation); the colours the list gives a row, selected (with the keyboard or not) or
+// a conversation's row: a chevron before its subject, a mark only (the row never opens, the reading pane shows the
+// whole conversation); the colours the list gives a row, selected (with the keyboard or not) or
 // not
 void Mailbox::DrawSubject(HDC dc, int index, const PeMessage& row) {
     RECT cell = SubjectCell(index);
@@ -1721,7 +1675,8 @@ void Mailbox::DrawSubject(HDC dc, int index, const PeMessage& row) {
         DrawThreadBox(dc, box);
     }
     RECT text = cell;
-    text.left = box.right + Scale(5);
+    // the words where the heading's are, the chevron's room only on a conversation's row
+    text.left = row.thread_collapsed ? box.right + Scale(5) : cell.left + Scale(6);
     text.right -= Scale(4);
     std::wstring words = Text(row.subject);
     if (row.thread_collapsed) {
@@ -1732,15 +1687,11 @@ void Mailbox::DrawSubject(HDC dc, int index, const PeMessage& row) {
     DrawWordsWithBadge(dc, text, words, RowFont(row), ink, Text(row.reactions), selected ? ink : look::Color(look::Role::GrayText));
 }
 
-// the small box of a conversation, with a +, as Outlook Express draws it
+// the mark of a conversation: a quiet chevron, as Windows 11's and the Mac's and Linux's marks of one
 void Mailbox::DrawThreadBox(HDC dc, const RECT& box) {
-    FillRect(dc, &box, look::Brush(look::Role::Window));
-    FrameRect(dc, &box, look::Brush(look::Role::Line));
-    int middleX = (box.left + box.right) / 2, middleY = (box.top + box.bottom) / 2, arm = (box.right - box.left) / 2 - Scale(2);
-    RECT across = {middleX - arm, middleY, middleX + arm + 1, middleY + 1};
-    FillRect(dc, &across, look::Brush(look::Role::Text));
-    RECT down = {middleX, middleY - arm, middleX + 1, middleY + arm + 1};
-    FillRect(dc, &down, look::Brush(look::Role::Text));
+    RECT room = box;
+    InflateRect(&room, Scale(2), Scale(2));
+    DrawMarlettGlyph(dc, room, L'4', room.bottom - room.top, look::Color(look::Role::GrayText));
 }
 
 // the paper clip (or a bounce's mark), the flag and the lock or seal of a row, drawn over the row as the list painted it:
@@ -1753,8 +1704,7 @@ void Mailbox::DrawRowIcons(HDC dc, int index, const PeMessage& row) {
         ListView_GetSubItemRect(list_, index, column, LVIR_BOUNDS, &cell);
         // the first column's bounds are the whole row's: its width is the column's
         int width = ListView_GetColumnWidth(list_, column);
-        DrawListMark(dc, listIcons_, icon, cell.left + (width - iconSize_) / 2, cell.top + (cell.bottom - cell.top - iconSize_) / 2,
-                     iconSize_, selected);
+        DrawListMark(dc, listIcons_, icon, cell.left + (width - iconSize_) / 2, cell.top + (cell.bottom - cell.top - iconSize_) / 2);
     };
     // a bounce's mark in the paper clip's place, also when it has files
     if (row.bounce) {
@@ -1772,7 +1722,7 @@ void Mailbox::DrawRowIcons(HDC dc, int index, const PeMessage& row) {
         ListView_GetSubItemRect(list_, index, COL_FLAG, LVIR_BOUNDS, &cell);
         int width = ListView_GetColumnWidth(list_, COL_FLAG);
         int left = cell.left + (width - iconSize_) / 2, top = cell.top + (cell.bottom - cell.top - iconSize_) / 2;
-        DrawFlagMark(dc, left, top, iconSize_, selected, row.flag_color);
+        DrawFlagMark(dc, left, top, iconSize_, row.flag_color);
     }
 }
 
@@ -2072,10 +2022,8 @@ void Mailbox::TreeCustomDraw(NMTVCUSTOMDRAW* draw, LRESULT& result) {
     const TreeRow* row = index >= 0 && static_cast<size_t>(index) < treeRows_.size() ? &treeRows_[static_cast<size_t>(index)] : nullptr;
     switch (draw->nmcd.dwDrawStage) {
     case CDDS_PREPAINT:
-        // the rows one by one only while some has a mark, or a list waits for the row chosen to be painted
-        if (anyMark_ || (listPending_ && !highlightPainted_)) {
-            result = CDRF_NOTIFYITEMDRAW;
-        }
+        // the rows one by one, as the selection is drawn here (NavigationRow)
+        result = CDRF_NOTIFYITEMDRAW;
         break;
     case CDDS_ITEMPREPAINT:
         if (listPending_ && !highlightPainted_ && item == TreeView_GetSelection(tree_)) {
@@ -2085,11 +2033,14 @@ void Mailbox::TreeCustomDraw(NMTVCUSTOMDRAW* draw, LRESULT& result) {
         if (row && row->mark != PE_ACCOUNT_MARK_NONE) {
             result = CDRF_NOTIFYPOSTPAINT;
         }
+        if (look::NavigationRow(draw)) {
+            result |= CDRF_NOTIFYPOSTPAINT;
+        }
         break;
     case CDDS_ITEMPOSTPAINT:
+        look::NavigationMarker(draw);
         if (RECT mark; row && MarkRect(item, mark)) {
-            bool selected = (TreeView_GetItemState(tree_, item, TVIS_SELECTED) & TVIS_SELECTED) != 0;
-            DrawAccountMark(draw->nmcd.hdc, row->mark, mark.left, mark.top, mark.right - mark.left, selected);
+            DrawAccountMark(draw->nmcd.hdc, row->mark, mark.left, mark.top, mark.right - mark.left);
         }
         break;
     default:
@@ -3756,7 +3707,7 @@ bool Mailbox::OnDrawItem(const DRAWITEMSTRUCT& item) {
     if (item.hwndItem == accountBar_) {
         // the mark of the account's state, then what it is
         DrawInfoBar(item, accountButton_, barText_,
-                    [this](HDC dc, int left, int top) { DrawAccountMark(dc, barMark_, left, top, iconSize_, false); });
+                    [this](HDC dc, int left, int top) { DrawAccountMark(dc, barMark_, left, top, iconSize_); });
         return true;
     }
     if (item.hwndItem != findIcon_ && item.hwndItem != findClear_ && item.hwndItem != undoneClose_) {

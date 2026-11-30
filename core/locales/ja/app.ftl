@@ -498,7 +498,8 @@ ui-sync-restore-points-note = 同期によってこのコンピューターか�
 ui-sync-restore-points-empty = まだありません。
 ui-sync-open-point = 開く(&O)…
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-win-sync-back = < 戻る(&B)
+# review: changed
+win-sync-back = 戻る(&B)
 ui-language-label = 言語(&L):
 ui-restart-note = 言語を変更するには、Inbox Classicを再起動してください。
 ui-restart-ask = 再起動すると、Inbox Classicは{ $language }で表示されます。今すぐ再起動しますか？

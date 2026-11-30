@@ -26,9 +26,6 @@ win-find-label = &Znajdź:
 win-save-as-button = Zapisz &jako...
 win-too-many-files = Za dużo plików naraz: wybierz mniej.
 
-## The Outbox
-
-
 ## The compose window
 
 win-editor-failed = Nie można pisać wiadomości.
@@ -87,7 +84,8 @@ win-messages-not-forwarded = Nie udało się przesłać wiadomości dalej.
 
 win-sign-in-google = Zaloguj się przez Google
 win-sign-in-microsoft = Zaloguj się przez Microsoft
-win-next = &Dalej >
+# review: changed
+win-next = &Dalej
 win-your-account = Twoje konto
 win-browser-sign-in = (logowanie w przeglądarce)
 win-add = &Dodaj...
@@ -120,12 +118,6 @@ win-agent-reads-hint = Wybierz powyżej wpis dotyczący odczytu, aby zobaczyć o
 
 win-built-in = (wbudowana)
 win-edit = &Edytuj...
-
-## Options
-
-win-folders-hide = Ukryj listę folderów
-win-folders-pin = Przypnij listę folderów obok wiadomości
-win-folders-show = Pokaż foldery
 
 ## The installer
 

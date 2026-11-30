@@ -508,7 +508,8 @@ ui-sync-restore-points-note = 동기화로 이 컴퓨터에서 항목이 제거�
 ui-sync-restore-points-empty = 아직 없습니다.
 ui-sync-open-point = 열기(&O)…
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-win-sync-back = < 뒤로(&B)
+# review: changed
+win-sync-back = 뒤로(&B)
 ui-language-label = 언어(&L):
 ui-restart-note = 언어를 바꾸려면 Inbox Classic을 다시 시작하십시오.
 ui-restart-ask = Inbox Classic을 다시 시작하면 { $language }(으)로 표시됩니다. 지금 다시 시작하시겠습니까?

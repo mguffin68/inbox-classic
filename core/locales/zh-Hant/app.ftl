@@ -507,7 +507,8 @@ ui-sync-restore-points-note = 在同步從這裡移除任何項目之前，會�
 ui-sync-restore-points-empty = 尚無。
 ui-sync-open-point = 開啟(&O)...
 # Set Up Sync on Windows: back from its second step to the first, as a wizard's Back button
-win-sync-back = < 上一步(&B)
+# review: changed
+win-sync-back = 上一步(&B)
 ui-language-label = 語言(&L)：
 ui-restart-note = 重新啟動 Inbox Classic 即可變更語言。
 ui-restart-ask = Inbox Classic 重新啟動後會以{ $language }顯示。要立即重新啟動嗎？

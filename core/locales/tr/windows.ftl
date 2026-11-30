@@ -25,9 +25,6 @@ win-find-label = &Bul:
 win-save-as-button = &Farklı Kaydet...
 win-too-many-files = Çok fazla dosya seçildi. Daha az dosya seçip yeniden deneyin.
 
-## Giden Kutusu
-
-
 ## İleti yazma penceresi
 
 win-editor-failed = İleti düzenleyicisi açılamadı.
@@ -76,7 +73,8 @@ win-messages-not-forwarded = İletiler iletilemedi.
 
 win-sign-in-google = Google ile oturum açın
 win-sign-in-microsoft = Microsoft ile oturum açın
-win-next = İ&leri >
+# review: changed
+win-next = İ&leri
 win-your-account = hesabınız
 win-browser-sign-in = (tarayıcıda oturum açma)
 win-add = &Ekle...
@@ -109,12 +107,6 @@ win-agent-reads-hint = Neyin okunduğunu görmek için yukarıdan okumaları öz
 
 win-built-in = (yerleşik)
 win-edit = &Düzenle...
-
-## Seçenekler
-
-win-folders-hide = Klasör listesini gizle
-win-folders-pin = Klasör listesini iletilerin yanında tut
-win-folders-show = Klasörleri göster
 
 ## Yükleyici
 
