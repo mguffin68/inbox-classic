@@ -270,8 +270,12 @@ extension UITest {
             onMain { book.properties(groupFirst: false) }
             if let person = await waitWindow("contact", 10) {
                 let entry: NSTextField? = find("contact.key.0", in: person)
-                check(entry?.stringValue == "bob@example.net: \(bobKey.grouped) (Valid, verified)",
-                      "Bob's Properties show his key's fingerprint and Valid, verified (\(entry?.stringValue ?? ""))")
+                let state: NSTextField? = find("contact.key.state.0", in: person)
+                let detail: NSTextField? = find("contact.key.detail.0", in: person)
+                let short = bobKey.grouped.split(separator: " ").suffix(4).joined(separator: " ")
+                check(entry?.stringValue == "bob@example.net" && state?.stringValue == Text.pgpRecipientVerified.text
+                      && detail?.stringValue == "\(short) \u{b7} \(Text.pgpSourceFile.text)",
+                      "Bob's Properties: a row for bob@example.net, Key verified, his key in short and where it came from (\(state?.stringValue ?? ""), \(detail?.stringValue ?? ""))")
                 check((find("contact.key.verify.0", in: person) as NSButton?) != nil, "with Verify beside it")
                 await shot(person, "keys-11-contact")
                 press(find("contact.cancel", in: person))

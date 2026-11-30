@@ -838,14 +838,19 @@ final class AddressBookWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NS
 
 // ---- Add Sender, import and export ----
 
-/// Adds the sender of message `uid` of `folder` to the book: what the status bar says
+/// Adds the sender of message `uid` of `folder` to the book, says what was done with `status` (the status bar), and
+/// opens the sender's card on `window`: the new one, saved already (Cancel keeps it), or the one they had
 @MainActor
-func addSenderToAddressBook(core: Core, folder: Int64, uid: UInt64) -> String {
-    var status: UnsafeMutablePointer<CChar>?
-    if pe_book_add_sender(core.handle, folder, uid, nil, &status) != 0 {
+func addSenderToAddressBook(core: Core, folder: Int64, uid: UInt64, on window: NSWindow?, status: (String) -> Void) {
+    var words: UnsafeMutablePointer<CChar>?
+    let id = pe_book_add_sender(core.handle, folder, uid, nil, &words)
+    status(taken(words) ?? "")
+    guard id != 0 else { return }
+    AddressBookWindow.refresh()
+    guard let card = core.bookCard(id) else { return }
+    if ContactSheet(core: core, card: card).run(on: window) != 0 {
         AddressBookWindow.refresh()
     }
-    return taken(status) ?? ""
 }
 
 @MainActor
@@ -959,7 +964,6 @@ final class ContactSheet: NSObject, NSTableViewDataSource, NSTableViewDelegate, 
         phoneKind.setAccessibilityIdentifier("contact.phone.kind")
         window.contentView = layout()
         window.initialFirstResponder = first
-        keys.card = editing.id
         keys.show(self.card.addresses)
         keys.resized = { [weak self] in self?.fitContent() }
         showStoredPicture()
