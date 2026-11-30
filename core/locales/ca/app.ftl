@@ -711,7 +711,8 @@ ui-download-ahead-never = Només quan s’obren
 ui-download-limit = &Límit d’emmagatzematge per compte:
 ui-send-delay = &Temps d’espera abans d’enviar:
 ui-send-delay-note = Durant el compte enrere, podeu cancel·lar l’enviament amb Desfés. Aquesta opció s’acaba quan acaba el compte enrere, encara que el missatge continuï pendent d’enviament.
-ui-dark-messages = Mostra els missatges amb fons fosc quan el sistema és en mode fosc
+# review: changed
+ui-dark-messages = Mostra els missatges amb fons fosc &quan el sistema és en mode fosc
 ui-preview-show = Mostra els &fitxers adjunts als missatges
 ui-preview-show-note = Mostra les imatges i les primeres pàgines dels fitxers PDF després del text del missatge. Inbox Classic genera aquestes previsualitzacions sense executar el codi dels fitxers ni carregar-ne recursos externs.
 ui-preview-pdfs = Mostra els fitxers &PDF als missatges

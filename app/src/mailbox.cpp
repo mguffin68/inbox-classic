@@ -115,7 +115,7 @@ HWND CreateFindField(HWND parent) {
         windowClass.lpfnWndProc = FindFieldProc;
         windowClass.hInstance = GetModuleHandleW(nullptr);
         windowClass.hCursor = LoadCursorW(nullptr, IDC_IBEAM);
-        windowClass.hbrBackground = look::ClassBackground(look::Role::Window);
+        windowClass.hbrBackground = look::ClassBackground(look::Role::Field);
         windowClass.lpszClassName = L"InboxClassicSearchField";
         RegisterClassExW(&windowClass);
         registered = true;
@@ -1525,6 +1525,13 @@ void Mailbox::CustomDraw(NMLVCUSTOMDRAW* draw, LRESULT& result) {
         // conversation, the Subject cell is drawn here, the font then chosen for each cell
         const PeMessage* row = Row(index);
         result = CDRF_NOTIFYPOSTPAINT | CDRF_NOTIFYSUBITEMDRAW;
+        // the row's color as one band, as Explorer's selection: the cells fill only their own text's box, the
+        // columns' borders between them showing through otherwise
+        RECT band;
+        if (ListView_GetItemRect(list_, index, &band, LVIR_BOUNDS)) {
+            bool selected = (ListView_GetItemState(list_, index, LVIS_SELECTED) & LVIS_SELECTED) != 0;
+            FillRect(draw->nmcd.hdc, &band, look::Brush(selected ? SelectionColor() : look::Role::Window));
+        }
         if (row && row->bold) {
             SelectObject(draw->nmcd.hdc, bold_);
             result |= CDRF_NEWFONT;
@@ -1620,11 +1627,11 @@ void DrawWordsWithBadge(HDC dc, const RECT& place, const std::wstring& words, HF
 
 namespace {
 
-// a menu picture in `color` on the menu's background, made once: its flag, or (`checked`) a check mark in it, the mark
-// a menu item with a picture of its own would otherwise not show
+// a menu picture in `color` on the menu's background, made once for each mode: its flag, or (`checked`) a check mark in
+// it, the mark a menu item with a picture of its own would otherwise not show
 HBITMAP FlagBitmap(int color, bool checked) {
-    static HBITMAP made[2][8] = {};
-    HBITMAP& bitmap = made[checked][color];
+    static HBITMAP made[2][2][8] = {};
+    HBITMAP& bitmap = made[look::Dark()][checked][color];
     if (!bitmap) {
         int size = GetSystemMetrics(SM_CYMENUCHECK);
         HDC screen = GetDC(nullptr);
@@ -3755,7 +3762,7 @@ bool Mailbox::OnDrawItem(const DRAWITEMSTRUCT& item) {
     if (item.hwndItem != findIcon_ && item.hwndItem != findClear_ && item.hwndItem != undoneClose_) {
         return false;
     }
-    FillRect(item.hDC, &item.rcItem, look::Brush(item.hwndItem == undoneClose_ ? look::Role::Note : look::Role::Window));
+    FillRect(item.hDC, &item.rcItem, look::Brush(item.hwndItem == undoneClose_ ? look::Role::Note : look::Role::Field));
     int icon = item.hwndItem == findIcon_ ? LIST_SEARCH : LIST_DISMISS;
     int pushed = (item.itemState & ODS_SELECTED) ? 1 : 0;
     int x = (item.rcItem.left + item.rcItem.right - iconSize_) / 2 + pushed;

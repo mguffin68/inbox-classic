@@ -1,7 +1,8 @@
 // The colors, edges and Windows 11 conventions of what the app draws itself, named by what they are for: every
-// self-drawn part asks here instead of calling GetSysColor, GetSysColorBrush or DrawEdge itself, so that a change of
-// look (dark mode) is a change to look.cpp alone. The common controls are version 6 (app.manifest), themed as Windows 11
-// draws its own apps; the parts the app draws match them.
+// self-drawn part asks here instead of calling GetSysColor, GetSysColorBrush or DrawEdge itself, so that the look
+// follows Windows' light or dark app mode from look.cpp alone. The common controls are version 6 (app.manifest), themed
+// as Windows 11 draws its own apps, dark ones through uxtheme's unnamed exports (look.cpp, behind a check of Windows'
+// build); the parts the app draws match them.
 #pragma once
 
 #include <windows.h>
@@ -12,9 +13,10 @@
 
 namespace look {
 
-// what a color is for (Windows 11's light values in lookrules.h; the system's colors under high contrast)
+// what a color is for (Windows 11's light and dark values in lookrules.h; the system's colors under high contrast)
 enum class Role {
-    Window,            // lists, fields and the background of what they show
+    Window,            // lists and the background of what they show
+    Field,             // a text field on the face: the window's color in light, a step over the face in dark
     Text,              // the words on them
     Face,              // the window's face: dialogs, bars, buttons
     FaceText,          // the words on it
@@ -32,6 +34,8 @@ enum class Role {
     NoteText,          // the words on them
     NoteGrayText,      // quiet words on them (an account bar's last error)
     Menu,              // a menu's background, under its pictures
+    ErrorText,         // words that say something went wrong
+    Initials,          // the circle of a sender without a picture, under their initials in gray text
     // the security bar over a signed or encrypted message, in the tones of the labels of its parts (pe-html secure.rs):
     // the frame, the fill and the words of each
     VerifiedFrame,
@@ -60,8 +64,14 @@ enum class Edge {
 
 // the window thread's hooks set up, before any window (wWinMain): the windows it makes get look's subclasses (class
 // backgrounds that follow the colors, flat client edges, group boxes as headings, etched lines, status bars, toolbars'
-// hover)
+// hover, and in dark mode the controls' dark themes, the menu bar, check boxes, tabs and the colors of dialogs)
 void Start();
+// whether the app is drawn dark now: Windows' app mode is dark, high contrast is off and this Windows has the dark
+// themes of the controls
+bool Dark();
+// called after the colors changed (Refresh), before every window is drawn again: what keeps pictures or documents in the
+// colors of the moment (the icon strips, the web views)
+void OnChange(void (*listener)());
 COLORREF Color(Role role);
 // a brush of `role`'s color, owned here: never deleted by the caller, and good until the next Refresh()
 HBRUSH Brush(Role role);
@@ -78,8 +88,8 @@ bool Hot(HWND control);
 // the face of an owner-drawn push button, themed, hot under the mouse; `partner` the other part of a split button: the
 // two drawn as one button, a line between them
 void PushButtonFace(const DRAWITEMSTRUCT& item, bool pushed, HWND partner = nullptr);
-// the colors read again after the system's changed (WM_SYSCOLORCHANGE, WM_SETTINGCHANGE); every window of the
-// thread is drawn again when they differ
+// the colors read again after the system's changed (WM_SYSCOLORCHANGE, WM_SETTINGCHANGE: the app mode, the accent, high
+// contrast); when they differ every window of the thread takes the controls' themes of the mode and is drawn again
 void Refresh();
 
 // what a top-level window is, for its frame: the title bar and the menu bar on the window's face, one surface with the
@@ -100,7 +110,8 @@ void RoundEdge(HWND window);
 // what is drawn in the square `box` cut to a circle, smoothly, `outside` around it: a sender's picture as Windows 11's
 // (and the Mac's and Linux's) contacts show it
 void CircleOff(HDC dc, const RECT& box, COLORREF outside);
-// the brush of a tab strip's pane as the theme draws it (Windows 11: a near white), for the controls that lie on it
+// the brush of a tab strip's pane as the theme draws it (Windows 11: a near white; a layer over the face in dark), for
+// the controls that lie on it
 HBRUSH TabPaneBrush();
 
 }  // namespace look

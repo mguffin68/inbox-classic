@@ -710,7 +710,8 @@ ui-download-ahead-never = Alleen bij openen
 ui-download-limit = &Opslaglimiet per account:
 ui-send-delay = Wachttijd &voor verzenden:
 ui-send-delay-note = Tijdens het aftellen kun je het verzenden annuleren met Ongedaan maken. Deze mogelijkheid eindigt zodra het aftellen stopt, ook als het bericht nog op verzending wacht.
-ui-dark-messages = Berichten op een donkere achtergrond tonen als het systeem in de donkere modus staat
+# review: changed
+ui-dark-messages = Berichten op &een donkere achtergrond tonen als het systeem in de donkere modus staat
 ui-preview-show = Bi&jlagen in berichten tonen
 ui-preview-show-note = Toont voorbeelden van afbeeldingen en de eerste pagina’s van PDF-bestanden na de berichttekst. Inbox Classic maakt deze voorbeelden zonder scripts of andere actieve inhoud uit het bestand uit te voeren.
 ui-preview-pdfs = P&DF-bestanden in berichten tonen

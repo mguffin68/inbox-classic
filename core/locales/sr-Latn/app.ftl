@@ -727,7 +727,8 @@ ui-download-ahead-never = Samo pri otvaranju
 ui-download-limit = Ograničenje pr&ostora po nalogu:
 ui-send-delay = Odlaganje pre &slanja:
 ui-send-delay-note = Slanje možete da otkažete komandom Opozovi dok traje izabrano odlaganje. Kada ono istekne, ova mogućnost nestaje, što ne potvrđuje da je poruka isporučena.
-ui-dark-messages = Prikazuj poruke na tamnoj pozadini kada je sistem u tamnom režimu
+# review: changed
+ui-dark-messages = Prikazuj poruke &na tamnoj pozadini kada je sistem u tamnom režimu
 ui-preview-show = Prikaži pri&loge u porukama
 ui-preview-show-note = Prikazuje slike i prve stranice PDF datoteka posle teksta poruke. Inbox Classic pravi preglede bez izvršavanja skripti i preuzimanja sadržaja sa interneta iz tih datoteka.
 ui-preview-pdfs = Prikaži PDF &datoteke u porukama

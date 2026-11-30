@@ -32,18 +32,20 @@ The Windows app keeps the Outlook Express layout (folders, list, reading pane, t
 - **Status bar:** plain gray words, no dividers, no size grip, nothing when idle.
 - **Options:** the groups are semibold headings over their controls on the tab pane's color.
 - **Separators** are one-pixel lines; links use the accent and are underlined only under the mouse; Back and Next say so without arrows.
-- **Icons:** `scripts/build-icons.sh` makes 32-bit PNG strips with alpha, loaded into `ILC_COLOR32` image lists. For dark mode it adds a set with Fluent's light glyph color.
+- **Icons:** `scripts/build-icons.sh` makes 32-bit PNG strips with alpha, loaded into `ILC_COLOR32` image lists. In dark mode `ui.cpp` turns each strip's ink into its dark one as it loads it (Fluent's light glyph color, the security bar's dark tones, gray text for the quiet marks), into the same image lists, so no second set of strips is kept.
 
 ## Dark mode (step 3)
+
+Built as planned, with these choices: no setting of the app's own (it follows Windows' app mode, read from `AppsUseLightTheme`, live on `WM_SETTINGCHANGE`); Options' "Show messages on a dark background" now shows on Windows too; the dark window color is the documents' dark background (`#1E1F22`, pe-html `dark.rs`), so a body and its card are one surface; text fields are a step over the face (the `Field` role, WinUI's dark text box); a list's dark theme draws lines between its columns, which look paints over before the rows are drawn (`CoverColumnLines`), as File Explorer's lists have none; message boxes and the system's file dialogs are left as Windows draws them.
 
 The documented parts are the title bar (DWM) and the web views. Everything else needs uxtheme's unnamed exports, loaded by ordinal with `GetProcAddress`, and is turned on only on known Windows 10 1809+ and Windows 11 builds:
 
 - `SetPreferredAppMode(AllowDark)` (ordinal 135) at start, `AllowDarkModeForWindow` (133) on each top-level window, and `RefreshImmersiveColorPolicyState` (104) and `FlushMenuThemes` (136) when the mode changes. This gives dark popup menus, context menus and scroll bars.
-- `SetWindowTheme(L"DarkMode_Explorer")` on the tree, list, toolbar and scroll bars; `L"DarkMode_CFD"` on edit fields and combo boxes; and `L"ItemsView"` on the list view header, plus header custom draw for its text color.
+- `SetWindowTheme(L"DarkMode_Explorer")` on the tree, buttons, list boxes, tooltips, toolbars and scroll bars; `L"DarkMode_ItemsView"` on the list views and their headers, plus header custom draw for its text color; `L"DarkMode_CFD"` on edit fields and combo boxes. Controls made while dark take their theme as they are made (look's hook), and every window of the thread again when the mode changes.
 - **The menu bar** is drawn through the undocumented `WM_UAHDRAWMENU` and `WM_UAHDRAWMENUITEM` messages (0x91 and 0x92), as Notepad++ does, in `look.cpp`.
-- **Check boxes and radio buttons** take their text color from `WM_CTLCOLORSTATIC` and `WM_CTLCOLORBTN`; group boxes and the status bar are already drawn by look.
+- **Check boxes and radio buttons** are drawn by look in dark (the theme's dark box or circle, their words in the face's color: a themed button ignores `WM_CTLCOLORBTN`'s); group boxes and the status bar are already drawn by look. The windows of the app's own classes give their controls dark colors (`WM_CTLCOLOR*`) where they leave them to Windows.
 - **Tabs in Options** are drawn by the app in dark.
-- **Web views:** `pe-html/src/dark.rs` says "Windows never does"; in dark with `dark_messages` on (gaining `windows` in `core/settings.toml`), Windows calls `pe_set_dark(true)` as the Mac and Linux do, and re-renders the open document when the mode changes. `preview.cpp` follows the palette for its labels and documents, and the WebView2 controller's `DefaultBackgroundColor` comes from the palette so no white flash shows.
+- **Web views:** `dark_messages` shows on Windows too (`core/settings.toml`), and Windows calls `pe_follow_dark_windows` at start as the Mac does, so the documents carry both looks while it is on. `webview::FollowLook` sets the WebView2 profile's `PreferredColorScheme` to the mode and each controller's `DefaultBackgroundColor` to the window's color, again when the mode changes, so the documents change look without being made again and no white flash shows. The help's Windows style has a dark look of its own. The Print window keeps light.
 - All of this lives in `look.cpp` behind `Dark()`. No other file knows about ordinals. If any ordinal is missing, the app stays light and logs why.
 
 ## Order of work (pull requests)

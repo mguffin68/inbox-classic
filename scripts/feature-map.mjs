@@ -903,9 +903,20 @@ const sections = [
         ]
     },
     {
-        title: 'Messages in dark mode (the Mac and Linux)',
-        intro: "On the Mac and Linux, messages follow the system's appearance; Windows keeps the classic light look. How a message looks in the dark is decided in Rust while it is sanitized.",
+        title: 'Dark mode',
+        intro: "Messages follow the system's appearance on all three: the Mac's, Linux's dark style and Windows' app mode, where the windows themselves turn dark too. How a message looks in the dark is decided in Rust while it is sanitized.",
         features: [
+            {
+                shot: 'dark-7-windows',
+                name: "Windows' dark app mode",
+                what: "The Windows app follows the app mode chosen in Windows Settings (Personalization > Colors), at once while it runs: the title bar, the menu bar and menus, the command bar, the folder tree, the message list and its header, the conversation's cards, the status bar, the dialogs with their fields, check boxes and tabs, the scroll bars and tooltips are drawn dark, the selection in a tint of the accent. The Mac and Linux windows are drawn dark by the system.",
+                how: 'Windows Settings > Personalization > Colors > Choose your app mode: Dark.',
+                checked: [
+                    'The title bar, menu bar, command bar, tree, list, header, cards and status bar are dark, their words light (pixels of the screen)',
+                    'Options, Add Mail Account, the Address Book, Encryption Keys, the help, a menu, the password prompt and a message window are dark',
+                    'Back to light and into dark again while the app runs'
+                ]
+            },
             {
                 shot: 'dark-1-plain',
                 name: 'A plain text message in the dark',
@@ -949,7 +960,7 @@ const sections = [
                 shot: 'dark-6-switch-off',
                 name: 'Dark messages turned off',
                 what: 'The Reading page of Settings has "Show messages on a dark background when the system is in dark mode", on by default. Turned off, messages are shown light in a dark window too; the message shown changes at once.',
-                how: 'On the Mac Inbox Classic > Settings > Reading, on Linux Main Menu > Preferences > Reading.',
+                how: 'On Windows Tools > Options > Reading, on the Mac Inbox Classic > Settings > Reading, on Linux Main Menu > Preferences > Reading.',
                 checked: ['Turning it off keeps it off', 'The message shown is made again, light on white', 'With its colors as sent']
             }
         ]
@@ -2076,16 +2087,15 @@ const behind = [
 // the screenshots a platform's UI test does not take yet, each a gap to close, or of a feature it does not have
 const notYet = {
     windows: [
-        // the Mac and Linux only: dark mode on Windows comes in a later step
-        'dark-1-plain',
+        // steps of the Mac's and Linux's dark mode test the Windows one does not take yet (its dark pass shows the
+        // windows, a plain message, a newsletter, writing and the switch)
         'dark-2-written',
-        'dark-3-newsletter',
         'dark-4-cards',
-        'dark-5-compose',
-        'dark-6-switch-off',
         'secure-13-dark'
     ],
     mac: [
+        // Windows only: the Mac's windows are drawn dark by the system
+        'dark-7-windows',
         // the system's own file panels and the Dock or the top bar run in processes of their own: their pictures can
         // not be taken from inside the app (the test answers the panels in their place and checks what they did)
         'read-3-attachments',
@@ -2115,6 +2125,8 @@ const notYet = {
         'write-16-link-menu'
     ],
     linux: [
+        // Windows only: Linux's windows are drawn dark by the system
+        'dark-7-windows',
         // the system's own file panels and the Dock or the top bar run in processes of their own: their pictures can
         // not be taken from inside the app (the test answers the panels in their place and checks what they did)
         'read-4-save',

@@ -736,7 +736,8 @@ ui-download-ahead-never = Tylko po otwarciu
 ui-download-limit = &Limit miejsca na konto:
 ui-send-delay = &Opóźnienie przed wysłaniem:
 ui-send-delay-note = Podczas odliczania możesz anulować wysyłkę poleceniem Cofnij. Ta możliwość kończy się wraz z odliczaniem, nawet jeśli wiadomość nadal czeka na wysłanie.
-ui-dark-messages = Pokazuj wiadomości na ciemnym tle, gdy system jest w trybie ciemnym
+# review: changed
+ui-dark-messages = Pokazuj wiadomości na &ciemnym tle, gdy system jest w trybie ciemnym
 ui-preview-show = Pokazuj z&ałączniki w wiadomościach
 ui-preview-show-note = Pokazuje obrazy i pierwsze strony plików PDF pod tekstem wiadomości. Inbox Classic sam tworzy podglądy, bez uruchamiania skryptów zawartych w plikach.
 ui-preview-pdfs = Pokazuj pliki PD&F w wiadomościach

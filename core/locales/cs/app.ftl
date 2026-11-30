@@ -719,7 +719,8 @@ ui-download-ahead-never = Jen při otevření
 ui-download-limit = &Limit místa pro každý účet:
 ui-send-delay = Pr&odleva před odesláním:
 ui-send-delay-note = Během odpočítávání můžete odeslání zrušit příkazem Zpět. Tato možnost končí po uplynutí odpočítávání, i když zpráva stále čeká na odeslání.
-ui-dark-messages = Zobrazovat zprávy na tmavém pozadí, když je systém v tmavém režimu
+# review: changed
+ui-dark-messages = Zobrazovat zprávy &na tmavém pozadí, když je systém v tmavém režimu
 ui-preview-show = Zobrazovat pří&lohy ve zprávách
 ui-preview-show-note = Zobrazuje obrázky a první stránky souborů PDF pod textem zprávy. Inbox Classic vytváří tyto náhledy sám, bez spouštění skriptů nebo jiného aktivního obsahu souborů.
 ui-preview-pdfs = Zobrazovat soubory PD&F ve zprávách

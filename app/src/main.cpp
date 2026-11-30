@@ -1444,6 +1444,8 @@ bool OpenCore(HWND hwnd) {
     if (g_core) {
         // View > Text Size of the last run
         webview::SetTextZoom(pe_text_zoom(g_core.get()));
+        // the documents carry a dark look for a dark Windows unless Options turned it off
+        pe_follow_dark_windows(g_core.get());
     }
     if (g_core && !g_arguments.keyServer.empty()) {
         pe_core_use_test_key_server(g_core.get(), core::Narrow(g_arguments.keyServer).c_str());
@@ -1784,6 +1786,9 @@ constexpr ULONG_PTR kTestDeep = 0x44454550;
 constexpr ULONG_PTR kTestPrint = 0x50524E54;
 // with --test-hooks only: the second computer of settings sync (TestSyncSecond, its request the text)
 constexpr ULONG_PTR kTestSyncSecond = 0x53594E43;
+// with --test-hooks only: the look, 11 when the app is drawn dark, 10 when light; with the text "refresh" the colors
+// read again first, as Windows' WM_SETTINGCHANGE has them read (reg.exe changing the app mode sends none)
+constexpr ULONG_PTR kTestLook = 0x4C4F4F4B;
 // the link it handed over, opened once WM_COPYDATA returned
 constexpr UINT WM_OPEN_MAILTO = WM_APP + 61;
 std::wstring g_pendingMailto;
@@ -1997,6 +2002,7 @@ void OnCommand(WORD id, WORD code) {
         shown.listPictures = g_mailbox.ListPicturesShown();
         shown.previews = pe_show_previews(g_core.get());
         shown.pdfPreviews = pe_pdf_previews(g_core.get());
+        shown.darkMessages = pe_dark_messages(g_core.get());
         // OK and Apply: the main window follows at once, with Options still open after Apply
         bool restart = OptionsDialog(g_main, g_core.get(), shown, [](const WindowOptions& set) {
             g_mailbox.SetListPictures(set.listPictures);
@@ -2008,10 +2014,12 @@ void OnCommand(WORD id, WORD code) {
             pe_set_codes_in_notifications(set.codes);
             g_mailbox.SetGrouped(set.threads);
             g_mailbox.SetNewestFirst(set.newestFirst);
-            // the messages shown with or without the previews of their files
-            if (set.previews != pe_show_previews(g_core.get()) || set.pdfPreviews != pe_pdf_previews(g_core.get())) {
+            // the messages shown with or without the previews of their files, on a dark background or not
+            if (set.previews != pe_show_previews(g_core.get()) || set.pdfPreviews != pe_pdf_previews(g_core.get()) ||
+                set.darkMessages != pe_dark_messages(g_core.get())) {
                 pe_set_show_previews(g_core.get(), set.previews);
                 pe_set_pdf_previews(g_core.get(), set.pdfPreviews);
+                pe_set_dark_messages(g_core.get(), set.darkMessages);
                 // one after the other, the main window's first
                 std::vector<Reader*> readers = MessageWindowReaders();
                 readers.insert(readers.begin(), g_mailbox.MessageReader());
@@ -2305,6 +2313,12 @@ LRESULT CALLBACK MainProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
         }
         if (g_arguments.testHooks && data->dwData == kTestFits && data->cbData % sizeof(wchar_t) == 0) {
             return TestFits(std::wstring(static_cast<const wchar_t*>(data->lpData), data->cbData / sizeof(wchar_t))) ? 11 : 10;
+        }
+        if (g_arguments.testHooks && data->dwData == kTestLook && data->cbData % sizeof(wchar_t) == 0) {
+            if (std::wstring(static_cast<const wchar_t*>(data->lpData), data->cbData / sizeof(wchar_t)) == L"refresh") {
+                look::Refresh();
+            }
+            return look::Dark() ? 11 : 10;
         }
         if (g_arguments.testHooks && data->dwData == kTestListTop) {
             return g_mailbox.TestListTop();

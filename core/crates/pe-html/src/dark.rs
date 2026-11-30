@@ -1,5 +1,5 @@
-//! Messages on a dark background when the window is dark (the Mac and Linux, which follow the system's appearance;
-//! Windows keeps its classic light look and never turns this on). The documents carry both looks and the web view
+//! Messages on a dark background when the window is dark (all three apps follow the system's appearance: the Mac's,
+//! Linux's dark style, Windows' app mode). The documents carry both looks and the web view
 //! picks one by `prefers-color-scheme`, so a change of the system's appearance needs no reload. What a message looks
 //! like in the dark is decided here, in Rust, while its sanitized markup is wrapped:
 //!
@@ -13,7 +13,7 @@
 #[cfg(not(test))]
 use std::sync::atomic::{AtomicBool, Ordering};
 
-/// Whether documents may be dark: the Mac and Linux turn it on (Options' switch), Windows never does
+/// Whether documents may be dark: the apps turn it on as Options' switch says
 #[cfg(not(test))]
 static DARK: AtomicBool = AtomicBool::new(false);
 

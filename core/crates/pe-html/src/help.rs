@@ -665,14 +665,17 @@ const WEB_STYLE: &str = "body.windows,body.mac,body.linux{font:16px/1.6 system-u
      h1,h2{color:#e6e7ef}aside.note,aside.warning{background:#232637;border-color:#30344a}\
      header.bar a,header.bar .brand,.web main a,.web .side a:hover{color:#9aa6ff}}";
 
-/// The page's style: Tahoma and the classic colors on Windows, the system's font and colors (light and dark) on the
-/// Mac and Linux; a line of about 75 characters on all
+/// The page's style: Tahoma and the classic colors on Windows (dark ones in dark mode, on the reading pane's dark
+/// background), the system's font and colors (light and dark) on the Mac and Linux; a line of about 75 characters on all
 fn style(platform: Platform) -> String {
     let platform_style = match platform {
         Platform::Windows => {
-            "body{font:10pt Tahoma,Arial,sans-serif;color:#000;background:#fff}\
+            ":root{color-scheme:light dark}body{font:10pt Tahoma,Arial,sans-serif;color:#000;background:#fff}\
              h1,h2{color:#036}h2{border-bottom:1px solid #9ab}a{color:#03c}\
-             aside.note,aside.warning{background:#ffffe1;border:1px solid #c9c9a0}kbd{background:#f4f4f4;border-color:#999}"
+             aside.note,aside.warning{background:#ffffe1;border:1px solid #c9c9a0}kbd{background:#f4f4f4;border-color:#999}\
+             @media(prefers-color-scheme:dark){body{color:#e3e3e6;background:#1e1f22}h1,h2{color:#a8c7fa}\
+             h2{border-bottom-color:#45464b}a{color:#8ab4f8}aside.note,aside.warning{background:#2a2b2f;border-color:#45464b}\
+             kbd{background:#2a2b2f;border-color:#77787d}}"
         }
         Platform::Mac => {
             ":root{color-scheme:light dark}\
@@ -731,6 +734,15 @@ mod tests {
             "<kbd>\u{2303}\u{2318}S</kbd>"
         );
         assert_eq!(key_text("", Platform::Windows, "en"), "");
+    }
+
+    /// The help follows a dark Windows as the Mac and Linux do: Windows' own colors in dark, the document's scheme light
+    /// and dark
+    #[test]
+    fn windows_help_has_a_dark_look() {
+        let windows = style(Platform::Windows);
+        assert!(windows.contains("color-scheme:light dark"), "{windows}");
+        assert!(windows.contains("@media(prefers-color-scheme:dark){body{"), "{windows}");
     }
 
     /// Mark as Read is Ctrl+Q on Windows and Linux but Shift-Command-U on the Mac, where Command-Q quits: the old

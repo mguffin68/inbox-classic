@@ -368,7 +368,10 @@ private final class StartPage: NSObject {
         let button = NSButton(title: "", target: self, action: #selector(signInClicked(_:)))
         button.isBordered = false
         button.imagePosition = .imageOnly
-        button.image = Icons.localizedPicture(sign.picture).map { picture in
+        // the provider's dark button in dark mode, as its guidelines give it for a dark background
+        let dark = NSApp.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+        let name = dark ? sign.picture.replacingOccurrences(of: "-sign-in.", with: "-sign-in-dark.") : sign.picture
+        button.image = Icons.localizedPicture(name).map { picture in
             let height: CGFloat = 40
             picture.size = NSSize(width: picture.size.width * height / max(picture.size.height, 1), height: height)
             return picture

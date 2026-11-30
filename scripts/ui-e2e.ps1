@@ -11,7 +11,9 @@
 # of app/src/app.h, accounts.cpp and compose.cpp.
 param(
     [string]$Exe = (Join-Path $PSScriptRoot '..\build\InboxClassic.exe'),
-    [string]$Out = (Join-Path $PSScriptRoot '..\build\ui-e2e')
+    [string]$Out = (Join-Path $PSScriptRoot '..\build\ui-e2e'),
+    # only the account, the first sync and the dark pass: for working on dark mode, not for CI
+    [switch]$DarkOnly
 )
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
@@ -403,6 +405,25 @@ function RestorePreferences {
     }
     Remove-Item -Force $savedPreferences
 }
+# Windows' app mode (light or dark) of whoever runs the test, which the dark pass changes: kept in a file as the
+# preferences are, and put back from it at the end or at the start of the next run
+$personalizeKey = 'HKCU\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize'
+$savedAppMode = Join-Path $env:TEMP 'inbox-classic-ui-e2e-app-mode.txt'
+function RestoreAppMode {
+    if (-not (Test-Path $savedAppMode)) { return }
+    $value = "$(Get-Content $savedAppMode)".Trim()
+    $back = if ($value -eq 'none') { RunReg "delete `"$personalizeKey`" /v AppsUseLightTheme /f" } else { RunReg "add `"$personalizeKey`" /v AppsUseLightTheme /t REG_DWORD /d $value /f" }
+    if ($back) { Remove-Item -Force $savedAppMode } else { Write-Host "the app mode could not be put back from $savedAppMode" }
+}
+# the app mode set: 0 dark, 1 light; the one before kept first
+function SetAppMode([int]$light) {
+    if (-not (Test-Path $savedAppMode)) {
+        $now = (Get-ItemProperty -Path "Registry::$personalizeKey" -Name AppsUseLightTheme -ErrorAction SilentlyContinue).AppsUseLightTheme
+        Set-Content -Path $savedAppMode -Value $(if ($null -eq $now) { 'none' } else { "$now" })
+    }
+    [void](RunReg "add `"$personalizeKey`" /v AppsUseLightTheme /t REG_DWORD /d $light /f")
+}
+RestoreAppMode
 RestorePreferences
 if (-not (RunReg "export `"$preferencesRegKey`" `"$savedPreferences`" /y")) { New-Item -ItemType File -Force -Path $savedPreferences | Out-Null }
 # what the run changes: Group messages by conversation, the folder tree's closed rows, the sign-in codes in
@@ -1405,10 +1426,369 @@ try {
         }
         $true
     }
+    # the app started again with this store; the main window once it shows its folders
+    function StartAgain([string[]]$more) {
+        # one that did not close (its failure is reported) would take the new start over
+        if (-not $script:app.HasExited) { $script:app.Kill(); [void]$script:app.WaitForExit(5000) }
+        $script:started += $script:app
+        $script:app = Start-Process -FilePath $Exe -ArgumentList ($arguments + $more) -PassThru
+        $window = WaitFor {
+            # the window of the new process, not of one still closing
+            $w = [Native.Win]::FindWindow('InboxClassicMain', [NullString]::Value)
+            $owner = [uint32]0
+            if ($w -ne [IntPtr]::Zero) { [void][Native.Win]::GetWindowThreadProcessId($w, [ref]$owner) }
+            if ($w -ne [IntPtr]::Zero -and $owner -eq $script:app.Id -and [Native.Win]::IsWindowVisible($w)) { $w }
+        } 30
+        if ($window) {
+            $t = [Native.Win]::GetDlgItem($window, $IDC_TREE)
+            [void](WaitFor { if (@(TreeTexts $t).Count -gt 2) { $true } } 30)
+            # the app starts with the row it was closed on (the core's test checks that); the steps after a new start
+            # begin from the first row, All Inboxes, as a first start does
+            $root = [Native.Win]::SendMessage($t, $TVM_GETNEXTITEM, [IntPtr]0, [IntPtr]::Zero)
+            [void][Native.Win]::SendMessage($t, $TVM_SELECTITEM, [IntPtr]9, $root)
+            Start-Sleep -Seconds 2
+        }
+        $window
+    }
+    # the app ended with File > Exit, as cleanup between the languages (the closing step above is the check of Exit):
+    # the windows a failed step left open are said and closed first, so the next start does not open them again; when
+    # the app still does not end, it is a check only when nothing was left open
+    function Quit([IntPtr]$window, [string]$what) {
+        $left = @(AppWindows | Where-Object { $_ -ne $window })
+        if ($left.Count) {
+            Write-Host "   (windows left open before File > Exit ($what): $(@($left | ForEach-Object { Describe $_ }) -join '; '))"
+            CloseStrays "before File > Exit ($what)" -Writing
+        }
+        Command $window $IDM_EXIT
+        if ($script:app.WaitForExit(15000)) { return }
+        $still = @(AppWindows | ForEach-Object { Describe $_ }) -join '; '
+        if ($left.Count) {
+            Write-Host "   (File > Exit did not end the app ($what) after windows were left open; still open: $still)"
+        } else {
+            Check $false "File > Exit ends the app ($what; still open: $still)"
+        }
+    }
+    # ---- dark mode (look.cpp): the app started in Windows' dark app mode, its windows checked by their pixels ----
+
+    # the app's look (main.cpp kTestLook): dark or not; with $refresh the app mode read again first, as Windows'
+    # WM_SETTINGCHANGE would have it (reg.exe sends none)
+    $kTestLook = 0x4C4F4F4B
+    function LookIsDark([switch]$Refresh) { [Native.Win]::SendText($script:main, $kTestLook, $(if ($Refresh) { 'refresh' } else { '' })) -eq 11 }
+    # the brightness of a pixel, 0 to 255
+    function Luma($c) { 0.2126 * $c.R + 0.7152 * $c.G + 0.0722 * $c.B }
+    # the screen rectangle of a window, or of the part of it between the fractions $l..$r across and $t..$b down
+    function Part([IntPtr]$hwnd, [double]$l = 0, [double]$t = 0, [double]$r = 1, [double]$b = 1) {
+        $box = New-Object Native.Win+RECT
+        [void][Native.Win]::GetWindowRect($hwnd, [ref]$box)
+        $w = $box.Right - $box.Left; $h = $box.Bottom - $box.Top
+        @{ Left = [int]($box.Left + $w * $l); Top = [int]($box.Top + $h * $t); Right = [int]($box.Left + $w * $r); Bottom = [int]($box.Top + $h * $b) }
+    }
+    # the brightness of what the screen shows in $area (Part), its window $top in front: the median (the surface) and
+    # the brightest pixel (the words on it), every third pixel
+    function Tones([IntPtr]$top, $area) {
+        [void][Native.Win]::SetWindowPos($top, [IntPtr](-1), 0, 0, 0, 0, 0x13)
+        [void][Native.Win]::SetForegroundWindow($top)
+        Start-Sleep -Milliseconds 400
+        $w = [Math]::Max(1, $area.Right - $area.Left); $h = [Math]::Max(1, $area.Bottom - $area.Top)
+        $bitmap = New-Object System.Drawing.Bitmap $w, $h
+        CopyScreen $bitmap $area.Left $area.Top
+        [void][Native.Win]::SetWindowPos($top, [IntPtr](-2), 0, 0, 0, 0, 0x13)
+        $values = New-Object System.Collections.Generic.List[double]
+        for ($x = 0; $x -lt $w; $x += 3) { for ($y = 0; $y -lt $h; $y += 3) { $values.Add((Luma $bitmap.GetPixel($x, $y))) } }
+        $bitmap.Dispose()
+        $values.Sort()
+        @{ Surface = [int]$values[[int]($values.Count / 2)]; Brightest = [int]$values[$values.Count - 1]; Darkest = [int]$values[0] }
+    }
+    # $what in $area of the window $top is a dark surface; with $Words, its words read on it (light on the dark)
+    function CheckDark([IntPtr]$top, $area, [string]$what, [switch]$Words) {
+        $tone = Tones $top $area
+        Check ($tone.Surface -lt 70) "dark: $what is dark ($($tone.Surface))"
+        if ($Words) { Check ($tone.Brightest -gt 170) "dark: the words of $what read on it ($($tone.Brightest))" }
+    }
+    # a control of a window, by its id
+    function Control([IntPtr]$window, [int]$id) { [Native.Win]::GetDlgItem($window, $id) }
+    # the first visible window of a class under $window
+    function FirstOf([IntPtr]$window, [string]$class) {
+        [Native.Win]::FindDescendants($window, $class) | Where-Object { [Native.Win]::IsWindowVisible($_) } | Select-Object -First 1
+    }
+    # the band just above a window's client area, where its menu bar is: its right end, past the menus
+    function MenuBand([IntPtr]$window) {
+        $origin = New-Object Native.Win+POINT
+        [void][Native.Win]::ClientToScreen($window, [ref]$origin)
+        $box = Part $window
+        @{ Left = [int]($box.Right - ($box.Right - $box.Left) / 4); Top = $origin.Y - 14; Right = $box.Right - 12; Bottom = $origin.Y - 4 }
+    }
+    $darkOnlyStop = 'dark pass only'
+
+    # the dark pass: the app started again in dark mode, then main window, a conversation, a message alone, writing,
+    # Options, Add Mail Account, a menu, Encryption Keys, the switch back to light while it runs and Options' dark
+    # messages turned off; the app mode of whoever runs the test put back after
+    function DarkPass {
+        $IDM_OPTIONS = 137; $IDM_ENCRYPTION_KEYS = 172; $IDM_ADDRESS_BOOK = 147; $IDC_OPTIONS_DARK_MESSAGES = 691; $BM_GETCHECK = 0x00F0; $BM_SETCHECK = 0x00F1
+        # a conversation of two, to see as cards
+        $topic = 'Dark trail at dusk'
+        $now = [DateTime]::UtcNow
+        AddMessage ("From: Ann Example <ann@example.com>`r`nTo: testuser@inboxclassic.test`r`nSubject: $topic`r`n" +
+            "Message-ID: <dusk1@example.com>`r`nDate: $($now.AddMinutes(-2).ToString('r'))`r`n`r`nShall we walk the ridge after sunset?`r`n")
+        AddMessage ("From: Bob Harris <bob@example.com>`r`nTo: testuser@inboxclassic.test`r`nSubject: Re: $topic`r`n" +
+            "Message-ID: <dusk2@example.com>`r`nIn-Reply-To: <dusk1@example.com>`r`nReferences: <dusk1@example.com>`r`n" +
+            "Date: $($now.AddMinutes(-1).ToString('r'))`r`n`r`nYes, with head torches.`r`n")
+        # a newsletter with backgrounds of its own
+        $letterSubject = 'Harbour market news'
+        AddMessage ("From: Harbour Market <news@harbour.example>`r`nTo: testuser@inboxclassic.test`r`nSubject: $letterSubject`r`n" +
+            "Message-ID: <harbour@example.com>`r`nDate: $($now.AddMinutes(-4).ToString('r'))`r`nMIME-Version: 1.0`r`n" +
+            "Content-Type: text/html; charset=utf-8`r`n`r`n<table width=`"100%`" bgcolor=`"#f4efe6`"><tr><td style=`"padding:24px;color:#3a2a1a`">" +
+            "<h1>Saturday market</h1><p>Fresh fish, bread and apples by the harbour from eight.</p></td></tr></table>`r`n")
+        # and a message alone
+        $alone = 'Lantern checklist'
+        AddMessage ("From: Carol <carol@example.com>`r`nTo: testuser@inboxclassic.test`r`nSubject: $alone`r`n" +
+            "Message-ID: <lantern@example.com>`r`nDate: $($now.AddMinutes(-3).ToString('r'))`r`n`r`nSpare batteries, a map and the thermos.`r`n")
+        if (-not $script:app.HasExited) { Quit $script:main 'before dark mode' }
+        SetAppMode 0
+        if (-not (Test-Path $preferencesKey)) { New-Item -Path $preferencesKey -Force | Out-Null }
+        Set-ItemProperty -Path $preferencesKey -Name GroupByConversation -Value 1 -Type DWord
+        $script:main = StartAgain @('--language', 'en')
+        Check ($null -ne $script:main) 'dark: the app starts in dark mode'
+        if (-not $script:main) { return }
+        $script:tree = Control $script:main $IDC_TREE
+        $script:list = Control $script:main $IDC_LIST
+        Check (LookIsDark) 'dark: the app follows Windows into dark mode'
+        # the passwords (kept in memory only) asked for again, each account's whenever its prompt comes; an account of a
+        # browser sign-in (left by the steps before, in a whole run) asks with a message box: No. The first prompt's
+        # picture taken
+        $script:logonShot = $false
+        function AnswerSignIns {
+            $f = [Native.Win]::FindWindow('InboxClassicForm', 'Logon')
+            if ($f -ne [IntPtr]::Zero -and [Native.Win]::IsWindowVisible($f)) {
+                if (-not $script:logonShot) {
+                    $script:logonShot = $true
+                    Shot $f 'dark-win-logon'
+                    CheckDark $f (Part $f) 'the password prompt' -Words
+                }
+                SetText $f 100 $(if ((Statics $f) -match 'Work') { 'testpass2' } else { 'testpass' })
+                Click $f 1
+                [void](WaitFor { -not [Native.Win]::IsWindow($f) } 10)
+            } elseif ($b = OwnBox $script:main) {
+                Click $b 7
+                [void](WaitFor { -not [Native.Win]::IsWindow($b) } 10)
+            }
+        }
+        [void](WaitFor { $null = AnswerSignIns; $script:logonShot } 30)
+        Command $script:main $IDM_SYNC
+        # the Inbox the messages went to: All Inboxes when there are two accounts (SelectFolder 0 would be the first
+        # account's Inbox under it, which in a whole run is another account's)
+        $allInboxes = NamedRow ([IntPtr]::Zero) 'All Inboxes'
+        if ($allInboxes -ne [IntPtr]::Zero) {
+            [void][Native.Win]::SendMessage($script:tree, $TVM_SELECTITEM, [IntPtr]9, $allInboxes)
+            Settled
+        } else {
+            SelectFolder 0
+        }
+        # the messages added, once the sync after the sign-ins has brought them (at the end of a whole run, with two
+        # accounts to sign in again, that can take a while on a busy runner); a prompt that comes meanwhile answered
+        $listed = WaitFor { $null = AnswerSignIns; @(SubjectRows $topic).Count -and @(SubjectRows $alone).Count -and @(SubjectRows $letterSubject).Count } 120
+        Check ([bool]$listed) 'dark: the messages added are listed'
+
+        # the main window with a conversation, its cards in the reading pane
+        Check (SelectSubject $topic) "dark: the conversation is shown ($topic)"
+        Start-Sleep -Seconds 1
+        Shot $script:main 'dark-7-windows'
+        $top = Part $script:main
+        CheckDark $script:main @{ Left = $top.Left + 200; Top = $top.Top + 6; Right = $top.Right - 200; Bottom = $top.Top + 24 } 'the title bar'
+        CheckDark $script:main (MenuBand $script:main) 'the menu bar'
+        CheckDark $script:main (Part (FirstOf $script:main 'ToolbarWindow32')) 'the command bar' -Words
+        CheckDark $script:main (Part $script:tree) 'the folder tree' -Words
+        CheckDark $script:main (Part $script:list) 'the message list' -Words
+        CheckDark $script:main (Part (FirstOf $script:main 'SysHeader32')) "the list's header" -Words
+        CheckDark $script:main (Part (FirstOf $script:main 'msctls_statusbar32')) 'the status bar'
+        $stack = FirstOf $script:main 'InboxClassicStack'
+        if ($stack) { CheckDark $script:main (Part $stack) 'the conversation cards' -Words } else { Check $false 'dark: the conversation shows as cards' }
+
+        # a message alone: its body (a message without colors of its own) on the dark background
+        Check (SelectSubject $alone) 'dark: a message alone is shown'
+        Start-Sleep -Seconds 1
+        Shot $script:main 'dark-1-plain'
+        # the body's own web view (WebView2's window in the stack)
+        $body = { $s = FirstOf $script:main 'InboxClassicStack'; if ($s) { FirstOf $s 'Chrome_WidgetWin_0' } }
+        $shownBody = & $body
+        if ($shownBody) { CheckDark $script:main (Part $shownBody) "the message's body" -Words } else { Check $false "dark: the message's body is shown" }
+
+        # a newsletter, with backgrounds of its own: left light, as it was designed
+        if (SelectSubject $letterSubject) {
+            $letter = & $body
+            Check ($letter -and [bool](WaitFor { (Tones $script:main (Part $letter 0 0 1 0.3)).Surface -gt 180 } 10)) 'dark: a newsletter with backgrounds of its own stays light'
+            Shot $script:main 'dark-3-newsletter'
+            [void](SelectSubject $alone)
+        } else {
+            Check $false 'dark: the newsletter is shown'
+        }
+
+        # the message in a window of its own
+        Key $script:list $VK_RETURN
+        $opened = WaitShown 'InboxClassicMessage' 10
+        if ($opened) {
+            Start-Sleep -Seconds 1
+            Shot $opened 'dark-win-message-window'
+            CheckDark $opened (Part $opened) 'a message window' -Words
+            [void][Native.Win]::PostMessage($opened, $WM_CLOSE, [IntPtr]::Zero, [IntPtr]::Zero)
+            [void](WaitFor { -not [Native.Win]::IsWindow($opened) } 10)
+        } else {
+            Check $false 'dark: the message opens in a window of its own'
+        }
+
+        # a popup menu: the folder tree's
+        $menu = TreeRowMenu $script:main $script:tree (FolderItem 'Inbox')
+        if ($menu.menu) {
+            Shot $script:main 'dark-win-menu' $menu.menu
+            CheckDark $script:main (Part $menu.menu) 'a menu' -Words
+            Key $menu.menu $VK_ESCAPE
+            [void](WaitFor { [Native.Win]::FindWindow('#32768', [NullString]::Value) -eq [IntPtr]::Zero } 5)
+        } else {
+            Check $false 'dark: the folder tree has a menu'
+        }
+
+        # writing: the fields and the editor
+        $compose = WaitCompose { Command $script:main $IDM_NEW_MAIL }
+        if ($compose) {
+            SetText $compose $IDC_SUBJECT 'Written in the dark'
+            [void](TypeInEditor $compose 'Head torches and warm coats.')
+            Start-Sleep -Seconds 1
+            Shot $compose 'dark-5-compose'
+            CheckDark $compose (Part (Control $compose $IDC_TO)) 'the To field'
+            CheckDark $compose (Part (Control $compose $IDC_SUBJECT)) 'the Subject field' -Words
+            $editor = Control $compose $IDC_BODY
+            CheckDark $compose (Part $editor 0 0 1 0.5) 'the text being written' -Words
+            [void](CloseCompose $compose)
+        } else {
+            Check $false 'dark: a compose window opens'
+        }
+
+        # Options' Reading page: tabs, headings, check boxes, Messages on a dark background on
+        Command $script:main $IDM_OPTIONS
+        $options = WaitShown 'InboxClassicOptions' 10
+        if ($options) {
+            OptionsPage $options 1
+            Shot $options 'dark-win-options'
+            CheckDark $options (Part $options) 'Options' -Words
+            CheckDark $options (Part (Control $options 680) 0 0 1 0.1) "Options' tabs" -Words
+            $box = Control $options $IDC_OPTIONS_DARK_MESSAGES
+            Check ($box -ne [IntPtr]::Zero -and [int][Native.Win]::SendMessage($box, $BM_GETCHECK, [IntPtr]::Zero, [IntPtr]::Zero) -eq 1) 'dark: Options has messages on a dark background, on at first'
+            if ($box) { CheckDark $options (Part $box) 'a check box' -Words }
+            Click $options 2
+            [void](WaitFor { -not [Native.Win]::IsWindow($options) } 10)
+        } else {
+            Check $false 'dark: Options opens'
+        }
+
+        # Add Mail Account
+        Command $script:main $IDM_NEW_ACCOUNT
+        $form = WaitShown 'InboxClassicAccountStart' 10
+        if ($form) {
+            Start-Sleep -Milliseconds 500
+            Shot $form 'dark-win-account'
+            CheckDark $form (Part $form) 'Add Mail Account' -Words
+            Click $form 2
+            [void](WaitFor { -not [Native.Win]::IsWindow($form) } 10)
+        } else {
+            Check $false 'dark: Add Mail Account opens'
+        }
+
+        # the Address Book
+        Command $script:main $IDM_ADDRESS_BOOK
+        $book = WaitShown 'InboxClassicAddressBook' 10
+        if ($book) {
+            Start-Sleep -Milliseconds 500
+            Shot $book 'dark-win-address-book'
+            CheckDark $book (Part (Control $book 701)) 'the Address Book' -Words
+            [void][Native.Win]::PostMessage($book, $WM_CLOSE, [IntPtr]::Zero, [IntPtr]::Zero)
+            [void](WaitFor { -not [Native.Win]::IsWindow($book) } 10)
+        } else {
+            Check $false 'dark: the Address Book opens'
+        }
+
+        # Encryption Keys
+        Command $script:main $IDM_ENCRYPTION_KEYS
+        $keys = WaitShown 'InboxClassicKeys' 10
+        if ($keys) {
+            Start-Sleep -Milliseconds 500
+            Shot $keys 'dark-win-keys'
+            CheckDark $keys (Part $keys) 'Encryption Keys' -Words
+            CheckDark $keys (Part (Control $keys 870)) 'the list of keys'
+            [void][Native.Win]::PostMessage($keys, $WM_CLOSE, [IntPtr]::Zero, [IntPtr]::Zero)
+            [void](WaitFor { -not [Native.Win]::IsWindow($keys) } 10)
+        } else {
+            Check $false 'dark: Encryption Keys opens'
+        }
+
+        # the help: its contents and its topic
+        Command $script:main $IDM_HELP
+        $help = WaitShown 'InboxClassicHelp' 10
+        if ($help) {
+            $topic = WaitFor { FirstOf $help 'Chrome_WidgetWin_0' } 10
+            Start-Sleep -Seconds 1
+            Shot $help 'dark-win-help'
+            CheckDark $help (Part (Control $help 821)) "the help's contents" -Words
+            # its words, above the picture of the main window the first topic has
+            if ($topic) { CheckDark $help (Part $topic 0 0 1 0.15) "the help's topic" -Words } else { Check $false "dark: the help shows its topic" }
+            [void][Native.Win]::PostMessage($help, $WM_CLOSE, [IntPtr]::Zero, [IntPtr]::Zero)
+            [void](WaitFor { -not [Native.Win]::IsWindow($help) } 10)
+        } else {
+            Check $false 'dark: the help opens'
+        }
+
+        # Options' dark messages off: the message's body light again, the windows still dark
+        Command $script:main $IDM_OPTIONS
+        $options = WaitShown 'InboxClassicOptions' 10
+        if ($options) {
+            OptionsPage $options 1
+            [void][Native.Win]::SendMessage((Control $options $IDC_OPTIONS_DARK_MESSAGES), $BM_SETCHECK, [IntPtr]0, [IntPtr]::Zero)
+            Click $options $IDC_OPTIONS_DARK_MESSAGES
+            Click $options 1
+            [void](WaitFor { -not [Native.Win]::IsWindow($options) } 10)
+            $light = WaitFor { $b = & $body; if ($b -and (Tones $script:main (Part $b)).Surface -gt 180) { $true } } 15
+            Check ([bool]$light) "dark: with dark messages off the message's body is light"
+            Shot $script:main 'dark-6-switch-off'
+            CheckDark $script:main (Part $script:list) 'the message list, with dark messages off'
+            # on again, as it was
+            Command $script:main $IDM_OPTIONS
+            $options = WaitShown 'InboxClassicOptions' 10
+            if ($options) {
+                OptionsPage $options 1
+                [void][Native.Win]::SendMessage((Control $options $IDC_OPTIONS_DARK_MESSAGES), $BM_SETCHECK, [IntPtr]1, [IntPtr]::Zero)
+                Click $options $IDC_OPTIONS_DARK_MESSAGES
+                Click $options 1
+                [void](WaitFor { -not [Native.Win]::IsWindow($options) } 10)
+            }
+        }
+
+        # Windows back to light while the app runs: it follows at once, and into dark again; the icons of the message's
+        # buttons (Reply, Reply All, Forward, More) drawn in the ink of each mode, light on dark, dark on light
+        $replyButton = { $s = FirstOf $script:main 'InboxClassicStack'; if ($s) { FirstOf $s 'Button' } }
+        $inked = { param([bool]$dark) $b = & $replyButton; if ($b) { $t = Tones $script:main (Part $b); if ($dark) { $t.Brightest -gt 170 } else { $t.Darkest -lt 110 } } }
+        Check ([bool](WaitFor { & $inked $true } 10)) "dark: the message's buttons show their icons, light"
+        SetAppMode 1
+        Check (-not (LookIsDark -Refresh)) 'dark: the app follows Windows back to light while it runs'
+        Check ([bool](WaitFor { if ((Tones $script:main (Part $script:list)).Surface -gt 180) { $true } } 10)) 'dark: the message list is light again'
+        Check ([bool](WaitFor { & $inked $false } 10)) "dark: the message's buttons show their icons, dark, after the switch to light"
+        Shot $script:main 'dark-win-light-again'
+        SetAppMode 0
+        Check (LookIsDark -Refresh) 'dark: and into dark again'
+        Check ([bool](WaitFor { if ((Tones $script:main (Part $script:list)).Surface -lt 70) { $true } } 10)) 'dark: the message list is dark again'
+        Check ([bool](WaitFor { & $inked $true } 10)) "dark: the message's buttons show their icons, light, after the switch back to dark"
+        Quit $script:main 'dark mode'
+        RestoreAppMode
+        Remove-ItemProperty -Path $preferencesKey -Name GroupByConversation -ErrorAction SilentlyContinue
+    }
+
     SelectFolder 0
     $rows = WaitFor { if ((Rows) -ge 4) { Rows } }
     Check ($rows -eq 4) 'the messages are in the list'
     Shot $main 'main-1-inbox'
+    if ($DarkOnly) {
+        Step 'dark mode'
+        DarkPass
+        throw $darkOnlyStop
+    }
 
     Step 'reading an HTML message'
     SelectRow 0
@@ -4462,13 +4842,14 @@ public static class Dragger {
     [void][Native.Win]::SetForegroundWindow($main)
     $box = New-Object Native.Win+RECT
     [void][Native.Win]::GetWindowRect($field, [ref]$box)
-    $listBox = New-Object Native.Win+RECT
-    [void][Native.Win]::GetWindowRect($list, [ref]$listBox)
+    $treeBox = New-Object Native.Win+RECT
+    [void][Native.Win]::GetWindowRect($tree, [ref]$treeBox)
     $middle = [int](($box.Top + $box.Bottom) / 2)
     foreach ($point in @(@(($box.Left + 6), $middle, 'its left end'), @(($box.Right - 6), $middle, 'its right end'), @([int](($box.Left + $box.Right) / 2), ($box.Top + 4), 'its top edge'))) {
-        # somewhere else first: below the rows of the list
-        [Native.Win]::MouseClick($listBox.Left + 60, $listBox.Bottom - 10)
-        [void](WaitFor { [Native.Win]::FocusOf($main) -eq $list } 3)
+        # somewhere else first: the folder tree below its rows. Not the list, whose rows may reach its bottom: two
+        # clicks on one row there, the search field's between them, are a double-click that opens the message
+        [Native.Win]::MouseClick($treeBox.Left + 20, $treeBox.Bottom - 10)
+        [void](WaitFor { [Native.Win]::FocusOf($main) -eq $tree } 3)
         [Native.Win]::MouseClick($point[0], $point[1])
         Check ([bool](WaitFor { [Native.Win]::FocusOf($main) -eq $find } 3)) "a click at $($point[2]) of the search field gives the Find box the focus"
     }
@@ -4540,6 +4921,7 @@ public static class Dragger {
     [void](WaitFor { (Rows) -ge 1 -and (& $foundCount) -eq $everywhere })
     Key $find $VK_ESCAPE
     Check ([bool](WaitFor { (Rows) -eq $all -and (& $columns) -eq $FOLDER_COLUMNS })) 'Esc ends the search: the folder again, without the Folder column'
+    Check (@([Native.Win]::TopWindowsOf((AppIds), 'InboxClassicMessage') | Where-Object { [Native.Win]::IsWindowVisible($_) }).Count -eq 0) 'searching opened no message in a window of its own'
 
     # ---- files ----
 
@@ -9340,48 +9722,6 @@ public static bool HasIcon(IntPtr window) {
 
     # ---- the other languages ----
 
-    # the app started again with this store; the main window once it shows its folders
-    function StartAgain([string[]]$more) {
-        # one that did not close (its failure is reported) would take the new start over
-        if (-not $script:app.HasExited) { $script:app.Kill(); [void]$script:app.WaitForExit(5000) }
-        $script:started += $script:app
-        $script:app = Start-Process -FilePath $Exe -ArgumentList ($arguments + $more) -PassThru
-        $window = WaitFor {
-            # the window of the new process, not of one still closing
-            $w = [Native.Win]::FindWindow('InboxClassicMain', [NullString]::Value)
-            $owner = [uint32]0
-            if ($w -ne [IntPtr]::Zero) { [void][Native.Win]::GetWindowThreadProcessId($w, [ref]$owner) }
-            if ($w -ne [IntPtr]::Zero -and $owner -eq $script:app.Id -and [Native.Win]::IsWindowVisible($w)) { $w }
-        } 30
-        if ($window) {
-            $t = [Native.Win]::GetDlgItem($window, $IDC_TREE)
-            [void](WaitFor { if (@(TreeTexts $t).Count -gt 2) { $true } } 30)
-            # the app starts with the row it was closed on (the core's test checks that); the steps after a new start
-            # begin from the first row, All Inboxes, as a first start does
-            $root = [Native.Win]::SendMessage($t, $TVM_GETNEXTITEM, [IntPtr]0, [IntPtr]::Zero)
-            [void][Native.Win]::SendMessage($t, $TVM_SELECTITEM, [IntPtr]9, $root)
-            Start-Sleep -Seconds 2
-        }
-        $window
-    }
-    # the app ended with File > Exit, as cleanup between the languages (the closing step above is the check of Exit):
-    # the windows a failed step left open are said and closed first, so the next start does not open them again; when
-    # the app still does not end, it is a check only when nothing was left open
-    function Quit([IntPtr]$window, [string]$what) {
-        $left = @(AppWindows | Where-Object { $_ -ne $window })
-        if ($left.Count) {
-            Write-Host "   (windows left open before File > Exit ($what): $(@($left | ForEach-Object { Describe $_ }) -join '; '))"
-            CloseStrays "before File > Exit ($what)" -Writing
-        }
-        Command $window $IDM_EXIT
-        if ($script:app.WaitForExit(15000)) { return }
-        $still = @(AppWindows | ForEach-Object { Describe $_ }) -join '; '
-        if ($left.Count) {
-            Write-Host "   (File > Exit did not end the app ($what) after windows were left open; still open: $still)"
-        } else {
-            Check $false "File > Exit ends the app ($what; still open: $still)"
-        }
-    }
     # the message with a photo and an invoice in the language of this start, for the review: opened as a message file
     # in a window of its own (`$prefix-previews`; this start has no passwords, and its sign-in prompt stays, as the
     # steps after expect), with Options' Reading page when `$options` (`$prefix-previews-options`)
@@ -9843,15 +10183,18 @@ public static bool HasIcon(IntPtr window) {
         }
         Quit $main $code
     }
+    Step 'dark mode'
+    DarkPass
 } catch {
-    Harness "unexpected error: $_ at line $($_.InvocationInfo.ScriptLineNumber)"
+    if ("$_" -ne $darkOnlyStop) { Harness "unexpected error: $_ at line $($_.InvocationInfo.ScriptLineNumber)" }
 } finally {
     # this run's app, and any earlier one of it that did not close (a dialog left open by a failed step)
     foreach ($process in @($app) + $started) {
         if ($process -and -not $process.HasExited) { $process.Kill() }
     }
-    # the settings of whoever runs the test, as they were before it
+    # the settings and the app mode of whoever runs the test, as they were before it
     RestorePreferences
+    RestoreAppMode
     $harness.StandardInput.Close()
     if (-not $harness.WaitForExit(5000)) { $harness.Kill() }
 }

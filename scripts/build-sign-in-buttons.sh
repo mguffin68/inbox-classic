@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # The Google and Microsoft sign-in buttons of Add Mail Account in each language of pe_i18n::LANGUAGES
-# (scripts/languages.sh): app/res/brands/<provider>-sign-in.<lang>.png from the providers' own English pictures
+# (scripts/languages.sh): app/res/brands/<provider>-sign-in.<lang>.png from the providers' own English pictures, and the
+# dark ones beside them (<provider>-sign-in-dark.<lang>.png, Windows' dark mode)
 # (google-sign-in.png, microsoft-sign-in.png), their logo and edges kept and the label written in the language, as both
 # providers' branding allows. The words are the catalogs' win-sign-in-google and win-sign-in-microsoft, in the fonts the
 # pictures use: Roboto Medium for Google (Apache 2.0), its Latin, Latin Extended, Greek and Cyrillic subsets, and
@@ -184,6 +185,41 @@ english() {
     esac
 }
 
+# the dark one of a button, as both providers' guidelines give it for a dark background (Google: fill #131314, border
+# #8E918F, words #E3E3E3; Microsoft: fill #2F2F2F, words #FFFFFF): the gray of the light picture, from its fill to its
+# words, laid over the dark fill to the light words; the logos' colors and Google's shadow stay. Written beside it as
+# <provider>-sign-in-dark[.<lang>].png
+#   picture  fill  words (-fx channel values)  the light words' gray (0 to 255)  border (a color, or none: Microsoft's
+#   edge in the fill's color, the next argument)
+dark() {
+    local picture=$1 fill=$2 ink=$3 gray=$4 border=$5 edge=${6:-} out=${1/-sign-in/-sign-in-dark}
+    # a pixel of little color (the fill, the words and their smoothed edges; not the shadow's black) placed between the
+    # dark fill (white) and the light words (the words' gray) by its brightness
+    local t="min(1,max(0,(1-(r+g+b)/3)/(1-$gray/255)))"
+    magick "$picture" -channel RGB \
+        -fx "(max(max(r,g),b)-min(min(r,g),b)) < 0.3 && (r+g+b)/3 > ($gray-40)/255 ? (1-$t)*$fill + $t*$ink : u" \
+        +channel "$WORK/dark.png"
+    if [ "$border" = none ]; then
+        # Microsoft's gray edge, three pixels, in the fill
+        local w h
+        w=$(magick identify -format "%w" "$picture")
+        h=$(magick identify -format "%h" "$picture")
+        magick "$WORK/dark.png" -fill none -stroke "$edge" -strokewidth 6 -draw "rectangle 0,0 $((w - 1)),$((h - 1))" "$out"
+    else
+        # Google's button: its opaque box, inside the shadow, edged with the border
+        local box w h x y
+        box=$(magick "$picture" -alpha extract -threshold 99% -format "%@" info:)
+        read -r w h x y <<<"$(echo "$box" | tr 'x+' '  ')"
+        magick "$WORK/dark.png" -fill none -stroke "$border" -strokewidth 2 \
+            -draw "roundrectangle $((x + 1)),$((y + 1)) $((x + w - 2)),$((y + h - 2)) 4,4" "$out"
+    fi
+}
+google_dark() { dark "$1" 0.0745 0.8902 117 "#8E918F"; }
+microsoft_dark() { dark "$1" 0.1843 1 94 none "#2F2F2F"; }
+
+google_dark "$BRANDS/google-sign-in.png"
+microsoft_dark "$BRANDS/microsoft-sign-in.png"
+
 for lang in $(scripts/languages.sh --codes); do
     [ "$lang" = en ] && continue
     google=("${GOOGLE_FONTS[@]}")
@@ -201,5 +237,7 @@ for lang in $(scripts/languages.sh --codes); do
         "$(words "$lang" win-sign-in-google)" "$BRANDS/google-sign-in.$lang.png" "${google[@]}"
     button "$BRANDS/microsoft-sign-in.png" 138 43 20 44 "#5e5e5e" \
         "$(words "$lang" win-sign-in-microsoft)" "$BRANDS/microsoft-sign-in.$lang.png" "${microsoft[@]}"
-    echo "$BRANDS/google-sign-in.$lang.png $BRANDS/microsoft-sign-in.$lang.png"
+    google_dark "$BRANDS/google-sign-in.$lang.png"
+    microsoft_dark "$BRANDS/microsoft-sign-in.$lang.png"
+    echo "$BRANDS/google-sign-in.$lang.png $BRANDS/microsoft-sign-in.$lang.png and their dark ones"
 done

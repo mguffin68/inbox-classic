@@ -285,9 +285,14 @@ const SignInButton kSignIns[] = {
 };
 
 // the resource of picture `file` in the language in use, as the core names it in sign-in-buttons.rc:
-// brands/google-sign-in.png is GOOGLE_SIGN_IN_PT_BR in Brazilian Portuguese
+// brands/google-sign-in.png is GOOGLE_SIGN_IN_PT_BR in Brazilian Portuguese; in dark mode the provider's dark button
+// beside it (brands/google-sign-in-dark.png, GOOGLE_SIGN_IN_DARK_PT_BR)
 std::wstring PictureResource(const char* file) {
-    core::String resource(pe_localized_picture_resource(file));
+    std::string name = file;
+    if (look::Dark()) {
+        name.insert(name.rfind('.'), "-dark");
+    }
+    core::String resource(pe_localized_picture_resource(name.c_str()));
     return resource ? Text(resource.get()) : std::wstring();
 }
 

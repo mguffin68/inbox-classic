@@ -4567,7 +4567,7 @@ size_t pe_download_limit_count(void);
 // The words of the limit at `index` ("500 MB", "2 GB"), NULL past the last; freed with `pe_string_free`
 char *pe_download_limit_text(size_t index);
 
-// Options' "Show messages on a dark background when the system is dark" (the Mac and Linux)
+// Options' "Show messages on a dark background when the system is dark"
 //
 // # Safety
 // `core` must be a live handle.
@@ -4579,8 +4579,7 @@ bool pe_dark_messages(const struct PeCore *core);
 // `core` must be a live handle.
 bool pe_set_dark_messages(const struct PeCore *core, bool on);
 
-// The documents follow a dark window as the setting says: the Mac calls it once at start (Windows never does, so its
-// documents stay light)
+// The documents follow a dark window as the setting says: the Mac and Windows call it once at start
 //
 // # Safety
 // `core` must be a live handle.

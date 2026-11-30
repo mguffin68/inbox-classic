@@ -706,7 +706,8 @@ ui-download-ahead-never = Seulement à l’ouverture
 ui-download-limit = &Espace maximal par compte :
 ui-send-delay = &Délai avant l’envoi :
 ui-send-delay-note = Pendant le compte à rebours, vous pouvez annuler l’envoi avec le bouton Annuler. Cette possibilité prend fin avec le compte à rebours, même si le message attend encore d’être envoyé.
-ui-dark-messages = Afficher les messages sur fond sombre lorsque le système est en mode sombre
+# review: changed
+ui-dark-messages = Afficher les &messages sur fond sombre lorsque le système est en mode sombre
 ui-preview-show = Afficher les &pièces jointes dans les messages
 ui-preview-show-note = Affiche les images et les premières pages des fichiers PDF après le texte du message. Inbox Classic génère ces aperçus sans exécuter le code contenu dans les fichiers ni charger leurs ressources externes.
 ui-preview-pdfs = Afficher les &fichiers PDF dans les messages

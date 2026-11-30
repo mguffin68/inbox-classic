@@ -619,6 +619,8 @@ struct WindowOptions {
     // the core's, set by the window as the views of the messages shown are built again with them
     bool previews = true;
     bool pdfPreviews = true;
+    // messages on a dark background while Windows is dark (the core's, as previews)
+    bool darkMessages = true;
     bool operator==(const WindowOptions&) const = default;
 };
 // Tools > Options, a tab for each page of core/settings.toml, the main window's settings from `window`; OK and Apply
@@ -1816,6 +1818,8 @@ enum OptionsControlId : WORD {
     // Reading > Message list: the order of a conversation's messages (new ids go last: the UI test finds the others by
     // their numbers)
     IDC_OPTIONS_CONVERSATION_ORDER,
+    // Reading > Messages: messages on a dark background while Windows is dark
+    IDC_OPTIONS_DARK_MESSAGES,
 };
 
 // the controls of the Address Book's windows (addressbook.cpp), which the UI test finds by them

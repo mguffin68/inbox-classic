@@ -4,6 +4,7 @@
 #include <vector>
 
 #include "core.h"
+#include "look.h"
 
 #include <share.h>
 #include <shellapi.h>
@@ -252,6 +253,45 @@ void TrackTextZoom(ICoreWebView2Controller* controller) {
 
 void UntrackTextZoom(ICoreWebView2Controller* controller) {
     std::erase_if(g_zoomed, [controller](const ComPtr<ICoreWebView2Controller>& held) { return held.Get() == controller; });
+}
+
+namespace {
+
+// held, as g_zoomed
+std::vector<ComPtr<ICoreWebView2Controller>> g_looked;
+
+void ApplyLook(ICoreWebView2Controller* controller) {
+    ComPtr<ICoreWebView2Controller2> withBackground;
+    if (SUCCEEDED(controller->QueryInterface(IID_PPV_ARGS(&withBackground)))) {
+        COLORREF window = look::Color(look::Role::Window);
+        withBackground->put_DefaultBackgroundColor({255, GetRValue(window), GetGValue(window), GetBValue(window)});
+    }
+    // the profile's, which all the app's web views share
+    ComPtr<ICoreWebView2> view;
+    ComPtr<ICoreWebView2_13> withProfile;
+    ComPtr<ICoreWebView2Profile> profile;
+    if (SUCCEEDED(controller->get_CoreWebView2(&view)) && view && SUCCEEDED(view.As(&withProfile)) &&
+        SUCCEEDED(withProfile->get_Profile(&profile)) && profile) {
+        profile->put_PreferredColorScheme(look::Dark() ? COREWEBVIEW2_PREFERRED_COLOR_SCHEME_DARK : COREWEBVIEW2_PREFERRED_COLOR_SCHEME_LIGHT);
+    }
+}
+
+void LookChanged() {
+    for (const ComPtr<ICoreWebView2Controller>& controller : g_looked) {
+        ApplyLook(controller.Get());
+    }
+}
+
+}  // namespace
+
+void FollowLook(ICoreWebView2Controller* controller) {
+    ApplyLook(controller);
+    g_looked.push_back(controller);
+    look::OnChange(LookChanged);
+}
+
+void UnfollowLook(ICoreWebView2Controller* controller) {
+    std::erase_if(g_looked, [controller](const ComPtr<ICoreWebView2Controller>& held) { return held.Get() == controller; });
 }
 
 int TestTextZoom() {
