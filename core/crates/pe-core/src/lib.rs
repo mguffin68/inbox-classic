@@ -1136,6 +1136,12 @@ impl Core {
         Ok(self.store().count_rows(search)?)
     }
 
+    /// [`Core::count_search`] and [`Core::count_rows`] together, as a list's load wants them: the messages, the unread
+    /// ones and the rows (grouped, from one pass over what the search finds)
+    pub fn count_list(&self, search: &Search) -> Result<(u64, u64, u64)> {
+        Ok(self.store().count_list(search)?)
+    }
+
     /// Where the message `uid` of `folder` is in what [`Core::search`] finds
     pub fn search_index(&self, search: &Search, sort: Sort, folder: FolderId, uid: u64) -> Result<Option<u64>> {
         let sort = self.list_sort(search, sort)?;

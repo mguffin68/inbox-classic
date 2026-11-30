@@ -566,6 +566,15 @@ impl Store {
         Ok(self.count_search(search)?.0)
     }
 
+    /// What a list's load counts: [`Store::count_search`]'s messages and unread ones, and [`Store::count_rows`]'s rows
+    pub fn count_list(&self, search: &Search) -> Result<(u64, u64, u64)> {
+        if search.grouped {
+            return self.count_thread_list(search);
+        }
+        let (total, unread) = self.count_search(search)?;
+        Ok((total, unread, total))
+    }
+
     /// Where the message `uid` of `folder` is in what `search` finds in the order of `sort`; None when it is not there
     pub fn search_index(&self, search: &Search, sort: Sort, folder: FolderId, uid: u64) -> Result<Option<u64>> {
         if search.grouped {
@@ -986,6 +995,27 @@ mod tests {
         assert_eq!(found(&store, &words(None, "is:encrypted")), [2]);
         assert_eq!(found(&store, &words(None, "-is:encrypted")), [1, 3]);
         assert_eq!(store.count_search(&words(Some(inbox), "is:encrypted")).unwrap().0, 1);
+        // the few messages a mark finds are read from its own index, never every message of the store, as each count,
+        // page and place of a grouped list reads them
+        for (text, index) in [("is:signed", "messages_signed"), ("is:encrypted", "messages_encrypted")] {
+            let grouped = Search {
+                grouped: true,
+                ..words(None, text)
+            };
+            assert_eq!(store.count_list(&grouped).unwrap(), (1, 1, 1), "{text}");
+            let (condition, values) = grouped.condition(false);
+            let plan: Vec<String> = store
+                .db
+                .prepare(&format!(
+                    "EXPLAIN QUERY PLAN SELECT thread_id, COUNT(*) FROM messages WHERE {condition} GROUP BY thread_id"
+                ))
+                .unwrap()
+                .query_map(params_from_iter(values), |row| row.get::<_, String>(3))
+                .unwrap()
+                .map(|step| step.unwrap())
+                .collect();
+            assert!(plan.iter().any(|step| step.contains(index)), "{text}: {plan:?}");
+        }
 
         let id: i64 = store
             .db

@@ -800,6 +800,46 @@ impl Store {
             .query_row(params_from_iter(values), |row| row.get(0))
     }
 
+    /// [`Store::count_list`] of a list grouped by conversation: from the conversations kept for whole folders, else
+    /// from one pass over what `search` finds, grouped by conversation, rather than one to count its messages and
+    /// another its conversations
+    pub(crate) fn count_thread_list(&self, search: &Search) -> Result<(u64, u64, u64)> {
+        if search.kept_conversations().is_some() {
+            let (total, unread) = self.count_search(search)?;
+            return Ok((total, unread, self.count_thread_rows(search)?));
+        }
+        let (condition, values) = search.condition(false);
+        self.db
+            .prepare_cached(&format!(
+                "SELECT COALESCE(SUM(n), 0), COALESCE(SUM(u), 0), COUNT(*) FROM \
+                 (SELECT COUNT(*) AS n, SUM(NOT seen) AS u FROM messages WHERE {condition} GROUP BY thread_id)"
+            ))?
+            .query_row(params_from_iter(values), |row| {
+                Ok((row.get(0)?, row.get(1)?, row.get(2)?))
+            })
+    }
+
+    /// The newest message by date of the conversation `thread` in what `search` finds: what a list grouped by
+    /// conversation, newest first, selects on its first row when it is come to. None when none of it is there.
+    pub fn newest_in_thread(&self, search: &Search, thread: i64) -> Result<Option<MessageRef>> {
+        let (wanted, values) = of_threads(search, &[thread]);
+        // Sort::default(): by date, newest first
+        let newest = Sort::default();
+        self.db
+            .prepare_cached(&format!(
+                // the conversation's rows found by its index, then ordered (+ keeps the planner off the date index)
+                "SELECT folder_id, uid FROM messages WHERE {wanted} ORDER BY +{} LIMIT 1",
+                newest.order_by()
+            ))?
+            .query_row(params_from_iter(values), |row| {
+                Ok(MessageRef {
+                    folder: row.get(0)?,
+                    uid: row.get(1)?,
+                })
+            })
+            .optional()
+    }
+
     /// `limit` rows of the list grouped by conversation from `offset` on: each conversation's first message, with its
     /// place
     pub(crate) fn thread_rows(&self, search: &Search, sort: Sort, offset: u64, limit: u64) -> Result<Vec<Message>> {
@@ -1518,6 +1558,7 @@ mod tests {
             assert_eq!(oracle.len(), 8, "{what}");
             assert_eq!(store.count_rows(&search).unwrap(), all.len() as u64, "{what}");
             assert_eq!(store.count_search(&search).unwrap(), (8, 2), "{what}");
+            assert_eq!(store.count_list(&search).unwrap(), (8, 2, all.len() as u64), "{what}");
             let mut expected: Vec<u64> = oracle.values().copied().collect();
             expected.sort_unstable();
             expected.dedup();
@@ -1952,6 +1993,21 @@ mod tests {
         // the same rows as every folder without words, as the words find every message here
         let all = store.search(&search, Sort::default(), 0, 100).unwrap();
         assert_eq!(store.count_rows(&search).unwrap(), all.len() as u64);
+        // counted in one pass as the counts and the rows apart
+        let (total, unread) = store.count_search(&search).unwrap();
+        assert_eq!(store.count_list(&search).unwrap(), (total, unread, all.len() as u64));
+        assert_eq!((total, unread), (9, 2));
+        // a conversation's newest message, whatever the row shows
+        assert_eq!(place(&all[0]).thread, thread(8));
+        assert_eq!(all[0].info.uid, 7, "the row shows the first message");
+        let newest = store.newest_in_thread(&search, thread(8)).unwrap();
+        assert_eq!(newest, Some(MessageRef { folder: inbox, uid: 8 }));
+        // the newest the words find: Sent's reply (350) is in, the Inbox's 400 is newer
+        assert_eq!(
+            store.newest_in_thread(&search, thread(1)).unwrap(),
+            Some(MessageRef { folder: inbox, uid: 4 })
+        );
+        assert_eq!(store.newest_in_thread(&search, -12345).unwrap(), None);
         let plain = Search {
             text: String::new(),
             ..search.clone()

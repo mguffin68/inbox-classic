@@ -435,12 +435,18 @@ pub(crate) mod tests {
         let row = view.index_of(&core, inbox, 250).unwrap().unwrap();
         assert_eq!(loaded(&core, &events, &view, arrived()).reselected, newest(vec![row]));
 
+        // grouped: the conversation on the first row, whose row shows its first message (248), at its newest
         let mut grouped = inbox_view(inbox);
         grouped.set_grouped(true);
-        let load = loaded(&core, &events, &grouped, arrived());
+        assert_eq!(loaded(&core, &events, &grouped, arrived()).reselected, newest(vec![0]));
+        grouped.set_sort(pe_store::Sort {
+            field: pe_store::SortField::Date,
+            ascending: true,
+        });
+        let last = grouped.row_count(&core).unwrap() - 1;
         assert_eq!(
-            (load.reselected.how, load.reselected.rows),
-            (Reselection::Arrived, vec![0])
+            loaded(&core, &events, &grouped, arrived()).reselected,
+            newest(vec![last])
         );
 
         // the message shown when the list was left

@@ -917,6 +917,13 @@ CREATE TABLE reaction_looked (
     r#"
 ALTER TABLE accounts ADD COLUMN signed_in_at INTEGER NOT NULL DEFAULT 0;
 "#,
+    // is:signed and is:encrypted (search.rs): the few messages they find read from an index of their own, by
+    // conversation as a grouped list counts them, rather than every message of the store looked at for each count,
+    // page and place
+    r#"
+CREATE INDEX messages_signed ON messages (thread_id) WHERE protection = 1;
+CREATE INDEX messages_encrypted ON messages (thread_id) WHERE protection = 2;
+"#,
 ];
 
 pub(crate) fn migrate(db: &mut Connection) -> rusqlite::Result<()> {
