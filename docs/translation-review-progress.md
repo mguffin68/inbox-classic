@@ -2,7 +2,10 @@
 
 ## Status
 
-All current-master English originals and translations in this round have been reviewed. Content and baseline commits remain.
+Complete. All current-master English originals and translations in this round have been reviewed.
+Reviewed content commit: `440eeee74419176a8c9dc205a2986e53a7613805`. The review baseline points to that concrete commit.
+The final baseline check reports zero messages, zero help passages and zero unmarked changes.
+This completion record is committed separately; both commits remain local.
 Checkout: `/Users/andris/Projects/PostalExpress`, local `master`, starting at `b68dddd5ae0effb6f13f69a50dae574267d391bc`.
 Previous reviewed baseline: `cacbccffec3f43c0d02636785b56b148d071796d`. Round 11 is complete and archived.
 The user requested parallel language work and local master commits without pushing. Current repository guidance was used as authorized.

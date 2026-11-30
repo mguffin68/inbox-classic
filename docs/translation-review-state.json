@@ -1,6 +1,6 @@
 {
   "round": 12,
-  "status": "in_progress",
+  "status": "complete",
   "starting_commit": "b68dddd5ae0effb6f13f69a50dae574267d391bc",
   "starting_review_baseline": "cacbccffec3f43c0d02636785b56b148d071796d",
   "previous_round": 11,
@@ -4633,12 +4633,13 @@
   },
   "validation_policy": "No tests, builds, CI queries or manually triggered workflows. Translation static checks and caller inspection only.",
   "evidence_checkpoint": "/Users/andris/Projects/PostalExpress/build/i18n-round12-20261130",
-  "next_batch": "Commit reviewed content, advance REVIEWED to that concrete content commit, verify zero pending changes, then archive and commit round 12 metadata. Do not push.",
+  "next_batch": "Current master is complete. Review PR #293 strings after integration, and check later source or translation changes in a new round. Do not push these commits.",
   "publication": {
     "authorized": false,
     "instruction": "Commit to master; do not push",
     "pushed": false,
-    "target": "local master"
+    "target": "local master",
+    "reviewed_content_commit": "440eeee74419176a8c9dc205a2986e53a7613805"
   },
   "parallel_review": true,
   "created_at": "2026-11-30T01:37:46.118507+00:00",
@@ -5108,5 +5109,18 @@
     "Static mnemonic checks cannot substitute for native UI verification.",
     "560 existing localized example/reference differences are unchanged from round 11; there are no new differences.",
     "PR #293 remains unmerged: its two catalog IDs per language and password help need review after integration."
-  ]
+  ],
+  "reviewed_content_commit": "440eeee74419176a8c9dc205a2986e53a7613805",
+  "reviewed_baseline": "440eeee74419176a8c9dc205a2986e53a7613805",
+  "completed_at": "2026-11-30T01:54:37.665627+00:00",
+  "final_baseline_check": {
+    "command": "node scripts/i18n-review.mjs --check",
+    "exit_code": 0,
+    "summary": "0 messages and 0 help passages wait for a review; 0 new or changed without a mark",
+    "log_sha256": "b1c34ba0bdb98083b3495bd5142c475b9a57f7e00a57bfe38fadbde7c1539398"
+  },
+  "archive": {
+    "state": "docs/translation-review-round12-state.json",
+    "progress": "docs/translation-review-round12-progress.md"
+  }
 }
