@@ -794,21 +794,21 @@ void DrawWell(const DRAWITEMSTRUCT& item, ContactState& state, HWND dialog) {
     int size = box.right - box.left;
     if (state.picture) {
         DrawPremultiplied(item.hDC, box.left, box.top, state.picture, size);
-        FrameRect(item.hDC, &box, GetSysColorBrush(COLOR_BTNSHADOW));
+        FrameRect(item.hDC, &box, look::Brush(look::Role::Line));
         return;
     }
-    FillRect(item.hDC, &box, GetSysColorBrush(COLOR_WINDOW));
+    FillRect(item.hDC, &box, look::Brush(look::Role::Window));
     RECT inside = box;
     InflateRect(&inside, -1, -1);
-    FillRect(item.hDC, &inside, GetSysColorBrush(COLOR_BTNFACE));
-    FrameRect(item.hDC, &box, GetSysColorBrush(COLOR_BTNSHADOW));
+    FillRect(item.hDC, &inside, look::Brush(look::Role::Face));
+    FrameRect(item.hDC, &box, look::Brush(look::Role::Line));
     std::wstring initials = ContactInitials(dialog, state);
     if (initials.empty()) {
         return;
     }
     HGDIOBJ old = SelectObject(item.hDC, WellFont(dialog, state, size));
     SetBkMode(item.hDC, TRANSPARENT);
-    SetTextColor(item.hDC, GetSysColor(COLOR_GRAYTEXT));
+    SetTextColor(item.hDC, look::Color(look::Role::GrayText));
     DrawTextW(item.hDC, initials.c_str(), static_cast<int>(initials.size()), &box, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
     SelectObject(item.hDC, old);
 }
@@ -1618,7 +1618,7 @@ void DrawKeyMark(const Book* book, HDC dc, int index) {
         RECT label = {LVIR_LABEL};
         SendMessageW(book->list, LVM_GETITEMRECT, index, reinterpret_cast<LPARAM>(&label));
         room.right = std::max(icon.right, label.left);
-        FillRect(dc, &room, GetSysColorBrush(GetFocus() == book->list ? COLOR_HIGHLIGHT : COLOR_BTNFACE));
+        FillRect(dc, &room, look::Brush(GetFocus() == book->list ? look::Role::Selected : look::Role::SelectedIdle));
     }
     int mark = KeyMarkIcon(book->rows[index].keyMark);
     if (mark < 0) {
@@ -1847,7 +1847,7 @@ void DrawEmptyBook(const Book* book, HDC dc) {
     area.left = (area.left + area.right - width) / 2;
     area.right = area.left + width;
     HGDIOBJ old = SelectObject(dc, reinterpret_cast<HFONT>(SendMessageW(book->list, WM_GETFONT, 0, 0)));
-    SetTextColor(dc, GetSysColor(COLOR_GRAYTEXT));
+    SetTextColor(dc, look::Color(look::Role::GrayText));
     SetBkMode(dc, TRANSPARENT);
     DrawTextW(dc, text.c_str(), -1, &area, DT_CENTER | DT_WORDBREAK | DT_NOPREFIX);
     SelectObject(dc, old);
@@ -2041,7 +2041,7 @@ void OpenAddressBook(PeCore* core) {
         windowClass.hInstance = GetModuleHandleW(nullptr);
         windowClass.hCursor = LoadCursorW(nullptr, IDC_ARROW);
         SetAppIcons(windowClass);
-        windowClass.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_BTNFACE + 1);
+        windowClass.hbrBackground = look::ClassBackground(look::Role::Face);
         windowClass.lpszClassName = kBookClass;
         RegisterClassExW(&windowClass);
         registered = true;

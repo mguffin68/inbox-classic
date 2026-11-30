@@ -5,7 +5,7 @@
 Complete. All current-master English originals and translations in this round have been reviewed.
 Reviewed content commit: `440eeee74419176a8c9dc205a2986e53a7613805`. The review baseline points to that concrete commit.
 The final baseline check reports zero messages, zero help passages and zero unmarked changes.
-This completion record is committed separately; both commits remain local.
+This completion record is committed separately. The translation commits and subsequent upstream-sync merge remain local.
 Checkout: `/Users/andris/Projects/PostalExpress`, local `master`, starting at `b68dddd5ae0effb6f13f69a50dae574267d391bc`.
 Previous reviewed baseline: `cacbccffec3f43c0d02636785b56b148d071796d`. Round 11 is complete and archived.
 The user requested parallel language work and local master commits without pushing. Current repository guidance was used as authorized.
@@ -22,7 +22,7 @@ recorded by the provider and distinguishes accepted signing domains from persona
 Details open even when the recipient line fits and show listed recipients and available fields. Conversation list rows
 stay on one line; Enter/Return opens the message or conversation in its own window, or edits a draft. Related localized
 summaries, terminology and grammar were corrected. One existing assertion literal follows the edited English label;
-no test logic or runtime implementation changed. Shared decisions are recorded in `core/locales/GLOSSARY.md`.
+the translation edits change no test logic or runtime implementation. Shared decisions are recorded in `core/locales/GLOSSARY.md`.
 
 ## Verification
 
@@ -38,8 +38,13 @@ Evidence: `build/i18n-round12-20261130`, with per-language exact before/after le
 
 ## Other source branches
 
-The final refresh found no additional changes on master. PR #293 (fix/sign-in-states) remains open at
+PR #294 merged upstream during finalization and was synced into local master. Its Windows palette preserves the
+existing colors, etched selection frame and details behavior. Parent and independent reviewer found no wording
+changes needed. All 2,135 catalog/help hashes and localization-check scripts are unchanged, so the successful
+static checks remain applicable.
+
+PR #293 (fix/sign-in-states) remains open at
 `89b44a2c3d87f75127a7bc570abbc3e4e50cafae`: two new catalog entries per language (`account-state-bar-imap-off-browser`
 and `account-last-error`) and additions to password-not-accepted help await review after integration.
-PR #294 (look-palette) remains open at `6d9ca58bda81d19ba7c81a9bb9fba621c2cd034a` and introduces no catalog/help changes.
-Neither feature was merged by this translation review.
+PR #294 (look-palette) is included through upstream merge `b6b27446a8d6551d3a125ad1e5d48f8bee405761`.
+PR #293 remains unmerged; this translation review does not merge its unfinished feature.

@@ -4952,13 +4952,6 @@
       "commit": "89b44a2c3d87f75127a7bc570abbc3e4e50cafae",
       "status": "open",
       "scope": "Two catalog entries per language and password-not-accepted help; feature is not on master. Recheck at final source refresh; review after integration."
-    },
-    {
-      "pr": 294,
-      "branch": "origin/feat/look-palette",
-      "commit": "6d9ca58bda81d19ba7c81a9bb9fba621c2cd034a",
-      "status": "open",
-      "scope": "No catalog/help changes relative to its merge base."
     }
   ],
   "glossary_notes": {
@@ -5112,7 +5105,7 @@
   ],
   "reviewed_content_commit": "440eeee74419176a8c9dc205a2986e53a7613805",
   "reviewed_baseline": "440eeee74419176a8c9dc205a2986e53a7613805",
-  "completed_at": "2026-11-30T01:54:37.665627+00:00",
+  "completed_at": "2026-11-30T01:56:43.325248+00:00",
   "final_baseline_check": {
     "command": "node scripts/i18n-review.mjs --check",
     "exit_code": 0,
@@ -5122,5 +5115,48 @@
   "archive": {
     "state": "docs/translation-review-round12-state.json",
     "progress": "docs/translation-review-round12-progress.md"
+  },
+  "post_review_upstream_sync": {
+    "checked_at": "2026-11-30T01:56:43.325248+00:00",
+    "upstream_commit": "b6b27446a8d6551d3a125ad1e5d48f8bee405761",
+    "upstream_pr": 294,
+    "prior_content_commit": "440eeee74419176a8c9dc205a2986e53a7613805",
+    "prior_completion_commit": "e0c65617d001fa35bf0609da9702868198ca6b1b",
+    "catalog_help_files_authenticated": 2135,
+    "catalog_help_changes": [],
+    "changed_previously_inspected_context_files": [
+      "app/src/stack.cpp",
+      "app/src/mailbox.cpp"
+    ],
+    "source_sha256": {
+      "core/crates/pe-core/src/list_view.rs": "e8c6f3fa2e64bb8345287300241f131ff137fae1b7f4a7cb50577bfa80044723",
+      "core/crates/pe-core/src/lib.rs": "5bdd809b92b4cb8b54fae162bcc8ffda552d21a19af6ffd03a3135c7b03f95a2",
+      "mac/Sources/InboxClassic/Mailbox.swift": "fc471ec9c8cc6196618b943bf7e91ffdd3101a83788bbc87047f8fb75d037e93",
+      "app/src/look.cpp": "dc42330170238f52cd7875d04e5136a5a1dcf392baae2872731c301cfe925860",
+      "mac/Sources/InboxClassic/ConversationStack.swift": "09d1ab849298bb13ca0299af8685cda3c990e6a5c1f4cef4674408da8675705d",
+      "app/src/stack.cpp": "87705742431d7e8c05fc9b0692eec38adf186c85b30466536e18ba28405609c5",
+      "core/crates/pe-core/src/details.rs": "5b72da2be1ec6b00bbeb9b1ce129ebae7adc8e29fce19fa4183b7ff1a022fb44",
+      "core/crates/pe-core/src/authres.rs": "fe55c2b715e2f5793076d2b59b540ab5dbbb502230b265c05f1d934829ba8432",
+      "core/settings.toml": "6ddee0e858c9523825b52a6cd65312f584c93eac5f57e9a59b3023aa1b43d0ab",
+      "core/crates/pe-core/src/status.rs": "fb1ee8e235fd9d6a50e3321435481b0ee4311cbbeb370feec1c3803b7890158d",
+      "linux/src/mailbox.rs": "02acce1688c9776703c6f368701df081821d782d908d10b456eec56204ef4754",
+      "linux/src/stack.rs": "24e02aeac2e2e8adb9945c30de6f46c147b306efb39d8097cb7f8a87bdfb4939",
+      "core/commands.toml": "f562558c9f6370382706cd030ddcc12847e68c76d19ca1fc037cb42807dc05d6",
+      "app/src/look.h": "47e6967703dc216dd074bf9961307ca955724554145893f3d8d49097498045c3",
+      "app/src/reader.cpp": "bcba6dbecf08c8d34d98b4bbb61a7d214896cc619bcc634029917767cb0c2b30",
+      "core/crates/pe-core/src/transit.rs": "5e31139958061e69b57a8e285d701f9f2767893aac8689f76c4edc2fbe30f662",
+      "app/src/mailbox.cpp": "d289803aab49d616e2aec21198089fa4feeb6b4b1f2bc33f47bd098a32508bb3"
+    },
+    "reviewers": [
+      "parent",
+      "french_catalan_resume"
+    ],
+    "findings": [],
+    "conclusion": "Palette roles preserve Classic system colors and DrawEdge styles. Selected messages retain the etched frame; plus glyphs, gray ignored rows, bold unread rows, detail actions and strings are unchanged. Existing English and translations remain valid. No new appearance setting is exposed.",
+    "static_check_reuse": "All 2,135 catalog/help hashes, locale/help source and check scripts are unchanged; the successful final baseline check remains applicable.",
+    "tests_run": false,
+    "pushed": false,
+    "report": "build/i18n-round12-20261130/post-review-upstream-sync.json",
+    "report_sha256": "88ddf8a849afe2f08a97bf2a8aedfe16d39ebe8d18c4249b85e8d4c9a5f2e141"
   }
 }

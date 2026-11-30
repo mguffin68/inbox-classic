@@ -503,7 +503,7 @@ MessageWindow* CreateMessageWindow(HWND main, PeCore* core, Mailbox* mailbox, co
         windowClass.hInstance = GetModuleHandleW(nullptr);
         windowClass.hCursor = LoadCursorW(nullptr, IDC_ARROW);
         SetAppIcons(windowClass);
-        windowClass.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_BTNFACE + 1);
+        windowClass.hbrBackground = look::ClassBackground(look::Role::Face);
         windowClass.lpszClassName = kMessageClass;
         RegisterClassExW(&windowClass);
         registered = true;

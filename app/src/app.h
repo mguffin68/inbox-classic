@@ -18,6 +18,7 @@
 
 #include "commands.h"
 #include "core.h"
+#include "look.h"
 #include "preview.h"
 #include "reader.h"
 
@@ -1375,7 +1376,7 @@ private:
     void DrawRowIcons(HDC dc, int index, const PeMessage& row);
     void FillRowStart(HDC dc, int index, bool selected) const;
     void RepaintRows(int from, int to) const;
-    int SelectionColor() const;
+    look::Role SelectionColor() const;
     void DisplayInfo(NMLVDISPINFOW* info);
     // the Columns layout (columnrow.cpp): a row drawn whole, its + box, what a screen reader says for it, its date
     void DrawColumnsRow(HDC dc, int index, const PeMessage& row);
@@ -1391,8 +1392,8 @@ private:
     void PictureReady(uint64_t request);
     // who a row is for: the sender, or "To:" and the recipients in Sent Items and Drafts
     std::wstring RowPerson(const PeMessage& row) const;
-    // the system colour of a row's text: selected (with the keyboard or not), grey for an ignored conversation
-    int RowTextColor(int index, const PeMessage* row) const;
+    // the colour of a row's text: selected (with the keyboard or not), grey for an ignored conversation
+    look::Role RowTextColor(int index, const PeMessage* row) const;
     // the row height of the Columns list: three lines and their padding
     int ColumnsRowHeight() const;
     // the list sorted as sort_ and ascending_ say, its heading's arrow and the "Sorted by" button following

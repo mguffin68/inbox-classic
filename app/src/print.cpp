@@ -115,7 +115,7 @@ void OpenPrintWindow(HWND owner, ICoreWebView2Environment* environment, const ch
         windowClass.hInstance = GetModuleHandleW(nullptr);
         windowClass.hCursor = LoadCursorW(nullptr, IDC_ARROW);
         SetAppIcons(windowClass);
-        windowClass.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_WINDOW + 1);
+        windowClass.hbrBackground = look::ClassBackground(look::Role::Window);
         windowClass.lpszClassName = kPrintClass;
         RegisterClassExW(&windowClass);
         registered = true;

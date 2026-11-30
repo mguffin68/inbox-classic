@@ -163,8 +163,8 @@ LRESULT CALLBACK DetailsProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPar
     }
     case WM_CTLCOLORSTATIC:
         // the read-only text white, as a document is
-        SetBkColor(reinterpret_cast<HDC>(wParam), GetSysColor(COLOR_WINDOW));
-        return reinterpret_cast<LRESULT>(GetSysColorBrush(COLOR_WINDOW));
+        SetBkColor(reinterpret_cast<HDC>(wParam), look::Color(look::Role::Window));
+        return reinterpret_cast<LRESULT>(look::Brush(look::Role::Window));
     }
     return DefWindowProcW(hwnd, message, wParam, lParam);
 }

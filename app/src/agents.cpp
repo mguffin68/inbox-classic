@@ -229,7 +229,7 @@ LRESULT DrawListCell(QuestionState& state, NMLVCUSTOMDRAW& draw) {
         bool selected = ListView_GetItemState(state.lists, static_cast<int>(draw.nmcd.dwItemSpec), LVIS_SELECTED) != 0 &&
                         GetFocus() == state.lists;
         SelectObject(draw.nmcd.hdc, draw.iSubItem == 0 && state.bold ? state.bold : reinterpret_cast<HFONT>(SendMessageW(state.lists, WM_GETFONT, 0, 0)));
-        draw.clrText = draw.iSubItem == 3 && !selected ? GetSysColor(COLOR_GRAYTEXT) : CLR_DEFAULT;
+        draw.clrText = draw.iSubItem == 3 && !selected ? look::Color(look::Role::GrayText) : CLR_DEFAULT;
         return CDRF_NEWFONT;
     }
     }
@@ -273,8 +273,8 @@ LRESULT CALLBACK QuestionProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPa
         }
         // the read-only body white, as a message is
         if (GetDlgCtrlID(reinterpret_cast<HWND>(lParam)) == IDC_AGENT_BODY) {
-            SetBkColor(reinterpret_cast<HDC>(wParam), GetSysColor(COLOR_WINDOW));
-            return reinterpret_cast<LRESULT>(GetSysColorBrush(COLOR_WINDOW));
+            SetBkColor(reinterpret_cast<HDC>(wParam), look::Color(look::Role::Window));
+            return reinterpret_cast<LRESULT>(look::Brush(look::Role::Window));
         }
         return ButtonFaceColor(reinterpret_cast<HDC>(wParam));
     }

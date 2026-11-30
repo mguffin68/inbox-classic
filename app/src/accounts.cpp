@@ -106,7 +106,7 @@ bool WaitForRequest(HWND owner, PeCore* core, uint64_t request, void (*cancel)(c
         windowClass.lpfnWndProc = WaitProc;
         windowClass.hInstance = GetModuleHandleW(nullptr);
         windowClass.hCursor = LoadCursorW(nullptr, IDC_APPSTARTING);
-        windowClass.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_BTNFACE + 1);
+        windowClass.hbrBackground = look::ClassBackground(look::Role::Face);
         windowClass.lpszClassName = kWaitClass;
         RegisterClassExW(&windowClass);
         registered = true;
@@ -353,7 +353,7 @@ struct StartState {
 // a provider's sign-in button: its own picture (kept on the button), unchanged, with the focus rectangle inside it and
 // pushed in by a pixel; when its client is turned off, the same picture faded into the window color
 void DrawSignInButton(const DRAWITEMSTRUCT& item) {
-    FillRect(item.hDC, &item.rcItem, GetSysColorBrush(COLOR_BTNFACE));
+    FillRect(item.hDC, &item.rcItem, look::Brush(look::Role::Face));
     if (auto picture = reinterpret_cast<HBITMAP>(GetWindowLongPtrW(item.hwndItem, GWLP_USERDATA))) {
         HDC memory = CreateCompatibleDC(item.hDC);
         HGDIOBJ old = SelectObject(memory, picture);
@@ -542,7 +542,7 @@ Start StartPage(HWND owner, PeCore* core, const SignInApps& apps, const StartOff
     int whyWidth = static_cast<int>(MeasureText(why).cx) + Scale(8);
     for (const SignInButton* button : shown) {
         int buttonWidth = Scale(200);
-        pictures.push_back(LoadPicture(PictureResource(button->picture).c_str(), buttonHeight, GetSysColor(COLOR_BTNFACE),
+        pictures.push_back(LoadPicture(PictureResource(button->picture).c_str(), buttonHeight, look::Color(look::Role::Face),
                                        buttonWidth));
         widths.push_back(buttonWidth);
         total += buttonWidth + gap;
@@ -1180,7 +1180,7 @@ bool AccountsDialog(HWND owner, PeCore* core) {
         windowClass.lpfnWndProc = AccountsProc;
         windowClass.hInstance = GetModuleHandleW(nullptr);
         windowClass.hCursor = LoadCursorW(nullptr, IDC_ARROW);
-        windowClass.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_BTNFACE + 1);
+        windowClass.hbrBackground = look::ClassBackground(look::Role::Face);
         windowClass.lpszClassName = kAccountsClass;
         RegisterClassExW(&windowClass);
         registered = true;
