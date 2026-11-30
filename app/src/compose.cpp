@@ -1439,8 +1439,8 @@ void CreateFields(HWND hwnd, Compose* state) {
     state->from = CreateChild(hwnd, L"COMBOBOX", L"", CBS_DROPDOWNLIST | WS_VSCROLL | WS_TABSTOP, IDC_FROM, {});
     state->to = CreateChild(hwnd, L"EDIT", L"", WS_TABSTOP | ES_AUTOHSCROLL, IDC_TO, {}, WS_EX_CLIENTEDGE);
     // Cc and Bcc wait behind these until needed (Alt+C, Alt+B), as most mail programs have it now
-    state->ccButton = CreateChild(hwnd, L"BUTTON", core::T(PE_TEXT_WIN_SHOW_CC).c_str(), BS_PUSHBUTTON, IDC_SHOW_CC, {});
-    state->bccButton = CreateChild(hwnd, L"BUTTON", core::T(PE_TEXT_WIN_SHOW_BCC).c_str(), BS_PUSHBUTTON, IDC_SHOW_BCC, {});
+    state->ccButton = CreateSubtleButton(hwnd, core::T(PE_TEXT_WIN_SHOW_CC).c_str(), IDC_SHOW_CC);
+    state->bccButton = CreateSubtleButton(hwnd, core::T(PE_TEXT_WIN_SHOW_BCC).c_str(), IDC_SHOW_BCC);
     state->cc = CreateChild(hwnd, L"EDIT", L"", WS_TABSTOP | ES_AUTOHSCROLL, IDC_CC, {}, WS_EX_CLIENTEDGE);
     state->bcc = CreateChild(hwnd, L"EDIT", L"", WS_TABSTOP | ES_AUTOHSCROLL, IDC_BCC, {}, WS_EX_CLIENTEDGE);
     // with Encrypt on, each recipient's lock (drawn here, DrawChips), its key in words as its tooltip; a click opens

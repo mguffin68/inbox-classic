@@ -1340,7 +1340,8 @@ try {
         # header too)
         [void][Native.Win]::SendMessage($list, 0x1013, [IntPtr]$row, [IntPtr]::Zero)
         $shown = [Native.Win]::RemoteRect($list, 0x100E, [IntPtr]([int][Native.Win]::SendMessage($list, 0x1027, [IntPtr]::Zero, [IntPtr]::Zero)), 0)
-        $point = [IntPtr]((([int](($shown.Top + $shown.Bottom) / 2)) -shl 16) -bor 60)
+        # the middle of the row across too: the marks' columns at its start (flag, read) would act on a click
+        $point = [IntPtr]((([int](($shown.Top + $shown.Bottom) / 2)) -shl 16) -bor [int](($shown.Left + $shown.Right) / 2))
         [void][Native.Win]::PostMessage($list, 0x0201, [IntPtr]1, $point)
         [void][Native.Win]::PostMessage($list, 0x0202, [IntPtr]::Zero, $point)
         [void](WaitFor { [Native.Win]::FocusOf($list) -eq $list } 3)

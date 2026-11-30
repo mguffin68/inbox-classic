@@ -353,7 +353,7 @@ std::string NewKeyDialog(HWND owner, PeCore* core, int64_t account = 0) {
     int pad = Scale(10), width = Scale(440), row = Scale(22);
     int labelWidth = LabelWidth({forLabel}, 90);
     int iconWidth = GetSystemMetrics(SM_CXSMICON) + Scale(6);
-    int noteHeight = note.empty() ? 0 : std::max(GetSystemMetrics(SM_CYSMICON), static_cast<int>(MeasureText(note, width - 2 * pad - iconWidth).cy)) + Scale(12);
+    int noteHeight = note.empty() ? 0 : std::max(GetSystemMetrics(SM_CYSMICON), static_cast<int>(MeasureText(note, width - 2 * pad - labelWidth - iconWidth).cy)) + Scale(12);
     int height = pad + row + Scale(12) + noteHeight + Scale(6) + Scale(25) + pad;
     HWND dialog = CreateModalWindow(owner, kNewKeyClass, core::Plain(PE_TEXT_UI_KEYS_NEW_TITLE).c_str(), width, height);
     int top = pad;

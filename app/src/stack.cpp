@@ -748,7 +748,9 @@ void ConversationStack::MeasureBodies() {
             }
             Frame& measured = found->second;
             measured.scrollsItself = scrollsItself;
-            int height = std::max(Scale(48), pixels);
+            // as tall as its document (its own 8 pixel margins), so a short message's card has the same room under
+            // its words as over its header; the floor only keeps an empty document visible
+            int height = std::max(Scale(24), pixels);
             if (std::abs(height - measured.height) < 2) {
                 measured.settled = slow && ++measured.steady >= kSteadyReadings;
                 return;

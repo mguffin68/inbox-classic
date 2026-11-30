@@ -161,7 +161,7 @@ const sections = [
             {
                 shot: 'main-1-inbox',
                 name: 'Folders and the message list',
-                what: 'Laid out as Outlook Express: the folder list starts with the Inbox and Flagged, then the other folders, each with its icon (Inbox, Sent Items, Drafts, Archive, Junk E-mail, Deleted Items), folders with unread mail bold with the count. The title names the selected folder. In the list unread mail is bold, with columns for the paper clip and the flag. Click a column heading to sort, again to reverse. With nothing selected the reading pane says so. The toolbar (on Windows a command bar as Windows 11's) has the Fluent icons with their labels, in groups.',
+                what: 'Laid out as Outlook Express: the folder list starts with the Inbox and Flagged, then the other folders, each with its icon (Inbox, Sent Items, Drafts, Archive, Junk E-mail, Deleted Items), folders with unread mail bold with the count. The title names the selected folder. In the list unread mail is bold, with columns for the paper clip and the flag. Click a column heading to sort, again to reverse. With nothing selected the reading pane says so. The toolbar (on Windows a command bar as in Windows 11) has the Fluent icons with their labels, in groups.',
                 how: 'Always there. Drag the borders between the parts to resize them.',
                 checked: ['All 7 folders of the account appear', 'The messages are listed', 'The title names the folder']
             },
