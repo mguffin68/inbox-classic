@@ -60,15 +60,11 @@ cmd-find-in-message = Sök i &det här meddelandet...
 ui-go-to-prompt = Gå till mappen:
 ui-find-in-message-hint = Sök i det här meddelandet
 ui-find-not-found = ”{ $words }” finns inte i det här meddelandet
-cmd-expand-all-threads = &Expandera alla konversationer
-cmd-collapse-all-threads = Komprimera &alla konversationer
 cmd-next-in-conversation = Nästa meddelande &i konversationen
 cmd-previous-in-conversation = Föregående meddelande i kon&versationen
 cmd-open-all-messages = Ö&ppna alla meddelanden
 cmd-fold-all-messages = Fäll i&hop alla meddelanden
 ui-group-by-conversation = Gr&uppera meddelanden efter konversation
-ui-show-whole-conversation = Visa hela konversationen i läs&fönstret
-ui-show-whole-conversation-note = Öppna en konversations meddelanden tillsammans, inklusive dina svar, utkast och meddelanden i andra mappar. Lästa meddelanden är oftast hopfällda till en rad. Klicka på en rad för att öppna meddelandet; använd pilen för att öppna eller fälla ihop det.
 ui-conversation-order = &Ordning i konversationer:
 ui-conversation-oldest-first = Äldsta först
 ui-conversation-newest-first = Nyaste först
@@ -96,6 +92,10 @@ ui-conversation-hidden = { $count ->
 }
 ui-conversation-open-message = Öppna meddelande
 ui-conversation-fold-message = Fäll ihop meddelande
+# review: new
+ui-conversation-show-details = Visa detaljer
+# review: new
+ui-conversation-hide-details = Dölj detaljer
 ui-conversation-more = Mer
 ui-conversation-edit = Redigera
 ui-conversation-elsewhere = { $count ->

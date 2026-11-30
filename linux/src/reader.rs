@@ -113,7 +113,8 @@ pub struct Reader {
     /// The view shown was made of the message's text while the rest of it was still coming: the message's arrival
     /// makes it again
     text_first: Cell<bool>,
-    /// The message is opened in its conversation (Show the whole conversation): its view is the conversation's
+    /// The message is opened in its conversation (a row of a list grouped by conversation): its view is the
+    /// conversation's
     conversation: Cell<bool>,
     /// A line of the conversation shown took the focus: its message, once downloaded, is shown in place
     refocus: Cell<bool>,
@@ -938,8 +939,8 @@ impl Reader {
         self.view.borrow().as_ref().and_then(|v| v.bounced_message)
     }
 
-    /// Whether the next message opened ([`Reader::open`]) is shown in its conversation (a row of its own or a collapsed
-    /// conversation's, with Show the whole conversation on) or alone
+    /// Whether the next message opened ([`Reader::open`]) is shown in its conversation (a row of a list grouped by
+    /// conversation) or alone
     pub fn set_conversation(&self, on: bool) {
         self.conversation.set(on);
     }
@@ -1082,6 +1083,18 @@ impl Reader {
         self.remote_images.set(false);
         self.refocus.set(true);
         let _ = shell().core.open_message(at.folder, at.uid);
+    }
+
+    /// `at`, a message of the conversation shown, selected in its stack (opened when it was folded), as a click on its
+    /// row selects it: what the main window does when Next Unread or Show Message goes to a message of the
+    /// conversation shown
+    pub fn select_message(&self, at: MessageRef) {
+        if self.stack.index_of(at).is_some() {
+            self.select(at);
+        } else if let Some(current) = self.message().filter(|current| *current != at) {
+            // a folded row: the conversation shown again at it, which opens it
+            self.go_to(current, Some(at));
+        }
     }
 
     /// Whether the view shown is a conversation's

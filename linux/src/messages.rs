@@ -1310,35 +1310,21 @@ fn date_width(compact: bool) -> i32 {
     (widest + 28).max(if compact { 90 } else { 130 })
 }
 
-/// How far a reply's subject is indented under its conversation's first message in the Classic list (the Columns rows
-/// have their own, rows.rs, as the other apps' Columns rows)
-const REPLY_INDENT: i32 = 18;
-
-/// A conversation's disclosure triangle (pan-end or pan-down), which opens or closes it; a click on it does not select
-pub(crate) fn thread_expander(item: &gtk::ListItem) -> gtk::Image {
-    let expander = gtk::Image::new();
-    expander.set_pixel_size(16);
-    expander.add_css_class("thread-expander");
-    let click = gtk::GestureClick::new();
-    let weak = item.downgrade();
-    click.connect_pressed(move |gesture, _, _, _| {
-        gesture.set_state(gtk::EventSequenceState::Claimed);
-        let thread = weak
-            .upgrade()
-            .and_then(|item| item.item().and_downcast::<MessageRow>())
-            .and_then(|row| row.with(|m| m.thread))
-            .flatten();
-        if let Some(place) = thread.filter(|t| t.opens()) {
-            shell().main().toggle_thread(place.thread);
-        }
-    });
-    expander.add_controller(click);
-    expander
+/// A conversation's mark (pan-end) in front of its row's subject: a picture that says the row stands for a
+/// conversation of several messages, not a control (the row never opens; the reading pane shows the conversation), so
+/// a click on it selects the row as a click anywhere on it does
+pub(crate) fn thread_mark() -> gtk::Image {
+    let mark = gtk::Image::new();
+    mark.set_pixel_size(16);
+    mark.set_widget_name("thread-mark");
+    mark.add_css_class("dim-label");
+    mark.set_can_target(false);
+    mark.set_accessible_role(gtk::AccessibleRole::Presentation);
+    mark
 }
 
-/// The Subject column. In a list grouped by conversation each subject has the room of the disclosure triangle in front
-/// of it (the tree's own, pan-end or pan-down, shown on a conversation of more than one message, a click on it opens or
-/// closes the conversation), the conversation's count after it, and a reply indented under the first message.
+/// The Subject column. In a list grouped by conversation each subject has the room of the conversation's mark in
+/// front of it (pan-end, shown on a conversation of more than one message), and the conversation's count after it.
 fn subject_column() -> gtk::ColumnViewColumn {
     let factory = gtk::SignalListItemFactory::new();
     factory.connect_setup(|_, item| {
@@ -1346,14 +1332,14 @@ fn subject_column() -> gtk::ColumnViewColumn {
             return;
         };
         let cell = gtk::Box::new(gtk::Orientation::Horizontal, 4);
-        let expander = thread_expander(item);
+        let mark = thread_mark();
         // the subject as wide as its words, the reactions right after it taking the rest of the cell: a long subject
         // is cut short, never the reactions
         let label = gtk::Label::new(None);
         label.set_xalign(0.0);
         label.set_ellipsize(gtk::pango::EllipsizeMode::End);
         let reactions = reactions_label();
-        cell.append(&expander);
+        cell.append(&mark);
         cell.append(&label);
         cell.append(&reactions);
         add_drag_source(&label, item);
@@ -1367,13 +1353,13 @@ fn subject_column() -> gtk::ColumnViewColumn {
         let Some(cell) = item.child().and_downcast::<gtk::Box>() else {
             return;
         };
-        let expander = cell.first_child().and_downcast::<gtk::Image>();
-        let label = expander
+        let mark = cell.first_child().and_downcast::<gtk::Image>();
+        let label = mark
             .as_ref()
             .and_then(|e| e.next_sibling())
             .and_downcast::<gtk::Label>();
         let reactions = cell.last_child().and_downcast::<gtk::Label>();
-        let (Some(expander), Some(label), Some(reactions)) = (expander, label, reactions) else {
+        let (Some(mark), Some(label), Some(reactions)) = (mark, label, reactions) else {
             return;
         };
         let Some(row) = item.item().and_downcast::<MessageRow>() else {
@@ -1389,7 +1375,7 @@ fn subject_column() -> gtk::ColumnViewColumn {
             )
         }) else {
             // its page is not here yet: a blank line
-            expander.set_visible(false);
+            mark.set_visible(false);
             label.set_text("");
             reactions.set_text("");
             return;
@@ -1399,22 +1385,13 @@ fn subject_column() -> gtk::ColumnViewColumn {
         set_class(&cell, "dim-label", ignored);
         // one row a message: the subject alone
         let Some(place) = thread else {
-            expander.set_visible(false);
-            cell.set_margin_start(0);
+            mark.set_visible(false);
             label.set_text(&subject);
             return;
         };
-        expander.set_visible(true);
-        cell.set_margin_start(if place.depth > 0 { REPLY_INDENT } else { 0 });
-        crate::icons::set(
-            &expander,
-            match (place.opens(), place.collapsed()) {
-                (false, _) => None,
-                (true, true) => Some("pan-end-symbolic"),
-                (true, false) => Some("pan-down-symbolic"),
-            },
-        );
-        if place.opens() {
+        mark.set_visible(true);
+        crate::icons::set(&mark, place.collapsed().then_some("pan-end-symbolic"));
+        if place.collapsed() {
             label.set_text(&format!(
                 "{subject} {}",
                 pe_core::thread_count(place.count, place.unread)

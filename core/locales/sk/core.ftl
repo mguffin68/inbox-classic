@@ -62,12 +62,27 @@ header-from = Od
 header-date = Dátum
 header-to = Komu
 header-cc = Kópia
+# review: new
+header-reply-to = Odpovedať komu
 header-sent = Odoslané
 header-subject = Predmet
 header-security = Zabezpečenie
 header-part = Časť { $number }
 quote-original = ----- Pôvodná správa -----
 fold-show-earlier = Zobraziť staršie správy
+
+## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
+
+# review: new
+details-transit = Doručenie
+# review: new
+details-transit-tls-version = Šifrované pri prenose (TLS { $version })
+# review: new
+details-transit-tls = Šifrované pri prenose (TLS)
+# review: new
+details-transit-plain = Nešifrované pri prenose
+# review: new
+details-signed-by = Podpísané
 
 ## Bounces: the card at the top of a notice that a message was not delivered
 

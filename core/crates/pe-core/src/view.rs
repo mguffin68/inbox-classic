@@ -110,6 +110,9 @@ pub struct MessageView {
     pub initials: String,
     pub to: String,
     pub cc: String,
+    /// What its header shows clicked open: everyone it names, its date, how it came in, who signed it
+    /// ([`crate::details`])
+    pub details: Vec<crate::details::DetailRow>,
     /// The Date header, the received date without one, seconds since the Unix epoch
     pub date: Option<i64>,
     /// The body for WebView2: a complete document with a CSP
@@ -491,6 +494,7 @@ pub(crate) fn build_unless(
     Some(MessageView {
         subject,
         initials: from_initials(message.from.as_slice()),
+        details: crate::details::of(&message, &date, trust.verifiers, None),
         from,
         to,
         cc,
@@ -807,6 +811,15 @@ fn protected_view(
         from: text_addresses(message.from.as_slice()),
         to: text_addresses(&message.to),
         cc: text_addresses(&message.cc),
+        details: crate::details::of(
+            message,
+            &message
+                .timestamp
+                .map(crate::calendar::local_date_time)
+                .unwrap_or_default(),
+            trust.verifiers,
+            Some(&text),
+        ),
         date: message.timestamp,
         document,
         remote_images,

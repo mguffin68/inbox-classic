@@ -1829,29 +1829,23 @@ pub struct PeMessage {
     /// The apps read this rather than decide from `seen` and the thread numbers.
     pub bold: bool,
     /// Its row's place in a list grouped by conversation (`pe_list_view_set_grouped`), all 0 and false otherwise: the
-    /// conversation; 0 for its first message's row, 1 for the others under it when expanded; how many messages it has
-    /// in the list and how many are unread; whether it is expanded
+    /// conversation, how many messages it has in the list and how many are unread. A conversation is one row, never
+    /// expanded: the reading pane shows all of it.
     pub thread: i64,
-    pub thread_depth: u32,
     pub thread_count: u32,
     pub thread_unread: u32,
-    pub thread_expanded: bool,
-    /// The row opens and closes its conversation (the first row of one of several messages: a + or a -). The apps
-    /// read this rather than decide from the numbers above.
-    pub thread_opens: bool,
-    /// The row stands for all of its conversation's messages, which are not shown under it (it shows a +, and an action
-    /// on it acts on them all). The apps read this rather than decide from the numbers above.
+    /// The row stands for a conversation of several messages (it shows a chevron or a +, an indicator only, and an
+    /// action on it acts on them all). The apps read this rather than decide from the numbers above.
     pub thread_collapsed: bool,
-    /// What the row says after its subject when it opens and closes its conversation: how many messages it has in the
-    /// list and how many are new, "(3)", "(3, 1 new)"; empty for any other row
+    /// What the row says after its subject when it stands for a conversation of several messages: how many it has in
+    /// the list and how many are new, "(3)", "(3, 1 new)"; empty for any other row
     pub thread_label: *const c_char,
     /// The message selecting the row opens in the reading pane: a collapsed conversation's focus (its oldest unread
     /// message, else its newest, whose sender and first words the row shows), else the row's own message
     pub open_folder: i64,
     pub open_uid: u64,
-    /// With Show the whole conversation on, selecting the row shows its conversation in the reading pane
-    /// (`pe_conversation_view_start`), not its message alone: a row of its own or a collapsed conversation's, never one
-    /// of an expanded conversation's (which shows its message alone)
+    /// Selecting the row shows its whole conversation in the reading pane (`pe_conversation_view_start`), not its
+    /// message alone: every row of a list grouped by conversation
     pub shows_conversation: bool,
     /// Its conversation's mark: watched (the Watch column's glasses) or ignored (the Watch column's sign, and the row
     /// grey)
@@ -1967,21 +1961,18 @@ pub(crate) fn message_list(messages: &[pe_store::Message]) -> *mut PeMessageList
             has_attachments: info.has_attachments,
             bold: m.bold(),
             thread: m.thread.map_or(0, |t| t.thread),
-            thread_depth: m.thread.map_or(0, |t| t.depth),
             thread_count: m.thread.map_or(0, |t| t.count),
             thread_unread: m.thread.map_or(0, |t| t.unread),
-            thread_expanded: m.thread.is_some_and(|t| t.expanded),
-            thread_opens: m.thread.is_some_and(|t| t.opens()),
             thread_collapsed: m.thread.is_some_and(|t| t.collapsed()),
             thread_label: strings.add(
                 &m.thread
-                    .filter(|t| t.opens())
+                    .filter(|t| t.collapsed())
                     .map(|t| pe_core::thread_count(t.count, t.unread))
                     .unwrap_or_default(),
             ),
             open_folder: m.opens_at().folder,
             open_uid: m.opens_at().uid,
-            shows_conversation: m.thread.is_some_and(|t| t.shows_conversation()),
+            shows_conversation: m.thread.is_some(),
             bounce: info.bounce,
             mark: m.mark.into(),
             dimmed: m.dimmed(),
@@ -2513,6 +2504,7 @@ impl From<pe_html::PartTone> for PeProtectionTone {
 pub struct PeMessageView {
     info: PeMessageInfo,
     attachments: Vec<PeAttachment>,
+    details: Vec<PeDetail>,
     parts: Vec<*const c_char>,
     /// A conversation's open messages still downloading
     waiting: Vec<pe_store::MessageRef>,
@@ -2521,6 +2513,13 @@ pub struct PeMessageView {
     entry_views: Vec<Option<Box<PeMessageView>>>,
     _invitation: Option<Box<PeInvitation>>,
     _strings: Strings,
+}
+
+/// One line of a message's details (`pe_message_view_detail`): its label ("To") and its value, owned by the view
+#[repr(C)]
+pub struct PeDetail {
+    pub label: *const c_char,
+    pub value: *const c_char,
 }
 
 /// A view for C++: its strings and attachments owned by the handle
@@ -2565,6 +2564,14 @@ fn view_of(mut view: pe_core::MessageView) -> PeMessageView {
             (row, entry.view.map(|own| Box::new(view_of(*own))))
         })
         .unzip();
+    let details: Vec<PeDetail> = view
+        .details
+        .iter()
+        .map(|d| PeDetail {
+            label: strings.add(&d.label),
+            value: strings.add(&d.value),
+        })
+        .collect();
     let attachments: Vec<PeAttachment> = view
         .attachments
         .iter()
@@ -2670,6 +2677,7 @@ fn view_of(mut view: pe_core::MessageView) -> PeMessageView {
     PeMessageView {
         info,
         attachments,
+        details,
         parts,
         waiting,
         entries,
@@ -3131,6 +3139,20 @@ pub unsafe extern "C" fn pe_message_view_attachment(view: *const PeMessageView, 
     // SAFETY: as the caller guarantees
     unsafe { view.as_ref() }
         .and_then(|view| view.attachments.get(index))
+        .map_or(null(), |row| row)
+}
+
+/// Line `index` of the message's details, as its header shows them clicked open (From, To, Cc, Reply-To, Date, how
+/// it came in, who signed it, its OpenPGP state, each only when there is something to say), owned by the view; NULL
+/// past the end
+///
+/// # Safety
+/// `view` must be NULL or live.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn pe_message_view_detail(view: *const PeMessageView, index: usize) -> *const PeDetail {
+    // SAFETY: as the caller guarantees
+    unsafe { view.as_ref() }
+        .and_then(|view| view.details.get(index))
         .map_or(null(), |row| row)
 }
 

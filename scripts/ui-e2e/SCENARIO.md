@@ -777,7 +777,7 @@ Screenshots: `read-17-find`, `read-18-go-to`
 
 ## 34e. Conversations
 
-Screenshots: `threads-1-collapsed`, `threads-6-conversation-line`, `threads-2-expanded`, `threads-3-options-off`
+Screenshots: `threads-1-collapsed`, `threads-6-conversation-line`, `threads-2-one-row`, `threads-3-options-off`
 
 - three messages of one conversation (replies naming the first in References) are put into the Inbox on the server, the first read
 - the Inbox lists the conversation once, with the count of its messages and of the new ones ("(3, 2 new)"), bold while one is unread
@@ -789,10 +789,9 @@ Screenshots: `threads-1-collapsed`, `threads-6-conversation-line`, `threads-2-ex
 - a click on an open message selects it and folds nothing; its arrow folds a message, the selection staying (or moving to the nearest open one when it was the selected one)
 - a frame's own Reply selects its message and opens the reply to it
 - File > Print Conversation prints all three messages
-- with Show the whole conversation off (Options, Reading page), the row opens one message alone
-- expanding it shows its replies under it, indented
-- collapsing it hides them again
-- Mark Read on the collapsed row marks all three read on the server
+- the row never expands: its + box (Windows) or chevron (the Mac, Linux) is a mark, not a control (the Mac and Linux check it takes no click of its own), and Right (and Left on the Mac and Linux) leave it one row, selected (`threads-2-one-row`); the reading pane shows every message of the conversation
+- a reply of it shown from elsewhere (Next Unread on Windows, Show Message on the Mac and Linux, as a notification or the bounce link does) selects the conversation's row, and that reply in the reading pane's stack
+- Mark Read on the conversation's row marks all three read on the server
 - with Group messages by conversation (Options, Reading page) turned off, the list has the three messages each on a row of its own
 - turned on again, the conversation is one row again
 
@@ -807,6 +806,17 @@ Screenshot: `threads-7-long`
 - View > Previous Message in Conversation selects the one before, Next Message in Conversation the one after
 - View > Fold All Messages folds every message but the selected one
 - the messages are taken away from the server again
+
+## 34e3. A message's details
+
+Screenshots: `read-header-details-folded`, `read-header-details`, `read-header-details-conversation`
+
+- a message "Everyone at the shop" to eight people with long names, a Received line of the provider (`by mx.inboxclassic.test with ESMTPS`, TLS 1.3) and its verdict that `shop.example` signed it, is put into the Inbox on the server
+- opened, the line under its sender (to whom and when) is cut short
+- a click on the line opens the details in the header: everyone it is to in full (the last recipient's address shown), Delivery "Encrypted in transit (TLS 1.3)" and Signed by `shop.example`; the line says Hide Details
+- clicked again, the details fold back into the line
+- a reply comes into its conversation; with every message open, the line of the frame that is not selected opens its details too
+- the messages are taken away from the server again (Windows)
 
 ## 34f. A message that bounced
 

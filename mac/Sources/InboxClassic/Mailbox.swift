@@ -241,7 +241,6 @@ public final class Mailbox: NSObject {
         super.init()
         pictures.arrived = { [weak self] picture in self?.pictureArrived(picture) }
         listView.setGrouped(AppDelegate.shared?.groupByConversation ?? true)
-        listView.setNewestFirst(AppDelegate.shared?.conversationNewestFirst ?? false)
         listView.setHideIgnored(AppDelegate.shared?.hideIgnored ?? false)
         listView.setUnreadOnly(AppDelegate.shared?.hideRead ?? false)
         listView.setSort(sort, ascending: ascending)
@@ -417,7 +416,7 @@ public final class Mailbox: NSObject {
     // ---- the layout ----
 
     /// Classic (the list above the reader, with its columns) or Columns (the list beside the reader, three lines a
-    /// row); the selection, the open conversations and the keyboard stay where they were
+    /// row); the selection and the keyboard stay where they were
     func setLayout(_ wanted: PeLayout) {
         guard wanted != layout else { return }
         let columns = wanted == PE_LAYOUT_COLUMNS
@@ -1491,6 +1490,9 @@ public final class Mailbox: NSObject {
 
     /// the row the reading pane was opened from, which a conversation shown keeps while a click in it moves the focus
     private var readerRow: RowKey?
+    /// the message the app chose (Next Unread, Show Message, a notification), selected in the reading pane's stack once
+    /// its conversation's row is selected
+    private var frameWanted: RowKey?
 
     /// `same`: the list was reloaded with the same messages selected, whose numbers alone may have changed
     fileprivate func selectionDidChange(same: Bool = false) {
@@ -1526,16 +1528,26 @@ public final class Mailbox: NSObject {
             return
         }
         let row = selectedRow
-        // what the row opens: a collapsed conversation's focus (its oldest unread message, else its newest), else its
-        // own message; with Show the whole conversation, in its conversation unless it is a row of an expanded one
-        let newUid = row?.openUid ?? 0
-        let newFolder = row?.openFolder ?? 0
-        let inConversation = (AppDelegate.shared?.wholeConversation ?? true) && row?.showsConversation == true
+        // what the row opens: a conversation's focus (its oldest unread message, else its newest), else its own
+        // message; grouped, in its whole conversation
+        var newUid = row?.openUid ?? 0
+        var newFolder = row?.openFolder ?? 0
+        let inConversation = row?.showsConversation == true
         let rowKey = row.map { RowKey(folder: $0.folder, uid: $0.uid) }
-        // a conversation shown keeps the message a click in it gave the focus
+        // a message the app chose (Next Unread, Show Message, a notification): selected in its conversation's stack
+        let wanted = inConversation && newUid != 0 ? frameWanted : nil
+        frameWanted = nil
+        if let wanted {
+            newFolder = wanted.folder
+            newUid = wanted.uid
+        }
+        // a conversation shown keeps the message a click in it gave the focus; a message chosen in it is selected there
         let shownHere = (newUid == uid && newFolder == messageFolder)
             || (inConversation && reader.showsConversation && readerRow == rowKey)
         if shownHere && !reader.showsSummary {
+            if let wanted {
+                reader.selectMessage(folder: wanted.folder, uid: wanted.uid)
+            }
             selectionChanged()
             return
         }
@@ -1670,47 +1682,6 @@ public final class Mailbox: NSObject {
 
     // ---- conversations ----
 
-    /// the conversation of `row` opened (`open`) or closed; closed from a message under it, its row is selected
-    func setExpanded(_ open: Bool, row index: Int) {
-        guard grouped, let message = row(index), message.thread != 0, open != listView.isExpanded(message.thread) else {
-            return
-        }
-        if open {
-            guard message.opens, listView.expand(message.thread) else { return }
-        } else {
-            guard listView.collapse(message.thread) else { return }
-        }
-        // the message shown stays selected, or the conversation's row that now stands for it
-        reloadList(keepSelection: true)
-    }
-
-    /// Right on the list: the selected conversation opened; Left: closed, from its row or a message under it. False
-    /// when there is nothing to do, for the list to take the key
-    /// the one row selected is a collapsed conversation's
-    var selectedCollapsed: Bool { selectedCount == 1 && selectedRow?.collapsed == true }
-
-    func openOrClose(_ open: Bool) -> Bool {
-        guard grouped, list.numberOfSelectedRows == 1, let message = row(list.selectedRow), message.thread != 0 else {
-            return false
-        }
-        if open && !message.collapsed { return false }
-        if !open && !(message.opens && message.threadExpanded) && message.threadDepth == 0 { return false }
-        setExpanded(open, row: list.selectedRow)
-        return true
-    }
-
-    /// View > Expand All Conversations
-    func expandAll() {
-        guard core.expandAll(listView) else { return }
-        reloadList(keepSelection: true, covering: true)
-    }
-
-    /// View > Collapse All Conversations
-    func collapseAll() {
-        guard listView.collapseAll() else { return }
-        reloadList(keepSelection: true, covering: true)
-    }
-
     /// View > Hide Ignored Conversations turned on or off
     func hideIgnoredChanged() {
         listView.setHideIgnored(AppDelegate.shared?.hideIgnored ?? false)
@@ -1725,21 +1696,19 @@ public final class Mailbox: NSObject {
         changed()
     }
 
-    /// grouping turned on or off in Settings: the list again, the message shown still selected
-    /// Settings > Conversation order changed: the list read again in it, the message shown opened again
+    /// Settings > Conversation order changed: the message shown opened again in it
     func newestFirstChanged() {
-        listView.setNewestFirst(AppDelegate.shared?.conversationNewestFirst ?? false)
-        reloadList(keepSelection: true, covering: true)
         reopenShown()
     }
 
-    /// the selected row's message opened again: Show the whole conversation turned on or off, the order changed
+    /// the selected row's message opened again: the conversation order changed
     func reopenShown() {
         readerRow = nil
         clearReader(loading: false)
         selectionDidChange()
     }
 
+    /// grouping turned on or off in Settings: the list again, the message shown still selected
     func groupingChanged() {
         listView.setGrouped(AppDelegate.shared?.groupByConversation ?? true)
         reloadList(keepSelection: true, covering: true)
@@ -1763,8 +1732,8 @@ public final class Mailbox: NSObject {
         }
     }
 
-    /// the row of the message `uid` of `folder` selected in the list, its conversation opened when it hides it; false
-    /// when it is not there
+    /// the row of the message `uid` of `folder` selected in the list (its conversation's, the reading pane selecting the
+    /// message in the conversation); false when it is not there
     @discardableResult
     private func selectInList(folder id: Int64, uid message: UInt64) -> Bool {
         arriving = false
@@ -1773,13 +1742,16 @@ public final class Mailbox: NSObject {
             afterListed { [weak self] in self?.selectInList(folder: id, uid: message) }
             return true
         }
-        if core.reveal(listView, folder: id, uid: message) {
-            reloadList(keepSelection: true) { [weak self] in self?.selectInList(folder: id, uid: message) }
-            return true
-        }
         let index = core.messageIndex(listView, folder: id, uid: message)
         guard index >= 0 else { return false }
-        list.selectRowIndexes(IndexSet(integer: Int(index)), byExtendingSelection: false)
+        let rows = IndexSet(integer: Int(index))
+        let already = list.selectedRowIndexes == rows
+        frameWanted = RowKey(folder: id, uid: message)
+        list.selectRowIndexes(rows, byExtendingSelection: false)
+        // the row selected already: no change is told, the message is selected in its conversation here
+        if already {
+            selectionDidChange()
+        }
         list.scrollRowToVisible(Int(index))
         list.window?.makeFirstResponder(list)
         return true
@@ -3106,7 +3078,6 @@ extension Mailbox: NSTableViewDataSource, NSTableViewDelegate {
             return cell
         case .subject:
             let cell = (tableView.makeView(withIdentifier: id, owner: nil) as? SubjectCell) ?? SubjectCell(id)
-            wireToggle(cell, in: tableView)
             cell.show(message, grouped: grouped)
             return cell
         default:
@@ -3124,19 +3095,9 @@ extension Mailbox: NSTableViewDataSource, NSTableViewDelegate {
         }
     }
 
-    /// a cell's disclosure triangle opens and closes the conversation of its row
-    private func wireToggle(_ cell: ConversationCell, in tableView: NSTableView) {
-        cell.toggled = { [weak self, weak tableView, weak cell] open in
-            guard let self, let tableView, let cell else { return }
-            let at = tableView.row(for: cell)
-            if at >= 0 { self.setExpanded(open, row: at) }
-        }
-    }
-
     /// a row of the column layout: who, the subject, the first words, the marks
     private func rowCell(_ tableView: NSTableView, _ message: Message) -> NSView {
         let cell = (tableView.makeView(withIdentifier: MessageRowCell.identifier, owner: nil) as? MessageRowCell) ?? MessageRowCell()
-        wireToggle(cell, in: tableView)
         let who = recipientsColumn ? Text.headerTo.text + ": " + message.recipients : message.from
         cell.show(message, who: who, date: message.date.map { shortDate($0, at: dateClock) } ?? "",
                   folder: severalFolders ? rowFolder(message.folder) : "")
@@ -3541,33 +3502,32 @@ extension Message {
     }
 }
 
-/// A cell of a row that can open and close its conversation (the classic subject, the column layout's row)
+/// The mark in front of a conversation's row of several messages (a chevron, in the secondary colour): it says the row
+/// stands for a conversation and is no control, as the row never opens (the reading pane shows the whole
+/// conversation), so a click on it selects the row as a click anywhere on it does
 @MainActor
-protocol ConversationCell: NSView {
-    /// the triangle clicked: open (true) or close the conversation
-    var toggled: (Bool) -> Void { get set }
+func threadMark() -> NSImageView {
+    let mark = ThreadMark()
+    mark.image = NSImage(systemSymbolName: "chevron.right", accessibilityDescription: nil)?
+        .withSymbolConfiguration(.init(pointSize: 9, weight: .semibold))
+    mark.contentTintColor = .tertiaryLabelColor
+    mark.setAccessibilityElement(false)
+    mark.setAccessibilityIdentifier("list.thread-mark")
+    return mark
 }
 
-extension ConversationCell {
-    /// the disclosure triangle of a conversation's row, clicked through `action` of the cell
-    func setUpDisclosure(_ disclosure: NSButton, action: Selector) {
-        disclosure.bezelStyle = .disclosure
-        disclosure.setButtonType(.onOff)
-        disclosure.title = ""
-        disclosure.controlSize = .small
-        disclosure.target = self
-        disclosure.action = action
-        disclosure.setAccessibilityIdentifier("list.disclosure")
-    }
+/// The picture of threadMark(), which clicks pass through to the row under it
+private final class ThreadMark: NSImageView {
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
 }
 
-/// The subject of a row; grouped by conversation, a conversation's row of several has a disclosure triangle and the
-/// count of its messages, and the messages under an open one are indented
-final class SubjectCell: NSTableCellView, ConversationCell {
+/// The subject of a row; grouped by conversation, a conversation's row of several has its mark and the count of its
+/// messages
+final class SubjectCell: NSTableCellView {
     private let label = NSTextField(labelWithString: "")
     /// the emoji reactions after the subject, in the secondary colour, kept whole while the subject is cut short
     private let badge = NSTextField(labelWithString: "")
-    let disclosure = NSButton()
+    let mark = threadMark()
     private var grey = false {
         didSet { paint() }
     }
@@ -3578,35 +3538,30 @@ final class SubjectCell: NSTableCellView, ConversationCell {
     private var indent: NSLayoutConstraint!
     /// the room between the subject and the badge, none without one
     private var badgeGap: NSLayoutConstraint!
-    /// the triangle clicked: open (true) or close the conversation
-    var toggled: (Bool) -> Void = { _ in }
-
-    /// the room of the triangle, and how much further the messages under it are in
+    /// the room of the mark
     static let glyph: CGFloat = 16
-    static let step: CGFloat = 14
     /// where the subject starts in a list that is not grouped
     static let inset: CGFloat = 2
 
     init(_ id: NSUserInterfaceItemIdentifier) {
         super.init(frame: .zero)
         identifier = id
-        setUpDisclosure(disclosure, action: #selector(clicked))
-        disclosure.translatesAutoresizingMaskIntoConstraints = false
+        mark.translatesAutoresizingMaskIntoConstraints = false
         for field in [label, badge] {
             field.lineBreakMode = .byTruncatingTail
             field.translatesAutoresizingMaskIntoConstraints = false
             field.cell?.usesSingleLineMode = true
             addSubview(field)
         }
-        addSubview(disclosure)
+        addSubview(mark)
         label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         badge.setContentCompressionResistancePriority(.defaultHigh, for: .horizontal)
         badge.setContentHuggingPriority(.required, for: .horizontal)
         indent = label.leadingAnchor.constraint(equalTo: leadingAnchor, constant: SubjectCell.inset)
         badgeGap = badge.leadingAnchor.constraint(equalTo: label.trailingAnchor)
         NSLayoutConstraint.activate([
-            disclosure.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 1),
-            disclosure.centerYAnchor.constraint(equalTo: centerYAnchor),
+            mark.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 4),
+            mark.centerYAnchor.constraint(equalTo: centerYAnchor),
             indent,
             badgeGap,
             badge.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -2),
@@ -3623,34 +3578,30 @@ final class SubjectCell: NSTableCellView, ConversationCell {
 
     func show(_ message: Message, grouped: Bool) {
         // the core says how many messages and how many new, "(3, 1 new)"
-        label.stringValue = message.opens ? "\(message.subject) \(message.threadLabel)" : message.subject
+        label.stringValue = message.collapsed ? "\(message.subject) \(message.threadLabel)" : message.subject
         label.font = message.bold ? .boldSystemFont(ofSize: NSFont.systemFontSize) : .systemFont(ofSize: NSFont.systemFontSize)
         badge.stringValue = message.reactions
         badge.font = .systemFont(ofSize: NSFont.systemFontSize)
         badge.isHidden = message.reactions.isEmpty
         badgeGap.constant = message.reactions.isEmpty ? 0 : 6
         grey = message.dimmed
-        disclosure.isHidden = !message.opens
-        disclosure.state = message.threadExpanded ? .on : .off
-        indent.constant = !grouped ? SubjectCell.inset : SubjectCell.glyph + CGFloat(message.threadDepth) * SubjectCell.step
+        mark.isHidden = !message.collapsed
+        indent.constant = grouped ? SubjectCell.glyph : SubjectCell.inset
     }
 
     /// the subject in the row's colour, the badge in the secondary one (lighter on the selection)
     private func paint() {
         label.textColor = Mailbox.rowColor(grey: grey, style: backgroundStyle)
         badge.textColor = Mailbox.secondaryRowColor(style: backgroundStyle)
-    }
-
-    @objc private func clicked() {
-        toggled(disclosure.state == .on)
+        mark.contentTintColor = backgroundStyle == .emphasized ? .alternateSelectedControlTextColor : .tertiaryLabelColor
     }
 }
 
 /// A row of the list in the column layout, three lines as Mail has them: who and when; the subject with the marks of
 /// the classic columns (and the folder, in a search or All Inboxes); the first words of the message, with a
-/// conversation's count and its disclosure triangle. An unread row has a dot in the gutter. The text is in a stack of
+/// conversation's count and its mark. An unread row has a dot in the gutter. The text is in a stack of
 /// its own, so a picture can go before it.
-final class MessageRowCell: NSTableCellView, ConversationCell {
+final class MessageRowCell: NSTableCellView {
     static let identifier = NSUserInterfaceItemIdentifier("row")
     static let height: CGFloat = 62
 
@@ -3669,10 +3620,8 @@ final class MessageRowCell: NSTableCellView, ConversationCell {
     private let secure = NSImageView()
     private let snippet = MessageRowCell.label(12)
     private let count = MessageRowCell.label(12)
-    let disclosure = NSButton()
+    let mark = threadMark()
     private var indent: NSLayoutConstraint!
-    /// the triangle clicked: open (true) or close the conversation
-    var toggled: (Bool) -> Void = { _ in }
     private var grey = false
     private var flags: (plain: NSImage?, selected: NSImage?) = (nil, nil)
 
@@ -3720,7 +3669,6 @@ final class MessageRowCell: NSTableCellView, ConversationCell {
         date.alignment = .right
         // the sender always semibold, as Mail's: the dot and a bold subject say the row is unread
         who.font = .systemFont(ofSize: 13, weight: .semibold)
-        setUpDisclosure(disclosure, action: #selector(clicked))
         // the badge beside the subject, the room after it taken by a spacer, not by the subject
         let subjectLine = MessageRowCell.line(subject, [folder, secure, attach, flag])
         let spacer = NSView()
@@ -3735,7 +3683,7 @@ final class MessageRowCell: NSTableCellView, ConversationCell {
         let text = NSStackView(views: [
             MessageRowCell.line(who, [date], baseline: true),
             subjectLine,
-            MessageRowCell.line(snippet, [count, disclosure]),
+            MessageRowCell.line(snippet, [count, mark]),
         ])
         text.orientation = .vertical
         text.alignment = .leading
@@ -3778,10 +3726,8 @@ final class MessageRowCell: NSTableCellView, ConversationCell {
         !dot.isHidden && subject.font?.fontDescriptor.symbolicTraits.contains(.bold) == true
     }
 
-    /// the room of the unread dot before the picture (or the text), how much further the messages of an open
-    /// conversation are in, and the room between the picture and the text
+    /// the room of the unread dot before the picture (or the text), and the room between the picture and the text
     static let gutter: CGFloat = 18
-    static let step: CGFloat = 16
     static let pictureGap: CGFloat = 10
     private var textAfterPicture: NSLayoutConstraint!
     private var textWithoutPicture: NSLayoutConstraint!
@@ -3828,10 +3774,8 @@ final class MessageRowCell: NSTableCellView, ConversationCell {
             : .systemFont(ofSize: 12)
         // the core says how many messages and how many new, "(3, 1 new)"
         count.stringValue = message.threadLabel
-        count.isHidden = !message.opens
-        disclosure.isHidden = !message.opens
-        disclosure.state = message.threadExpanded ? .on : .off
-        indent.constant = MessageRowCell.gutter + CGFloat(message.threadDepth) * MessageRowCell.step
+        count.isHidden = !message.collapsed
+        mark.isHidden = !message.collapsed
         dot.isHidden = !message.bold
         grey = message.dimmed
         paint()
@@ -3848,7 +3792,7 @@ final class MessageRowCell: NSTableCellView, ConversationCell {
         if message.flagged { parts.append(Text.uiRowFlagged.text) }
         if message.hasAttachments { parts.append(Text.uiRowAttachments.text) }
         if let words = message.protectionWords { parts.append(words) }
-        if message.opens { parts.append(Text.uiRowMessages.text(["count": message.threadCount])) }
+        if message.collapsed { parts.append(Text.uiRowMessages.text(["count": message.threadCount])) }
         if !message.snippet.isEmpty { parts.append(message.snippet) }
         return parts.joined(separator: ", ")
     }
@@ -3871,10 +3815,7 @@ final class MessageRowCell: NSTableCellView, ConversationCell {
         for icon in [secure, attach] {
             icon.contentTintColor = selected ? .alternateSelectedControlTextColor : nil
         }
-    }
-
-    @objc private func clicked() {
-        toggled(disclosure.state == .on)
+        mark.contentTintColor = selected ? .alternateSelectedControlTextColor : .tertiaryLabelColor
     }
 }
 
@@ -4033,12 +3974,6 @@ public final class MessageTable: NSTableView {
             mailbox?.markConversations(PE_ACTION_WATCH)
         case 40 where event.modifierFlags.intersection([.command, .control, .option]).isEmpty:
             mailbox?.markConversations(PE_ACTION_IGNORE)
-        // Right opens the selected conversation, Left closes it (from a message under it too)
-        case 124 where mailbox?.openOrClose(true) == true, 123 where mailbox?.openOrClose(false) == true:
-            break
-        // Return on a collapsed conversation's row opens it in the list; on any other row it opens the message
-        case 36 where mailbox?.selectedCollapsed == true, 76 where mailbox?.selectedCollapsed == true:
-            _ = mailbox?.openOrClose(true)
         default:
             super.keyDown(with: event)
         }

@@ -327,7 +327,7 @@ extension UITest {
 
     /// the labels of the reading pane's stack that show mail: the subject, the people, the senders, the dates, first
     /// words and files of its messages
-    private static let mailLabels: Set<String> = ["stack.subject", "stack.summary", "frame.name", "frame.detail", "frame.foundIn",
+    private static let mailLabels: Set<String> = ["stack.subject", "stack.summary", "frame.name", "frame.detail", "frame.detailValue", "frame.foundIn",
                                                   "frame.files", "row.name", "row.chip", "row.words", "row.reactions", "row.date"]
 
     /// what a window shows of its own: the words of its labels, buttons, placeholders, column headers and toolbar, not

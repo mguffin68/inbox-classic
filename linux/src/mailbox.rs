@@ -164,6 +164,9 @@ pub struct Mailbox {
     /// The row (its own message) the reading pane was opened from, which a conversation shown keeps while a click in
     /// it moves the focus to another of its messages
     reader_row: Cell<(i64, u64)>,
+    /// The message the app chose (Next Unread, Show Message, a notification), selected in the reading pane's stack once
+    /// its conversation's row is selected
+    frame_wanted: Cell<Option<MessageRef>>,
     /// The draft read last asked for to open: only its answer opens a compose window
     draft_reading: Cell<u64>,
     /// True while the list is reloaded: its selection changes are the reload's, not the user's
@@ -172,8 +175,8 @@ pub struct Mailbox {
     reload_later: RefCell<Option<glib::SourceId>>,
     /// The folder list's counts read again a moment after the first of a run of folder changes
     counts_later: RefCell<Option<glib::SourceId>>,
-    /// What the list shows, kept by the core: the folder, the words of the Find box, the order, the grouping and the
-    /// open conversations, Hide Ignored
+    /// What the list shows, kept by the core: the folder, the words of the Find box, the order, the grouping, Hide
+    /// Ignored
     view: RefCell<pe_core::ListView>,
     /// The list of a row the user chose, loaded after the tree has drawn the row, the list before dimmed meanwhile
     pub list_load: Rc<ListLoad>,
@@ -381,6 +384,7 @@ impl Mailbox {
             undo_label: RefCell::default(),
             open_when_ready: Cell::new(false),
             reader_row: Cell::new((0, 0)),
+            frame_wanted: Cell::new(None),
             draft_reading: Cell::new(0),
             reloading: Cell::new(false),
             mark_read: RefCell::new(None),
@@ -580,7 +584,6 @@ impl Mailbox {
         for view in self.list.views() {
             view.add_controller(list_keys());
         }
-        self.connect_thread_keys();
         self.window.connect_close_request(|_| {
             shell().close_main();
             glib::Propagation::Stop
@@ -603,37 +606,6 @@ impl Mailbox {
                 }
             });
         }
-    }
-
-    /// Right and Left in the message list open and close a conversation, before the list moves the focus with them
-    fn connect_thread_keys(self: &Rc<Self>) {
-        for view in self.list.views() {
-            view.add_controller(self.thread_keys());
-        }
-    }
-
-    fn thread_keys(self: &Rc<Self>) -> gtk::EventControllerKey {
-        let keys = gtk::EventControllerKey::new();
-        keys.set_propagation_phase(gtk::PropagationPhase::Capture);
-        let this = Rc::downgrade(self);
-        keys.connect_key_pressed(move |_, key, _, modifiers| {
-            let open = match key {
-                gdk::Key::Right | gdk::Key::KP_Right => true,
-                gdk::Key::Left | gdk::Key::KP_Left => false,
-                // Enter on a collapsed conversation's row opens it in the list; on any other row it opens the message
-                gdk::Key::Return | gdk::Key::KP_Enter
-                    if this.upgrade().is_some_and(|this| this.selected_collapsed()) =>
-                {
-                    true
-                }
-                _ => return glib::Propagation::Proceed,
-            };
-            match this.upgrade() {
-                Some(this) if modifiers.is_empty() && this.thread_key(open) => glib::Propagation::Stop,
-                _ => glib::Propagation::Proceed,
-            }
-        });
-        keys
     }
 
     /// The menu key and Shift+F10 in the message list open the selected message's menu, as a right click does
@@ -1244,13 +1216,10 @@ impl Mailbox {
         }
     }
 
-    /// The commands and columns that follow the list: Expand and Collapse All, Empty Folder, Mark All Read, whom the
-    /// messages went to, their folder or account
+    /// The commands and columns that follow the list: Empty Folder, Mark All Read, whom the messages went to, their
+    /// folder or account
     fn show_list_columns(&self, lists_recipients: bool) {
         let view = self.list.view();
-        let on = view.grouped() && view.active();
-        self.enable(Command::ExpandAllThreads, on);
-        self.enable(Command::CollapseAllThreads, on);
         // Deleted Items or Junk E-mail with messages
         self.enable(Command::EmptyFolder, self.total.get() > 0 && self.can_empty_folder());
         self.enable(Command::MarkAllRead, view.marks_all_read());
@@ -1287,8 +1256,10 @@ impl Mailbox {
                 if let Some(focus) = reselected.focus.and_then(|f| u32::try_from(f).ok()) {
                     self.list.scroll_to(focus, gtk::ListScrollFlags::FOCUS);
                 }
-                if chosen.is_some() {
+                if let Some(chosen) = chosen {
                     self.list.focus();
+                    // a message of a conversation is on the conversation's row: the reading pane selects it there
+                    self.frame_wanted.set(Some(chosen.message));
                 }
                 self.on_selection_changed();
             }
@@ -1443,17 +1414,18 @@ impl Mailbox {
         }
         let selected = self.list.selected();
         let (folder, uid) = selected.as_ref().map_or((0, 0), |(_, m)| (m.folder_id, m.info.uid));
-        // what the row opens: a collapsed conversation's focus (its oldest unread message, else its newest), else its
-        // own message; with Show the whole conversation, in its conversation unless it is a row of an expanded one
-        let (open_folder, open_uid) = selected
+        // what the row opens: a conversation's focus (its oldest unread message, else its newest), else its own
+        // message; grouped, in its whole conversation
+        let (mut open_folder, mut open_uid) = selected
             .as_ref()
             .map_or((folder, uid), |(_, m)| (m.opens_at().folder, m.opens_at().uid));
-        let in_conversation = whole_conversation()
-            && selected
-                .as_ref()
-                .and_then(|(_, m)| m.thread)
-                .is_some_and(|t| t.shows_conversation());
-        // grouped, the core says what the row stands for: a collapsed conversation's row all of its messages
+        let in_conversation = selected.as_ref().is_some_and(|(_, m)| m.thread.is_some());
+        // a message the app chose (Next Unread, Show Message, a notification): selected in its conversation's stack
+        let wanted = self.frame_wanted.take().filter(|_| in_conversation && uid != 0);
+        if let Some(at) = wanted {
+            (open_folder, open_uid) = (at.folder, at.uid);
+        }
+        // grouped, the core says what the row stands for: a conversation's row all of its messages
         let grouped = self.view.borrow().grouped();
         // a row selected while still blank (its page not read) names its message through the core, read now, while
         // the rows are as drawn: a list read again before the page comes keeps it so
@@ -1464,10 +1436,13 @@ impl Mailbox {
         };
         *self.summary.borrow_mut() = core.summary(&refs).unwrap_or_default();
         *self.refs.borrow_mut() = refs;
-        // a conversation shown keeps the message a click in it gave the focus
+        // a conversation shown keeps the message a click in it gave the focus; a message chosen in it is selected there
         let shown_here = (open_uid == self.reader.uid() && open_folder == self.reader.folder())
             || (in_conversation && self.reader.shows_conversation() && self.reader_row.get() == (folder, uid));
         if shown_here && !self.reader.shows_summary() {
+            if let Some(at) = wanted {
+                self.reader.select_message(at);
+            }
             self.selection_shown();
             return;
         }
@@ -1493,7 +1468,7 @@ impl Mailbox {
     fn selection_shown(&self) {
         self.show_counts();
         self.update_junk_button();
-        // one row: one message, or a collapsed conversation, whose row stands for its first message
+        // one row: one message, or a conversation, whose row stands for its first message
         let one_row = self.list.selected_count() == 1;
         for command in Command::ALL.iter().filter(|c| c.needs_one()) {
             self.enable(*command, one_row);
@@ -1860,8 +1835,8 @@ impl Mailbox {
         self.select_in_list(folder, message.uid);
     }
 
-    /// The row of the message `uid` of `folder` selected in the list once the core finds it there, its conversation
-    /// opened when it is a reply hidden in it
+    /// The row of the message `uid` of `folder` selected in the list once the core finds it there (its conversation's
+    /// row, the reading pane selecting it in the conversation)
     fn select_in_list(&self, folder: i64, uid: u64) {
         self.choose(Chosen {
             message: MessageRef { folder, uid },
@@ -1869,117 +1844,34 @@ impl Mailbox {
         });
     }
 
-    /// The list read again for the message `chosen` (its conversation opened), selected and focused when it is there
+    /// The list read again for the message `chosen`, its row selected and focused when it is there
     fn choose(&self, chosen: Chosen) {
-        let MessageRef { folder, uid } = chosen.message;
-        let _ = self.view.borrow_mut().reveal(&shell().core, folder, uid);
         self.after.set(None);
         self.chosen.set(Some(chosen));
         self.refresh_list();
     }
 
-    /// The conversation `thread` opened (its other messages under its first) or closed, the selection kept on its
-    /// row
-    pub fn set_thread_expanded(&self, thread: i64, open: bool) {
-        let changed = {
-            let mut view = self.view.borrow_mut();
-            if open {
-                view.expand(thread)
-            } else {
-                view.collapse(thread)
-            }
-        };
-        if changed {
-            self.reload_list();
-        }
-    }
-
-    /// The + or - of a conversation's row: the conversation `thread` opened or closed
-    pub fn toggle_thread(&self, thread: i64) {
-        self.view.borrow_mut().toggle(thread);
-        self.reload_list();
-    }
-
-    /// View > Expand All Conversations (`open`) and Collapse All Conversations
-    pub fn expand_all_threads(&self, open: bool) {
-        let changed = {
-            let mut view = self.view.borrow_mut();
-            if open {
-                view.expand_all(&shell().core).unwrap_or(false)
-            } else {
-                view.collapse_all()
-            }
-        };
-        if changed {
-            self.reload_list();
-        }
-    }
-
-    /// Group messages by conversation turned on or off in Preferences: the list again, every conversation closed
-    /// Preferences > Conversation order changed: kept, the list read again in it and the message shown opened again
+    /// Preferences > Conversation order changed: kept, the message shown opened again in it
     pub fn set_newest_first(&self, newest_first: bool) {
         shell()
             .settings
             .set_bool(settings::CONVERSATION_NEWEST_FIRST, newest_first);
-        self.view.borrow_mut().set_newest_first(newest_first);
-        self.reload_list();
         self.reopen_shown();
     }
 
-    /// Preferences > Show the whole conversation turned on or off: kept, the selected row's message opened again
-    pub fn set_whole_conversation(&self, on: bool) {
-        if whole_conversation() != on {
-            shell().settings.set_bool(settings::SHOW_WHOLE_CONVERSATION, on);
-            self.reopen_shown();
-        }
-    }
-
-    /// The selected row's message opened again (Show the whole conversation turned on or off, the order changed)
+    /// The selected row's message opened again (the conversation order changed)
     pub fn reopen_shown(&self) {
         self.reader_row.set((0, 0));
         self.clear_reader(false);
         self.on_selection_changed();
     }
 
+    /// Group messages by conversation turned on or off in Preferences: the list again
     pub fn regroup(&self) {
         let changed = self.view.borrow_mut().set_grouped(grouped());
         if changed {
             self.reload_list();
         }
-    }
-
-    /// Right and Left in the list: Right opens the conversation of the selected row, Left closes it (from a reply
-    /// too, whose conversation's row is then selected). False when the key does nothing here.
-    /// Whether the one row selected is a collapsed conversation's
-    fn selected_collapsed(&self) -> bool {
-        self.list.selected_count() == 1
-            && self
-                .list
-                .selected()
-                .is_some_and(|(_, m)| m.thread.is_some_and(|t| t.collapsed()))
-    }
-
-    fn thread_key(&self, open: bool) -> bool {
-        let Some((_, message)) = self.list.selected() else {
-            return false;
-        };
-        let Some(place) = message.thread else {
-            return false;
-        };
-        if place.depth == 0 && !place.opens() {
-            return false;
-        }
-        if open && place.depth > 0 {
-            return true;
-        }
-        // a reply's row goes with it: the selection follows its message onto its conversation's row
-        self.set_thread_expanded(place.thread, open);
-        self.after_list(|this| {
-            if let Some((at, _)) = this.list.selected() {
-                this.list.scroll_to(at, gtk::ListScrollFlags::FOCUS);
-            }
-        });
-        true
     }
 
     /// The window shown the first time: All Inboxes (two or more accounts) or the first account's Inbox chosen, and
@@ -2602,7 +2494,7 @@ impl Mailbox {
     }
 
     /// The list beside the reading pane (Columns) or above it (Classic), each at the size it had in that layout; the
-    /// selection, the open conversations and the keyboard stay, the selected rows in sight
+    /// selection and the keyboard stay, the selected rows in sight
     fn switch_layout(&self, layout: Layout) {
         let had_focus = self.list.shown().has_focus() || self.list.shown().focus_child().is_some();
         let columns = layout == Layout::Columns;
@@ -3503,11 +3395,6 @@ pub fn grouped() -> bool {
     shell().settings.bool(settings::GROUP_BY_CONVERSATION, true)
 }
 
-/// Preferences > Show the whole conversation in the reading pane, on unless turned off
-pub fn whole_conversation() -> bool {
-    shell().settings.bool(settings::SHOW_WHOLE_CONVERSATION, true)
-}
-
 /// Preferences > Conversation order: newest first, oldest first unless chosen
 pub fn newest_first() -> bool {
     shell().settings.bool(settings::CONVERSATION_NEWEST_FIRST, false)
@@ -3519,7 +3406,6 @@ fn start_view(sort: pe_store::Sort) -> pe_core::ListView {
     let mut view = pe_core::ListView::new();
     view.set_sort(sort);
     view.set_grouped(grouped());
-    view.set_newest_first(newest_first());
     view.set_hide_ignored(hide_ignored());
     view.set_show(show_for(hide_read()));
     view

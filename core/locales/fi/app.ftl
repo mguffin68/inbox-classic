@@ -61,15 +61,11 @@ cmd-find-in-message = Etsi &tästä viestistä...
 ui-go-to-prompt = Siirry kansioon:
 ui-find-in-message-hint = Etsi tästä viestistä
 ui-find-not-found = ”{ $words }” ei löydy tästä viestistä
-cmd-expand-all-threads = Laa&jenna kaikki keskustelut
-cmd-collapse-all-threads = Su&pista kaikki keskustelut
 cmd-next-in-conversation = Keskustelu&n seuraava viesti
 cmd-previous-in-conversation = Keskustelun e&dellinen viesti
 cmd-open-all-messages = Avaa kaikki viestit näk&yviin
 cmd-fold-all-messages = Supista kaikki viestit &riveiksi
 ui-group-by-conversation = &Ryhmittele viestit keskusteluittain
-ui-show-whole-conversation = Näytä k&oko keskustelu lukuruudussa
-ui-show-whole-conversation-note = Avaa keskustelun viestit yhdessä, myös vastauksesi, luonnoksesi ja muissa kansioissa olevat viestit. Luetut viestit on yleensä supistettu riveiksi. Avaa tai supista viesti sen nuolesta.
 ui-conversation-order = Keskustelun &järjestys:
 ui-conversation-oldest-first = Vanhin ensin
 ui-conversation-newest-first = Uusin ensin
@@ -97,6 +93,10 @@ ui-conversation-hidden = { $count ->
 }
 ui-conversation-open-message = Avaa viesti
 ui-conversation-fold-message = Supista viesti
+# review: new
+ui-conversation-show-details = Näytä tiedot
+# review: new
+ui-conversation-hide-details = Piilota tiedot
 ui-conversation-more = Lisää
 ui-conversation-edit = Muokkaa
 ui-conversation-elsewhere = { $count ->

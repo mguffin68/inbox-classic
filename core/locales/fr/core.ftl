@@ -80,12 +80,27 @@ header-from = De
 header-date = Date
 header-to = À
 header-cc = Cc
+# review: new
+header-reply-to = Répondre à
 header-sent = Envoyé
 header-subject = Objet
 header-security = Sécurité
 header-part = Partie { $number }
 quote-original = ----- Message d'origine -----
 fold-show-earlier = Afficher les messages précédents
+
+## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
+
+# review: new
+details-transit = Acheminement
+# review: new
+details-transit-tls-version = Chiffré en transit (TLS { $version })
+# review: new
+details-transit-tls = Chiffré en transit (TLS)
+# review: new
+details-transit-plain = Non chiffré en transit
+# review: new
+details-signed-by = Signé par
 
 ## Messages non remis : la carte au-dessus d'un avis de non-remise
 

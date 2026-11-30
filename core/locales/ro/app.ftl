@@ -60,15 +60,11 @@ cmd-find-in-message = Căutare în acest m&esaj...
 ui-go-to-prompt = Salt la folderul:
 ui-find-in-message-hint = Căutare în acest mesaj
 ui-find-not-found = „{ $words }” nu apare în acest mesaj
-cmd-expand-all-threads = &Extindere toate conversațiile
-cmd-collapse-all-threads = &Restrângere toate conversațiile
 cmd-next-in-conversation = Mesaju&l următor din conversație
 cmd-previous-in-conversation = Mesajul anterior din con&versație
 cmd-open-all-messages = Desc&hidere toate mesajele
 cmd-fold-all-messages = Restrângere t&oate mesajele
 ui-group-by-conversation = Grupare mesa&je după conversație
-ui-show-whole-conversation = Afișare conversație întrea&gă în panoul de citire
-ui-show-whole-conversation-note = Deschideți împreună mesajele conversației, inclusiv răspunsurile dvs., schițele și mesajele din alte foldere. Mesajele citite sunt de obicei restrânse la un rând. Folosiți săgeata fiecărui mesaj pentru a-l deschide sau a-l restrânge.
 ui-conversation-order = &Ordine în conversație:
 ui-conversation-oldest-first = Cele mai vechi primele
 ui-conversation-newest-first = Cele mai noi primele
@@ -99,6 +95,10 @@ ui-conversation-hidden = { $count ->
 }
 ui-conversation-open-message = Deschidere mesaj
 ui-conversation-fold-message = Restrângere mesaj
+# review: new
+ui-conversation-show-details = Afișare detalii
+# review: new
+ui-conversation-hide-details = Ascundere detalii
 ui-conversation-more = Mai multe
 ui-conversation-edit = Editare
 ui-conversation-elsewhere = { $count ->

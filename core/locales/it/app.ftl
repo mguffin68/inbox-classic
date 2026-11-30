@@ -60,15 +60,11 @@ cmd-find-in-message = Trova in &questo messaggio...
 ui-go-to-prompt = Vai alla cartella:
 ui-find-in-message-hint = Trova in questo messaggio
 ui-find-not-found = “{ $words }” non è presente in questo messaggio
-cmd-expand-all-threads = &Espandi tutte le conversazioni
-cmd-collapse-all-threads = Comprimi &tutte le conversazioni
 cmd-next-in-conversation = Messaggio successivo &nella conversazione
 cmd-previous-in-conversation = Messaggio precedente nella conversa&zione
 cmd-open-all-messages = Apri t&utti i messaggi
 cmd-fold-all-messages = C&hiudi tutti i messaggi
 ui-group-by-conversation = Raggruppa i messaggi per conversa&zione
-ui-show-whole-conversation = Mostra l’&intera conversazione nel riquadro di lettura
-ui-show-whole-conversation-note = Apri insieme i messaggi di una conversazione, comprese le tue risposte, le bozze e i messaggi salvati in altre cartelle. I messaggi letti sono generalmente ridotti a una riga. Fai clic su una riga per aprire il messaggio; usa la freccia per aprirlo o ridurlo.
 ui-conversation-order = &Ordine della conversazione:
 ui-conversation-oldest-first = Prima il meno recente
 ui-conversation-newest-first = Prima il più recente
@@ -96,6 +92,10 @@ ui-conversation-hidden = { $count ->
 }
 ui-conversation-open-message = Apri messaggio
 ui-conversation-fold-message = Riduci messaggio
+# review: new
+ui-conversation-show-details = Mostra dettagli
+# review: new
+ui-conversation-hide-details = Nascondi dettagli
 ui-conversation-more = Altro
 ui-conversation-edit = Modifica
 ui-conversation-elsewhere = { $count ->

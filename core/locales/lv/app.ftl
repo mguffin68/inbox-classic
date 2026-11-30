@@ -61,15 +61,11 @@ cmd-find-in-message = M&eklēt šajā ziņojumā...
 ui-go-to-prompt = Pāriet uz mapi:
 ui-find-in-message-hint = Meklēt šajā ziņojumā
 ui-find-not-found = Šajā ziņojumā nav „{ $words }”
-cmd-expand-all-threads = Izvērst visas &sarunas
-cmd-collapse-all-threads = Sakļaut visas sar&unas
 cmd-next-in-conversation = Nākamais ziņo&jums sarunā
 cmd-previous-in-conversation = I&epriekšējais ziņojums sarunā
 cmd-open-all-messages = Atvērt &visus ziņojumus
 cmd-fold-all-messages = Sa&kļaut visus ziņojumus
 ui-group-by-conversation = &Grupēt ziņojumus pēc sarunām
-ui-show-whole-conversation = Lasīšanas rūtī rādīt &visu sarunu
-ui-show-whole-conversation-note = Atveriet sarunas ziņojumus kopā, arī savas atbildes, melnrakstus un ziņojumus citās mapēs. Lasītie ziņojumi parasti ir sakļauti rindās. Lai atvērtu vai sakļautu ziņojumu, izmantojiet tā bultiņu.
 ui-conversation-order = Sarunas &secība:
 ui-conversation-oldest-first = Vispirms vecākie
 ui-conversation-newest-first = Vispirms jaunākie
@@ -101,6 +97,10 @@ ui-conversation-hidden = { $count ->
 }
 ui-conversation-open-message = Atvērt ziņojumu
 ui-conversation-fold-message = Sakļaut ziņojumu
+# review: new
+ui-conversation-show-details = Rādīt informāciju
+# review: new
+ui-conversation-hide-details = Paslēpt informāciju
 ui-conversation-more = Vairāk
 ui-conversation-edit = Rediģēt
 ui-conversation-elsewhere = { $count ->

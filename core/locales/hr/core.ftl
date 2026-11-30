@@ -59,12 +59,27 @@ header-from = Od
 header-date = Datum
 header-to = Za
 header-cc = Kopija
+# review: new
+header-reply-to = Odgovori na
 header-sent = Poslano
 header-subject = Predmet
 header-security = Sigurnost
 header-part = Dio { $number }
 quote-original = ----- Izvorna poruka -----
 fold-show-earlier = Prikaži ranije poruke
+
+## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
+
+# review: new
+details-transit = Dostava
+# review: new
+details-transit-tls-version = Šifrirano u prijenosu (TLS { $version })
+# review: new
+details-transit-tls = Šifrirano u prijenosu (TLS)
+# review: new
+details-transit-plain = Nije šifrirano u prijenosu
+# review: new
+details-signed-by = Potpisano
 
 ## Bounces: the card at the top of a notice that a message was not delivered
 

@@ -61,15 +61,11 @@ cmd-find-in-message = Finn i &denne meldingen...
 ui-go-to-prompt = Gå til mappen:
 ui-find-in-message-hint = Finn i denne meldingen
 ui-find-not-found = «{ $words }» finnes ikke i denne meldingen
-cmd-expand-all-threads = Utvid &alle samtaler
-cmd-collapse-all-threads = Trekk &sammen alle samtaler
 cmd-next-in-conversation = Neste mel&ding i samtalen
 cmd-previous-in-conversation = Fo&rrige melding i samtalen
 cmd-open-all-messages = Å&pne alle meldinger
 cmd-fold-all-messages = Trekk sammen &hver melding
 ui-group-by-conversation = &Grupper meldinger etter samtale
-ui-show-whole-conversation = Vis &hele samtalen i leseruten
-ui-show-whole-conversation-note = Åpne meldingene i en samtale samlet, inkludert svarene dine, utkast og meldinger i andre mapper. Leste meldinger er vanligvis trukket sammen til én linje. Klikk på en linje for å åpne meldingen; bruk pilen til å åpne den eller trekke den sammen.
 ui-conversation-order = &Rekkefølge i samtaler:
 ui-conversation-oldest-first = Eldste først
 ui-conversation-newest-first = Nyeste først
@@ -97,6 +93,10 @@ ui-conversation-hidden = { $count ->
 }
 ui-conversation-open-message = Åpne melding
 ui-conversation-fold-message = Trekk sammen melding
+# review: new
+ui-conversation-show-details = Vis detaljer
+# review: new
+ui-conversation-hide-details = Skjul detaljer
 ui-conversation-more = Mer
 ui-conversation-edit = Rediger
 ui-conversation-elsewhere = { $count ->

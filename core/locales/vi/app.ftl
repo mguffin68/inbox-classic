@@ -61,15 +61,11 @@ cmd-find-in-message = Tìm trong thư &này...
 ui-go-to-prompt = Đi đến thư mục:
 ui-find-in-message-hint = Tìm trong thư này
 ui-find-not-found = Không có “{ $words }” trong thư này
-cmd-expand-all-threads = Mở rộn&g tất cả cuộc hội thoại
-cmd-collapse-all-threads = T&hu gọn tất cả cuộc hội thoại
 cmd-next-in-conversation = Thư tiếp th&eo trong cuộc hội thoại
 cmd-previous-in-conversation = Thư trước trong cuộc hộ&i thoại
 cmd-open-all-messages = Mở tất cả thư tr&ong cuộc hội thoại
 cmd-fold-all-messages = Thu gọn &lại tất cả thư
 ui-group-by-conversation = &Nhóm thư theo cuộc hội thoại
-ui-show-whole-conversation = Hiện toàn bộ &cuộc hội thoại trong ngăn đọc
-ui-show-whole-conversation-note = Mở cùng lúc các thư trong cuộc hội thoại, gồm thư trả lời, thư nháp của bạn và thư trong các thư mục khác. Thư đã đọc thường được thu gọn thành một dòng. Dùng mũi tên ở mỗi thư để mở hoặc thu gọn thư đó.
 ui-conversation-order = Thứ tự &sắp xếp cuộc hội thoại:
 ui-conversation-oldest-first = Cũ nhất trước
 ui-conversation-newest-first = Mới nhất trước
@@ -87,6 +83,10 @@ ui-conversation-found-in = Tìm thấy trong { $folder }
 ui-conversation-hidden = { $count } thư khác
 ui-conversation-open-message = Mở thư
 ui-conversation-fold-message = Thu gọn thư
+# review: new
+ui-conversation-show-details = Hiện chi tiết
+# review: new
+ui-conversation-hide-details = Ẩn chi tiết
 ui-conversation-more = Thêm
 ui-conversation-edit = Sửa
 ui-conversation-elsewhere = { $count ->

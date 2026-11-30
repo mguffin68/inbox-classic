@@ -61,15 +61,11 @@ cmd-find-in-message = Търсене в това съоб&щение...
 ui-go-to-prompt = Отиване в папката:
 ui-find-in-message-hint = Търсене в това съобщение
 ui-find-not-found = В съобщението не е намерен текстът „{ $words }“.
-cmd-expand-all-threads = Раз&гъване на всички разговори
-cmd-collapse-all-threads = Сви&ване на всички разговори
 cmd-next-in-conversation = С&ледващо съобщение в разговора
 cmd-previous-in-conversation = Пре&дишно съобщение в разговора
 cmd-open-all-messages = Отвар&яне на всички съобщения
 cmd-fold-all-messages = Свиване н&а всички съобщения
 ui-group-by-conversation = &Групиране на съобщенията по разговори
-ui-show-whole-conversation = Показване на &целия разговор в екрана за четене
-ui-show-whole-conversation-note = Отваряне на съобщенията в разговора заедно, включително вашите отговори, черновите и съобщенията в други папки. Прочетените съобщения обикновено са свити до ред. Използвайте стрелката на всяко съобщение, за да го отворите или свиете.
 ui-conversation-order = &Ред в разговора:
 ui-conversation-oldest-first = Първо най-старите
 ui-conversation-newest-first = Първо най-новите
@@ -97,6 +93,10 @@ ui-conversation-hidden = { $count ->
 }
 ui-conversation-open-message = Отваряне на съобщението
 ui-conversation-fold-message = Свиване на съобщението
+# review: new
+ui-conversation-show-details = Показване на подробностите
+# review: new
+ui-conversation-hide-details = Скриване на подробностите
 ui-conversation-more = Още
 ui-conversation-edit = Редактиране
 ui-conversation-elsewhere = { $count ->

@@ -61,15 +61,11 @@ cmd-find-in-message = 이 메시지에서 찾기(&T)...
 ui-go-to-prompt = 열 폴더:
 ui-find-in-message-hint = 이 메시지에서 찾기
 ui-find-not-found = 이 메시지에 “{ $words }”이(가) 없습니다
-cmd-expand-all-threads = 모든 대화 펼치기(&E)
-cmd-collapse-all-threads = 모든 대화 접기(&O)
 cmd-next-in-conversation = 대화의 다음 메시지(&X)
 cmd-previous-in-conversation = 대화의 이전 메시지(&I)
 cmd-open-all-messages = 모든 메시지 열기(&A)
 cmd-fold-all-messages = 모든 메시지 접기(&D)
 ui-group-by-conversation = 대화별로 메시지 그룹화(&G)
-ui-show-whole-conversation = 읽기 창에 전체 대화 표시(&W)
-ui-show-whole-conversation-note = 회신, 초안, 다른 폴더의 메시지를 포함하여 대화의 메시지를 함께 엽니다. 읽은 메시지는 보통 한 줄로 접힙니다. 각 메시지의 화살표를 사용하여 메시지를 열거나 접으십시오.
 ui-conversation-order = 대화 순서(&O):
 ui-conversation-oldest-first = 오래된 메시지부터
 ui-conversation-newest-first = 최신 메시지부터
@@ -87,6 +83,10 @@ ui-conversation-found-in = { $folder }에 있음
 ui-conversation-hidden = 메시지 { $count }개 더
 ui-conversation-open-message = 메시지 열기
 ui-conversation-fold-message = 메시지 접기
+# review: new
+ui-conversation-show-details = 세부 정보 표시
+# review: new
+ui-conversation-hide-details = 세부 정보 숨기기
 ui-conversation-more = 더 보기
 ui-conversation-edit = 편집
 ui-conversation-elsewhere = { $count ->

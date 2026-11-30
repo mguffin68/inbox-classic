@@ -68,12 +68,27 @@ header-from = De
 header-date = Fecha
 header-to = Para
 header-cc = CC
+# review: new
+header-reply-to = Responder a
 header-sent = Enviado
 header-subject = Asunto
 header-security = Seguridad
 header-part = Parte { $number }
 quote-original = ----- Mensaje original -----
 fold-show-earlier = Mostrar los mensajes anteriores
+
+## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
+
+# review: new
+details-transit = Entrega
+# review: new
+details-transit-tls-version = Cifrado en tránsito (TLS { $version })
+# review: new
+details-transit-tls = Cifrado en tránsito (TLS)
+# review: new
+details-transit-plain = Sin cifrar en tránsito
+# review: new
+details-signed-by = Firmado por
 
 ## Rebotes: la tarjeta sobre un aviso de que un mensaje no se entregó
 

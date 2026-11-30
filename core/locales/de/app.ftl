@@ -58,15 +58,11 @@ cmd-find-in-message = In &dieser Nachricht suchen...
 ui-go-to-prompt = Zu diesem Ordner wechseln:
 ui-find-in-message-hint = In dieser Nachricht suchen
 ui-find-not-found = „{ $words }“ kommt in dieser Nachricht nicht vor
-cmd-expand-all-threads = Alle Unterhaltungen &erweitern
-cmd-collapse-all-threads = Alle Unterhaltungen &reduzieren
 cmd-next-in-conversation = Nä&chste Nachricht der Unterhaltung
 cmd-previous-in-conversation = Vorherige Nachricht der Un&terhaltung
 cmd-open-all-messages = &Alle Nachrichten öffnen
 cmd-fold-all-messages = Alle Nachrichten ein&klappen
 ui-group-by-conversation = Nachrichten nach &Unterhaltung gruppieren
-ui-show-whole-conversation = Die &ganze Unterhaltung im Lesebereich anzeigen
-ui-show-whole-conversation-note = Öffnen Sie die Nachrichten einer Unterhaltung gemeinsam, einschließlich Ihrer Antworten, Entwürfe und Nachrichten aus anderen Ordnern. Gelesene Nachrichten sind meist zu einer Zeile eingeklappt. Klicken Sie auf eine Zeile, um die Nachricht zu öffnen; mit dem Pfeil öffnen Sie sie oder klappen sie ein.
 ui-conversation-order = &Reihenfolge in Unterhaltungen:
 ui-conversation-oldest-first = Älteste zuerst
 ui-conversation-newest-first = Neueste zuerst
@@ -93,6 +89,10 @@ ui-conversation-hidden = { $count ->
 }
 ui-conversation-open-message = Nachricht öffnen
 ui-conversation-fold-message = Nachricht einklappen
+# review: new
+ui-conversation-show-details = Details anzeigen
+# review: new
+ui-conversation-hide-details = Details ausblenden
 ui-conversation-more = Mehr
 ui-conversation-edit = Bearbeiten
 ui-conversation-elsewhere = { $count ->

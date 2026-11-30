@@ -60,12 +60,27 @@ header-from = Van
 header-date = Datum
 header-to = Aan
 header-cc = Cc
+# review: new
+header-reply-to = Antwoord aan
 header-sent = Verzonden
 header-subject = Onderwerp
 header-security = Beveiliging
 header-part = Deel { $number }
 quote-original = ----- Oorspronkelijk bericht -----
 fold-show-earlier = Eerdere berichten weergeven
+
+## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
+
+# review: new
+details-transit = Bezorging
+# review: new
+details-transit-tls-version = Versleuteld tijdens transport (TLS { $version })
+# review: new
+details-transit-tls = Versleuteld tijdens transport (TLS)
+# review: new
+details-transit-plain = Niet versleuteld tijdens transport
+# review: new
+details-signed-by = Ondertekend door
 
 ## Bounces: the card at the top of a notice that a message was not delivered
 

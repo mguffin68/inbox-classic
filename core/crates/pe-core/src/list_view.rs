@@ -1,15 +1,14 @@
 //! What a message list shows, kept by the core: the folder (or All Inboxes), the words typed in the Find box, what
-//! View > Current View shows, the order, whether it is grouped by conversation and which conversations are open, and
-//! whether ignored conversations are hidden. The apps hold a [`ListView`] (through C, a `PeListView`), change it as
-//! the user does, and read the list's rows, counts and places from it; the rules (the conversations closed when the
-//! folder changes, Expand All, a message hidden in a collapsed conversation opened to be shown) are here once.
+//! View > Current View shows, the order, whether it is grouped by conversation (one row a conversation, never
+//! expanded: the reading pane shows the whole conversation), and whether ignored conversations are hidden. The apps
+//! hold a [`ListView`] (through C, a `PeListView`), change it as the user does, and read the list's rows, counts and
+//! places from it; the rules are here once.
 //!
 //! Every list call builds the [`Search`] the store reads from the view, so the queries are those of [`Core::search`]
 //! and its kin. What they read is kept ([`Memo`]): the counts while the store is unchanged, which a list of one row a
 //! message has as its row count too, and which messages the rows of the pages shown are, which a click then selects
 //! without reading the whole list again.
 
-use std::collections::BTreeSet;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
@@ -213,7 +212,7 @@ impl Kept {
 
     /// Where the page of `limit` rows at `offset` can be read from rather than counted from the top (keyset paging,
     /// see [`pe_store::Anchor`]): the row just above it or just below it in a page read at `at`, or else the end of
-    /// the list when the page is nearer to it (the store reads a list with conversations open from the top). None for
+    /// the list when the page is nearer to it (the store reads a search grouped by conversation from the top). None for
     /// the top.
     fn anchor(&self, offset: u64, limit: u64, at: When) -> Option<Anchor> {
         if offset == 0 {
@@ -257,10 +256,6 @@ pub struct ListView {
     grouped: bool,
     /// View > Hide Ignored Conversations
     hide_ignored: bool,
-    /// Conversation order newest first: an expanded conversation's other messages under its first one, newest first
-    newest_first: bool,
-    /// The open conversations of a grouped list
-    expanded: BTreeSet<i64>,
     /// With Show Unread: when this list began (milliseconds since the epoch); the messages read since stay in it, until
     /// another folder, other words or another Show
     since: i64,
@@ -278,14 +273,12 @@ impl ListView {
         self.scope
     }
 
-    /// Another folder (or All Inboxes, or none): the conversations opened were the other one's, so all are closed.
-    /// False when it was the one shown already.
+    /// Another folder (or All Inboxes, or none). False when it was the one shown already.
     pub fn set_scope(&mut self, scope: Option<Scope>) -> bool {
         if self.scope == scope {
             return false;
         }
         self.scope = scope;
-        self.expanded.clear();
         self.since = now_ms();
         true
     }
@@ -295,13 +288,12 @@ impl ListView {
         &self.text
     }
 
-    /// Other words searched for: another list, every conversation closed. False when they are the same.
+    /// Other words searched for: another list. False when they are the same.
     pub fn set_text(&mut self, text: &str) -> bool {
         if self.text == text {
             return false;
         }
         self.text = text.to_string();
-        self.expanded.clear();
         self.since = now_ms();
         true
     }
@@ -371,13 +363,12 @@ impl ListView {
         self.grouped
     }
 
-    /// Grouping by conversation turned on or off: every conversation closed. False when it was so already.
+    /// Grouping by conversation turned on or off. False when it was so already.
     pub fn set_grouped(&mut self, grouped: bool) -> bool {
         if self.grouped == grouped {
             return false;
         }
         self.grouped = grouped;
-        self.expanded.clear();
         true
     }
 
@@ -386,86 +377,16 @@ impl ListView {
     }
 
     /// Whether `other` lists the rows of this list, as far as a window keeps its place: the same folder, words, Show,
-    /// order and grouping (a conversation opened or closed, ignored ones hidden or the conversation order changed are
-    /// the same list read again; another folder, other words or another Show begin a list of their own, as `since`)
+    /// order and grouping (ignored ones hidden is the same list read again; another folder, other words or another
+    /// Show begin a list of their own, as `since`)
     pub fn same_rows(&self, other: &ListView) -> bool {
         (self.scope, &self.text, self.show, self.sort, self.grouped)
             == (other.scope, &other.text, other.show, other.sort, other.grouped)
     }
 
-    /// The Conversation order setting: an expanded conversation's other messages newest first, or as they arrived
-    pub fn set_newest_first(&mut self, newest_first: bool) {
-        self.newest_first = newest_first;
-    }
-
-    /// View > Hide Ignored Conversations; the open conversations stay open
+    /// View > Hide Ignored Conversations
     pub fn set_hide_ignored(&mut self, hide: bool) {
         self.hide_ignored = hide;
-    }
-
-    /// Whether the conversation `thread` is open
-    pub fn is_expanded(&self, thread: i64) -> bool {
-        self.expanded.contains(&thread)
-    }
-
-    /// The open conversations, ascending
-    pub fn expanded(&self) -> impl Iterator<Item = i64> + '_ {
-        self.expanded.iter().copied()
-    }
-
-    /// Opens the conversation `thread`; false when it was open, or the list is not grouped
-    pub fn expand(&mut self, thread: i64) -> bool {
-        self.grouped && thread != 0 && self.expanded.insert(thread)
-    }
-
-    /// Closes the conversation `thread`; false when it was not open
-    pub fn collapse(&mut self, thread: i64) -> bool {
-        self.expanded.remove(&thread)
-    }
-
-    /// Opens the conversation `thread` when it is closed, closes it when it is open (the + and - of its row); whether
-    /// it is open now
-    pub fn toggle(&mut self, thread: i64) -> bool {
-        if !self.collapse(thread) {
-            self.expand(thread);
-        }
-        self.is_expanded(thread)
-    }
-
-    /// View > Collapse All Conversations; false when none was open
-    pub fn collapse_all(&mut self) -> bool {
-        let changed = !self.expanded.is_empty();
-        self.expanded.clear();
-        changed
-    }
-
-    /// View > Expand All Conversations: every conversation of the list with more than one message there opened (the
-    /// others have nothing to show under them); false when that changed nothing or the list is not grouped
-    pub fn expand_all(&mut self, core: &Core) -> Result<bool> {
-        if !self.grouped {
-            return Ok(false);
-        }
-        let Some(search) = self.search() else {
-            return Ok(false);
-        };
-        let open: BTreeSet<i64> = core.threads_with_replies(&search)?.into_iter().collect();
-        if open == self.expanded {
-            return Ok(false);
-        }
-        self.expanded = open;
-        Ok(true)
-    }
-
-    /// The message `uid` of `folder` given a row of its own when it is hidden in a collapsed conversation (Next Unread
-    /// and Find find those): its conversation opened. True when one was opened, and the list changed.
-    pub fn reveal(&mut self, core: &Core, folder: FolderId, uid: u64) -> Result<bool> {
-        let Some(search) = self.search() else {
-            return Ok(false);
-        };
-        Ok(match core.hidden_in(&search, folder, uid)? {
-            Some(thread) => self.expand(thread),
-            None => false,
-        })
     }
 
     /// The search the store reads for this list: words typed search every folder of every account, without them the
@@ -480,9 +401,8 @@ impl ListView {
             scope,
             show: self.show,
             text: self.text.clone(),
-            threads: self.grouped.then(|| self.expanded.iter().copied().collect()),
+            grouped: self.grouped,
             hide_ignored: self.hide_ignored,
-            newest_first: self.newest_first,
             read_since: (self.show == Show::Unread).then_some(self.since),
             no_decrypted: false,
             uids: None,
@@ -530,8 +450,8 @@ impl ListView {
         })
     }
 
-    /// How many rows the list has: grouped, one a conversation and the other messages of the open ones; otherwise its
-    /// messages, as [`ListView::counts`] has them
+    /// How many rows the list has: grouped, one a conversation; otherwise its messages, as [`ListView::counts`] has
+    /// them
     pub fn row_count(&self, core: &Core) -> Result<u64> {
         if !self.grouped {
             return Ok(self.counts(core)?.0);
@@ -575,8 +495,7 @@ impl ListView {
         })
     }
 
-    /// The row of the message `uid` of `folder` (its conversation's while that is collapsed); None when it is not in
-    /// the list
+    /// The row of the message `uid` of `folder` (its conversation's in a grouped list); None when it is not in the list
     pub fn index_of(&self, core: &Core, folder: FolderId, uid: u64) -> Result<Option<u64>> {
         self.listed(None, |search| core.search_index(search, self.sort, folder, uid))
     }
@@ -950,7 +869,7 @@ impl ListView {
             && let Some(message) = core.newest_found(search)?
         {
             // the list's own order newest first and one row a message: its first row
-            let first = self.sort == crate::NEWEST_FIRST && search.threads.is_none();
+            let first = self.sort == crate::NEWEST_FIRST && !search.grouped;
             chosen = if first { Some(0) } else { row_of(message)? }.map(|row| (message, row));
         }
         let Some((message, row)) = chosen else {
@@ -1197,50 +1116,34 @@ mod tests {
     }
 
     #[test]
-    fn a_new_scope_or_words_close_the_conversations() {
+    fn scope_words_and_grouping_make_the_search() {
         let mut view = ListView::new();
         assert!(!view.active() && view.search().is_none(), "no folder lists nothing");
-        assert!(!view.expand(7), "not grouped: nothing opens");
         assert!(view.set_scope(Some(Scope::Folder(1))));
-        view.set_grouped(true);
-        assert!(view.expand(7) && view.expand(9) && !view.expand(7));
-        assert!(!view.expand(0), "no conversation");
-        assert_eq!(view.search().unwrap().threads, Some(vec![7, 9]));
-
         assert!(!view.set_scope(Some(Scope::Folder(1))), "the same folder");
-        assert!(view.is_expanded(7), "kept");
-        assert!(view.set_scope(Some(Scope::AllInboxes)));
-        assert_eq!(view.expanded().count(), 0, "another folder closes them");
-
-        view.expand(7);
+        view.set_grouped(true);
+        assert!(view.search().unwrap().grouped);
         assert!(!view.set_text(""));
         assert!(view.set_text("report"));
-        assert!(!view.is_expanded(7), "words close them");
         let search = view.search().unwrap();
         assert_eq!((search.scope, search.text.as_str()), (Scope::Everywhere, "report"));
         assert!(view.searching() && view.several_folders());
         assert!(view.set_scope(None) && view.active(), "words list without a folder");
-
-        view.expand(7);
         view.set_hide_ignored(true);
-        assert!(view.is_expanded(7), "hiding ignored ones keeps them open");
         assert!(view.search().unwrap().hide_ignored);
         assert!(view.set_grouped(false));
-        assert_eq!(view.search().unwrap().threads, None, "ungrouped");
-        assert!(!view.is_expanded(7), "grouping closes them");
+        assert!(!view.search().unwrap().grouped, "ungrouped");
     }
 
-    /// A conversation opened, ignored ones hidden or the conversation order changed are the same rows read again (the
-    /// window keeps its place); another folder, other words, another Show, order or grouping are another list
+    /// Ignored ones hidden are the same rows read again (the window keeps its place); another folder, other words,
+    /// another Show, order or grouping are another list
     #[test]
     fn same_rows_or_another_list() {
         let mut view = ListView::new();
         view.set_scope(Some(Scope::Folder(1)));
         view.set_grouped(true);
         let before = view.clone();
-        view.expand(7);
         view.set_hide_ignored(true);
-        view.set_newest_first(true);
         assert!(view.same_rows(&before));
         let changes: [fn(&mut ListView); 5] = [
             |v| {
@@ -1265,20 +1168,6 @@ mod tests {
             change(&mut other);
             assert!(!other.same_rows(&before), "{other:?}");
         }
-    }
-
-    #[test]
-    fn toggle_and_collapse_all() {
-        let mut view = ListView::new();
-        view.set_scope(Some(Scope::Folder(1)));
-        view.set_grouped(true);
-        assert!(view.toggle(3), "open now");
-        assert!(!view.toggle(3), "closed again");
-        view.toggle(3);
-        view.toggle(4);
-        assert!(view.collapse(4) && !view.collapse(4));
-        assert!(view.collapse_all() && !view.collapse_all());
-        assert_eq!(view.expanded().count(), 0);
     }
 
     /// View > Hide Read Messages: the unread messages, and one read since stays until the list changes, so it does not
@@ -1319,7 +1208,6 @@ mod tests {
         let dir = pe_testkit::TempDir::new("core-list-view-memo");
         let core = opened(&dir);
         let inbox = inbox(&core);
-        let a = thread(&core, inbox, 1);
         let ranges: [&[(u64, u64)]; 6] = [
             &[(0, 1)],
             &[(1, 2)],
@@ -1328,15 +1216,12 @@ mod tests {
             &[(0, 2), (1, 3)],
             &[(1, 40)],
         ];
-        for (grouped, open) in [(false, None), (true, None), (true, Some(a))] {
+        for grouped in [false, true] {
             let mut view = ListView::new();
             view.set_scope(Some(Scope::Folder(inbox)));
             view.set_grouped(grouped);
-            if let Some(thread) = open {
-                view.expand(thread);
-            }
             let search = view.search().unwrap();
-            let what = format!("grouped {grouped}, open {open:?}");
+            let what = format!("grouped {grouped}");
             // before any page is read, then from the pages read: a short one, which ends the list, and a page of one
             for read in [None, Some((0, 2)), Some((2, 10))] {
                 if let Some((offset, limit)) = read {
@@ -1374,10 +1259,7 @@ mod tests {
             );
             let page = view.rows(&core, 0, 10).unwrap();
             assert_eq!(page, core.search(&search, view.sort(), 0, 10).unwrap(), "{what}");
-            assert!(
-                page.iter().any(|m| m.info.uid == 7) || (grouped && open.is_none()),
-                "{what}"
-            );
+            assert!(page.iter().any(|m| m.info.uid == 7) || grouped, "{what}");
             core.store().remove_messages(inbox, &[7]).unwrap();
             core.set_seen(inbox, 4, true).unwrap();
         }
@@ -1424,14 +1306,10 @@ mod tests {
         let dir = pe_testkit::TempDir::new("core-list-view-kept");
         let core = opened(&dir);
         let inbox = inbox(&core);
-        let a = thread(&core, inbox, 1);
-        for (grouped, open) in [(false, None), (true, None), (true, Some(a))] {
+        for grouped in [false, true] {
             let mut view = ListView::new();
             view.set_scope(Some(Scope::Folder(inbox)));
             view.set_grouped(grouped);
-            if let Some(thread) = open {
-                view.expand(thread);
-            }
             let search = view.search().unwrap();
             view.counts_and_rows(&core).unwrap();
             view.rows(&core, 0, 2).unwrap();
@@ -1445,12 +1323,8 @@ mod tests {
             let kept = view.memo.kept.lock().unwrap();
             let pages = &kept.as_ref().unwrap().pages;
             let kept: Vec<RowRef> = pages.iter().flat_map(|p| p.rows.iter().copied()).collect();
-            assert_eq!(kept, fresh, "grouped {grouped}, open {open:?}");
-            assert_eq!(
-                kept.iter().any(|r| r.collapsed.is_some()),
-                grouped,
-                "grouped {grouped}, open {open:?}"
-            );
+            assert_eq!(kept, fresh, "grouped {grouped}");
+            assert_eq!(kept.iter().any(|r| r.collapsed.is_some()), grouped, "grouped {grouped}");
         }
     }
 
@@ -1467,11 +1341,9 @@ mod tests {
         assert_eq!(view.counts_and_rows(&core).unwrap(), (6, 1, 6));
         view.set_grouped(true);
         assert_eq!(view.counts_and_rows(&core).unwrap(), (6, 1, 3));
-        view.expand(thread(&core, inbox, 1));
-        assert_eq!(view.counts_and_rows(&core).unwrap(), (6, 1, 5));
         assert_eq!(
             (view.counts(&core).unwrap(), view.row_count(&core).unwrap()),
-            ((6, 1), 5)
+            ((6, 1), 3)
         );
     }
 
@@ -1586,15 +1458,11 @@ mod tests {
         let dir = pe_testkit::TempDir::new("core-list-view-near");
         let core = opened(&dir);
         let inbox = inbox(&core);
-        let a = thread(&core, inbox, 1);
-        for (grouped, open) in [(false, None), (true, None), (true, Some(a))] {
+        for grouped in [false, true] {
             let mut view = ListView::new();
             view.set_scope(Some(Scope::Folder(inbox)));
             view.set_grouped(grouped);
-            if let Some(thread) = open {
-                view.expand(thread);
-            }
-            let what = format!("grouped {grouped}, open {open:?}");
+            let what = format!("grouped {grouped}");
             view.counts_and_rows(&core).unwrap();
             view.rows(&core, 0, 2).unwrap();
             for uid in 1..=6 {
@@ -1631,68 +1499,48 @@ mod tests {
         }
     }
 
+    /// A conversation's row never opens: every message of it, the first or a reply, is on that row, and an action on
+    /// the row acts on all of them
     #[test]
-    fn expand_all_and_reveal_through_the_core() {
+    fn a_conversation_is_one_row_through_the_core() {
         let dir = pe_testkit::TempDir::new("core-list-view");
         let core = opened(&dir);
         let inbox = inbox(&core);
-        let (a, e) = (thread(&core, inbox, 1), thread(&core, inbox, 5));
 
         let mut view = ListView::new();
-        assert!(!view.expand_all(&core).unwrap(), "no folder");
-        assert_eq!(view.row_count(&core).unwrap(), 0);
+        assert_eq!(view.row_count(&core).unwrap(), 0, "no folder");
         assert_eq!(view.counts(&core).unwrap(), (0, 0));
         view.set_scope(Some(Scope::Folder(inbox)));
-        assert!(!view.expand_all(&core).unwrap(), "not grouped");
         assert_eq!(view.row_count(&core).unwrap(), 6);
         view.set_grouped(true);
         assert_eq!(view.row_count(&core).unwrap(), 3, "a row a conversation");
         assert_eq!(view.counts(&core).unwrap(), (6, 0), "the messages counted all the same");
-
-        // Expand All opens those with replies, not the one of one message
-        assert!(view.expand_all(&core).unwrap());
-        assert_eq!(view.expanded().collect::<Vec<_>>(), {
-            let mut both = vec![a, e];
-            both.sort();
-            both
-        });
-        assert!(!view.expand_all(&core).unwrap(), "already open");
-        assert_eq!(view.row_count(&core).unwrap(), 6);
-        assert!(view.collapse_all());
-
-        // a reply hidden in its collapsed conversation is revealed, its first message and an open one are not
-        assert!(!view.reveal(&core, inbox, 1).unwrap(), "the first has the row");
-        assert!(!view.reveal(&core, inbox, 2).unwrap(), "alone");
-        assert!(!view.reveal(&core, inbox, 99).unwrap(), "not there");
-        assert_eq!(
-            view.index_of(&core, inbox, 4).unwrap(),
-            Some(0),
-            "its conversation's row"
-        );
-        assert!(view.reveal(&core, inbox, 4).unwrap());
-        assert!(view.is_expanded(a) && !view.is_expanded(e));
-        assert_eq!(view.index_of(&core, inbox, 4).unwrap(), Some(2), "a row of its own");
-        assert!(!view.reveal(&core, inbox, 3).unwrap(), "open already");
+        // a reply's row is its conversation's (Next Unread and Show Message select it, the reading pane the reply)
+        for uid in [1, 3, 4] {
+            assert_eq!(view.index_of(&core, inbox, uid).unwrap(), Some(0), "uid {uid}");
+        }
+        assert_eq!(view.index_of(&core, inbox, 99).unwrap(), None, "not there");
 
         // the rows and selections read through the view
         let rows = view.rows(&core, 0, 10).unwrap();
-        assert_eq!(rows.len(), 5);
+        assert_eq!(rows.len(), 3);
+        assert!(rows.iter().all(|row| row.thread.is_some()), "each a conversation's");
         assert_eq!(
             view.refs_in_ranges(&core, &[(0, 1)]).unwrap().len(),
-            1,
-            "an open conversation's first row"
+            3,
+            "a conversation's row stands for its messages"
         );
         assert_eq!(
-            view.refs_in_ranges(&core, &[(3, 4)]).unwrap(),
+            view.refs_in_ranges(&core, &[(1, 2)]).unwrap(),
             [
                 MessageRef { folder: inbox, uid: 5 },
                 MessageRef { folder: inbox, uid: 6 }
             ],
-            "a collapsed one's row stands for its messages"
+            "the other conversation's"
         );
         assert_eq!(
             view.positions(&core, &[MessageRef { folder: inbox, uid: 4 }]).unwrap(),
-            [2]
+            [0]
         );
         assert!(!view.lists_recipients(&core).unwrap());
     }

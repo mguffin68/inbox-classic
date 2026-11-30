@@ -26,6 +26,8 @@ const STYLE: &str = "
 .stack-frame.card.selected { box-shadow: 0 0 0 1px alpha(@accent_color, 0.5), 0 1px 3px 1px alpha(black, 0.07); }
 .stack-chip { padding: 0 5px; border-radius: 4px; background: alpha(currentColor, 0.08); }
 .stack-middle { color: @accent_color; }
+button.details-toggle { min-height: 0; padding: 0 4px; margin-left: -4px; }
+button.details-toggle label { font-weight: normal; }
 .card-picture { border-radius: 32px; background-color: alpha(currentColor, 0.09); }
 .card-initials { font-size: 22px; font-weight: 600; color: alpha(currentColor, 0.6); }
 .card-picture.drop-target { box-shadow: inset 0 0 0 2px @accent_bg_color; }

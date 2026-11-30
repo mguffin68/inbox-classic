@@ -66,6 +66,8 @@ mod finding;
 
 /// Step 8a: opening attachments (after 19i, for the account's key)
 mod attach;
+/// Step 30c: a message's details, opened from the line under its sender
+mod details;
 /// Step 4, continued: the pictures in a message's text drawn by the core
 mod inline_pictures;
 /// Emoji reactions, after the one-time codes
@@ -1243,6 +1245,7 @@ async fn scenario(d: Rc<Driver>) {
             "languages" => steps::languages(&d).await,
             "reactions" => reactions::reactions(&d).await,
             "account-status" => account_status::account_status(&d).await,
+            "details" => details::details(&d).await,
             _ => {}
         }
         steps::closing(&d).await;
@@ -1294,6 +1297,7 @@ async fn scenario(d: Rc<Driver>) {
     steps::keyboard_reading(&d).await;
     steps::conversations(&d).await;
     long_conversation::long_conversation(&d).await;
+    details::details(&d).await;
     steps::bounces(&d).await;
     steps::one_time_codes(&d).await;
     reactions::reactions(&d).await;

@@ -61,16 +61,12 @@ cmd-find-in-message = Find in &This Message...
 ui-go-to-prompt = Go to the folder:
 ui-find-in-message-hint = Find in this message
 ui-find-not-found = “{ $words }” is not in this message
-cmd-expand-all-threads = &Expand All Conversations
-cmd-collapse-all-threads = C&ollapse All Conversations
 # The conversation shown in the reading pane: its next or previous message, and all of its messages open or folded
 cmd-next-in-conversation = Ne&xt Message in Conversation
 cmd-previous-in-conversation = Previous Message &in Conversation
 cmd-open-all-messages = Open &All Messages
 cmd-fold-all-messages = Fol&d All Messages
 ui-group-by-conversation = &Group messages by conversation
-ui-show-whole-conversation = Show the &whole conversation in the reading pane
-ui-show-whole-conversation-note = Open a conversation’s messages together, including your replies, drafts and messages in other folders. Read messages are usually folded to a row. Use each message’s arrow to open or fold it.
 ui-conversation-order = Conversation &order:
 ui-conversation-oldest-first = Oldest first
 ui-conversation-newest-first = Newest first
@@ -102,6 +98,9 @@ ui-conversation-hidden = { $count ->
 # The arrow at the start of a message's row in a conversation, for screen readers
 ui-conversation-open-message = Open message
 ui-conversation-fold-message = Fold message
+# The line under a message's sender (to whom, when), and the same line once it is clicked open: the message's details (everyone it is to, how it came in, who signed it) shown in full under it, or folded again
+ui-conversation-show-details = Show Details
+ui-conversation-hide-details = Hide Details
 # A message's own button in a conversation: a menu of what else can be done with that message
 ui-conversation-more = More
 # A draft's own button in a conversation: opens it to go on writing

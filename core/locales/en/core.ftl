@@ -64,12 +64,23 @@ header-from = From
 header-date = Date
 header-to = To
 header-cc = Cc
+header-reply-to = Reply-To
 header-sent = Sent
 header-subject = Subject
 header-security = Security
 header-part = Part { $number }
 quote-original = ----- Original Message -----
 fold-show-earlier = Show the earlier messages
+
+## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
+
+# the label of the line that says whether the message came to the reader's mail server encrypted
+details-transit = Delivery
+details-transit-tls-version = Encrypted in transit (TLS { $version })
+details-transit-tls = Encrypted in transit (TLS)
+details-transit-plain = Not encrypted in transit
+# the label of the domains whose DKIM signatures the mail server checked and that are the sender's own
+details-signed-by = Signed by
 
 ## Bounces: the card at the top of a notice that a message was not delivered
 

@@ -61,15 +61,11 @@ cmd-find-in-message = Cari di Pesan &Ini...
 ui-go-to-prompt = Pergi ke folder:
 ui-find-in-message-hint = Cari di pesan ini
 ui-find-not-found = “{ $words }” tidak ada di pesan ini
-cmd-expand-all-threads = Perluas &Semua Percakapan
-cmd-collapse-all-threads = &Ciutkan Semua Percakapan
 cmd-next-in-conversation = Pesan Berikutnya &dalam Percakapan
 cmd-previous-in-conversation = Pesan Sebelumnya dalam Pe&rcakapan
 cmd-open-all-messages = Buka Seluru&h Pesan
 cmd-fold-all-messages = Ciutkan Semua P&esan
 ui-group-by-conversation = &Kelompokkan pesan menurut percakapan
-ui-show-whole-conversation = T&ampilkan seluruh percakapan di panel baca
-ui-show-whole-conversation-note = Buka pesan-pesan dalam percakapan bersama-sama, termasuk balasan dan draf Anda serta pesan di folder lain. Pesan yang sudah dibaca biasanya diciutkan menjadi satu baris. Gunakan panah pada setiap pesan untuk membuka atau menciutkannya.
 ui-conversation-order = Urutan per&cakapan:
 ui-conversation-oldest-first = Terlama dulu
 ui-conversation-newest-first = Terbaru dulu
@@ -87,6 +83,10 @@ ui-conversation-found-in = Ditemukan di { $folder }
 ui-conversation-hidden = { $count } pesan lainnya
 ui-conversation-open-message = Buka Pesan
 ui-conversation-fold-message = Ciutkan Pesan
+# review: new
+ui-conversation-show-details = Tampilkan Detail
+# review: new
+ui-conversation-hide-details = Sembunyikan Detail
 ui-conversation-more = Lainnya
 ui-conversation-edit = Edit
 ui-conversation-elsewhere = { $count ->

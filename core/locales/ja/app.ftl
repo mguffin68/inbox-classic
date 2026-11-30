@@ -58,15 +58,11 @@ cmd-find-in-message = このメッセージ内を検索(&T)...
 ui-go-to-prompt = 開くフォルダー:
 ui-find-in-message-hint = このメッセージ内を検索
 ui-find-not-found = 「{ $words }」はこのメッセージにありません
-cmd-expand-all-threads = すべてのスレッドを展開(&E)
-cmd-collapse-all-threads = すべてのスレッドを折りたたむ(&O)
 cmd-next-in-conversation = スレッドの次のメッセージ(&X)
 cmd-previous-in-conversation = スレッドの前のメッセージ(&I)
 cmd-open-all-messages = すべてのメッセージを開く(&A)
 cmd-fold-all-messages = すべてのメッセージを折りたたむ(&D)
 ui-group-by-conversation = メッセージをスレッドごとにまとめる(&G)
-ui-show-whole-conversation = 閲覧ウィンドウにスレッド全体を表示する(&W)
-ui-show-whole-conversation-note = 返信、下書き、ほかのフォルダーにあるメッセージも含めて、スレッドのメッセージをまとめて開きます。既読のメッセージは通常1行に折りたたまれます。各メッセージの矢印で、開いたり折りたたんだりできます。
 ui-conversation-order = スレッドの表示順(&O):
 ui-conversation-oldest-first = 古い順
 ui-conversation-newest-first = 新しい順
@@ -84,6 +80,10 @@ ui-conversation-found-in = { $folder }にあります
 ui-conversation-hidden = ほかに{ $count }件のメッセージ
 ui-conversation-open-message = メッセージを開く
 ui-conversation-fold-message = メッセージを折りたたむ
+# review: new
+ui-conversation-show-details = 詳細を表示
+# review: new
+ui-conversation-hide-details = 詳細を非表示
 ui-conversation-more = その他
 ui-conversation-edit = 編集
 ui-conversation-elsewhere = { $count ->

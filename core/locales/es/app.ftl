@@ -58,15 +58,11 @@ cmd-find-in-message = Busc&ar en este mensaje...
 ui-go-to-prompt = Ir a la carpeta:
 ui-find-in-message-hint = Buscar en este mensaje
 ui-find-not-found = No se encontró «{ $words }» en este mensaje
-cmd-expand-all-threads = &Expandir todas las conversaciones
-cmd-collapse-all-threads = &Contraer todas las conversaciones
 cmd-next-in-conversation = Mensaje si&guiente de la conversación
 cmd-previous-in-conversation = Mensaje anterior de la con&versación
 cmd-open-all-messages = A&brir todos los mensajes
 cmd-fold-all-messages = Contraer todos los &mensajes
 ui-group-by-conversation = Agrupar lo&s mensajes por conversación
-ui-show-whole-conversation = Mostrar &toda la conversación en el panel de lectura
-ui-show-whole-conversation-note = Abra juntos los mensajes de una conversación, incluidas sus respuestas, sus borradores y los mensajes guardados en otras carpetas. Los mensajes leídos suelen estar contraídos en una línea. Haga clic en una línea para abrir el mensaje; use la flecha para abrirlo o contraerlo.
 ui-conversation-order = &Orden de la conversación:
 ui-conversation-oldest-first = Primero el más antiguo
 ui-conversation-newest-first = Primero el más reciente
@@ -94,6 +90,10 @@ ui-conversation-hidden = { $count ->
 }
 ui-conversation-open-message = Abrir mensaje
 ui-conversation-fold-message = Contraer mensaje
+# review: new
+ui-conversation-show-details = Mostrar detalles
+# review: new
+ui-conversation-hide-details = Ocultar detalles
 ui-conversation-more = Más
 ui-conversation-edit = Editar
 ui-conversation-elsewhere = { $count ->

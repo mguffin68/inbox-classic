@@ -60,15 +60,11 @@ cmd-find-in-message = Zoeken in &dit bericht...
 ui-go-to-prompt = Ga naar de map:
 ui-find-in-message-hint = Zoeken in dit bericht
 ui-find-not-found = “{ $words }” staat niet in dit bericht
-cmd-expand-all-threads = Alle gesprekken &uitvouwen
-cmd-collapse-all-threads = Alle gesprekken &samenvouwen
 cmd-next-in-conversation = Volge&nd bericht in het gesprek
 cmd-previous-in-conversation = Vorig bericht in het ges&prek
 cmd-open-all-messages = Alle berichten op&enen
 cmd-fold-all-messages = Alle beri&chten inklappen
 ui-group-by-conversation = Berichten groeperen &per gesprek
-ui-show-whole-conversation = &Hele gesprek tonen in het leesvenster
-ui-show-whole-conversation-note = Open de berichten van een gesprek samen, inclusief je antwoorden, concepten en berichten uit andere mappen. Gelezen berichten zijn meestal ingeklapt tot één regel. Klik op een regel om het bericht te openen; gebruik de pijl om het te openen of in te klappen.
 ui-conversation-order = Volg&orde in gesprekken:
 ui-conversation-oldest-first = Oudste eerst
 ui-conversation-newest-first = Nieuwste eerst
@@ -95,6 +91,10 @@ ui-conversation-hidden = { $count ->
 }
 ui-conversation-open-message = Bericht openen
 ui-conversation-fold-message = Bericht inklappen
+# review: new
+ui-conversation-show-details = Details weergeven
+# review: new
+ui-conversation-hide-details = Details verbergen
 ui-conversation-more = Meer
 ui-conversation-edit = Bewerken
 ui-conversation-elsewhere = { $count ->

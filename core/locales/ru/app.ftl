@@ -58,15 +58,11 @@ cmd-find-in-message = Найти в &этом сообщении...
 ui-go-to-prompt = Перейти в папку:
 ui-find-in-message-hint = Найти в этом сообщении
 ui-find-not-found = «{ $words }» нет в этом сообщении
-cmd-expand-all-threads = Ра&звернуть все беседы
-cmd-collapse-all-threads = Сверну&ть все беседы
 cmd-next-in-conversation = Сле&дующее сообщение в беседе
 cmd-previous-in-conversation = Предыд&ущее сообщение в беседе
 cmd-open-all-messages = Р&азвернуть все сообщения
 cmd-fold-all-messages = С&вернуть все сообщения
 ui-group-by-conversation = &Группировать сообщения по беседам
-ui-show-whole-conversation = Показывать всю бесе&ду в области чтения
-ui-show-whole-conversation-note = Открывайте сообщения беседы вместе, включая свои ответы, черновики и сообщения в других папках. Прочитанные сообщения обычно свернуты в строку. Стрелка у каждого сообщения позволяет развернуть или свернуть его.
 ui-conversation-order = Поряд&ок сообщений в беседе:
 ui-conversation-oldest-first = Сначала старые
 ui-conversation-newest-first = Сначала новые
@@ -102,6 +98,10 @@ ui-conversation-hidden = { $count ->
 }
 ui-conversation-open-message = Развернуть сообщение
 ui-conversation-fold-message = Свернуть сообщение
+# review: new
+ui-conversation-show-details = Показать подробности
+# review: new
+ui-conversation-hide-details = Скрыть подробности
 ui-conversation-more = Еще
 ui-conversation-edit = Изменить
 ui-conversation-elsewhere = { $count ->

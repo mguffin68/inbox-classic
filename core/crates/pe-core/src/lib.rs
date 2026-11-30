@@ -22,6 +22,7 @@ pub mod compose_keys;
 mod connections;
 mod contentline;
 pub mod conversation;
+pub mod details;
 mod export;
 mod fold;
 pub mod keys;
@@ -55,6 +56,7 @@ pub mod sync;
 mod targets;
 mod text;
 pub mod timing;
+pub mod transit;
 pub mod tree;
 mod undo_send;
 pub mod unsubscribe;
@@ -1083,10 +1085,7 @@ impl Core {
     /// The newest message by date `search` finds, one a row whatever its conversations: one row read from the index
     /// of dates. What the window starts with, and a list come to with nothing remembered.
     pub(crate) fn newest_found(&self, search: &Search) -> Result<Option<MessageRef>> {
-        let messages = Search {
-            threads: None,
-            ..search.clone()
-        };
+        let messages = search.ungrouped();
         let found = self.store().search(&messages, NEWEST_FIRST, 0, 1)?;
         Ok(found.first().map(|m| MessageRef {
             folder: m.folder_id,
@@ -1132,8 +1131,8 @@ impl Core {
         Ok(self.store().count_search(search)?)
     }
 
-    /// How many rows the list of [`Core::search`] has: grouped by conversation one a conversation and the other
-    /// messages of the expanded ones, otherwise one a message
+    /// How many rows the list of [`Core::search`] has: grouped by conversation one a conversation, otherwise one a
+    /// message
     pub fn count_rows(&self, search: &Search) -> Result<u64> {
         Ok(self.store().count_rows(search)?)
     }
@@ -1264,18 +1263,6 @@ impl Core {
     /// Whether the message `uid` is (still) in `folder`, a single row looked up
     pub fn has_message(&self, folder: FolderId, uid: u64) -> Result<bool> {
         Ok(self.store().message(folder, uid)?.is_some())
-    }
-
-    /// The conversations of the list `search` makes that have more than one message there: what Expand All opens
-    pub fn threads_with_replies(&self, search: &Search) -> Result<Vec<i64>> {
-        Ok(self.store().threads_with_replies(search)?)
-    }
-
-    /// The conversation the message `uid` of `folder` is hidden in, in the list `search` makes: grouped by
-    /// conversation, that conversation collapsed and the message not its first there (whose row stands for it). None
-    /// when it has its own row or is not in the list. The list opens that conversation to select it.
-    pub fn hidden_in(&self, search: &Search, folder: FolderId, uid: u64) -> Result<Option<i64>> {
-        Ok(self.store().hidden_in(search, folder, uid)?)
     }
 
     /// The one folder the text of a search narrows it to (`in:sent`), by the name the app gives it; `None` for every

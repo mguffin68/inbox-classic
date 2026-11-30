@@ -69,12 +69,27 @@ header-from = De
 header-date = Data
 header-to = Para
 header-cc = Cc
+# review: new
+header-reply-to = Responder para
 header-sent = Enviada
 header-subject = Assunto
 header-security = Segurança
 header-part = Parte { $number }
 quote-original = ----- Mensagem original -----
 fold-show-earlier = Mostrar as mensagens anteriores
+
+## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
+
+# review: new
+details-transit = Entrega
+# review: new
+details-transit-tls-version = Encriptada em trânsito (TLS { $version })
+# review: new
+details-transit-tls = Encriptada em trânsito (TLS)
+# review: new
+details-transit-plain = Não encriptada em trânsito
+# review: new
+details-signed-by = Assinada por
 
 ## Bounces: the card at the top of a notice that a message was not delivered
 

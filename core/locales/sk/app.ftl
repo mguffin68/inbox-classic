@@ -58,15 +58,11 @@ cmd-find-in-message = Nájsť v &tejto správe...
 ui-go-to-prompt = Prejsť do priečinka:
 ui-find-in-message-hint = Nájsť v tejto správe
 ui-find-not-found = „{ $words }“ sa v tejto správe nenachádza
-cmd-expand-all-threads = R&ozbaliť všetky konverzácie
-cmd-collapse-all-threads = Z&baliť všetky konverzácie
 cmd-next-in-conversation = Ďa&lšia správa v konverzácii
 cmd-previous-in-conversation = Predc&hádzajúca správa v konverzácii
 cmd-open-all-messages = Otvoriť vš&etky správy
 cmd-fold-all-messages = Zbaliť všet&ky správy
 ui-group-by-conversation = Zoskupovať správy podľa &konverzácií
-ui-show-whole-conversation = Zobraziť &celú konverzáciu na table na čítanie
-ui-show-whole-conversation-note = Otvorte správy konverzácie spoločne vrátane svojich odpovedí, konceptov a správ v iných priečinkoch. Prečítané správy sú zvyčajne zbalené do riadka. Správu otvoríte alebo zbalíte jej šípkou.
 ui-conversation-order = P&oradie správ v konverzácii:
 ui-conversation-oldest-first = Najstaršie prvé
 ui-conversation-newest-first = Najnovšie prvé
@@ -98,6 +94,10 @@ ui-conversation-hidden = { $count ->
 }
 ui-conversation-open-message = Otvoriť správu
 ui-conversation-fold-message = Zbaliť správu
+# review: new
+ui-conversation-show-details = Zobraziť podrobnosti
+# review: new
+ui-conversation-hide-details = Skryť podrobnosti
 ui-conversation-more = Viac
 ui-conversation-edit = Upraviť
 ui-conversation-elsewhere = { $count ->

@@ -182,17 +182,6 @@ pub unsafe extern "C" fn pe_list_view_set_hide_ignored(view: *mut PeListView, hi
     unsafe { change(view, (), |view| view.set_hide_ignored(hide)) }
 }
 
-/// The Conversation order setting: an expanded conversation lists its other messages under its first one newest first
-/// (true) or as they arrived. The view reads its list again with its next load.
-///
-/// # Safety
-/// `view` must be NULL or a live view.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn pe_list_view_set_newest_first(view: *mut PeListView, newest_first: bool) {
-    // SAFETY: as the caller guarantees
-    unsafe { change(view, (), |view| view.set_newest_first(newest_first)) }
-}
-
 /// Whether words are searched for: the list is then of every folder (its Folder column shown)
 ///
 /// # Safety
@@ -246,8 +235,7 @@ pub unsafe extern "C" fn pe_list_view_marks_all_read(view: *const PeListView) ->
     unsafe { read(view, false, ListView::marks_all_read) }
 }
 
-/// Whether the list lists anything: a folder, All Inboxes or words; not an account's own item. Expand All and
-/// Collapse All apply to a grouped list that does.
+/// Whether the list lists anything: a folder, All Inboxes or words; not an account's own item.
 ///
 /// # Safety
 /// `view` must be NULL or a live view.
@@ -265,93 +253,6 @@ pub unsafe extern "C" fn pe_list_view_active(view: *const PeListView) -> bool {
 pub unsafe extern "C" fn pe_list_view_grouped(view: *const PeListView) -> bool {
     // SAFETY: as the caller guarantees
     unsafe { read(view, false, ListView::grouped) }
-}
-
-/// Whether the conversation `thread` is open
-///
-/// # Safety
-/// `view` must be NULL or a live view.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn pe_list_view_is_expanded(view: *const PeListView, thread: i64) -> bool {
-    // SAFETY: as the caller guarantees
-    unsafe { read(view, false, |view| view.is_expanded(thread)) }
-}
-
-/// Opens the conversation `thread` when it is closed and closes it when it is open (the + and - of its row, Right and
-/// Left on it); whether it is open now. A list not grouped opens none.
-///
-/// # Safety
-/// `view` must be NULL or a live view.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn pe_list_view_toggle(view: *mut PeListView, thread: i64) -> bool {
-    // SAFETY: as the caller guarantees
-    unsafe { change(view, false, |view| view.toggle(thread)) }
-}
-
-/// Opens the conversation `thread`; false when it was open or the list is not grouped (the list is the same)
-///
-/// # Safety
-/// `view` must be NULL or a live view.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn pe_list_view_expand(view: *mut PeListView, thread: i64) -> bool {
-    // SAFETY: as the caller guarantees
-    unsafe { change(view, false, |view| view.expand(thread)) }
-}
-
-/// Closes the conversation `thread`; false when it was not open (the list is the same)
-///
-/// # Safety
-/// `view` must be NULL or a live view.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn pe_list_view_collapse(view: *mut PeListView, thread: i64) -> bool {
-    // SAFETY: as the caller guarantees
-    unsafe { change(view, false, |view| view.collapse(thread)) }
-}
-
-/// View > Collapse All Conversations; false when none was open
-///
-/// # Safety
-/// `view` must be NULL or a live view.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn pe_list_view_collapse_all(view: *mut PeListView) -> bool {
-    // SAFETY: as the caller guarantees
-    unsafe { change(view, false, ListView::collapse_all) }
-}
-
-/// View > Expand All Conversations: every conversation of the list with more than one message there opened. False
-/// when that changed nothing, the list is not grouped, or on failure.
-///
-/// # Safety
-/// `core` must be a live handle, `view` NULL or a live view.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn pe_list_view_expand_all(core: *const PeCore, view: *mut PeListView) -> bool {
-    // SAFETY: as the caller guarantees
-    let Some(view) = (unsafe { view.as_mut() }) else {
-        return false;
-    };
-    // SAFETY: as the caller guarantees
-    unsafe { with(core, false, |core| view.0.expand_all(core).unwrap_or(false)) }
-}
-
-/// The message `uid` of `folder` given a row of its own when it is hidden in a collapsed conversation (Next Unread and
-/// Show Message find those): its conversation opened. True when one was opened and the list changed; false when the
-/// message has its own row already, is not in the list, or on failure.
-///
-/// # Safety
-/// `core` must be a live handle, `view` NULL or a live view.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn pe_list_view_reveal(
-    core: *const PeCore,
-    view: *mut PeListView,
-    folder: i64,
-    uid: u64,
-) -> bool {
-    // SAFETY: as the caller guarantees
-    let Some(view) = (unsafe { view.as_mut() }) else {
-        return false;
-    };
-    // SAFETY: as the caller guarantees
-    unsafe { with(core, false, |core| view.0.reveal(core, folder, uid).unwrap_or(false)) }
 }
 
 /// `limit` rows of the list from `offset` on, in its order. NULL on failure; an empty list when it lists nothing.

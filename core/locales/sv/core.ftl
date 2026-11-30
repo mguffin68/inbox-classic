@@ -61,12 +61,27 @@ header-from = Från
 header-date = Datum
 header-to = Till
 header-cc = Kopia
+# review: new
+header-reply-to = Svara till
 header-sent = Skickat
 header-subject = Ämne
 header-security = Säkerhet
 header-part = Del { $number }
 quote-original = ----- Ursprungligt meddelande -----
 fold-show-earlier = Visa tidigare meddelanden
+
+## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
+
+# review: new
+details-transit = Leverans
+# review: new
+details-transit-tls-version = Krypterat under överföring (TLS { $version })
+# review: new
+details-transit-tls = Krypterat under överföring (TLS)
+# review: new
+details-transit-plain = Inte krypterat under överföring
+# review: new
+details-signed-by = Signerat av
 
 ## Bounces: the card at the top of a notice that a message was not delivered
 

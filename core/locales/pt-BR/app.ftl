@@ -61,15 +61,11 @@ cmd-find-in-message = Localizar ne&sta mensagem...
 ui-go-to-prompt = Ir para a pasta:
 ui-find-in-message-hint = Localizar nesta mensagem
 ui-find-not-found = “{ $words }” não está nesta mensagem
-cmd-expand-all-threads = E&xpandir todas as conversas
-cmd-collapse-all-threads = Re&colher todas as conversas
 cmd-next-in-conversation = Próxima mensa&gem na conversa
 cmd-previous-in-conversation = Mensagem anterior na con&versa
 cmd-open-all-messages = A&brir todas as mensagens
 cmd-fold-all-messages = Recol&her todas as mensagens
 ui-group-by-conversation = A&grupar mensagens por conversa
-ui-show-whole-conversation = Mostrar a conversa &inteira no painel de leitura
-ui-show-whole-conversation-note = Abra juntas as mensagens de uma conversa, incluindo suas respostas, seus rascunhos e as mensagens salvas em outras pastas. As mensagens lidas geralmente ficam recolhidas em uma linha. Clique em uma linha para abrir a mensagem; use a seta para abri-la ou recolhê-la.
 ui-conversation-order = &Ordem da conversa:
 ui-conversation-oldest-first = Mais antiga primeiro
 ui-conversation-newest-first = Mais recente primeiro
@@ -97,6 +93,10 @@ ui-conversation-hidden = { $count ->
 }
 ui-conversation-open-message = Abrir mensagem
 ui-conversation-fold-message = Recolher mensagem
+# review: new
+ui-conversation-show-details = Mostrar detalhes
+# review: new
+ui-conversation-hide-details = Ocultar detalhes
 ui-conversation-more = Mais
 ui-conversation-edit = Editar
 ui-conversation-elsewhere = { $count ->

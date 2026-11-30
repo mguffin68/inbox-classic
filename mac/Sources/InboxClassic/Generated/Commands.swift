@@ -64,8 +64,6 @@ enum Command: Int, CaseIterable {
     case open = 130
     case defaultApp = 131
     case viewSource = 132
-    case expandAllThreads = 145
-    case collapseAllThreads = 146
     case nextInConversation = 180
     case previousInConversation = 181
     case openAllMessages = 182
@@ -152,8 +150,6 @@ enum Command: Int, CaseIterable {
         case .open: return "tray"
         case .defaultApp: return "tools"
         case .viewSource: return "view"
-        case .expandAllThreads: return "view"
-        case .collapseAllThreads: return "view"
         case .nextInConversation: return "view"
         case .previousInConversation: return "view"
         case .openAllMessages: return "view"
@@ -242,8 +238,6 @@ enum Command: Int, CaseIterable {
         case .open: return "main"
         case .defaultApp: return "main"
         case .viewSource: return "main"
-        case .expandAllThreads: return "main"
-        case .collapseAllThreads: return "main"
         case .nextInConversation: return "main"
         case .previousInConversation: return "main"
         case .openAllMessages: return "main"
@@ -337,8 +331,6 @@ enum Command: Int, CaseIterable {
         case .open: return .cmdOpen
         case .defaultApp: return .cmdDefaultApp
         case .viewSource: return .cmdViewSource
-        case .expandAllThreads: return .cmdExpandAllThreads
-        case .collapseAllThreads: return .cmdCollapseAllThreads
         case .nextInConversation: return .cmdNextInConversation
         case .previousInConversation: return .cmdPreviousInConversation
         case .openAllMessages: return .cmdOpenAllMessages
@@ -427,8 +419,6 @@ enum Command: Int, CaseIterable {
         case .open: return nil
         case .defaultApp: return nil
         case .viewSource: return nil
-        case .expandAllThreads: return nil
-        case .collapseAllThreads: return nil
         case .nextInConversation: return ("\u{F701}", [.option])
         case .previousInConversation: return ("\u{F700}", [.option])
         case .openAllMessages: return nil
@@ -517,8 +507,6 @@ enum Command: Int, CaseIterable {
         case .open: return false
         case .defaultApp: return false
         case .viewSource: return false
-        case .expandAllThreads: return false
-        case .collapseAllThreads: return false
         case .nextInConversation: return false
         case .previousInConversation: return false
         case .openAllMessages: return false
@@ -607,8 +595,6 @@ enum Command: Int, CaseIterable {
         case .open: return false
         case .defaultApp: return false
         case .viewSource: return false
-        case .expandAllThreads: return false
-        case .collapseAllThreads: return false
         case .nextInConversation: return false
         case .previousInConversation: return false
         case .openAllMessages: return false
@@ -697,8 +683,6 @@ enum Command: Int, CaseIterable {
         case .open: return false
         case .defaultApp: return false
         case .viewSource: return true
-        case .expandAllThreads: return false
-        case .collapseAllThreads: return false
         case .nextInConversation: return true
         case .previousInConversation: return true
         case .openAllMessages: return true
@@ -787,8 +771,6 @@ enum Command: Int, CaseIterable {
         case .open: return false
         case .defaultApp: return false
         case .viewSource: return true
-        case .expandAllThreads: return true
-        case .collapseAllThreads: return true
         case .nextInConversation: return true
         case .previousInConversation: return true
         case .openAllMessages: return true
@@ -877,8 +859,6 @@ enum Command: Int, CaseIterable {
         case .open: return nil
         case .defaultApp: return nil
         case .viewSource: return nil
-        case .expandAllThreads: return nil
-        case .collapseAllThreads: return nil
         case .nextInConversation: return nil
         case .previousInConversation: return nil
         case .openAllMessages: return nil

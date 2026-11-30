@@ -62,15 +62,11 @@ cmd-find-in-message = Pronađi u o&voj poruci...
 ui-go-to-prompt = Idi u fasciklu:
 ui-find-in-message-hint = Pronađi u ovoj poruci
 ui-find-not-found = „{ $words }“ nije u ovoj poruci
-cmd-expand-all-threads = Proširi sve r&azgovore
-cmd-collapse-all-threads = Sažmi sve ra&zgovore
 cmd-next-in-conversation = Sle&deća poruka u razgovoru
 cmd-previous-in-conversation = Pret&hodna poruka u razgovoru
 cmd-open-all-messages = O&tvori sve poruke
 cmd-fold-all-messages = Saž&mi sve poruke
 ui-group-by-conversation = &Grupiši poruke po razgovoru
-ui-show-whole-conversation = Prikaži &ceo razgovor u oknu za čitanje
-ui-show-whole-conversation-note = Otvorite poruke razgovora zajedno, uključujući svoje odgovore, radne verzije i poruke u drugim fasciklama. Pročitane poruke su obično sažete u jedan red. Strelicom uz svaku poruku možete da je otvorite ili sažmete.
 ui-conversation-order = Redosl&ed poruka u razgovoru:
 ui-conversation-oldest-first = Prvo najstarije
 ui-conversation-newest-first = Prvo najnovije
@@ -102,6 +98,10 @@ ui-conversation-hidden = { $count ->
 }
 ui-conversation-open-message = Otvori poruku
 ui-conversation-fold-message = Sažmi poruku
+# review: new
+ui-conversation-show-details = Prikaži detalje
+# review: new
+ui-conversation-hide-details = Sakrij detalje
 ui-conversation-more = Više
 ui-conversation-edit = Uredi
 ui-conversation-elsewhere = { $count ->

@@ -58,15 +58,11 @@ cmd-find-in-message = Ieškoti šiame &laiške...
 ui-go-to-prompt = Eiti į aplanką:
 ui-find-in-message-hint = Ieškoti šiame laiške
 ui-find-not-found = „{ $words }“ šiame laiške nėra
-cmd-expand-all-threads = Išskleisti &visus pokalbius
-cmd-collapse-all-threads = S&utraukti visus pokalbius
 cmd-next-in-conversation = Kitas laiškas pokalby&je
 cmd-previous-in-conversation = Ankstesnis laiškas pokal&byje
 cmd-open-all-messages = Ati&daryti visus laiškus
 cmd-fold-all-messages = Suskleisti visus lai&škus
 ui-group-by-conversation = &Grupuoti laiškus pagal pokalbius
-ui-show-whole-conversation = Skaitymo srityje rodyti &visą pokalbį
-ui-show-whole-conversation-note = Pokalbio eilutė atveria visus jo laiškus kartu su jūsų atsakymais, juodraščiais ir laiškais kituose aplankuose. Skaityti laiškai paprastai suskleidžiami į eilutes. Norėdami laišką išskleisti arba suskleisti, spustelėkite jo rodyklę.
 ui-conversation-order = Pokalbio laiškų tvar&ka:
 ui-conversation-oldest-first = Seniausi pirmiau
 ui-conversation-newest-first = Naujausi pirmiau
@@ -98,6 +94,10 @@ ui-conversation-hidden = { $count ->
 }
 ui-conversation-open-message = Išskleisti laišką
 ui-conversation-fold-message = Suskleisti laišką
+# review: new
+ui-conversation-show-details = Rodyti išsamią informaciją
+# review: new
+ui-conversation-hide-details = Slėpti išsamią informaciją
 ui-conversation-more = Daugiau
 ui-conversation-edit = Redaguoti
 ui-conversation-elsewhere = { $count ->
