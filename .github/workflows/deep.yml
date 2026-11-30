@@ -34,19 +34,19 @@ jobs:
         runs-on: ubuntu-24.04
         timeout-minutes: 120
         steps:
-            - uses: actions/checkout@v6
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
             - uses: dtolnay/rust-toolchain@stable
-            - uses: Swatinem/rust-cache@v2
+            - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
               with:
                   workspaces: core
-            - uses: actions/setup-node@v6
+            - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
               with:
                   node-version: 24
             - run: npm ci --no-audit --no-fund
               working-directory: core/e2e
             - name: The deep test
               run: scripts/deep-test.sh core --profile "$PROFILE" ${SEED:+--seed "$SEED"} --shrink
-            - uses: actions/upload-artifact@v7
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               if: always()
               continue-on-error: true
               with:
@@ -75,14 +75,14 @@ jobs:
                       xvfb xauth dbus dbus-x11 at-spi2-core gnome-keyring libsecret-tools \
                       fonts-dejavu-core fonts-cantarell adwaita-icon-theme locales
                   locale-gen en_GB.UTF-8
-            - uses: actions/checkout@v6
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
             - uses: dtolnay/rust-toolchain@stable
-            - uses: Swatinem/rust-cache@v2
+            - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
               with:
                   workspaces: |
                       linux
                       core
-            - uses: actions/setup-node@v6
+            - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
               with:
                   node-version: 24
             - run: npm ci --no-audit --no-fund
@@ -94,7 +94,7 @@ jobs:
                   core/target/release/pe-deep run --target linux --out build/deep/linux --worlds build/deep \
                       --profile "$PROFILE" ${SEED:+--seed "$SEED"} \
                       --driver scripts/linux-deep-driver.sh linux/target/release/inbox-classic
-            - uses: actions/upload-artifact@v7
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               if: always()
               continue-on-error: true
               with:
@@ -111,16 +111,16 @@ jobs:
         runs-on: macos-26
         timeout-minutes: 180
         steps:
-            - uses: actions/checkout@v6
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
             - uses: dtolnay/rust-toolchain@stable
               with:
                   targets: aarch64-apple-darwin
-            - uses: Swatinem/rust-cache@v2
+            - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
               with:
                   workspaces: |
                       core -> ../build/cargo
                       core
-            - uses: actions/setup-node@v6
+            - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
               with:
                   node-version: 24
             - run: brew install librsvg
@@ -133,7 +133,7 @@ jobs:
                   core/target/release/pe-deep run --target mac --out build/deep/mac --worlds build/deep \
                       --profile "$PROFILE" ${SEED:+--seed "$SEED"} \
                       --driver "build/mac/Inbox Classic.app/Contents/MacOS/InboxClassicUITest" --deep
-            - uses: actions/upload-artifact@v7
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               if: always()
               continue-on-error: true
               with:
@@ -150,9 +150,9 @@ jobs:
         runs-on: windows-latest
         timeout-minutes: 180
         steps:
-            - uses: actions/checkout@v6
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
             - uses: dtolnay/rust-toolchain@stable
-            - uses: Swatinem/rust-cache@v2
+            - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
               with:
                   workspaces: |
                       core -> ../build/cargo
@@ -160,7 +160,7 @@ jobs:
             - name: Build
               shell: cmd
               run: scripts\win-build.cmd
-            - uses: actions/setup-node@v6
+            - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
               with:
                   node-version: 24
             - run: npm ci --no-audit --no-fund
@@ -172,7 +172,7 @@ jobs:
                   core/target/release/pe-deep.exe run --target windows --out build/deep/windows --worlds build/deep \
                       --profile "$PROFILE" ${SEED:+--seed "$SEED"} \
                       --driver powershell -NoProfile -ExecutionPolicy Bypass -File scripts/deep-driver.ps1 build/InboxClassic.exe
-            - uses: actions/upload-artifact@v7
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               if: always()
               continue-on-error: true
               with:

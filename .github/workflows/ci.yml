@@ -27,11 +27,11 @@ jobs:
             run:
                 working-directory: core
         steps:
-            - uses: actions/checkout@v6
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
             - uses: dtolnay/rust-toolchain@stable
               with:
                   components: clippy, rustfmt
-            - uses: Swatinem/rust-cache@v2
+            - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
               with:
                   workspaces: core
             - run: cargo fmt --all --check
@@ -47,7 +47,7 @@ jobs:
         runs-on: ubuntu-latest
         timeout-minutes: 5
         steps:
-            - uses: actions/checkout@v6
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   fetch-depth: 0
             # a translated message or help passage that is new or changed since core/locales/REVIEWED carries a review
@@ -61,7 +61,7 @@ jobs:
         runs-on: ubuntu-latest
         timeout-minutes: 5
         steps:
-            - uses: actions/checkout@v6
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   fetch-depth: 0
             - run: scripts/check-shells.sh "origin/${{ github.base_ref }}" "${{ join(github.event.pull_request.labels.*.name, ',') }}"
@@ -81,12 +81,12 @@ jobs:
             # the end-to-end tests against ImapKit must run here, not skip
             PE_E2E_REQUIRED: '1'
         steps:
-            - uses: actions/checkout@v6
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
             - uses: dtolnay/rust-toolchain@stable
-            - uses: Swatinem/rust-cache@v2
+            - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
               with:
                   workspaces: core
-            - uses: actions/setup-node@v6
+            - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
               with:
                   node-version: 24
                   cache: npm
@@ -107,9 +107,9 @@ jobs:
             run:
                 working-directory: core
         steps:
-            - uses: actions/checkout@v6
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
             - uses: dtolnay/rust-toolchain@stable
-            - uses: Swatinem/rust-cache@v2
+            - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
               with:
                   workspaces: core
             # every list call against its budget on a large store, built for release (without the release's whole
@@ -125,14 +125,14 @@ jobs:
         container: debian:trixie
         timeout-minutes: 20
         steps:
-            - uses: actions/checkout@v6
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
             # sqop is Sequoia's Stateless OpenPGP command line, a code base that shares nothing with rPGP
             - name: Sequoia, GnuPG and a compiler
               run: |
                   apt-get update -qq
                   apt-get install -y -qq sqop gnupg curl ca-certificates gcc git
             - uses: dtolnay/rust-toolchain@stable
-            - uses: Swatinem/rust-cache@v2
+            - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
               with:
                   workspaces: core
             # what each makes, the other opens and verifies, both ways
@@ -144,20 +144,20 @@ jobs:
         # the build and the whole UI test; the test grows with each feature (about 32 minutes in November 2026)
         timeout-minutes: 50
         steps:
-            - uses: actions/checkout@v6
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
             - uses: dtolnay/rust-toolchain@stable
-            - uses: Swatinem/rust-cache@v2
+            - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
               with:
                   workspaces: core -> ../build/cargo
             - name: Build
               shell: cmd
               run: scripts\win-build.cmd
-            - uses: actions/upload-artifact@v7
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               with:
                   name: InboxClassic-win-x64
                   path: build/InboxClassic.exe
                   if-no-files-found: error
-            - uses: actions/setup-node@v6
+            - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
               with:
                   node-version: 24
                   cache: npm
@@ -180,7 +180,7 @@ jobs:
             - name: Every feature shown
               run: node scripts/feature-map.mjs build/ui-e2e --check windows
             # what to look at, not what is tested: an outage of the artifact storage does not fail the run
-            - uses: actions/upload-artifact@v7
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               if: always()
               continue-on-error: true
               with:
@@ -195,14 +195,14 @@ jobs:
         runs-on: macos-26
         timeout-minutes: 45
         steps:
-            - uses: actions/checkout@v6
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
             - uses: dtolnay/rust-toolchain@stable
               with:
                   targets: aarch64-apple-darwin
-            - uses: Swatinem/rust-cache@v2
+            - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
               with:
                   workspaces: core -> ../build/cargo
-            - uses: actions/setup-node@v6
+            - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
               with:
                   node-version: 24
                   cache: npm
@@ -225,13 +225,13 @@ jobs:
               run: node scripts/feature-map.mjs build/ui-e2e-mac build/feature-map-mac.html
             - name: The app, signed ad hoc
               run: ditto -c -k --keepParent "build/mac/Inbox Classic.app" build/InboxClassic-mac.zip
-            - uses: actions/upload-artifact@v7
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               with:
                   name: InboxClassic-mac-arm64
                   path: build/InboxClassic-mac.zip
                   if-no-files-found: error
             # what to look at, not what is tested: an outage of the artifact storage does not fail the run
-            - uses: actions/upload-artifact@v7
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               if: always()
               continue-on-error: true
               with:
@@ -242,7 +242,7 @@ jobs:
                       build/feature-map-mac.html
                   if-no-files-found: ignore
             # the system's crash reports of the app, when the test or the boot test failed
-            - uses: actions/upload-artifact@v7
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               if: failure()
               continue-on-error: true
               with:
@@ -273,17 +273,17 @@ jobs:
                       xvfb xauth dbus dbus-x11 at-spi2-core gnome-keyring libsecret-tools \
                       fonts-dejavu-core fonts-cantarell fonts-noto-cjk fonts-noto-color-emoji adwaita-icon-theme locales gdb
                   locale-gen en_GB.UTF-8
-            - uses: actions/checkout@v6
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
             - uses: dtolnay/rust-toolchain@stable
               with:
                   components: clippy, rustfmt
-            - uses: Swatinem/rust-cache@v2
+            - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
               with:
                   workspaces: linux
-            - uses: actions/setup-node@v6
+            - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
               with:
                   node-version: 24
-            - uses: taiki-e/install-action@v2
+            - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2
               with:
                   tool: cargo-deb@3.8.0
             - run: cargo fmt --check
@@ -298,7 +298,7 @@ jobs:
                   cargo deb --no-build --locked --output ../dist/InboxClassic-amd64.deb
                   dpkg-deb --info ../dist/InboxClassic-amd64.deb
                   target/release/inbox-classic --version
-            - uses: actions/upload-artifact@v7
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               with:
                   name: InboxClassic-linux-amd64
                   path: dist/InboxClassic-amd64.deb
@@ -319,7 +319,7 @@ jobs:
               working-directory: .
               run: node scripts/feature-map.mjs build/ui-e2e-linux build/feature-map-linux.html
             # what to look at, not what is tested: an outage of the artifact storage does not fail the run
-            - uses: actions/upload-artifact@v7
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               if: always()
               continue-on-error: true
               with:
@@ -351,8 +351,8 @@ jobs:
                       gtk4 libadwaita webkitgtk-6.0 glib2-devel \
                       xorg-server-xvfb xorg-xauth dbus at-spi2-core gnome-keyring libsecret \
                       ttf-dejavu cantarell-fonts noto-fonts-cjk noto-fonts-emoji adwaita-icon-theme gdb
-            - uses: actions/checkout@v6
-            - uses: Swatinem/rust-cache@v2
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
               with:
                   workspaces: linux
                   key: arch
@@ -367,7 +367,7 @@ jobs:
               working-directory: .
               run: node scripts/feature-map.mjs build/ui-e2e-arch --check linux
             # what to look at, not what is tested: an outage of the artifact storage does not fail the run
-            - uses: actions/upload-artifact@v7
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               if: always()
               continue-on-error: true
               with:
@@ -410,8 +410,8 @@ jobs:
                       xorg-x11-server-Xvfb xorg-x11-xauth dbus-daemon dbus-tools at-spi2-core gnome-keyring libsecret \
                       dejavu-sans-fonts abattis-cantarell-fonts google-noto-sans-cjk-fonts adwaita-icon-theme gdb \
                       glibc-langpack-en rpm-build rpmlint desktop-file-utils libappstream-glib
-            - uses: actions/checkout@v6
-            - uses: Swatinem/rust-cache@v2
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
               with:
                   workspaces: linux
                   key: fedora
@@ -426,7 +426,7 @@ jobs:
               working-directory: .
               run: node scripts/feature-map.mjs build/ui-e2e-fedora --check linux
             # what to look at, not what is tested: an outage of the artifact storage does not fail the run
-            - uses: actions/upload-artifact@v7
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               if: always()
               continue-on-error: true
               with:
@@ -446,7 +446,7 @@ jobs:
                   cp linux/fedora/* /tmp/pkg/
                   git archive --prefix "inbox-classic-$version/" -o "/tmp/pkg/inbox-classic-$version.tar.gz" HEAD
                   CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" scripts/fedora-rpmbuild.sh /tmp/pkg --install
-            - uses: actions/upload-artifact@v7
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               continue-on-error: true
               with:
                   name: InboxClassic-fedora-x86_64
@@ -462,16 +462,16 @@ jobs:
             run:
                 working-directory: core/fuzz
         steps:
-            - uses: actions/checkout@v6
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
             - uses: dtolnay/rust-toolchain@nightly
-            - uses: Swatinem/rust-cache@v2
+            - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
               with:
                   workspaces: core/fuzz
-            - uses: taiki-e/install-action@v2
+            - uses: taiki-e/install-action@073e1fd0bc889c9aee68dbaaa927cde1b5653a83 # v2
               with:
                   tool: cargo-fuzz
             # the corpus grows from run to run instead of starting empty every time
-            - uses: actions/cache@v4
+            - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
               with:
                   path: core/fuzz/corpus
                   key: fuzz-corpus-${{ github.run_id }}
@@ -485,7 +485,7 @@ jobs:
                   for target in $targets; do
                       cargo fuzz run --target x86_64-unknown-linux-gnu "$target" -- -max_total_time=60 -rss_limit_mb=2048
                   done
-            - uses: actions/upload-artifact@v7
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               if: failure()
               continue-on-error: true
               with:
