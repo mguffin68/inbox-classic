@@ -1575,7 +1575,15 @@ try {
         }
         [void](WaitFor { $null = AnswerSignIns; $script:logonShot } 30)
         Command $script:main $IDM_SYNC
-        SelectFolder 0
+        # the Inbox the messages went to: All Inboxes when there are two accounts (SelectFolder 0 would be the first
+        # account's Inbox under it, which in a whole run is another account's)
+        $allInboxes = NamedRow ([IntPtr]::Zero) 'All Inboxes'
+        if ($allInboxes -ne [IntPtr]::Zero) {
+            [void][Native.Win]::SendMessage($script:tree, $TVM_SELECTITEM, [IntPtr]9, $allInboxes)
+            Settled
+        } else {
+            SelectFolder 0
+        }
         # the messages added, once the sync after the sign-ins has brought them (at the end of a whole run, with two
         # accounts to sign in again, that can take a while on a busy runner); a prompt that comes meanwhile answered
         $listed = WaitFor { $null = AnswerSignIns; @(SubjectRows $topic).Count -and @(SubjectRows $alone).Count -and @(SubjectRows $letterSubject).Count } 120
