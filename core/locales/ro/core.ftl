@@ -1179,7 +1179,7 @@ account-state-tooltip-refused = Cont neautentificat: autentificarea nu a fost ac
 
 account-state-tooltip-admin = Cont neautentificat: un administrator trebuie să aprobe mai întâi Inbox Classic
 
-account-state-tooltip-imap-off = Cont neautentificat: IMAP este dezactivat pentru această căsuță poștală
+account-state-tooltip-imap-off = Căsuță poștală indisponibilă: IMAP ar putea fi dezactivat
 
 account-state-tooltip-other-address = Cont neautentificat: autentificarea din browser s-a făcut cu altă adresă
 
@@ -1193,16 +1193,14 @@ account-state-bar-refused-password = Contul „{ $account }” nu este autentifi
 
 account-state-bar-admin = Contul „{ $account }” nu este autentificat: un administrator al domeniului { $domain } trebuie să aprobe Inbox Classic înainte de autentificare. Poșta din acest cont poate să nu fie actualizată.
 
-account-state-bar-imap-off = Contul „{ $account }” nu este autentificat: { $provider } indică faptul că IMAP este dezactivat pentru această căsuță poștală. Activați-l în setările căsuței, apoi trimiteți și primiți din nou poșta.
+account-state-bar-imap-off = Contul „{ $account }” nu își poate deschide căsuța poștală. { $provider }: IMAP ar putea fi dezactivat. Verificați setările căsuței, apoi trimiteți și primiți din nou poșta.
 
-# review: new
-account-state-bar-imap-off-browser = Contul „{ $account }” nu își poate deschide căsuța poștală: { $provider } acceptă autentificarea, dar de o vreme căsuța nu este conectată. Dacă IMAP este dezactivat în setările căsuței, activați-l. Altfel, încercați din nou mai târziu.
+account-state-bar-imap-off-browser = Contul „{ $account }” nu își poate deschide căsuța poștală: { $provider } acceptă autentificarea, dar căsuța este în continuare indisponibilă. Dacă IMAP este dezactivat în setările căsuței, activați-l. Altfel, încercați din nou mai târziu.
 
 account-state-bar-other-address = Contul „{ $account }” nu este autentificat: autentificarea din browser s-a făcut cu { $email }, nu cu { $expected }. Încercați din nou și alegeți { $expected }.
 
 account-state-bar-cannot-connect = Contul „{ $account }” nu se poate conecta la serverul său de e-mail. Poșta din acest cont poate să nu fie actualizată.
 
-# review: new
 account-last-error = Ultima eroare ({ $time }): { $error }
 
 account-state-button-sign-in = Autentificare din nou
@@ -1219,16 +1217,16 @@ account-state-admin-link-copied = Linkul a fost copiat. Trimiteți-l administrat
 
 account-state-app-password-hint = Dacă furnizorul cere o parolă de aplicație pentru programele de e-mail, introduceți-o aici în locul parolei obișnuite.
 
-account-status-sign-in = Contul „{ $account }” necesită autentificare
+account-status-sign-in = Contul „{ $account }” necesită atenție
 
 account-status-cannot-connect = Contul „{ $account }” nu se poate conecta
 
 account-status-failed = { $account }: { $reason }
 
 account-status-sign-in-many = { $count ->
-    [one] { $count } cont necesită autentificare
-    [few] { $count } conturi necesită autentificare
-   *[other] { $count } de conturi necesită autentificare
+    [one] { $count } cont necesită atenție
+    [few] { $count } conturi necesită atenție
+   *[other] { $count } de conturi necesită atenție
 }
 
 account-status-cannot-connect-many = { $count ->
@@ -1237,7 +1235,7 @@ account-status-cannot-connect-many = { $count ->
    *[other] { $count } de conturi nu se pot conecta
 }
 
-account-notify-title-sign-in = Contul „{ $account }” nu este autentificat
+account-notify-title-sign-in = Contul „{ $account }” necesită atenție
 
 account-notify-text-refused-browser = { $provider } nu a acceptat autentificarea. Autentificați-vă din nou pentru a primi mesaje noi.
 
@@ -1245,7 +1243,7 @@ account-notify-text-refused-password = Serverul de e-mail nu a acceptat parola. 
 
 account-notify-text-admin = Un administrator al domeniului { $domain } trebuie să aprobe mai întâi Inbox Classic.
 
-account-notify-text-imap-off = { $provider } indică faptul că IMAP este dezactivat pentru această căsuță poștală.
+account-notify-text-imap-off = { $provider }: această căsuță poștală nu a putut fi deschisă. IMAP ar putea fi dezactivat.
 
 account-notify-text-other-address = Autentificarea din browser s-a făcut cu { $email }. Încercați din nou și alegeți { $expected }.
 
@@ -1253,10 +1251,10 @@ account-notify-title-cannot-connect = Contul „{ $account }” nu se poate cone
 
 account-notify-text-cannot-connect = Inbox Classic nu se poate conecta la serverul de e-mail. Va continua să încerce.
 
-account-state-compose-sign-in = Acest cont nu este autentificat; mesajul va aștepta în Mesaje de trimis.
+account-state-compose-sign-in = Acest cont necesită atenție; mesajul va aștepta în Mesaje de trimis.
 
 account-state-compose-cannot-connect = Acest cont are o problemă de conexiune. Dacă trimiterea nu reușește, mesajul va rămâne în Mesaje de trimis.
 
-account-state-outbox-sign-in = În așteptare: contul „{ $account }” nu este autentificat
+account-state-outbox-sign-in = În așteptare: contul „{ $account }” necesită atenție
 
 account-state-outbox-cannot-connect = În așteptare: contul „{ $account }” nu se poate conecta

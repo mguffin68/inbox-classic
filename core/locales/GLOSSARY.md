@@ -122,6 +122,29 @@ does block the Outbox, so its separate compose notice can describe waiting witho
 Choose its access key against every one of those scopes. The account-status action buttons have no access keys
 in English; keep them as concise button labels.
 
+### Mailbox unavailable after an accepted sign-in
+
+The shared account-attention state now includes Microsoft accepting credentials but being unable to open the
+mailbox. General status, notification titles, compose notes and Outbox reasons must not say that every such state
+requires signing in again. Use needs-attention wording. The message still waits in the Outbox in this state.
+
+IMAP being turned off is one possible cause, not a confirmed diagnosis for every mailbox-unavailable response.
+Keep that uncertainty in both account bars, the tooltip and notification. The warning follows repeated fresh
+attempts over at least half an hour, not elapsed time alone, and a successful connection resets the count.
+
+On Mac, Sign In Again is in the Accounts window after selecting the account. Windows and Linux also provide it
+inside the account's properties. Preserve the distinct control references in the help's platform branches.
+The last error is retained for the current run, including after reconnection in Properties; the warning bar and
+its tooltip appear only while there is a warning. The log is beside the active mail store; listed folders are
+defaults. Describe filtering of recognized passwords/tokens, without guaranteeing removal of every possible
+secret from arbitrary server text. Preserve the literal Microsoft error and platform paths.
+
+Round 13 language details: Italian provider clauses use a label and colon where a gendered participle would depend
+on an arbitrary name. Hungarian uses `lehet, hogy az IMAP ki van kapcsolva` for a possible disabled state; `ki lehet
+kapcsolva` can suggest that disabling is possible. Estonian uses `juurdepääsutõendid` for tokens in the log explanation.
+Vietnamese keeps `mã thông báo` for tokens. Korean uses `을` after the Accounts label `계정`; access-key decorations
+disappear when help inserts that label.
+
 ## Key publishing, lookup and sender checks
 
 Publishing uploads the public part of an own key. Uploading it and listing its email addresses are separate:

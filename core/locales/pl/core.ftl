@@ -1259,7 +1259,7 @@ account-state-tooltip-refused = Nie zalogowano: logowanie nie zostało zaakcepto
 
 account-state-tooltip-admin = Nie zalogowano: administrator musi najpierw zatwierdzić Inbox Classic
 
-account-state-tooltip-imap-off = Nie zalogowano: IMAP jest wyłączony dla tej skrzynki
+account-state-tooltip-imap-off = Skrzynka jest niedostępna: IMAP może być wyłączony
 
 account-state-tooltip-other-address = Nie zalogowano: w przeglądarce zalogowano się na inny adres
 
@@ -1273,16 +1273,14 @@ account-state-bar-refused-password = Konto „{ $account }” nie jest zalogowan
 
 account-state-bar-admin = Konto „{ $account }” nie jest zalogowane: administrator domeny { $domain } musi zatwierdzić Inbox Classic, zanim logowanie będzie możliwe. Poczta na tym koncie może być nieaktualna.
 
-account-state-bar-imap-off = Konto „{ $account }” nie jest zalogowane. { $provider }: IMAP jest wyłączony dla tej skrzynki. Włącz go w ustawieniach skrzynki, a potem ponownie wyślij i odbierz pocztę.
+account-state-bar-imap-off = Konto „{ $account }” nie może otworzyć swojej skrzynki. { $provider }: IMAP może być wyłączony. Sprawdź ustawienia skrzynki, a potem ponownie wyślij i odbierz pocztę.
 
-# review: new
-account-state-bar-imap-off-browser = Konto „{ $account }” nie może otworzyć swojej skrzynki. { $provider }: logowanie zostało przyjęte, ale skrzynka od pewnego czasu nie jest połączona. Jeśli w ustawieniach skrzynki IMAP jest wyłączony, włącz go. W przeciwnym razie spróbuj ponownie później.
+account-state-bar-imap-off-browser = Konto „{ $account }” nie może otworzyć swojej skrzynki. { $provider }: logowanie zostało przyjęte, ale skrzynka jest nadal niedostępna. Jeśli w ustawieniach skrzynki IMAP jest wyłączony, włącz go. W przeciwnym razie spróbuj ponownie później.
 
 account-state-bar-other-address = Konto „{ $account }” nie jest zalogowane: w przeglądarce zalogowano się na adres { $email }, a nie { $expected }. Spróbuj ponownie i wybierz { $expected }.
 
 account-state-bar-cannot-connect = Konto „{ $account }” nie może połączyć się ze swoim serwerem poczty. Poczta na tym koncie może być nieaktualna.
 
-# review: new
 account-last-error = Ostatni błąd ({ $time }): { $error }
 
 account-state-button-sign-in = Zaloguj się ponownie
@@ -1299,17 +1297,17 @@ account-state-admin-link-copied = Link został skopiowany. Wyślij go administra
 
 account-state-app-password-hint = Jeśli dostawca wymaga hasła aplikacji dla programów pocztowych, wpisz je tutaj zamiast zwykłego hasła.
 
-account-status-sign-in = Konto „{ $account }” wymaga logowania
+account-status-sign-in = Konto „{ $account }” wymaga uwagi
 
 account-status-cannot-connect = Konto „{ $account }” nie może się połączyć
 
 account-status-failed = { $account }: { $reason }
 
 account-status-sign-in-many = { $count ->
-    [one] { $count } konto wymaga logowania
-    [few] { $count } konta wymagają logowania
-    [many] { $count } kont wymaga logowania
-   *[other] { $count } kont wymaga logowania
+    [one] { $count } konto wymaga uwagi
+    [few] { $count } konta wymagają uwagi
+    [many] { $count } kont wymaga uwagi
+   *[other] { $count } kont wymaga uwagi
 }
 
 account-status-cannot-connect-many = { $count ->
@@ -1319,7 +1317,7 @@ account-status-cannot-connect-many = { $count ->
    *[other] { $count } kont nie może się połączyć
 }
 
-account-notify-title-sign-in = Konto „{ $account }” nie jest zalogowane
+account-notify-title-sign-in = Konto „{ $account }” wymaga uwagi
 
 account-notify-text-refused-browser = { $provider }: logowanie nie zostało zaakceptowane. Zaloguj się ponownie, aby odebrać nową pocztę.
 
@@ -1327,7 +1325,7 @@ account-notify-text-refused-password = Serwer poczty nie zaakceptował hasła. W
 
 account-notify-text-admin = Administrator domeny { $domain } musi najpierw zatwierdzić Inbox Classic.
 
-account-notify-text-imap-off = { $provider }: IMAP jest wyłączony dla tej skrzynki.
+account-notify-text-imap-off = { $provider }: nie udało się otworzyć tej skrzynki. IMAP może być wyłączony.
 
 account-notify-text-other-address = W przeglądarce zalogowano się na adres { $email }. Spróbuj ponownie i wybierz { $expected }.
 
@@ -1335,10 +1333,10 @@ account-notify-title-cannot-connect = Konto „{ $account }” nie może się po
 
 account-notify-text-cannot-connect = Inbox Classic nie może połączyć się z serwerem poczty. Będzie dalej próbować.
 
-account-state-compose-sign-in = To konto nie jest zalogowane; wiadomość będzie czekać w Skrzynce nadawczej.
+account-state-compose-sign-in = To konto wymaga uwagi; wiadomość będzie czekać w Skrzynce nadawczej.
 
 account-state-compose-cannot-connect = To konto ma problem z połączeniem. Jeśli wysyłanie się nie powiedzie, wiadomość pozostanie w Skrzynce nadawczej.
 
-account-state-outbox-sign-in = Oczekiwanie: konto „{ $account }” nie jest zalogowane
+account-state-outbox-sign-in = Oczekiwanie: konto „{ $account }” wymaga uwagi
 
 account-state-outbox-cannot-connect = Oczekiwanie: konto „{ $account }” nie może się połączyć

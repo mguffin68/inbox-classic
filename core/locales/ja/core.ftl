@@ -837,7 +837,7 @@ account-state-tooltip-refused = サインインしていません：サインイ
 
 account-state-tooltip-admin = サインインしていません：先に管理者がInbox Classicを承認する必要があります
 
-account-state-tooltip-imap-off = サインインしていません：このメールボックスではIMAPが無効になっています
+account-state-tooltip-imap-off = メールボックスを利用できません：IMAPが無効になっている可能性があります
 
 account-state-tooltip-other-address = サインインしていません：ブラウザーでは別のアドレスでサインインしました
 
@@ -851,16 +851,14 @@ account-state-bar-refused-password = { $account }にサインインしていま�
 
 account-state-bar-admin = { $account }にサインインしていません：サインインするには、先に{ $domain }の管理者がInbox Classicを承認する必要があります。このアカウントのメールは最新の状態ではない可能性があります。
 
-account-state-bar-imap-off = { $account }にサインインしていません：{ $provider }によると、このメールボックスではIMAPが無効になっています。メールボックスの設定で有効にしてから、もう一度送受信してください。
+account-state-bar-imap-off = { $account }のメールボックスを開けません：{ $provider }でIMAPが無効になっている可能性があります。メールボックスの設定を確認してから、もう一度送受信してください。
 
-# review: new
-account-state-bar-imap-off-browser = { $account }のメールボックスを開けません：{ $provider }はサインインを受け付けていますが、しばらくメールボックスに接続されていません。メールボックスの設定でIMAPが無効になっている場合は、有効にしてください。それ以外の場合は、後でもう一度お試しください。
+account-state-bar-imap-off-browser = { $account }のメールボックスを開けません：{ $provider }はサインインを受け付けていますが、メールボックスはまだ利用できません。メールボックスの設定でIMAPが無効になっている場合は、有効にしてください。それ以外の場合は、後でもう一度お試しください。
 
 account-state-bar-other-address = { $account }にサインインしていません：ブラウザーでは{ $expected }ではなく{ $email }でサインインしました。もう一度試して{ $expected }を選択してください。
 
 account-state-bar-cannot-connect = { $account }のメール サーバーに接続できません。このアカウントのメールは最新の状態ではない可能性があります。
 
-# review: new
 account-last-error = 最後のエラー（{ $time }）：{ $error }
 
 account-state-button-sign-in = 再サインイン
@@ -877,17 +875,17 @@ account-state-admin-link-copied = リンクをコピーしました。組織の�
 
 account-state-app-password-hint = プロバイダーがメール プログラム用のアプリ パスワードを求めている場合は、通常のパスワードの代わりにここに入力してください。
 
-account-status-sign-in = { $account }へのサインインが必要です
+account-status-sign-in = { $account }への対応が必要です
 
 account-status-cannot-connect = { $account }で接続できません
 
 account-status-failed = { $account }：{ $reason }
 
-account-status-sign-in-many = { $count }個のアカウントでサインインが必要です
+account-status-sign-in-many = { $count }個のアカウントで対応が必要です
 
 account-status-cannot-connect-many = { $count }個のアカウントで接続できません
 
-account-notify-title-sign-in = { $account }にサインインしていません
+account-notify-title-sign-in = { $account }への対応が必要です
 
 account-notify-text-refused-browser = { $provider }がサインインを受け付けませんでした。新しいメールを受信するには、もう一度サインインしてください。
 
@@ -895,7 +893,7 @@ account-notify-text-refused-password = メール サーバーがパスワード�
 
 account-notify-text-admin = 先に{ $domain }の管理者がInbox Classicを承認する必要があります。
 
-account-notify-text-imap-off = { $provider }によると、このメールボックスではIMAPが無効になっています。
+account-notify-text-imap-off = { $provider }はこのメールボックスを開けませんでした。IMAPが無効になっている可能性があります。
 
 account-notify-text-other-address = ブラウザーでは{ $email }でサインインしました。もう一度試して{ $expected }を選択してください。
 
@@ -903,10 +901,10 @@ account-notify-title-cannot-connect = { $account }で接続できません
 
 account-notify-text-cannot-connect = Inbox Classicはメール サーバーに接続できません。引き続き接続を試みます。
 
-account-state-compose-sign-in = このアカウントにサインインしていないため、メッセージは送信トレイで待機します。
+account-state-compose-sign-in = このアカウントへの対応が必要なため、メッセージは送信トレイで待機します。
 
 account-state-compose-cannot-connect = このアカウントに接続の問題があります。送信に失敗した場合、メッセージは送信トレイに残ります。
 
-account-state-outbox-sign-in = 待機中：{ $account }にサインインしていません
+account-state-outbox-sign-in = 待機中：{ $account }への対応が必要です
 
 account-state-outbox-cannot-connect = 待機中：{ $account }で接続できません

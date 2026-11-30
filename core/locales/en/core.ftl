@@ -1103,7 +1103,7 @@ reaction-notification-text = { $count ->
 # the folder list shows it ("Work"). The tooltip of the mark on the account's rows of the folder list:
 account-state-tooltip-refused = Not signed in: the sign-in was not accepted
 account-state-tooltip-admin = Not signed in: an administrator must approve Inbox Classic first
-account-state-tooltip-imap-off = Not signed in: IMAP is turned off for this mailbox
+account-state-tooltip-imap-off = Mailbox unavailable: IMAP may be turned off
 account-state-tooltip-other-address = Not signed in: the browser signed in to another address
 account-state-tooltip-cannot-connect = Cannot connect to the mail server
 # who refused a password, in account-state-bar-imap-off and the like when the account signs in with a password, or
@@ -1115,10 +1115,10 @@ account-state-bar-refused-browser = { $account } is not signed in: { $provider }
 account-state-bar-refused-password = { $account } is not signed in: the mail server did not accept its password. Its mail may be out of date.
 # { $domain } is the domain of the account's address, whose organization has to approve the app
 account-state-bar-admin = { $account } is not signed in: an administrator of { $domain } must approve Inbox Classic before it can sign in. Its mail may be out of date.
-account-state-bar-imap-off = { $account } is not signed in: { $provider } says IMAP is turned off for this mailbox. Turn it on in the mailbox’s settings, then send and receive again.
+account-state-bar-imap-off = { $account } cannot open its mailbox: { $provider } may have IMAP turned off. Check the mailbox’s settings, then send and receive again.
 # an account that signs in through the browser whose provider keeps saying the mailbox is not available
 # (Microsoft's "User is authenticated but not connected"): its bar offers Try Again and Sign In Again
-account-state-bar-imap-off-browser = { $account } cannot open its mailbox: { $provider } accepts the sign-in but has not connected the mailbox for a while. If IMAP is turned off in the mailbox’s settings, turn it on. Otherwise try again later.
+account-state-bar-imap-off-browser = { $account } cannot open its mailbox: { $provider } accepts the sign-in, but the mailbox is still unavailable. If IMAP is turned off in the mailbox’s settings, turn it on. Otherwise, try again later.
 # { $email } is the address the browser signed in to, { $expected } the account's own
 account-state-bar-other-address = { $account } is not signed in: the browser signed in to { $email }, not to { $expected }. Try again and choose { $expected }.
 account-state-bar-cannot-connect = { $account } cannot connect to its mail server. Its mail may be out of date.
@@ -1137,30 +1137,30 @@ account-state-admin-link-copied = The link is copied. Send it to your organizati
 # under the password field when Enter Password asks for an account's password again
 account-state-app-password-hint = If your provider asks for an app password for mail programs, enter it here instead of your usual password.
 # the status bar, in place of "Done"
-account-status-sign-in = { $account } needs you to sign in
+account-status-sign-in = { $account } needs attention
 account-status-cannot-connect = { $account } cannot connect
 # the status bar, in place of "Done", after work of a connected account failed: { $reason } is why
 account-status-failed = { $account }: { $reason }
 account-status-sign-in-many = { $count ->
-    [one] { $count } account needs you to sign in
-   *[other] { $count } accounts need you to sign in
+    [one] { $count } account needs attention
+   *[other] { $count } accounts need attention
 }
 account-status-cannot-connect-many = { $count ->
     [one] { $count } account cannot connect
    *[other] { $count } accounts cannot connect
 }
 # a desktop notification when an account stops being signed in, or cannot connect
-account-notify-title-sign-in = { $account } is not signed in
+account-notify-title-sign-in = { $account } needs attention
 account-notify-text-refused-browser = { $provider } did not accept the sign-in. Sign in again to get new mail.
 account-notify-text-refused-password = The mail server did not accept the password. Enter it again to get new mail.
 account-notify-text-admin = An administrator of { $domain } must approve Inbox Classic first.
-account-notify-text-imap-off = { $provider } says IMAP is turned off for this mailbox.
+account-notify-text-imap-off = { $provider } could not open this mailbox. IMAP may be turned off.
 account-notify-text-other-address = The browser signed in to { $email }. Try again and choose { $expected }.
 account-notify-title-cannot-connect = { $account } cannot connect
 account-notify-text-cannot-connect = Inbox Classic cannot connect to the mail server. It will keep trying.
 # under From in the compose window while this account is chosen
-account-state-compose-sign-in = This account is not signed in; the message will wait in the Outbox.
+account-state-compose-sign-in = This account needs attention; the message will wait in the Outbox.
 account-state-compose-cannot-connect = This account has a connection problem. If sending fails, the message will stay in the Outbox.
 # the reason a message waits in the Outbox
-account-state-outbox-sign-in = Waiting: { $account } is not signed in
+account-state-outbox-sign-in = Waiting: { $account } needs attention
 account-state-outbox-cannot-connect = Waiting: { $account } cannot connect

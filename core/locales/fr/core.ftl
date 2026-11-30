@@ -1105,7 +1105,7 @@ account-state-tooltip-refused = Compte non connecté : la connexion a été refu
 
 account-state-tooltip-admin = Compte non connecté : un administrateur doit d’abord autoriser Inbox Classic
 
-account-state-tooltip-imap-off = Compte non connecté : IMAP est désactivé pour cette boîte aux lettres
+account-state-tooltip-imap-off = Boîte aux lettres inaccessible : IMAP est peut-être désactivé
 
 account-state-tooltip-other-address = Compte non connecté : le navigateur s’est connecté à une autre adresse
 
@@ -1119,16 +1119,14 @@ account-state-bar-refused-password = Le compte { $account } n’est pas connect�
 
 account-state-bar-admin = Le compte { $account } n’est pas connecté : un administrateur du domaine { $domain } doit autoriser Inbox Classic avant toute connexion. Son courrier peut ne pas être à jour.
 
-account-state-bar-imap-off = Le compte { $account } n’est pas connecté : selon { $provider }, IMAP est désactivé pour cette boîte aux lettres. Activez-le dans les paramètres de la boîte, puis relancez l’envoi et la réception.
+account-state-bar-imap-off = Le compte { $account } ne peut pas ouvrir sa boîte aux lettres. La réponse fournie par { $provider } peut indiquer qu’IMAP est désactivé. Vérifiez les paramètres de la boîte, puis relancez l’envoi et la réception.
 
-# review: new
-account-state-bar-imap-off-browser = Le compte { $account } ne peut pas ouvrir sa boîte aux lettres : selon { $provider }, la connexion est acceptée mais la boîte n’est plus connectée depuis un moment. Si IMAP est désactivé dans les paramètres de la boîte, activez-le. Sinon, réessayez plus tard.
+account-state-bar-imap-off-browser = Le compte { $account } ne peut pas ouvrir sa boîte aux lettres : { $provider } accepte la connexion, mais la boîte reste inaccessible. Si IMAP est désactivé dans les paramètres de la boîte, activez-le. Sinon, réessayez plus tard.
 
 account-state-bar-other-address = Le compte { $account } n’est pas connecté : le navigateur s’est connecté à { $email } au lieu de { $expected }. Réessayez et choisissez { $expected }.
 
 account-state-bar-cannot-connect = Le compte { $account } ne parvient pas à se connecter à son serveur de messagerie. Son courrier peut ne pas être à jour.
 
-# review: new
 account-last-error = Dernière erreur ({ $time }) : { $error }
 
 account-state-button-sign-in = Se reconnecter
@@ -1145,15 +1143,15 @@ account-state-admin-link-copied = Le lien est copié. Envoyez-le à l’administ
 
 account-state-app-password-hint = Si votre fournisseur demande un mot de passe d’application pour les logiciels de messagerie, saisissez-le ici à la place de votre mot de passe habituel.
 
-account-status-sign-in = Vous devez vous connecter au compte { $account }
+account-status-sign-in = Le compte { $account } nécessite votre attention
 
 account-status-cannot-connect = Le compte { $account } ne parvient pas à se connecter
 
 account-status-failed = { $account } : { $reason }
 
 account-status-sign-in-many = { $count ->
-    [one] Vous devez vous connecter à { $count } compte
-   *[other] Vous devez vous connecter à { $count } comptes
+    [one] { $count } compte nécessite votre attention
+   *[other] { $count } comptes nécessitent votre attention
 }
 
 account-status-cannot-connect-many = { $count ->
@@ -1161,7 +1159,7 @@ account-status-cannot-connect-many = { $count ->
    *[other] { $count } comptes ne parviennent pas à se connecter
 }
 
-account-notify-title-sign-in = Le compte { $account } n’est pas connecté
+account-notify-title-sign-in = Le compte { $account } nécessite votre attention
 
 account-notify-text-refused-browser = La connexion a été refusée par { $provider }. Reconnectez-vous pour recevoir de nouveaux messages.
 
@@ -1169,7 +1167,7 @@ account-notify-text-refused-password = Le serveur de messagerie a refusé le mot
 
 account-notify-text-admin = Un administrateur du domaine { $domain } doit d’abord autoriser Inbox Classic.
 
-account-notify-text-imap-off = Selon { $provider }, IMAP est désactivé pour cette boîte aux lettres.
+account-notify-text-imap-off = La boîte aux lettres n’a pas pu être ouverte par { $provider }. IMAP est peut-être désactivé.
 
 account-notify-text-other-address = Le navigateur s’est connecté à { $email }. Réessayez et choisissez { $expected }.
 
@@ -1177,10 +1175,10 @@ account-notify-title-cannot-connect = Le compte { $account } ne parvient pas à 
 
 account-notify-text-cannot-connect = Impossible de se connecter au serveur de messagerie. Inbox Classic continue de réessayer.
 
-account-state-compose-sign-in = Ce compte n’est pas connecté ; le message restera en attente dans la Boîte d’envoi.
+account-state-compose-sign-in = Ce compte nécessite votre attention ; le message restera en attente dans la Boîte d’envoi.
 
 account-state-compose-cannot-connect = Ce compte rencontre un problème de connexion. Si l’envoi échoue, le message restera dans la Boîte d’envoi.
 
-account-state-outbox-sign-in = En attente : le compte { $account } n’est pas connecté
+account-state-outbox-sign-in = En attente : le compte { $account } nécessite votre attention
 
 account-state-outbox-cannot-connect = En attente : le compte { $account } ne parvient pas à se connecter

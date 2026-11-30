@@ -1125,7 +1125,7 @@ account-state-tooltip-refused = Δεν έχει γίνει σύνδεση: η π
 
 account-state-tooltip-admin = Δεν έχει γίνει σύνδεση: πρέπει πρώτα να εγκρίνει το Inbox Classic ένας διαχειριστής
 
-account-state-tooltip-imap-off = Δεν έχει γίνει σύνδεση: το IMAP είναι απενεργοποιημένο για αυτό το γραμματοκιβώτιο
+account-state-tooltip-imap-off = Το γραμματοκιβώτιο δεν είναι διαθέσιμο: το IMAP μπορεί να είναι απενεργοποιημένο
 
 account-state-tooltip-other-address = Δεν έχει γίνει σύνδεση: στο πρόγραμμα περιήγησης χρησιμοποιήθηκε άλλη διεύθυνση
 
@@ -1139,16 +1139,14 @@ account-state-bar-refused-password = Δεν έχει γίνει σύνδεση �
 
 account-state-bar-admin = Δεν έχει γίνει σύνδεση στον λογαριασμό «{ $account }»: απαιτείται πρώτα έγκριση του Inbox Classic από διαχειριστή του τομέα «{ $domain }». Η αλληλογραφία του λογαριασμού μπορεί να μην είναι ενημερωμένη.
 
-account-state-bar-imap-off = Δεν έχει γίνει σύνδεση στον λογαριασμό «{ $account }». { $provider }: το IMAP είναι απενεργοποιημένο για αυτό το γραμματοκιβώτιο. Ενεργοποιήστε το στις ρυθμίσεις του γραμματοκιβωτίου και δοκιμάστε ξανά αποστολή και λήψη.
+account-state-bar-imap-off = Ο λογαριασμός «{ $account }» δεν μπορεί να ανοίξει το γραμματοκιβώτιό του. { $provider }: το IMAP μπορεί να είναι απενεργοποιημένο. Ελέγξτε τις ρυθμίσεις του γραμματοκιβωτίου και δοκιμάστε ξανά αποστολή και λήψη.
 
-# review: new
-account-state-bar-imap-off-browser = Ο λογαριασμός «{ $account }» δεν μπορεί να ανοίξει το γραμματοκιβώτιό του. { $provider }: η σύνδεση γίνεται δεκτή, αλλά το γραμματοκιβώτιο δεν έχει συνδεθεί εδώ και λίγη ώρα. Αν το IMAP είναι απενεργοποιημένο στις ρυθμίσεις του γραμματοκιβωτίου, ενεργοποιήστε το. Διαφορετικά, δοκιμάστε ξανά αργότερα.
+account-state-bar-imap-off-browser = Ο λογαριασμός «{ $account }» δεν μπορεί να ανοίξει το γραμματοκιβώτιό του. { $provider }: η σύνδεση γίνεται δεκτή, αλλά το γραμματοκιβώτιο παραμένει μη διαθέσιμο. Αν το IMAP είναι απενεργοποιημένο στις ρυθμίσεις του γραμματοκιβωτίου, ενεργοποιήστε το. Διαφορετικά, δοκιμάστε ξανά αργότερα.
 
 account-state-bar-other-address = Δεν έχει γίνει σύνδεση στον λογαριασμό «{ $account }»: στο πρόγραμμα περιήγησης χρησιμοποιήθηκε η διεύθυνση { $email } αντί για τη διεύθυνση { $expected }. Δοκιμάστε ξανά και επιλέξτε { $expected }.
 
 account-state-bar-cannot-connect = Ο λογαριασμός «{ $account }» δεν μπορεί να συνδεθεί με τον διακομιστή αλληλογραφίας. Η αλληλογραφία του λογαριασμού μπορεί να μην είναι ενημερωμένη.
 
-# review: new
 account-last-error = Τελευταίο σφάλμα ({ $time }): { $error }
 
 account-state-button-sign-in = Επανασύνδεση
@@ -1165,15 +1163,15 @@ account-state-admin-link-copied = Ο σύνδεσμος αντιγράφηκε. 
 
 account-state-app-password-hint = Αν ο πάροχός σας απαιτεί κωδικό πρόσβασης εφαρμογής για προγράμματα αλληλογραφίας, εισαγάγετέ τον εδώ αντί για τον συνηθισμένο σας κωδικό.
 
-account-status-sign-in = Απαιτείται σύνδεση στον λογαριασμό «{ $account }»
+account-status-sign-in = Ο λογαριασμός «{ $account }» χρειάζεται την προσοχή σας
 
 account-status-cannot-connect = Ο λογαριασμός «{ $account }» δεν μπορεί να συνδεθεί
 
 account-status-failed = { $account }: { $reason }
 
 account-status-sign-in-many = { $count ->
-    [one] Απαιτείται σύνδεση σε { $count } λογαριασμό
-   *[other] Απαιτείται σύνδεση σε { $count } λογαριασμούς
+    [one] { $count } λογαριασμός χρειάζεται την προσοχή σας
+   *[other] { $count } λογαριασμοί χρειάζονται την προσοχή σας
 }
 
 account-status-cannot-connect-many = { $count ->
@@ -1181,7 +1179,7 @@ account-status-cannot-connect-many = { $count ->
    *[other] { $count } λογαριασμοί δεν μπορούν να συνδεθούν
 }
 
-account-notify-title-sign-in = Δεν έχει γίνει σύνδεση στον λογαριασμό «{ $account }»
+account-notify-title-sign-in = Ο λογαριασμός «{ $account }» χρειάζεται την προσοχή σας
 
 account-notify-text-refused-browser = { $provider }: η σύνδεση απορρίφθηκε. Συνδεθείτε ξανά για να λαμβάνετε νέα μηνύματα.
 
@@ -1189,7 +1187,7 @@ account-notify-text-refused-password = Ο διακομιστής αλληλογ�
 
 account-notify-text-admin = Πρέπει πρώτα να εγκρίνει το Inbox Classic ένας διαχειριστής του τομέα «{ $domain }».
 
-account-notify-text-imap-off = { $provider }: το IMAP είναι απενεργοποιημένο για αυτό το γραμματοκιβώτιο.
+account-notify-text-imap-off = { $provider }: δεν ήταν δυνατό το άνοιγμα αυτού του γραμματοκιβωτίου. Το IMAP μπορεί να είναι απενεργοποιημένο.
 
 account-notify-text-other-address = Στο πρόγραμμα περιήγησης χρησιμοποιήθηκε η διεύθυνση { $email }. Δοκιμάστε ξανά και επιλέξτε { $expected }.
 
@@ -1197,10 +1195,10 @@ account-notify-title-cannot-connect = Ο λογαριασμός «{ $account }»
 
 account-notify-text-cannot-connect = Το Inbox Classic δεν μπορεί να συνδεθεί με τον διακομιστή αλληλογραφίας. Θα συνεχίσει να προσπαθεί.
 
-account-state-compose-sign-in = Δεν έχει γίνει σύνδεση σε αυτόν τον λογαριασμό· το μήνυμα θα περιμένει στα Εξερχόμενα.
+account-state-compose-sign-in = Αυτός ο λογαριασμός χρειάζεται την προσοχή σας· το μήνυμα θα περιμένει στα Εξερχόμενα.
 
 account-state-compose-cannot-connect = Αυτός ο λογαριασμός έχει πρόβλημα σύνδεσης. Αν η αποστολή αποτύχει, το μήνυμα θα παραμείνει στα Εξερχόμενα.
 
-account-state-outbox-sign-in = Σε αναμονή: δεν έχει γίνει σύνδεση στον λογαριασμό «{ $account }»
+account-state-outbox-sign-in = Σε αναμονή: ο λογαριασμός «{ $account }» χρειάζεται την προσοχή σας
 
 account-state-outbox-cannot-connect = Σε αναμονή: ο λογαριασμός «{ $account }» δεν μπορεί να συνδεθεί

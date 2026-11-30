@@ -1086,7 +1086,7 @@ account-state-tooltip-refused = Inte inloggat: inloggningen avvisades
 
 account-state-tooltip-admin = Inte inloggat: en administratör måste först godkänna Inbox Classic
 
-account-state-tooltip-imap-off = Inte inloggat: IMAP är avstängt för den här brevlådan
+account-state-tooltip-imap-off = Brevlådan är inte tillgänglig: IMAP kan vara avstängt
 
 account-state-tooltip-other-address = Inte inloggat: webbläsaren loggade in med en annan adress
 
@@ -1100,16 +1100,14 @@ account-state-bar-refused-password = Kontot { $account } är inte inloggat: e-po
 
 account-state-bar-admin = Kontot { $account } är inte inloggat: en administratör för domänen { $domain } måste godkänna Inbox Classic innan du kan logga in. E-posten kanske inte är uppdaterad.
 
-account-state-bar-imap-off = Kontot { $account } är inte inloggat: { $provider } uppger att IMAP är avstängt för den här brevlådan. Slå på det i brevlådans inställningar och försök skicka och ta emot igen.
+account-state-bar-imap-off = Kontot { $account } kan inte öppna brevlådan: { $provider } kan ha stängt av IMAP. Kontrollera brevlådans inställningar och försök skicka och ta emot igen.
 
-# review: new
-account-state-bar-imap-off-browser = Kontot { $account } kan inte öppna brevlådan: { $provider } godtar inloggningen men brevlådan har inte varit ansluten på en stund. Om IMAP är avstängt i brevlådans inställningar slår du på det. Försök annars igen senare.
+account-state-bar-imap-off-browser = Kontot { $account } kan inte öppna brevlådan: { $provider } godtar inloggningen, men brevlådan är fortfarande inte tillgänglig. Om IMAP är avstängt i brevlådans inställningar slår du på det. Försök annars igen senare.
 
 account-state-bar-other-address = Kontot { $account } är inte inloggat: webbläsaren loggade in med { $email } i stället för { $expected }. Försök igen och välj { $expected }.
 
 account-state-bar-cannot-connect = Kontot { $account } kan inte ansluta till e-postservern. E-posten kanske inte är uppdaterad.
 
-# review: new
 account-last-error = Senaste fel ({ $time }): { $error }
 
 account-state-button-sign-in = Logga in igen
@@ -1126,15 +1124,15 @@ account-state-admin-link-copied = Länken har kopierats. Skicka den till adminis
 
 account-state-app-password-hint = Om leverantören kräver ett applösenord för e-postprogram ska du ange det här i stället för ditt vanliga lösenord.
 
-account-status-sign-in = Du behöver logga in på kontot { $account }
+account-status-sign-in = Kontot { $account } kräver din uppmärksamhet
 
 account-status-cannot-connect = Kontot { $account } kan inte ansluta
 
 account-status-failed = { $account }: { $reason }
 
 account-status-sign-in-many = { $count ->
-    [one] Du behöver logga in på { $count } konto
-   *[other] Du behöver logga in på { $count } konton
+    [one] { $count } konto kräver din uppmärksamhet
+   *[other] { $count } konton kräver din uppmärksamhet
 }
 
 account-status-cannot-connect-many = { $count ->
@@ -1142,7 +1140,7 @@ account-status-cannot-connect-many = { $count ->
    *[other] { $count } konton kan inte ansluta
 }
 
-account-notify-title-sign-in = Kontot { $account } är inte inloggat
+account-notify-title-sign-in = Kontot { $account } kräver din uppmärksamhet
 
 account-notify-text-refused-browser = { $provider } avvisade inloggningen. Logga in igen för att få ny e-post.
 
@@ -1150,7 +1148,7 @@ account-notify-text-refused-password = E-postservern avvisade lösenordet. Ange 
 
 account-notify-text-admin = En administratör för domänen { $domain } måste först godkänna Inbox Classic.
 
-account-notify-text-imap-off = { $provider } uppger att IMAP är avstängt för den här brevlådan.
+account-notify-text-imap-off = { $provider } kunde inte öppna den här brevlådan. IMAP kan vara avstängt.
 
 account-notify-text-other-address = Webbläsaren loggade in med { $email }. Försök igen och välj { $expected }.
 
@@ -1158,10 +1156,10 @@ account-notify-title-cannot-connect = Kontot { $account } kan inte ansluta
 
 account-notify-text-cannot-connect = Kan inte ansluta till e-postservern. Inbox Classic fortsätter att försöka.
 
-account-state-compose-sign-in = Det här kontot är inte inloggat; meddelandet väntar i Utkorgen.
+account-state-compose-sign-in = Det här kontot kräver din uppmärksamhet; meddelandet väntar i Utkorgen.
 
 account-state-compose-cannot-connect = Det här kontot har ett anslutningsproblem. Om sändningen misslyckas blir meddelandet kvar i Utkorgen.
 
-account-state-outbox-sign-in = Väntar: kontot { $account } är inte inloggat
+account-state-outbox-sign-in = Väntar: kontot { $account } kräver din uppmärksamhet
 
 account-state-outbox-cannot-connect = Väntar: kontot { $account } kan inte ansluta

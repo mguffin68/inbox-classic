@@ -1249,7 +1249,7 @@ account-state-tooltip-refused = Ni prijave: prijava ni bila sprejeta
 
 account-state-tooltip-admin = Ni prijave: skrbnik mora najprej odobriti Inbox Classic
 
-account-state-tooltip-imap-off = Ni prijave: IMAP je za ta poštni predal izklopljen
+account-state-tooltip-imap-off = Poštni predal ni dostopen: IMAP je morda izklopljen
 
 account-state-tooltip-other-address = Ni prijave: v brskalniku je prijavljen drug naslov
 
@@ -1263,16 +1263,14 @@ account-state-bar-refused-password = Račun »{ $account }« ni prijavljen: poš
 
 account-state-bar-admin = Račun »{ $account }« ni prijavljen: skrbnik domene { $domain } mora odobriti Inbox Classic, preden bo prijava mogoča. Pošta v računu morda ni posodobljena.
 
-account-state-bar-imap-off = Račun »{ $account }« ni prijavljen. { $provider }: IMAP je za ta poštni predal izklopljen. Vklopite ga v nastavitvah predala, nato znova pošljite in prejmite pošto.
+account-state-bar-imap-off = Račun »{ $account }« ne more odpreti svojega poštnega predala. { $provider }: IMAP je morda izklopljen. Preverite nastavitve predala, nato znova pošljite in prejmite pošto.
 
-# review: new
-account-state-bar-imap-off-browser = Račun »{ $account }« ne more odpreti svojega poštnega predala. { $provider }: prijava je sprejeta, vendar predal že nekaj časa ni povezan. Če je IMAP v nastavitvah predala izklopljen, ga vklopite. Sicer poskusite znova pozneje.
+account-state-bar-imap-off-browser = Račun »{ $account }« ne more odpreti svojega poštnega predala. { $provider }: prijava je sprejeta, vendar predal še vedno ni dostopen. Če je IMAP v nastavitvah predala izklopljen, ga vklopite. Sicer poskusite znova pozneje.
 
 account-state-bar-other-address = Račun »{ $account }« ni prijavljen: v brskalniku je prijavljen naslov { $email }, ne pa { $expected }. Poskusite znova in izberite { $expected }.
 
 account-state-bar-cannot-connect = Račun »{ $account }« se ne more povezati s svojim poštnim strežnikom. Njegova pošta morda ni posodobljena.
 
-# review: new
 account-last-error = Zadnja napaka ({ $time }): { $error }
 
 account-state-button-sign-in = Znova se prijavi
@@ -1289,17 +1287,17 @@ account-state-admin-link-copied = Povezava je kopirana. Pošljite jo skrbniku sv
 
 account-state-app-password-hint = Če ponudnik za poštne programe zahteva geslo za aplikacije, ga vnesite tukaj namesto običajnega gesla.
 
-account-status-sign-in = Račun »{ $account }« zahteva prijavo
+account-status-sign-in = Račun »{ $account }« zahteva pozornost
 
 account-status-cannot-connect = Račun »{ $account }« se ne more povezati
 
 account-status-failed = { $account }: { $reason }
 
 account-status-sign-in-many = { $count ->
-    [one] { $count } račun zahteva prijavo
-    [two] { $count } računa zahtevata prijavo
-    [few] { $count } računi zahtevajo prijavo
-   *[other] { $count } računov zahteva prijavo
+    [one] { $count } račun zahteva pozornost
+    [two] { $count } računa zahtevata pozornost
+    [few] { $count } računi zahtevajo pozornost
+   *[other] { $count } računov zahteva pozornost
 }
 
 account-status-cannot-connect-many = { $count ->
@@ -1309,7 +1307,7 @@ account-status-cannot-connect-many = { $count ->
    *[other] { $count } računov se ne more povezati
 }
 
-account-notify-title-sign-in = Račun »{ $account }« ni prijavljen
+account-notify-title-sign-in = Račun »{ $account }« zahteva pozornost
 
 account-notify-text-refused-browser = { $provider }: prijava ni bila sprejeta. Za prejemanje nove pošte se znova prijavite.
 
@@ -1317,7 +1315,7 @@ account-notify-text-refused-password = Poštni strežnik ni sprejel gesla. Za pr
 
 account-notify-text-admin = Skrbnik domene { $domain } mora najprej odobriti Inbox Classic.
 
-account-notify-text-imap-off = { $provider }: IMAP je za ta poštni predal izklopljen.
+account-notify-text-imap-off = { $provider }: tega poštnega predala ni bilo mogoče odpreti. IMAP je morda izklopljen.
 
 account-notify-text-other-address = V brskalniku je prijavljen naslov { $email }. Poskusite znova in izberite { $expected }.
 
@@ -1325,10 +1323,10 @@ account-notify-title-cannot-connect = Račun »{ $account }« se ne more povezat
 
 account-notify-text-cannot-connect = Inbox Classic se ne more povezati s poštnim strežnikom. Še naprej bo poskušal.
 
-account-state-compose-sign-in = Ta račun ni prijavljen; sporočilo bo počakalo v mapi Odpošiljanje.
+account-state-compose-sign-in = Ta račun zahteva pozornost; sporočilo bo počakalo v mapi Odpošiljanje.
 
 account-state-compose-cannot-connect = Ta račun ima težave s povezavo. Če pošiljanje ne uspe, bo sporočilo ostalo v mapi Odpošiljanje.
 
-account-state-outbox-sign-in = Čakanje: račun »{ $account }« ni prijavljen
+account-state-outbox-sign-in = Čakanje: račun »{ $account }« zahteva pozornost
 
 account-state-outbox-cannot-connect = Čakanje: račun »{ $account }« se ne more povezati

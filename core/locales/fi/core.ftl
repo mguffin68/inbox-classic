@@ -1093,7 +1093,7 @@ account-state-tooltip-refused = Ei kirjautuneena: kirjautumista ei hyväksytty
 
 account-state-tooltip-admin = Ei kirjautuneena: järjestelmänvalvojan on ensin hyväksyttävä Inbox Classic
 
-account-state-tooltip-imap-off = Ei kirjautuneena: tämän postilaatikon IMAP-käyttö on poissa käytöstä
+account-state-tooltip-imap-off = Postilaatikko ei ole käytettävissä: IMAP voi olla poissa käytöstä
 
 account-state-tooltip-other-address = Ei kirjautuneena: selaimessa kirjauduttiin toisella osoitteella
 
@@ -1107,16 +1107,14 @@ account-state-bar-refused-password = Tilille { $account } ei ole kirjauduttu: po
 
 account-state-bar-admin = Tilille { $account } ei ole kirjauduttu: verkkotunnuksen { $domain } järjestelmänvalvojan on hyväksyttävä Inbox Classic ennen kirjautumista. Tilin viestit eivät ehkä ole ajan tasalla.
 
-account-state-bar-imap-off = Tilille { $account } ei ole kirjauduttu: { $provider } ilmoittaa, että tämän postilaatikon IMAP-käyttö on poissa käytöstä. Ota se käyttöön postilaatikon asetuksissa ja lähetä ja vastaanota uudelleen.
+account-state-bar-imap-off = Tilin { $account } postilaatikkoa ei voi avata. { $provider }: IMAP voi olla poissa käytöstä. Tarkista postilaatikon asetukset ja lähetä ja vastaanota uudelleen.
 
-# review: new
-account-state-bar-imap-off-browser = Tili { $account } ei voi avata postilaatikkoaan: { $provider } hyväksyy kirjautumisen, mutta postilaatikkoa ei ole yhdistetty vähään aikaan. Jos IMAP-käyttö on poissa käytöstä postilaatikon asetuksissa, ota se käyttöön. Muussa tapauksessa yritä myöhemmin uudelleen.
+account-state-bar-imap-off-browser = Tilin { $account } postilaatikkoa ei voi avata: { $provider } hyväksyy kirjautumisen, mutta postilaatikko ei vieläkään ole käytettävissä. Jos IMAP on poissa käytöstä postilaatikon asetuksissa, ota se käyttöön. Muussa tapauksessa yritä myöhemmin uudelleen.
 
 account-state-bar-other-address = Tilille { $account } ei ole kirjauduttu: selaimessa kirjauduttiin osoitteella { $email }, ei osoitteella { $expected }. Yritä uudelleen ja valitse { $expected }.
 
 account-state-bar-cannot-connect = Tili { $account } ei saa yhteyttä postipalvelimeensa. Tilin viestit eivät ehkä ole ajan tasalla.
 
-# review: new
 account-last-error = Viimeisin virhe ({ $time }): { $error }
 
 account-state-button-sign-in = Kirjaudu uudelleen
@@ -1133,17 +1131,17 @@ account-state-admin-link-copied = Linkki on kopioitu. Lähetä se organisaatiosi
 
 account-state-app-password-hint = Jos palveluntarjoajasi vaatii sähköpostiohjelmiin sovellussalasanan, anna se tähän tavallisen salasanasi sijaan.
 
-account-status-sign-in = Tilille { $account } on kirjauduttava
+account-status-sign-in = Tili { $account } vaatii huomiota
 
 account-status-cannot-connect = Tili { $account } ei saa yhteyttä
 
 account-status-failed = { $account }: { $reason }
 
-account-status-sign-in-many = { $count } tilille on kirjauduttava
+account-status-sign-in-many = { $count } tiliä vaatii huomiota
 
 account-status-cannot-connect-many = { $count } tiliä ei saa yhteyttä
 
-account-notify-title-sign-in = Tilille { $account } ei ole kirjauduttu
+account-notify-title-sign-in = Tili { $account } vaatii huomiota
 
 account-notify-text-refused-browser = { $provider } ei hyväksynyt kirjautumista. Kirjaudu uudelleen, jotta saat uudet viestit.
 
@@ -1151,7 +1149,7 @@ account-notify-text-refused-password = Postipalvelin ei hyväksynyt salasanaa. A
 
 account-notify-text-admin = Verkkotunnuksen { $domain } järjestelmänvalvojan on ensin hyväksyttävä Inbox Classic.
 
-account-notify-text-imap-off = { $provider } ilmoittaa, että tämän postilaatikon IMAP-käyttö on poissa käytöstä.
+account-notify-text-imap-off = { $provider } ei pystynyt avaamaan tätä postilaatikkoa. IMAP voi olla poissa käytöstä.
 
 account-notify-text-other-address = Selaimessa kirjauduttiin osoitteella { $email }. Yritä uudelleen ja valitse { $expected }.
 
@@ -1159,10 +1157,10 @@ account-notify-title-cannot-connect = Tili { $account } ei saa yhteyttä
 
 account-notify-text-cannot-connect = Inbox Classic ei saa yhteyttä postipalvelimeen. Se jatkaa yrittämistä.
 
-account-state-compose-sign-in = Tälle tilille ei ole kirjauduttu. Viesti jää odottamaan Lähtevät-kansioon.
+account-state-compose-sign-in = Tämä tili vaatii huomiota. Viesti jää odottamaan Lähtevät-kansioon.
 
 account-state-compose-cannot-connect = Tällä tilillä on yhteysongelma. Jos lähettäminen epäonnistuu, viesti jää Lähtevät-kansioon.
 
-account-state-outbox-sign-in = Odottaa: tilille { $account } ei ole kirjauduttu
+account-state-outbox-sign-in = Odottaa: tili { $account } vaatii huomiota
 
 account-state-outbox-cannot-connect = Odottaa: tili { $account } ei saa yhteyttä

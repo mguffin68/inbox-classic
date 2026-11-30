@@ -1187,7 +1187,7 @@ account-state-tooltip-refused = Neprisijungta: prisijungimas atmestas
 
 account-state-tooltip-admin = Neprisijungta: administratorius pirmiausia turi patvirtinti Inbox Classic
 
-account-state-tooltip-imap-off = Neprisijungta: šiai pašto dėžutei išjungta IMAP prieiga
+account-state-tooltip-imap-off = Pašto dėžutė nepasiekiama: IMAP prieiga gali būti išjungta
 
 account-state-tooltip-other-address = Neprisijungta: naršyklėje prisijungta kitu adresu
 
@@ -1201,16 +1201,14 @@ account-state-bar-refused-password = Prie paskyros „{ $account }“ neprisijun
 
 account-state-bar-admin = Prie paskyros „{ $account }“ neprisijungta: domeno { $domain } administratorius turi patvirtinti Inbox Classic, kad būtų galima prisijungti. Rodomi paskyros laiškai gali būti neatnaujinti.
 
-account-state-bar-imap-off = Prie paskyros „{ $account }“ neprisijungta: { $provider } praneša, kad šiai pašto dėžutei išjungta IMAP prieiga. Įjunkite ją pašto dėžutės nustatymuose ir bandykite vėl siųsti bei gauti laiškus.
+account-state-bar-imap-off = Negalima atverti paskyros „{ $account }“ pašto dėžutės. { $provider }: IMAP prieiga gali būti išjungta. Patikrinkite pašto dėžutės nustatymus ir bandykite vėl siųsti bei gauti laiškus.
 
-# review: new
-account-state-bar-imap-off-browser = Paskyra „{ $account }“ negali atverti savo pašto dėžutės. { $provider }: prisijungimas priimtas, bet pašto dėžutė jau kurį laiką neprijungta. Jei pašto dėžutės nustatymuose išjungta IMAP prieiga, įjunkite ją. Kitu atveju bandykite dar kartą vėliau.
+account-state-bar-imap-off-browser = Negalima atverti paskyros „{ $account }“ pašto dėžutės. { $provider }: prisijungimas priimtas, bet pašto dėžutė vis dar nepasiekiama. Jei pašto dėžutės nustatymuose išjungta IMAP prieiga, įjunkite ją. Kitu atveju bandykite dar kartą vėliau.
 
 account-state-bar-other-address = Prie paskyros „{ $account }“ neprisijungta: naršyklėje prisijungta adresu { $email }, o ne { $expected }. Bandykite dar kartą ir pasirinkite { $expected }.
 
 account-state-bar-cannot-connect = Paskyra „{ $account }“ negali užmegzti ryšio su pašto serveriu. Rodomi paskyros laiškai gali būti neatnaujinti.
 
-# review: new
 account-last-error = Paskutinė klaida ({ $time }): { $error }
 
 account-state-button-sign-in = Prisijungti iš naujo
@@ -1227,16 +1225,16 @@ account-state-admin-link-copied = Nuoroda nukopijuota. Nusiųskite ją savo orga
 
 account-state-app-password-hint = Jei paslaugų teikėjas pašto programoms reikalauja programos slaptažodžio, įveskite jį čia vietoje įprasto slaptažodžio.
 
-account-status-sign-in = Reikia prisijungti prie paskyros „{ $account }“
+account-status-sign-in = Paskyrai „{ $account }“ reikia dėmesio
 
 account-status-cannot-connect = Paskyra „{ $account }“ negali užmegzti ryšio
 
 account-status-failed = { $account }: { $reason }
 
 account-status-sign-in-many = { $count ->
-    [one] Reikia prisijungti prie { $count } paskyros
-    [few] Reikia prisijungti prie { $count } paskyrų
-   *[other] Reikia prisijungti prie { $count } paskyrų
+    [one] { $count } paskyrai reikia dėmesio
+    [few] { $count } paskyroms reikia dėmesio
+   *[other] { $count } paskyrų reikia dėmesio
 }
 
 account-status-cannot-connect-many = { $count ->
@@ -1245,7 +1243,7 @@ account-status-cannot-connect-many = { $count ->
    *[other] { $count } paskyrų negali užmegzti ryšio
 }
 
-account-notify-title-sign-in = Prie paskyros „{ $account }“ neprisijungta
+account-notify-title-sign-in = Paskyrai „{ $account }“ reikia dėmesio
 
 account-notify-text-refused-browser = { $provider } atmetė prisijungimą. Kad gautumėte naujus laiškus, prisijunkite iš naujo.
 
@@ -1253,7 +1251,7 @@ account-notify-text-refused-password = Pašto serveris atmetė slaptažodį. Kad
 
 account-notify-text-admin = Domeno { $domain } administratorius pirmiausia turi patvirtinti Inbox Classic.
 
-account-notify-text-imap-off = { $provider } praneša, kad šiai pašto dėžutei išjungta IMAP prieiga.
+account-notify-text-imap-off = { $provider }: nepavyko atverti šios pašto dėžutės. IMAP prieiga gali būti išjungta.
 
 account-notify-text-other-address = Naršyklėje prisijungta adresu { $email }. Bandykite dar kartą ir pasirinkite { $expected }.
 
@@ -1261,10 +1259,10 @@ account-notify-title-cannot-connect = Paskyra „{ $account }“ negali užmegzt
 
 account-notify-text-cannot-connect = Inbox Classic negali užmegzti ryšio su pašto serveriu. Programa bandys dar kartą.
 
-account-state-compose-sign-in = Prie šios paskyros neprisijungta. Laiškas lauks aplanke „Siunčiami laiškai“.
+account-state-compose-sign-in = Šiai paskyrai reikia dėmesio. Laiškas lauks aplanke „Siunčiami laiškai“.
 
 account-state-compose-cannot-connect = Šiai paskyrai kilo ryšio problema. Jei išsiųsti nepavyks, laiškas liks aplanke „Siunčiami laiškai“.
 
-account-state-outbox-sign-in = Laukiama: prie paskyros „{ $account }“ neprisijungta
+account-state-outbox-sign-in = Laukiama: paskyrai „{ $account }“ reikia dėmesio
 
 account-state-outbox-cannot-connect = Laukiama: paskyra „{ $account }“ negali užmegzti ryšio

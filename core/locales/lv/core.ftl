@@ -1195,7 +1195,7 @@ account-state-tooltip-refused = Pierakstīšanās nav veikta: tā tika noraidīt
 
 account-state-tooltip-admin = Pierakstīšanās nav veikta: administratoram vispirms jāapstiprina Inbox Classic
 
-account-state-tooltip-imap-off = Pierakstīšanās nav veikta: šai pastkastei ir izslēgta IMAP piekļuve
+account-state-tooltip-imap-off = Pastkaste nav pieejama: IMAP piekļuve, iespējams, ir izslēgta
 
 account-state-tooltip-other-address = Pierakstīšanās nav veikta: pārlūkprogrammā izmantota cita adrese
 
@@ -1209,16 +1209,14 @@ account-state-bar-refused-password = Kontā „{ $account }” nav veikta pierak
 
 account-state-bar-admin = Kontā „{ $account }” nav veikta pierakstīšanās: domēna { $domain } administratoram jāapstiprina Inbox Classic, lai varētu pierakstīties. Kontā redzamie ziņojumi var nebūt atjaunināti.
 
-account-state-bar-imap-off = Kontā „{ $account }” nav veikta pierakstīšanās: { $provider } ziņo, ka šai pastkastei ir izslēgta IMAP piekļuve. Ieslēdziet to pastkastes iestatījumos un vēlreiz mēģiniet sūtīt un saņemt pastu.
+account-state-bar-imap-off = Nevar atvērt konta „{ $account }” pastkasti. { $provider }: IMAP piekļuve, iespējams, ir izslēgta. Pārbaudiet pastkastes iestatījumus un vēlreiz mēģiniet sūtīt un saņemt pastu.
 
-# review: new
-account-state-bar-imap-off-browser = Konts „{ $account }” nevar atvērt savu pastkasti: { $provider } pieņem pierakstīšanos, taču pastkaste jau kādu laiku nav savienota. Ja pastkastes iestatījumos ir izslēgta IMAP piekļuve, ieslēdziet to. Pretējā gadījumā mēģiniet vēlreiz vēlāk.
+account-state-bar-imap-off-browser = Nevar atvērt konta „{ $account }” pastkasti: { $provider } pieņem pierakstīšanos, taču pastkaste joprojām nav pieejama. Ja pastkastes iestatījumos ir izslēgta IMAP piekļuve, ieslēdziet to. Pretējā gadījumā mēģiniet vēlreiz vēlāk.
 
 account-state-bar-other-address = Kontā „{ $account }” nav veikta pierakstīšanās: pārlūkprogrammā izmantota adrese { $email }, nevis { $expected }. Mēģiniet vēlreiz un izvēlieties { $expected }.
 
 account-state-bar-cannot-connect = Konts „{ $account }” nevar izveidot savienojumu ar savu pasta serveri. Kontā redzamie ziņojumi var nebūt atjaunināti.
 
-# review: new
 account-last-error = Pēdējā kļūda ({ $time }): { $error }
 
 account-state-button-sign-in = Pierakstīties vēlreiz
@@ -1235,16 +1233,16 @@ account-state-admin-link-copied = Saite ir nokopēta. Nosūtiet to savas organiz
 
 account-state-app-password-hint = Ja pakalpojuma sniedzējs pasta programmām prasa lietotnes paroli, ievadiet to šeit parastās paroles vietā.
 
-account-status-sign-in = Jāpierakstās kontā „{ $account }”
+account-status-sign-in = Kontam „{ $account }” jāpievērš uzmanība
 
 account-status-cannot-connect = Konts „{ $account }” nevar izveidot savienojumu
 
 account-status-failed = { $account }: { $reason }
 
 account-status-sign-in-many = { $count ->
-    [zero] Jāpierakstās { $count } kontos
-    [one] Jāpierakstās { $count } kontā
-   *[other] Jāpierakstās { $count } kontos
+    [zero] Jāpievērš uzmanība { $count } kontiem
+    [one] Jāpievērš uzmanība { $count } kontam
+   *[other] Jāpievērš uzmanība { $count } kontiem
 }
 
 account-status-cannot-connect-many = { $count ->
@@ -1253,7 +1251,7 @@ account-status-cannot-connect-many = { $count ->
    *[other] { $count } konti nevar izveidot savienojumu
 }
 
-account-notify-title-sign-in = Kontā „{ $account }” nav veikta pierakstīšanās
+account-notify-title-sign-in = Kontam „{ $account }” jāpievērš uzmanība
 
 account-notify-text-refused-browser = { $provider } nepieņēma pierakstīšanos. Pierakstieties vēlreiz, lai saņemtu jaunus ziņojumus.
 
@@ -1261,7 +1259,7 @@ account-notify-text-refused-password = Pasta serveris nepieņēma paroli. Ievadi
 
 account-notify-text-admin = Domēna { $domain } administratoram vispirms jāapstiprina Inbox Classic.
 
-account-notify-text-imap-off = { $provider } ziņo, ka šai pastkastei ir izslēgta IMAP piekļuve.
+account-notify-text-imap-off = { $provider } nevarēja atvērt šo pastkasti. IMAP piekļuve, iespējams, ir izslēgta.
 
 account-notify-text-other-address = Pārlūkprogrammā veikta pierakstīšanās ar adresi { $email }. Mēģiniet vēlreiz un izvēlieties { $expected }.
 
@@ -1269,10 +1267,10 @@ account-notify-title-cannot-connect = Konts „{ $account }” nevar izveidot sa
 
 account-notify-text-cannot-connect = Inbox Classic nevar izveidot savienojumu ar pasta serveri un turpinās mēģināt.
 
-account-state-compose-sign-in = Šajā kontā nav veikta pierakstīšanās. Ziņojums gaidīs izsūtnē.
+account-state-compose-sign-in = Šim kontam jāpievērš uzmanība. Ziņojums gaidīs izsūtnē.
 
 account-state-compose-cannot-connect = Šim kontam ir savienojuma problēma. Ja nosūtīšana neizdosies, ziņojums paliks izsūtnē.
 
-account-state-outbox-sign-in = Gaida: kontā „{ $account }” nav veikta pierakstīšanās
+account-state-outbox-sign-in = Gaida: kontam „{ $account }” jāpievērš uzmanība
 
 account-state-outbox-cannot-connect = Gaida: konts „{ $account }” nevar izveidot savienojumu
