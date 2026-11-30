@@ -1246,6 +1246,13 @@ async fn scenario(d: Rc<Driver>) {
             "reactions" => reactions::reactions(&d).await,
             "account-status" => account_status::account_status(&d).await,
             "details" => details::details(&d).await,
+            "contacts" => contacts::address_book(&d).await,
+            "keys" => {
+                keys::encryption_keys(&d).await;
+                secure::signed_and_encrypted(&d).await;
+                compose_keys::signing_and_encrypting(&d).await;
+                finding::finding_and_publishing(&d).await;
+            }
             _ => {}
         }
         steps::closing(&d).await;

@@ -764,14 +764,15 @@ fn header_bar(find: &gtk::SearchEntry) -> adw::HeaderBar {
 
 // ---- Add Sender, Import, Export ----
 
-/// The sender of message `uid` of `folder` into the book: the words for the status bar, or why it could not be
-pub fn add_sender(folder: i64, uid: u64) -> Result<String, String> {
+/// The sender of message `uid` of `folder` into the book: the words for the status bar and their card (new, saved,
+/// or the one that has their address), or why it could not be
+pub fn add_sender(folder: i64, uid: u64) -> Result<(String, CardId), String> {
     let core = &shell().core;
     match core.add_sender(folder, uid) {
         Ok(done) if done.card == 0 => Err(done.status),
         Ok(done) => {
             refresh();
-            Ok(done.status)
+            Ok((done.status, done.card))
         }
         Err(pe_core::Error::NotFound) => Err(t!(UiSenderNone)),
         Err(error) => Err(error.to_string()),
