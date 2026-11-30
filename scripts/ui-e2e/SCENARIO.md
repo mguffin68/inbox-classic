@@ -1327,6 +1327,8 @@ Screenshots: `tray-1-notification`, `tray-2-taskbar` (not yet on the Mac, not ye
 - and the app keeps running
 - a click on the icon shows the window again
 - with the new message in the list, which came without a sync
+- the taskbar button shows the unread count as a badge (Windows: a red rounded square filling the overlay, its corners
+  and the number smooth, partly covered pixels on its edges)
 
 ## 51. Closing
 

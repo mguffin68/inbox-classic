@@ -428,9 +428,9 @@ const sections = [
             {
                 shot: 'tray-3-badge',
                 name: 'The unread count on the taskbar',
-                what: "The taskbar button carries the number of unread messages in the Inboxes as a small red badge (99+ past 99), gone when there are none, as the Mac's Dock and Linux docks show it.",
+                what: "The taskbar button carries the number of unread messages in the Inboxes as a small red badge (99+ past 99), gone when there are none, as the Mac's Dock and Linux docks show it. On Windows the badge is a rounded square filling the overlay, its corners and the number smooth at any scale.",
                 how: 'It is there by itself while the app runs.',
-                checked: ['The taskbar button shows the unread count']
+                checked: ['The taskbar button shows the unread count', 'The badge is a rounded square with smooth edges']
             },
             {
                 shot: 'tray-2-taskbar',

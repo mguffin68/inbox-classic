@@ -993,6 +993,12 @@ void Mailbox::OpenSelected() {
     FlushSelection();
     int64_t folder = reader_.Folder();
     uint64_t uid = reader_.Uid();
+    // one message selected: that one, even while the reading pane still shows the one before (Enter pressed right
+    // after an arrow key); a conversation's row opens the message the pane has its focus on
+    if (const PeMessage* selected = SelectedCount() == 1 ? SelectedRow() : nullptr; selected && selected->thread_count <= 1) {
+        folder = selected->folder;
+        uid = selected->uid;
+    }
     if (!uid) {
         return;
     }

@@ -5898,6 +5898,7 @@ public static class Dragger {
     Command $main $IDM_MARK_UNREAD
     Check ([bool](WaitFor { -not (Seen $firstPattern) } 20)) "the first message is unread before it is opened ($firstSubject)"
     [void][Native.Win]::SetForegroundWindow($main)
+    Write-Host "   (before Enter: row $(SelectedRow) selected, the pane shows the first: $(Shown $firstSubject), row 1: $secondSubject)"
     Key $list $VK_RETURN
     $messageWindow = WaitShown 'InboxClassicMessage' 10
     Check ($null -ne $messageWindow) 'Enter opens the message in a window of its own'
@@ -6536,16 +6537,19 @@ public static class Dragger {
         Check ((Rows) -eq $rowsBefore -and (SelectedRow) -eq [int]$head[0]) "in Columns too the conversation stays one row ($(Rows) rows, row $(SelectedRow) selected)"
         # a click anywhere on the conversation's row (its start, middle and end, the box's place too) only selects it:
         # rows never open in the list
+        # with the mouse itself, as the list view reads where it is (drag detection) besides the message's point
         $clicked = @()
+        [void][Native.Win]::SetForegroundWindow($main)
         foreach ($share in 0.05, 0.5, 0.97) {
             [void][Native.Win]::SendMessage($list, 0x1013, [IntPtr]$head[0], [IntPtr]::Zero)
             $box = [Native.Win]::RemoteRect($list, 0x100E, [IntPtr]$head[0], 0)
             $client = New-Object Native.Win+RECT
             [void][Native.Win]::GetClientRect($list, [ref]$client)
-            $at = [IntPtr]((([int](($box.Top + $box.Bottom) / 2)) -shl 16) -bor [int]($client.Right * $share))
-            [void][Native.Win]::SendMessage($list, 0x0201, [IntPtr]1, $at)
-            [void][Native.Win]::SendMessage($list, 0x0202, [IntPtr]::Zero, $at)
-            Start-Sleep -Milliseconds 300
+            $at = New-Object Native.Win+POINT
+            $at.X = [int]($client.Right * $share); $at.Y = [int](($box.Top + $box.Bottom) / 2)
+            [void][Native.Win]::ClientToScreen($list, [ref]$at)
+            [Native.Win]::MouseClick($at.X, $at.Y)
+            Start-Sleep -Milliseconds 400
             if ((Rows) -ne $rowsBefore -or (SelectedRow) -ne [int]$head[0]) { $clicked += "$share`: $(Rows) rows, row $(SelectedRow)" }
         }
         Check ($clicked.Count -eq 0) "a click anywhere on its row selects it and opens nothing ($($clicked -join ' | '))"
@@ -9283,6 +9287,17 @@ public static bool HasIcon(IntPtr window) {
     # the count as an overlay on the taskbar button: what the app set, through its test hook (TrayBadge, plus 10)
     $badge = WaitFor { $b = [Native.Win]::SendText($main, 0x42414447, '') - 10; if ($b -gt 0) { $b } } 10
     Check ($null -ne $badge) "the taskbar button shows the unread count as an overlay ($([Native.Win]::SendText($main, 0x42414447, '') - 10))"
+    # a red rounded square filling the icon, its corners and the number's edges smooth: partly covered pixels
+    $edges = [Native.Win]::SendText($main, 0x42454447, '') - 10
+    Check ($edges -ge 8) "the badge is a rounded square with smooth edges ($edges pixels partly covered)"
+    # the badge of 1, 12 and 99+ at 100, 125, 150 and 200 percent, magnified, for a look at its edges
+    $sheet = Join-Path $env:TEMP 'inbox-classic-badges.bmp'
+    if ([Native.Win]::SendText($main, 0x42534854, $sheet) -eq 11) {
+        $picture = New-Object System.Drawing.Bitmap $sheet
+        $picture.Save((Join-Path $Out 'tray-4-badge-scales.png'), [System.Drawing.Imaging.ImageFormat]::Png)
+        $picture.Dispose()
+        Remove-Item $sheet -ErrorAction SilentlyContinue
+    }
     $taskbar = [Native.Win]::FindWindow('Shell_TrayWnd', [NullString]::Value)
     if ($taskbar -ne [IntPtr]::Zero) { Shot $taskbar 'tray-3-badge' }
     $added = Find 'INBOX' ([regex]::Escape('<encrypted@ui-test.example>'))

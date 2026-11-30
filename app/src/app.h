@@ -572,6 +572,12 @@ void TrayCount(HWND main, uint64_t unread);
 // for the UI test: the count the taskbar button's overlay shows (0 for none), -1 before the button is there, -2 when
 // Windows refused the overlay
 int64_t TrayBadge();
+// with --test-hooks only: how many of the badge's pixels are partly covered (its smooth corners and the number's
+// edges), 0 when it is not a rounded square filling the icon, -1 without one
+int TrayBadgeEdges();
+// with --test-hooks only: the badge of 1, 12 and 99+ at four scales on the light and the dark taskbar, magnified, as
+// a BMP at `path`, for the UI test's screenshots
+bool TrayBadgeSheet(const std::wstring& path);
 // a Windows notification from the icon; a click on it asks for the message `uid` of `folder` (Open)
 void TrayNotify(HWND main, const std::wstring& title, const std::wstring& text, int64_t folder, uint64_t uid);
 // a Windows notification about `account` (it needs a sign-in); a click on it asks for what its state asks (Account)
@@ -1103,6 +1109,8 @@ public:
     // marks as the list is sorted now
     static HMENU SortMenu();
     void UpdateSortMenu(HMENU menu) const;
+    // the selected row's message opened again (the conversation order changed, keys changed what it says)
+    void ReopenShown();
 
 private:
     struct Page {
@@ -1260,8 +1268,6 @@ private:
     const PeMessage* SelectedRow();
     // the reading pane emptied; with "There is no message selected." in it unless a message is `loading`
     void ClearReader(bool loading = false);
-    // the selected row's message opened again (the conversation order changed)
-    void ReopenShown();
     // the row (its own message) the reading pane was opened from, which a conversation shown keeps while a click in
     // it moves the focus to another of its messages
     std::pair<int64_t, uint64_t> readerRow_{};

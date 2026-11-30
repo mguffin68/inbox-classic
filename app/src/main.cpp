@@ -743,8 +743,9 @@ void OnEvent(const UiEvent& event) {
         ContactPictureChanged();
         break;
     case PE_EVENT_KIND_KEYS_CHANGED:
-        // keys an import added: read where they are used (the Encryption Keys window, which is not open meanwhile,
-        // and the security bar of the next message opened); the Address Book's marks below
+        // keys an import added: what the message shown says of its signature and encryption (as the Mac and Linux
+        // do), the Encryption Keys window reading them when it opens; the Address Book's marks below
+        g_mailbox.ReopenShown();
         break;
     case PE_EVENT_KIND_KEYS_FOUND:
         // the core learned what was found; the window that looked keys up says what (a reading pane's Find Key, below
@@ -1727,6 +1728,10 @@ constexpr ULONG_PTR kTestNotification = 0x4E4F5445;
 constexpr ULONG_PTR kTestLink = 0x4C494E4B;
 // with --test-hooks only: what the taskbar button's overlay shows (TrayBadge), plus 10 so a refused one is no 0
 constexpr ULONG_PTR kTestBadge = 0x42414447;
+// with --test-hooks only: the badge's partly covered pixels (TrayBadgeEdges), plus 10
+constexpr ULONG_PTR kTestBadgeEdges = 0x42454447;
+// with --test-hooks only: the badge at every scale written to the path given (TrayBadgeSheet), 11 when it was
+constexpr ULONG_PTR kTestBadgeSheet = 0x42534854;
 // with --test-hooks only: the mark of a row of the folder tree (Mailbox::TestTreeMark), and whether the tray icon
 // carries the warning sign of an account that needs a sign-in (11) or not (10)
 constexpr ULONG_PTR kTestTreeMark = 0x4D41524B;
@@ -1910,6 +1915,8 @@ void OnCommand(WORD id, WORD code) {
         return;
     case IDM_ENCRYPTION_KEYS:
         EncryptionKeysDialog(g_main, g_core.get());
+        // a key verified, imported or removed there: the message shown says so at once, not only when opened again
+        g_mailbox.ReopenShown();
         return;
     case IDM_CREATE_RULE_FROM_MESSAGE:
         g_mailbox.CreateRuleFromShown(g_main);
@@ -2279,6 +2286,12 @@ LRESULT CALLBACK MainProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
         }
         if (g_arguments.testHooks && data->dwData == kTestBadge) {
             return static_cast<LRESULT>(TrayBadge() + 10);
+        }
+        if (g_arguments.testHooks && data->dwData == kTestBadgeEdges) {
+            return static_cast<LRESULT>(TrayBadgeEdges() + 10);
+        }
+        if (g_arguments.testHooks && data->dwData == kTestBadgeSheet && data->cbData % sizeof(wchar_t) == 0) {
+            return TrayBadgeSheet(std::wstring(static_cast<const wchar_t*>(data->lpData), data->cbData / sizeof(wchar_t))) ? 11 : 10;
         }
         if (g_arguments.testHooks && data->dwData == kTestTreeMark && data->cbData % sizeof(wchar_t) == 0) {
             return g_mailbox.TestTreeMark(std::wstring(static_cast<const wchar_t*>(data->lpData), data->cbData / sizeof(wchar_t)));

@@ -39,10 +39,39 @@ void Colors() {
     Check(Mix(RGB(0, 0, 0), RGB(255, 255, 255), 255) == RGB(255, 255, 255), "a mix of all");
 }
 
+// the taskbar badge: a smooth rounded square, filled to its edges, premultiplied
+void Badge() {
+    using namespace look;
+    for (int size : {16, 20, 24, 32}) {
+        double radius = badge::Radius(size);
+        Check(badge::Coverage(size, radius, size / 2, size / 2) == 255, "the badge's middle is solid");
+        Check(badge::Coverage(size, radius, size / 2, 0) == 255 && badge::Coverage(size, radius, 0, size / 2) == 255,
+              "the badge fills the icon to its edges");
+        // along the top edge from the corner: rising through partly covered pixels to solid, not one step
+        int partly = 0;
+        for (int x = 0; x <= static_cast<int>(radius); x++) {
+            int edge = badge::Coverage(size, radius, x, 0);
+            partly += edge > 0 && edge < 255 ? 1 : 0;
+            Check(edge == badge::Coverage(size, radius, size - 1 - x, size - 1) && edge == badge::Coverage(size, radius, 0, x),
+                  "the four corners are alike");
+        }
+        Check(badge::Coverage(size, radius, 0, 0) < 255, "the corner is rounded");
+        Check(partly > 0, "the corner's arc is partly covered, not stepped");
+    }
+    Check(badge::Radius(16) == 2, "2 pixels of radius at 100 percent");
+    Check(badge::Pixel(255, 0) == (0xFF000000u | (badge::kRedR << 16) | (badge::kRedG << 8) | badge::kRedB),
+          "a solid pixel without text is the red");
+    Check(badge::Pixel(255, 255) == 0xFFFFFFFFu, "under the number it is white");
+    uint32_t half = badge::Pixel(128, 255);
+    Check((half >> 24) == 128 && ((half >> 16) & 0xFF) <= 128, "a partly covered pixel is premultiplied");
+    Check(badge::Pixel(0, 255) == 0, "outside it is clear");
+}
+
 }  // namespace
 
 int main() {
     Colors();
+    Badge();
     if (g_failures == 0) {
         std::printf("look tests passed\n");
     }

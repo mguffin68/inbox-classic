@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <functional>
 #include <string>
+#include <vector>
 
 namespace {
 
@@ -109,33 +110,96 @@ std::wstring UnreadText(uint64_t unread) {
     return core::T(PE_TEXT_WIN_UNREAD_MESSAGES, {{"count", std::to_wstring(unread)}});
 }
 
-// the count, white on a red disc, for the taskbar button
-HICON Badge(HWND main, uint64_t count) {
-    return SmallIcon(main, [count](HDC dc, uint32_t* pixel, int size) {
-        HBRUSH red = CreateSolidBrush(RGB(0xC4, 0x2B, 0x1C));
-        HGDIOBJ oldBrush = SelectObject(dc, red);
-        HGDIOBJ oldPen = SelectObject(dc, GetStockObject(NULL_PEN));
-        Ellipse(dc, 0, 0, size + 1, size + 1);
-        std::wstring text = count > 99 ? L"99+" : std::to_wstring(count);
-        HFONT font = CreateFontW(-size * (text.size() > 2 ? 6 : 8) / 10, 0, 0, 0, FW_BOLD, FALSE, FALSE, FALSE, DEFAULT_CHARSET,
-                                 OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS, NONANTIALIASED_QUALITY, DEFAULT_PITCH, L"Segoe UI");
-        HGDIOBJ oldFont = SelectObject(dc, font);
-        SetTextColor(dc, RGB(0xFF, 0xFF, 0xFF));
-        SetBkMode(dc, TRANSPARENT);
-        RECT area = {0, 0, size, size};
-        DrawTextW(dc, text.c_str(), -1, &area, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
-        GdiFlush();
-        // GDI leaves the alpha at 0: what it drew on is opaque, the rest stays clear
-        for (int i = 0; i < size * size; i++) {
-            if (pixel[i] & 0x00FFFFFF) {
-                pixel[i] |= 0xFF000000;
+// the number's coverage, 0 to 255, in a `size` square: drawn white on black with grayscale smoothing (no ClearType,
+// whose colored edges would show on the red) as large as fits, bold, then moved so its ink is in the middle
+std::vector<uint8_t> CountCoverage(const std::wstring& text, int size) {
+    std::vector<uint8_t> coverage(static_cast<size_t>(size) * size, 0);
+    // drawn in a larger bitmap first, its ink's bounds then found
+    int room = size * 2;
+    BITMAPINFO info = {};
+    info.bmiHeader = {sizeof(BITMAPINFOHEADER), room, -room, 1, 32, BI_RGB};
+    void* bits = nullptr;
+    HDC dc = CreateCompatibleDC(nullptr);
+    HBITMAP bitmap = CreateDIBSection(dc, &info, DIB_RGB_COLORS, &bits, nullptr, 0);
+    if (!bitmap) {
+        DeleteDC(dc);
+        return coverage;
+    }
+    HGDIOBJ oldBitmap = SelectObject(dc, bitmap);
+    // the largest bold Segoe UI whose words leave a pixel each side (a tenth at larger sizes)
+    int margin = std::max(1, size / 10);
+    HFONT font = nullptr;
+    for (int height = size * 3 / 4; height >= 6; height--) {
+        HFONT tried = CreateFontW(-height, 0, 0, 0, FW_BOLD, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS,
+                                  CLIP_DEFAULT_PRECIS, ANTIALIASED_QUALITY, DEFAULT_PITCH, L"Segoe UI");
+        HGDIOBJ old = SelectObject(dc, tried);
+        SIZE extent = {};
+        GetTextExtentPoint32W(dc, text.c_str(), static_cast<int>(text.size()), &extent);
+        SelectObject(dc, old);
+        if (extent.cx <= size - 2 * margin || height == 6) {
+            font = tried;
+            break;
+        }
+        DeleteObject(tried);
+    }
+    HGDIOBJ oldFont = SelectObject(dc, font);
+    SetTextColor(dc, RGB(0xFF, 0xFF, 0xFF));
+    SetBkColor(dc, RGB(0, 0, 0));
+    SetBkMode(dc, OPAQUE);
+    RECT area = {0, 0, room, room};
+    DrawTextW(dc, text.c_str(), -1, &area, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
+    GdiFlush();
+    // the green channel as coverage (white on black: all three alike); the ink's bounds
+    auto* pixels = static_cast<const uint32_t*>(bits);
+    int left = room, top = room, right = -1, bottom = -1;
+    for (int y = 0; y < room; y++) {
+        for (int x = 0; x < room; x++) {
+            if ((pixels[y * room + x] >> 8) & 0xFF) {
+                left = std::min(left, x), right = std::max(right, x);
+                top = std::min(top, y), bottom = std::max(bottom, y);
             }
         }
-        SelectObject(dc, oldFont);
-        SelectObject(dc, oldPen);
-        SelectObject(dc, oldBrush);
-        DeleteObject(font);
-        DeleteObject(red);
+    }
+    if (right >= 0) {
+        // whole pixels only, so the strokes stay sharp
+        int dx = (size - (right - left + 1)) / 2 - left, dy = (size - (bottom - top + 1) + 1) / 2 - top;
+        for (int y = top; y <= bottom; y++) {
+            for (int x = left; x <= right; x++) {
+                int tx = x + dx, ty = y + dy;
+                if (tx >= 0 && ty >= 0 && tx < size && ty < size) {
+                    coverage[static_cast<size_t>(ty) * size + tx] = static_cast<uint8_t>((pixels[y * room + x] >> 8) & 0xFF);
+                }
+            }
+        }
+    }
+    SelectObject(dc, oldFont);
+    DeleteObject(font);
+    SelectObject(dc, oldBitmap);
+    DeleteObject(bitmap);
+    DeleteDC(dc);
+    return coverage;
+}
+
+// the count, white on a red rounded square filling the icon, for the taskbar button; every pixel's coverage computed
+// (look::badge), so its corners and the number's edges are smooth at any scale
+std::vector<uint32_t> BadgePixels(int size, uint64_t count) {
+    std::wstring text = count > 99 ? L"99+" : std::to_wstring(count);
+    std::vector<uint8_t> ink = CountCoverage(text, size);
+    std::vector<uint32_t> pixels(ink.size());
+    double radius = look::badge::Radius(size);
+    for (int y = 0; y < size; y++) {
+        for (int x = 0; x < size; x++) {
+            size_t i = static_cast<size_t>(y) * size + x;
+            pixels[i] = look::badge::Pixel(look::badge::Coverage(size, radius, x, y), ink[i]);
+        }
+    }
+    return pixels;
+}
+
+HICON Badge(HWND main, uint64_t count) {
+    return SmallIcon(main, [count](HDC, uint32_t* pixel, int size) {
+        std::vector<uint32_t> pixels = BadgePixels(size, count);
+        std::copy(pixels.begin(), pixels.end(), pixel);
     });
 }
 
@@ -206,6 +270,81 @@ int64_t TrayBadge() {
         return -2;
     }
     return g_badge ? static_cast<int64_t>(g_unread) : 0;
+}
+
+bool TrayBadgeSheet(const std::wstring& path) {
+    // the badge of 1, 12 and 99+ at 100, 125, 150 and 200 percent, each on the light and the dark taskbar, every
+    // pixel 6 times as large: a row a scale
+    constexpr int kSizes[] = {16, 20, 24, 32};
+    constexpr uint64_t kCounts[] = {1, 12, 100};
+    constexpr uint32_t kBackgrounds[] = {0xF3F3F3, 0x202020};
+    constexpr int kZoom = 6, kCell = 32 * kZoom + 8;
+    int width = kCell * 6, height = kCell * 4;
+    std::vector<uint32_t> sheet(static_cast<size_t>(width) * height, 0x808080);
+    for (int row = 0; row < 4; row++) {
+        int size = kSizes[row];
+        for (int column = 0; column < 6; column++) {
+            std::vector<uint32_t> badge = BadgePixels(size, kCounts[column % 3]);
+            uint32_t back = kBackgrounds[column / 3];
+            for (int y = 0; y < 32 * kZoom; y++) {
+                for (int x = 0; x < 32 * kZoom; x++) {
+                    int bx = x / kZoom, by = y / kZoom;
+                    uint32_t out = back;
+                    if (bx < size && by < size) {
+                        // premultiplied over the background
+                        uint32_t pixel = badge[static_cast<size_t>(by) * size + bx], alpha = pixel >> 24;
+                        auto over = [&](int shift) { return (((pixel >> shift) & 0xFF) + ((back >> shift) & 0xFF) * (255 - alpha) / 255) << shift; };
+                        out = over(16) | over(8) | over(0);
+                    }
+                    sheet[static_cast<size_t>(row * kCell + y) * width + column * kCell + x] = out;
+                }
+            }
+        }
+    }
+    // a plain 32-bit BMP, top down
+    BITMAPFILEHEADER file = {0x4D42};
+    BITMAPINFOHEADER info = {sizeof(info), width, -height, 1, 32, BI_RGB};
+    DWORD bytes = static_cast<DWORD>(sheet.size() * sizeof(uint32_t));
+    file.bfOffBits = sizeof(file) + sizeof(info);
+    file.bfSize = file.bfOffBits + bytes;
+    HANDLE out = CreateFileW(path.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+    if (out == INVALID_HANDLE_VALUE) {
+        return false;
+    }
+    DWORD written = 0;
+    bool ok = WriteFile(out, &file, sizeof(file), &written, nullptr) && WriteFile(out, &info, sizeof(info), &written, nullptr) &&
+              WriteFile(out, sheet.data(), bytes, &written, nullptr);
+    CloseHandle(out);
+    return ok;
+}
+
+int TrayBadgeEdges() {
+    ICONINFO info = {};
+    if (!g_badge || !GetIconInfo(g_badge, &info)) {
+        return -1;
+    }
+    BITMAP bitmap = {};
+    GetObjectW(info.hbmColor, sizeof(bitmap), &bitmap);
+    int size = bitmap.bmWidth;
+    std::vector<uint32_t> pixels(static_cast<size_t>(size) * size);
+    BITMAPINFO format = {};
+    format.bmiHeader = {sizeof(BITMAPINFOHEADER), size, -size, 1, 32, BI_RGB};
+    HDC dc = GetDC(nullptr);
+    int lines = GetDIBits(dc, info.hbmColor, 0, size, pixels.data(), &format, DIB_RGB_COLORS);
+    ReleaseDC(nullptr, dc);
+    DeleteObject(info.hbmColor);
+    DeleteObject(info.hbmMask);
+    if (lines != size || size == 0) {
+        return -1;
+    }
+    int partly = 0;
+    for (uint32_t pixel : pixels) {
+        uint32_t alpha = pixel >> 24;
+        partly += alpha > 0 && alpha < 255 ? 1 : 0;
+    }
+    // the corners smooth (partly covered), the edges' middles solid: a rounded square filling the icon
+    bool shaped = (pixels[0] >> 24) < 255 && (pixels[static_cast<size_t>(size) / 2] >> 24) == 255;
+    return shaped ? partly : 0;
 }
 
 void TrayAttention(HWND main, uint32_t signIn, const std::wstring& status) {

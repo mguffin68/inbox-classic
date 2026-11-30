@@ -6,6 +6,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 
 namespace look {
 
@@ -63,5 +64,40 @@ inline double Contrast(COLORREF a, COLORREF b) {
 inline COLORREF LinkColor(COLORREF accentDark) {
     return Contrast(accentDark, light::kWindow) >= 4.5 ? accentDark : light::kAccentDark;
 }
+
+// the taskbar's unread badge: a red rounded square filling the icon, the count white on it
+namespace badge {
+constexpr uint32_t kRedR = 0xC4, kRedG = 0x2B, kRedB = 0x1C;
+
+// the corner's radius at an icon of `size` pixels: 2 at 16 (100 percent), as the DPI scales it
+inline double Radius(int size) {
+    return size / 8.0;
+}
+
+// how much of pixel (x, y) the square of `size` with corners of `radius` covers, 0 to 255: 4 by 4 samples, so its
+// corners are smooth rather than stepped
+inline int Coverage(int size, double radius, int x, int y) {
+    int inside = 0;
+    for (int sy = 0; sy < 4; sy++) {
+        for (int sx = 0; sx < 4; sx++) {
+            double px = x + (sx + 0.5) / 4, py = y + (sy + 0.5) / 4;
+            // the distance past the corner's circle: only in the corners' squares
+            double cx = std::clamp(px, radius, size - radius), cy = std::clamp(py, radius, size - radius);
+            double dx = px - cx, dy = py - cy;
+            inside += dx * dx + dy * dy <= radius * radius ? 1 : 0;
+        }
+    }
+    return (inside * 255 + 8) / 16;
+}
+
+// a pixel of the badge, premultiplied BGRA as a 32-bit icon wants: white over the red by `text` (the number's
+// coverage, 0 to 255), the whole by `shape`
+inline uint32_t Pixel(int shape, int text) {
+    uint32_t cover = static_cast<uint32_t>(shape), ink = static_cast<uint32_t>(text);
+    auto channel = [&](uint32_t red) { return ((red * (255 - ink) + 255 * ink) / 255) * cover / 255; };
+    uint32_t r = channel(kRedR), g = channel(kRedG), b = channel(kRedB);
+    return (cover << 24) | (r << 16) | (g << 8) | b;
+}
+}  // namespace badge
 
 }  // namespace look
