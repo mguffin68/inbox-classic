@@ -1025,15 +1025,15 @@ void PlaceChevron(int buttons) {
 // a flat button's face, sunk while its menu is open, with » near its top as the rebar's chevron has it
 void DrawChevron(const DRAWITEMSTRUCT& item) {
     RECT face = item.rcItem;
-    FillRect(item.hDC, &face, GetSysColorBrush(COLOR_BTNFACE));
+    FillRect(item.hDC, &face, look::Brush(look::Role::Face));
     if (g_chevronDown) {
-        DrawEdge(item.hDC, &face, BDR_SUNKENOUTER, BF_RECT);
+        look::Frame(item.hDC, face, look::Edge::Pressed);
         OffsetRect(&face, 1, 1);
     }
     face.top += Scale(4);
     HGDIOBJ old = SelectObject(item.hDC, UiFont());
     SetBkMode(item.hDC, TRANSPARENT);
-    SetTextColor(item.hDC, GetSysColor(COLOR_BTNTEXT));
+    SetTextColor(item.hDC, look::Color(look::Role::FaceText));
     DrawTextW(item.hDC, L"\u00BB", 1, &face, DT_CENTER | DT_TOP | DT_SINGLELINE | DT_NOPREFIX);
     SelectObject(item.hDC, old);
 }
@@ -2622,6 +2622,11 @@ LRESULT CALLBACK MainProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
             return 0;
         }
         break;
+    case WM_SYSCOLORCHANGE:
+    case WM_SETTINGCHANGE:
+        // the self-drawn parts follow the new colors
+        look::Refresh();
+        break;
     case WM_COMPOSE_CLOSED:
         if (g_quitAfterCompose && !ComposeWindowsOpen()) {
             PostMessageW(hwnd, WM_CLOSE, 0, 0);
@@ -2721,7 +2726,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     windowClass.hInstance = instance;
     windowClass.hCursor = LoadCursorW(nullptr, IDC_ARROW);
     SetAppIcons(windowClass);
-    windowClass.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_BTNFACE + 1);
+    windowClass.hbrBackground = look::ClassBackground(look::Role::Face);
     windowClass.lpszClassName = kMainClass;
     RegisterClassExW(&windowClass);
 

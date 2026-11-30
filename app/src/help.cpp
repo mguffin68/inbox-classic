@@ -487,7 +487,7 @@ bool CreateHelpWindow() {
         windowClass.hInstance = GetModuleHandleW(nullptr);
         windowClass.hCursor = LoadCursorW(nullptr, IDC_ARROW);
         SetAppIcons(windowClass);
-        windowClass.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_BTNFACE + 1);
+        windowClass.hbrBackground = look::ClassBackground(look::Role::Face);
         windowClass.lpszClassName = kHelpClass;
         RegisterClassExW(&windowClass);
         registered = true;

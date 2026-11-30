@@ -143,7 +143,7 @@ LRESULT CALLBACK StripFrameProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM l
     case WM_PAINT: {
         PAINTSTRUCT paint;
         HDC dc = BeginPaint(hwnd, &paint);
-        FillRect(dc, &paint.rcPaint, GetSysColorBrush(COLOR_WINDOW));
+        FillRect(dc, &paint.rcPaint, look::Brush(look::Role::Window));
         EndPaint(hwnd, &paint);
         return 0;
     }
@@ -567,9 +567,9 @@ bool Reader::OnCtlColor(HWND window, HDC dc, LRESULT& brush) const {
         return false;
     }
     // the colors of tooltips and information bars of the Windows scheme
-    SetTextColor(dc, GetSysColor(COLOR_INFOTEXT));
-    SetBkColor(dc, GetSysColor(COLOR_INFOBK));
-    brush = reinterpret_cast<LRESULT>(GetSysColorBrush(COLOR_INFOBK));
+    SetTextColor(dc, look::Color(look::Role::NoteText));
+    SetBkColor(dc, look::Color(look::Role::Note));
+    brush = reinterpret_cast<LRESULT>(look::Brush(look::Role::Note));
     return true;
 }
 
@@ -973,7 +973,7 @@ void Reader::LoadReactions() {
 
 void Reader::DrawReactions(const DRAWITEMSTRUCT& item) {
     HDC dc = item.hDC;
-    FillRect(dc, &item.rcItem, GetSysColorBrush(COLOR_BTNFACE));
+    FillRect(dc, &item.rcItem, look::Brush(look::Role::Face));
     reactionSpans_.clear();
     size_t count = pe_reactions_count(reactionList_.get());
     if (!count) {
@@ -982,7 +982,7 @@ void Reader::DrawReactions(const DRAWITEMSTRUCT& item) {
     HFONT font = reinterpret_cast<HFONT>(SendMessageW(header_, WM_GETFONT, 0, 0));
     HGDIOBJ old = SelectObject(dc, font);
     SetBkMode(dc, TRANSPARENT);
-    SetTextColor(dc, GetSysColor(COLOR_BTNTEXT));
+    SetTextColor(dc, look::Color(look::Role::FaceText));
     // how wide `words` are, as DrawText draws them (the emoji in the face Windows falls back to)
     auto width = [dc, font](const std::wstring& words) { return static_cast<int>(Measure(dc, font, words, 0, DT_NOPREFIX).cx); };
     auto draw = [&](const std::wstring& words, int left) {
@@ -1998,7 +1998,7 @@ bool Reader::OnDrawItem(const DRAWITEMSTRUCT& item) {
         int cx = (item.rcItem.left + item.rcItem.right) / 2 + shift, cy = (item.rcItem.top + item.rcItem.bottom) / 2 + shift;
         int half = Scale(4);
         POINT points[] = {{cx - half, cy - half / 2}, {cx + half + 1, cy - half / 2}, {cx, cy + half / 2 + 1}};
-        HBRUSH ink = CreateSolidBrush(GetSysColor(COLOR_BTNTEXT));
+        HBRUSH ink = CreateSolidBrush(look::Color(look::Role::FaceText));
         HGDIOBJ oldBrush = SelectObject(item.hDC, ink);
         HGDIOBJ oldPen = SelectObject(item.hDC, GetStockObject(NULL_PEN));
         Polygon(item.hDC, points, 3);
@@ -2018,7 +2018,7 @@ bool Reader::OnDrawItem(const DRAWITEMSTRUCT& item) {
     }
     if (item.hwndItem == logo_) {
         // the logo, its own transparency kept, in the middle of its place beside the header
-        FillRect(item.hDC, &item.rcItem, GetSysColorBrush(COLOR_BTNFACE));
+        FillRect(item.hDC, &item.rcItem, look::Brush(look::Role::Face));
         if (logoBitmap_) {
             int x = (item.rcItem.left + item.rcItem.right - logoSize_) / 2;
             int y = (item.rcItem.top + item.rcItem.bottom - logoSize_) / 2;

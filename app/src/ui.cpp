@@ -115,7 +115,7 @@ void RegisterDialogClass(const wchar_t* name, WNDPROC proc) {
     windowClass.lpfnWndProc = proc;
     windowClass.hInstance = GetModuleHandleW(nullptr);
     windowClass.hCursor = LoadCursorW(nullptr, IDC_ARROW);
-    windowClass.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_BTNFACE + 1);
+    windowClass.hbrBackground = look::ClassBackground(look::Role::Face);
     windowClass.lpszClassName = name;
     RegisterClassExW(&windowClass);
 }
@@ -170,7 +170,7 @@ void DrawSenderPicture(HDC dc, const RECT& box, HBITMAP picture, HDC& memory, co
         }
         DrawPremultiplied(dc, box.left, box.top, picture, box.right - box.left, memory);
         // a hairline in the initials' grey, so a logo on white keeps its square's edge on a white row
-        FrameRect(dc, &box, GetSysColorBrush(COLOR_BTNFACE));
+        FrameRect(dc, &box, look::Brush(look::Role::Face));
         return;
     }
     SetDCBrushColor(dc, back);
@@ -460,12 +460,12 @@ std::wstring FormatSize(uint64_t bytes) {
 }
 
 LRESULT ButtonFaceColor(HDC dc) {
-    SetBkColor(dc, GetSysColor(COLOR_BTNFACE));
-    return reinterpret_cast<LRESULT>(GetSysColorBrush(COLOR_BTNFACE));
+    SetBkColor(dc, look::Color(look::Role::Face));
+    return reinterpret_cast<LRESULT>(look::Brush(look::Role::Face));
 }
 
 void DrawLinkButton(const DRAWITEMSTRUCT& item) {
-    FillRect(item.hDC, &item.rcItem, GetSysColorBrush(COLOR_BTNFACE));
+    FillRect(item.hDC, &item.rcItem, look::Brush(look::Role::Face));
     // the dialog font, underlined; made once for the font the button has
     static HFONT base = nullptr, underlined = nullptr;
     auto font = reinterpret_cast<HFONT>(SendMessageW(item.hwndItem, WM_GETFONT, 0, 0));
@@ -482,7 +482,7 @@ void DrawLinkButton(const DRAWITEMSTRUCT& item) {
     std::wstring text = GetWindowString(item.hwndItem);
     HGDIOBJ old = SelectObject(item.hDC, underlined);
     SetBkMode(item.hDC, TRANSPARENT);
-    SetTextColor(item.hDC, GetSysColor((item.itemState & ODS_DISABLED) ? COLOR_GRAYTEXT : COLOR_HOTLIGHT));
+    SetTextColor(item.hDC, look::Color((item.itemState & ODS_DISABLED) ? look::Role::GrayText : look::Role::Accent));
     RECT area = item.rcItem;
     DrawTextW(item.hDC, text.c_str(), -1, &area, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
     if ((item.itemState & ODS_FOCUS) && !(item.itemState & ODS_NOFOCUSRECT)) {
@@ -741,8 +741,8 @@ LRESULT CALLBACK SourceProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPara
     }
     case WM_CTLCOLORSTATIC:
         // the read-only box white, as a document is
-        SetBkColor(reinterpret_cast<HDC>(wParam), GetSysColor(COLOR_WINDOW));
-        return reinterpret_cast<LRESULT>(GetSysColorBrush(COLOR_WINDOW));
+        SetBkColor(reinterpret_cast<HDC>(wParam), look::Color(look::Role::Window));
+        return reinterpret_cast<LRESULT>(look::Brush(look::Role::Window));
     }
     return DefWindowProcW(hwnd, message, wParam, lParam);
 }

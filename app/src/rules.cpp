@@ -222,7 +222,7 @@ LRESULT CALLBACK EditorProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPara
         auto dc = reinterpret_cast<HDC>(wParam);
         // the hint under the query is quieter than the labels
         if (reinterpret_cast<HWND>(lParam) == Item(hwnd, IDC_RULE_HINT)) {
-            SetTextColor(dc, GetSysColor(COLOR_GRAYTEXT));
+            SetTextColor(dc, look::Color(look::Role::GrayText));
         }
         return ButtonFaceColor(dc);
     }
@@ -409,7 +409,7 @@ void DrawEmptyRules(HWND list, HDC dc) {
     InflateRect(&area, -Scale(16), 0);
     std::wstring text = core::T(PE_TEXT_UI_RULES_NONE);
     HGDIOBJ old = SelectObject(dc, reinterpret_cast<HFONT>(SendMessageW(list, WM_GETFONT, 0, 0)));
-    SetTextColor(dc, GetSysColor(COLOR_GRAYTEXT));
+    SetTextColor(dc, look::Color(look::Role::GrayText));
     SetBkMode(dc, TRANSPARENT);
     DrawTextW(dc, text.c_str(), -1, &area, DT_CENTER | DT_WORDBREAK | DT_NOPREFIX);
     SelectObject(dc, old);

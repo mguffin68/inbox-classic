@@ -73,7 +73,7 @@ LRESULT CALLBACK FindEditProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPa
     } else if (message == WM_PAINT && GetWindowTextLengthW(hwnd) == 0 && GetFocus() != hwnd) {
         HDC dc = GetDC(hwnd);
         HGDIOBJ old = SelectObject(dc, reinterpret_cast<HFONT>(SendMessageW(hwnd, WM_GETFONT, 0, 0)));
-        SetTextColor(dc, GetSysColor(COLOR_GRAYTEXT));
+        SetTextColor(dc, look::Color(look::Role::GrayText));
         SetBkMode(dc, TRANSPARENT);
         RECT area;
         GetClientRect(hwnd, &area);
@@ -115,7 +115,7 @@ HWND CreateFindField(HWND parent) {
         windowClass.lpfnWndProc = FindFieldProc;
         windowClass.hInstance = GetModuleHandleW(nullptr);
         windowClass.hCursor = LoadCursorW(nullptr, IDC_IBEAM);
-        windowClass.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_WINDOW + 1);
+        windowClass.hbrBackground = look::ClassBackground(look::Role::Window);
         windowClass.lpszClassName = L"InboxClassicSearchField";
         RegisterClassExW(&windowClass);
         registered = true;
@@ -352,10 +352,10 @@ static HBITMAP SortArrowBitmap(bool up) {
     ReleaseDC(nullptr, screen);
     HGDIOBJ old = SelectObject(dc, bitmap);
     RECT all = {0, 0, width, height};
-    FillRect(dc, &all, GetSysColorBrush(COLOR_BTNFACE));
+    FillRect(dc, &all, look::Brush(look::Role::Face));
     int base = up ? height - 1 : 0, tip = up ? 0 : height - 1;
     POINT points[3] = {{0, base}, {width - 1, base}, {(width - 1) / 2, tip}};
-    HGDIOBJ brush = SelectObject(dc, GetSysColorBrush(COLOR_GRAYTEXT));
+    HGDIOBJ brush = SelectObject(dc, look::Brush(look::Role::GrayText));
     HGDIOBJ pen = SelectObject(dc, GetStockObject(NULL_PEN));
     Polygon(dc, points, 3);
     SelectObject(dc, pen);
@@ -479,7 +479,7 @@ void Mailbox::LayoutInfoBar(HWND bar, HWND button, int buttonWidth, const std::w
 void Mailbox::DrawInfoBar(const DRAWITEMSTRUCT& item, HWND button, const std::wstring& words,
                           const std::function<void(HDC, int, int)>& icon, const std::wstring& detail) const {
     RECT area = item.rcItem;
-    FillRect(item.hDC, &area, GetSysColorBrush(COLOR_INFOBK));
+    FillRect(item.hDC, &area, look::Brush(look::Role::Note));
     int pad = Scale(6);
     icon(item.hDC, area.left + pad, (area.top + area.bottom - iconSize_) / 2);
     area.left += pad + iconSize_ + pad;
@@ -500,13 +500,13 @@ void Mailbox::DrawInfoBar(const DRAWITEMSTRUCT& item, HWND button, const std::ws
     }
     int block = (measured.bottom - measured.top) + detailHeight;
     area.top += std::max(0, static_cast<int>((area.bottom - area.top) - block)) / 2;
-    SetTextColor(item.hDC, GetSysColor(COLOR_INFOTEXT));
+    SetTextColor(item.hDC, look::Color(look::Role::NoteText));
     SetBkMode(item.hDC, TRANSPARENT);
     DrawTextW(item.hDC, words.c_str(), -1, &area, DT_LEFT | DT_WORDBREAK | DT_NOPREFIX);
     if (!detail.empty()) {
         // quieter than the words: the server's own, for whoever wants them
         area.top += (measured.bottom - measured.top) + Scale(2);
-        SetTextColor(item.hDC, GetSysColor(COLOR_GRAYTEXT));
+        SetTextColor(item.hDC, look::Color(look::Role::GrayText));
         DrawTextW(item.hDC, detail.c_str(), -1, &area, DT_LEFT | DT_WORDBREAK | DT_NOPREFIX | DT_EDITCONTROL);
     }
     SelectObject(item.hDC, old);
@@ -1610,7 +1610,7 @@ namespace {
 
 // the plate of the list's background a mark of a selected row is drawn on
 void DrawMarkPlate(HDC dc, int left, int top, int size) {
-    HGDIOBJ oldBrush = SelectObject(dc, GetSysColorBrush(COLOR_WINDOW));
+    HGDIOBJ oldBrush = SelectObject(dc, look::Brush(look::Role::Window));
     HGDIOBJ oldPen = SelectObject(dc, GetStockObject(NULL_PEN));
     RoundRect(dc, left, top, left + size + 1, top + size + 1, 4, 4);
     SelectObject(dc, oldPen);
@@ -1673,7 +1673,7 @@ HBITMAP FlagBitmap(int color, bool checked) {
         bitmap = CreateCompatibleBitmap(screen, size, size);
         HGDIOBJ old = SelectObject(dc, bitmap);
         RECT all = {0, 0, size, size};
-        FillRect(dc, &all, GetSysColorBrush(COLOR_MENU));
+        FillRect(dc, &all, look::Brush(look::Role::Menu));
         if (checked) {
             HPEN pen = CreatePen(PS_SOLID, std::max(2, size / 6), FlagRgb(color));
             HGDIOBJ oldPen = SelectObject(dc, pen);
@@ -1698,16 +1698,16 @@ HBITMAP FlagBitmap(int color, bool checked) {
 void Mailbox::RowColors(NMLVCUSTOMDRAW* draw, int index, const PeMessage* row) const {
     bool selected = (ListView_GetItemState(list_, index, LVIS_SELECTED) & LVIS_SELECTED) != 0;
     draw->nmcd.uItemState &= ~CDIS_SELECTED;
-    draw->clrTextBk = GetSysColor(selected ? SelectionColor() : COLOR_WINDOW);
-    draw->clrText = GetSysColor(RowTextColor(index, row));
+    draw->clrTextBk = look::Color(selected ? SelectionColor() : look::Role::Window);
+    draw->clrText = look::Color(RowTextColor(index, row));
 }
 
-int Mailbox::RowTextColor(int index, const PeMessage* row) const {
+look::Role Mailbox::RowTextColor(int index, const PeMessage* row) const {
     bool selected = (ListView_GetItemState(list_, index, LVIS_SELECTED) & LVIS_SELECTED) != 0;
     if (selected) {
-        return GetFocus() == list_ ? COLOR_HIGHLIGHTTEXT : COLOR_BTNTEXT;
+        return GetFocus() == list_ ? look::Role::SelectedText : look::Role::SelectedIdleText;
     }
-    return row && row->dimmed ? COLOR_GRAYTEXT : COLOR_WINDOWTEXT;
+    return row && row->dimmed ? look::Role::GrayText : look::Role::Text;
 }
 
 HFONT Mailbox::RowFont(const PeMessage& row) const {
@@ -1733,9 +1733,9 @@ RECT Mailbox::ThreadBox(const RECT& cell) {
 void Mailbox::DrawSubject(HDC dc, int index, const PeMessage& row) {
     RECT cell = SubjectCell(index);
     bool selected = (ListView_GetItemState(list_, index, LVIS_SELECTED) & LVIS_SELECTED) != 0;
-    int back = !selected ? COLOR_WINDOW : SelectionColor();
-    int fore = RowTextColor(index, &row);
-    FillRect(dc, &cell, GetSysColorBrush(back));
+    look::Role back = !selected ? look::Role::Window : SelectionColor();
+    look::Role fore = RowTextColor(index, &row);
+    FillRect(dc, &cell, look::Brush(back));
     RECT box = ThreadBox(cell);
     if (row.thread_collapsed) {
         DrawThreadBox(dc, box);
@@ -1748,19 +1748,19 @@ void Mailbox::DrawSubject(HDC dc, int index, const PeMessage& row) {
         words += L" " + Text(row.thread_label);
     }
     // the reactions' badge after it, grey but on the selected row's highlight
-    COLORREF ink = GetSysColor(fore);
-    DrawWordsWithBadge(dc, text, words, RowFont(row), ink, Text(row.reactions), selected ? ink : GetSysColor(COLOR_GRAYTEXT));
+    COLORREF ink = look::Color(fore);
+    DrawWordsWithBadge(dc, text, words, RowFont(row), ink, Text(row.reactions), selected ? ink : look::Color(look::Role::GrayText));
 }
 
 // the small box of a conversation, with a +, as Outlook Express draws it
 void Mailbox::DrawThreadBox(HDC dc, const RECT& box) {
-    FillRect(dc, &box, GetSysColorBrush(COLOR_WINDOW));
-    FrameRect(dc, &box, GetSysColorBrush(COLOR_BTNSHADOW));
+    FillRect(dc, &box, look::Brush(look::Role::Window));
+    FrameRect(dc, &box, look::Brush(look::Role::Line));
     int middleX = (box.left + box.right) / 2, middleY = (box.top + box.bottom) / 2, arm = (box.right - box.left) / 2 - Scale(2);
     RECT across = {middleX - arm, middleY, middleX + arm + 1, middleY + 1};
-    FillRect(dc, &across, GetSysColorBrush(COLOR_WINDOWTEXT));
+    FillRect(dc, &across, look::Brush(look::Role::Text));
     RECT down = {middleX, middleY - arm, middleX + 1, middleY + arm + 1};
-    FillRect(dc, &down, GetSysColorBrush(COLOR_WINDOWTEXT));
+    FillRect(dc, &down, look::Brush(look::Role::Text));
 }
 
 // the paper clip (or a bounce's mark), the flag and the lock or seal of a row, drawn over the row as the list painted it:
@@ -1804,7 +1804,7 @@ void Mailbox::FillRowStart(HDC dc, int index, bool selected) const {
     SendMessageW(list_, LVM_GETITEMRECT, index, reinterpret_cast<LPARAM>(&highlighted));
     row.right = highlighted.left;
     if (row.right > row.left) {
-        FillRect(dc, &row, GetSysColorBrush(selected ? SelectionColor() : COLOR_WINDOW));
+        FillRect(dc, &row, look::Brush(selected ? SelectionColor() : look::Role::Window));
     }
 }
 
@@ -1823,8 +1823,8 @@ void Mailbox::RepaintRows(int from, int to) const {
 }
 
 // the colour of a selected row: the highlight while the list has the keyboard, grey without it
-int Mailbox::SelectionColor() const {
-    return GetFocus() == list_ ? COLOR_HIGHLIGHT : COLOR_BTNFACE;
+look::Role Mailbox::SelectionColor() const {
+    return GetFocus() == list_ ? look::Role::Selected : look::Role::SelectedIdle;
 }
 
 // ---- the reading pane ----
@@ -2260,7 +2260,7 @@ void Mailbox::DrawPending(HDC dc) const {
     HDC memory = CreateCompatibleDC(dc);
     HBITMAP pixel = CreateCompatibleBitmap(dc, 1, 1);
     HGDIOBJ old = SelectObject(memory, pixel);
-    SetPixel(memory, 0, 0, GetSysColor(COLOR_WINDOW));
+    SetPixel(memory, 0, 0, look::Color(look::Role::Window));
     BLENDFUNCTION blend = {AC_SRC_OVER, 0, static_cast<BYTE>(PE_LIST_DIM * 255 + 0.5), 0};
     AlphaBlend(dc, area.left, area.top, area.right - area.left, area.bottom - area.top, memory, 0, 0, 1, 1, blend);
     SelectObject(memory, old);
@@ -2279,9 +2279,9 @@ void Mailbox::DrawPending(HDC dc) const {
     box.top = (area.top + area.bottom - height) / 2;
     box.right = box.left + width;
     box.bottom = box.top + height;
-    FillRect(dc, &box, GetSysColorBrush(COLOR_WINDOW));
-    FrameRect(dc, &box, GetSysColorBrush(COLOR_BTNSHADOW));
-    SetTextColor(dc, GetSysColor(COLOR_WINDOWTEXT));
+    FillRect(dc, &box, look::Brush(look::Role::Window));
+    FrameRect(dc, &box, look::Brush(look::Role::Line));
+    SetTextColor(dc, look::Color(look::Role::Text));
     SetBkMode(dc, TRANSPARENT);
     DrawTextW(dc, text.c_str(), -1, &box, DT_CENTER | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX);
     SelectObject(dc, font);
@@ -3062,7 +3062,7 @@ void Mailbox::DrawEmptyList(HDC dc) const {
     area.left = (area.left + area.right - width) / 2;
     area.right = area.left + width;
     HGDIOBJ old = SelectObject(dc, bold_);
-    SetTextColor(dc, GetSysColor(COLOR_GRAYTEXT));
+    SetTextColor(dc, look::Color(look::Role::GrayText));
     SetBkMode(dc, TRANSPARENT);
     UINT format = DT_CENTER | DT_WORDBREAK | DT_NOPREFIX;
     RECT line = area;
@@ -3758,7 +3758,7 @@ bool Mailbox::OnDrawItem(const DRAWITEMSTRUCT& item) {
     if (item.hwndItem == searchBar_) {
         // the magnifier, then what was found, on the information bar's yellow
         RECT area = item.rcItem;
-        FillRect(item.hDC, &area, GetSysColorBrush(COLOR_INFOBK));
+        FillRect(item.hDC, &area, look::Brush(look::Role::Note));
         int pad = Scale(6);
         ImageList_Draw(listIcons_, LIST_SEARCH, item.hDC, area.left + pad, (area.top + area.bottom - iconSize_) / 2, ILD_TRANSPARENT);
         area.left += pad + iconSize_ + pad;
@@ -3767,7 +3767,7 @@ bool Mailbox::OnDrawItem(const DRAWITEMSTRUCT& item) {
         GetWindowRect(searchRule_, &rule);
         area.right -= (clear.right - clear.left) + (rule.right - rule.left) + pad;
         HGDIOBJ old = SelectObject(item.hDC, reinterpret_cast<HFONT>(SendMessageW(list_, WM_GETFONT, 0, 0)));
-        SetTextColor(item.hDC, GetSysColor(COLOR_INFOTEXT));
+        SetTextColor(item.hDC, look::Color(look::Role::NoteText));
         SetBkMode(item.hDC, TRANSPARENT);
         DrawTextW(item.hDC, searchSummary_.c_str(), -1, &area, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
         SelectObject(item.hDC, old);
@@ -3789,7 +3789,7 @@ bool Mailbox::OnDrawItem(const DRAWITEMSTRUCT& item) {
     if (item.hwndItem != findIcon_ && item.hwndItem != findClear_ && item.hwndItem != undoneClose_) {
         return false;
     }
-    FillRect(item.hDC, &item.rcItem, GetSysColorBrush(item.hwndItem == undoneClose_ ? COLOR_INFOBK : COLOR_WINDOW));
+    FillRect(item.hDC, &item.rcItem, look::Brush(item.hwndItem == undoneClose_ ? look::Role::Note : look::Role::Window));
     int icon = item.hwndItem == findIcon_ ? LIST_SEARCH : LIST_DISMISS;
     int pushed = (item.itemState & ODS_SELECTED) ? 1 : 0;
     int x = (item.rcItem.left + item.rcItem.right - iconSize_) / 2 + pushed;

@@ -273,12 +273,12 @@ void Mailbox::DrawColumnsRow(HDC dc, int index, const PeMessage& row) {
     RECT area = ColumnsRowRect(index);
     bool selected = (ListView_GetItemState(list_, index, LVIS_SELECTED) & LVIS_SELECTED) != 0;
     bool active = GetFocus() == list_;
-    COLORREF fore = GetSysColor(RowTextColor(index, &row));
-    COLORREF faint = selected ? fore : GetSysColor(COLOR_GRAYTEXT);
-    FillRect(dc, &area, GetSysColorBrush(selected ? SelectionColor() : COLOR_WINDOW));
+    COLORREF fore = look::Color(RowTextColor(index, &row));
+    COLORREF faint = selected ? fore : look::Color(look::Role::GrayText);
+    FillRect(dc, &area, look::Brush(selected ? SelectionColor() : look::Role::Window));
     // a hairline between the rows, which are tall
     RECT rule = {area.left, area.bottom - 1, area.right, area.bottom};
-    FillRect(dc, &rule, GetSysColorBrush(COLOR_BTNFACE));
+    FillRect(dc, &rule, look::Brush(look::Role::Divider));
     SetBkMode(dc, TRANSPARENT);
     int line = (area.bottom - area.top - 2 * Scale(kRowPadding)) / 3;
     // the sender's picture before the text
@@ -290,7 +290,7 @@ void Mailbox::DrawColumnsRow(HDC dc, int index, const PeMessage& row) {
     }
     RowPaint paint = {dc, left, area.right - Scale(kRowMargin), area.top + Scale(kRowPadding), line};
     if (row.bold) {
-        DrawDot(dc, area.left + Scale(kGutter) / 2, paint.top + line / 2, Scale(7), selected ? fore : GetSysColor(COLOR_HOTLIGHT));
+        DrawDot(dc, area.left + Scale(kGutter) / 2, paint.top + line / 2, Scale(7), selected ? fore : look::Color(look::Role::Accent));
     }
     HFONT font = RowFont(row);
     // who and when
@@ -430,9 +430,9 @@ void Mailbox::ShowSortMenu() {
 // "Sorted by Date" flat on the window's face, the arrow of a menu after it, sunk while pressed
 void Mailbox::DrawSortButton(const DRAWITEMSTRUCT& item) const {
     RECT face = item.rcItem;
-    FillRect(item.hDC, &face, GetSysColorBrush(COLOR_BTNFACE));
+    FillRect(item.hDC, &face, look::Brush(look::Role::Face));
     if (item.itemState & ODS_SELECTED) {
-        DrawEdge(item.hDC, &face, BDR_SUNKENOUTER, BF_RECT);
+        look::Frame(item.hDC, face, look::Edge::Pressed);
         OffsetRect(&face, 1, 1);
     }
     std::wstring text = SortedByText();
@@ -441,14 +441,14 @@ void Mailbox::DrawSortButton(const DRAWITEMSTRUCT& item) const {
     words.right -= Scale(18);
     HGDIOBJ old = SelectObject(item.hDC, normal_);
     SetBkMode(item.hDC, TRANSPARENT);
-    SetTextColor(item.hDC, GetSysColor(COLOR_BTNTEXT));
+    SetTextColor(item.hDC, look::Color(look::Role::FaceText));
     RECT measured = words;
     DrawTextW(item.hDC, text.c_str(), static_cast<int>(text.size()), &measured, DT_SINGLELINE | DT_NOPREFIX | DT_CALCRECT);
     DrawTextW(item.hDC, text.c_str(), static_cast<int>(text.size()), &words, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
     SelectObject(item.hDC, old);
     RECT arrow = {std::min(measured.right, words.right) + Scale(2), face.top, 0, face.bottom};
     arrow.right = arrow.left + Scale(14);
-    DrawMarlettGlyph(item.hDC, arrow, L'6', Scale(10), GetSysColor(COLOR_BTNTEXT));
+    DrawMarlettGlyph(item.hDC, arrow, L'6', Scale(10), look::Color(look::Role::FaceText));
     if (item.itemState & ODS_FOCUS) {
         RECT focus = item.rcItem;
         InflateRect(&focus, -2, -2);
@@ -461,10 +461,12 @@ void Mailbox::DrawSortButton(const DRAWITEMSTRUCT& item) const {
 void Mailbox::DrawRowPicture(HDC dc, const RECT& box, const PeMessage& row, bool selected) {
     // the logo's own transparency kept, over the row, through the one memory DC of the list's pictures; else the
     // initials, quiet: one grey for everyone, on a square a shade off the row's background
-    COLORREF back = GetSysColor(selected ? SelectionColor() : COLOR_WINDOW);
-    COLORREF ink = GetSysColor(!selected ? COLOR_GRAYTEXT : GetFocus() == list_ ? COLOR_HIGHLIGHTTEXT : COLOR_BTNTEXT);
+    COLORREF back = look::Color(selected ? SelectionColor() : look::Role::Window);
+    COLORREF ink = look::Color(!selected                ? look::Role::GrayText
+                                  : GetFocus() == list_ ? look::Role::SelectedText
+                                                        : look::Role::SelectedIdleText);
     DrawSenderPicture(dc, box, pictures_.Get(row.picture, box.right - box.left), pictureDc_, Text(row.initials), bold_,
-                      Mix(back, selected ? ink : GetSysColor(COLOR_BTNFACE), selected ? 40 : 255), ink);
+                      Mix(back, selected ? ink : look::Color(look::Role::Face), selected ? 40 : 255), ink);
 }
 
 void Mailbox::PictureReady(uint64_t request) {
