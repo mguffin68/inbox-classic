@@ -88,7 +88,7 @@ async fn open_shown(inbox: i64, subject: &str) -> String {
 }
 
 /// Whether the background painted before a document is the dark one
-fn dark_background(view: &webkit::WebView) -> bool {
+pub(super) fn dark_background(view: &webkit::WebView) -> bool {
     let color = view.background_color();
     color == crate::webview::background() && color.red() < 0.5
 }

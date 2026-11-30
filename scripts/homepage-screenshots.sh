@@ -6,19 +6,23 @@
 # then this, when a window the homepage shows changed; the page chooses the visitor's platform. Needs ImageMagick.
 #
 #   scripts/homepage-screenshots.sh [platform...]     windows, mac, linux; all three without
+#
+# WINDOWS_SHOTS, MAC_SHOTS and LINUX_SHOTS name another directory to take a platform's screenshots from, such as a
+# downloaded CI artifact (gh run download <run> -n ui-e2e -D build/ci-ui-e2e): CI's Windows runner has an English
+# regional format, where a build machine's own may write the dates in another language.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 HOMEPAGE=${HOMEPAGE:-../inboxclassic.com}
-# the screenshots the page shows
-SHOTS=(read-1-html account-1-form find-2-every-folder all-inboxes-3-accounts pictures-4-list write-5-new write-31-encrypt agents-4-send bounce-1-failed otp-1-card)
+# the screenshots the page shows; read-1c-html-dark is the main window the page shows while it is dark
+SHOTS=(read-1-html read-1c-html-dark account-1-form find-2-every-folder all-inboxes-3-accounts pictures-4-list write-5-new write-31-encrypt agents-4-send bounce-1-failed otp-1-card)
 platforms=("$@")
 [ ${#platforms[@]} -gt 0 ] || platforms=(windows mac linux)
 
 for platform in "${platforms[@]}"; do
     case "$platform" in
-        windows) from=build/ui-e2e ;;
-        mac) from=build/ui-e2e-mac ;;
-        linux) from=build/ui-e2e-linux ;;
+        windows) from=${WINDOWS_SHOTS:-build/ui-e2e} ;;
+        mac) from=${MAC_SHOTS:-build/ui-e2e-mac} ;;
+        linux) from=${LINUX_SHOTS:-build/ui-e2e-linux} ;;
         *) echo "no platform $platform" >&2; exit 1 ;;
     esac
     mkdir -p "$HOMEPAGE/img/$platform"
@@ -29,12 +33,18 @@ for platform in "${platforms[@]}"; do
         case "$platform" in
             windows)
                 # 7 pixels of resize border at the left, the right and the bottom (the send question has one too, as it
-                # can be resized); the compose window down to its fields and the start of the text, as the page has room for
+                # can be resized) and the window's one pixel edge all round, which Windows 11 draws see-through over the
+                # desktop (the page draws its own); the desktop in the rounded corners made transparent; then the
+                # compose window down to its fields and the start of the text, as the page has room for
                 size=$(magick identify -format '%wx%h' "$source")
-                width=$((${size%x*} - 14))
-                height=$((${size#*x} - 7))
-                { [ "$shot" = write-5-new ] || [ "$shot" = write-31-encrypt ]; } && height=400
-                magick "$source" -crop "${width}x${height}+7+0" +repage -strip "$target"
+                width=$((${size%x*} - 16))
+                height=$((${size#*x} - 9))
+                crop=""
+                { [ "$shot" = write-5-new ] || [ "$shot" = write-31-encrypt ]; } && crop="-crop x400+0+0 +repage"
+                magick "$source" -crop "${width}x${height}+8+1" +repage \
+                    \( +clone -alpha extract -fill black -colorize 100 -fill white \
+                    -draw "roundrectangle 0,0 $((width - 1)),$((height - 1)) 7,7" \) \
+                    -alpha off -compose CopyOpacity -composite $crop -strip "$target"
                 ;;
             mac)
                 # the compose window, as on Windows, down to its fields and the start of the text
