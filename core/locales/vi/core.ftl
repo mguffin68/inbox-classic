@@ -952,9 +952,15 @@ account-state-bar-admin = Tài khoản { $account } chưa đăng nhập: quản 
 
 account-state-bar-imap-off = Tài khoản { $account } chưa đăng nhập: { $provider } cho biết IMAP đang bị tắt cho hộp thư này. Hãy bật IMAP trong thiết đặt hộp thư rồi gửi và nhận thư lại.
 
+# review: new
+account-state-bar-imap-off-browser = Tài khoản { $account } không thể mở hộp thư: { $provider } chấp nhận đăng nhập nhưng hộp thư đã không được kết nối một thời gian. Nếu IMAP đang bị tắt trong thiết đặt hộp thư, hãy bật IMAP. Nếu không, hãy thử lại sau.
+
 account-state-bar-other-address = Tài khoản { $account } chưa đăng nhập: trình duyệt đã đăng nhập bằng { $email }, không phải { $expected }. Hãy thử lại và chọn { $expected }.
 
 account-state-bar-cannot-connect = Tài khoản { $account } không thể kết nối với máy chủ thư. Thư của tài khoản có thể chưa được cập nhật.
+
+# review: new
+account-last-error = Lỗi gần nhất ({ $time }): { $error }
 
 account-state-button-sign-in = Đăng nhập lại
 

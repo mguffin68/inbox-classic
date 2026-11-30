@@ -686,8 +686,12 @@ fn reads_mail_through_the_c_api() {
         .map(|row| (row.kind, text(row.mark_tooltip)))
         .collect();
     unsafe { pe_tree_free(tree) };
+    // the state first, the last error on the line under it
+    let refused = tr(Text::AccountStateTooltipRefused);
     assert!(
-        marked.contains(&(PeTreeRowKind::Account, tr(Text::AccountStateTooltipRefused))),
+        marked.iter().any(|(kind, tip)| *kind == PeTreeRowKind::Account
+            && tip.split('\n').next() == Some(refused.as_str())
+            && tip.contains("Last error")),
         "{marked:?}"
     );
     // a sign-in again is for an account that signs in through the browser

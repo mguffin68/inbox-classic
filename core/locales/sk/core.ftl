@@ -1230,9 +1230,15 @@ account-state-bar-admin = Konto „{ $account }“ nie je prihlásené: správca
 
 account-state-bar-imap-off = Konto „{ $account }“ nie je prihlásené. { $provider }: pre túto schránku je vypnutý IMAP. Zapnite ho v nastaveniach schránky a znova odošlite a prijmite poštu.
 
+# review: new
+account-state-bar-imap-off-browser = Konto „{ $account }“ nemôže otvoriť svoju schránku. { $provider }: prihlásenie je prijaté, ale schránka už nejaký čas nie je pripojená. Ak je v nastaveniach schránky vypnutý IMAP, zapnite ho. Inak to skúste znova neskôr.
+
 account-state-bar-other-address = Konto „{ $account }“ nie je prihlásené: v prehliadači je prihlásená adresa { $email }, nie { $expected }. Skúste to znova a vyberte { $expected }.
 
 account-state-bar-cannot-connect = Konto „{ $account }“ sa nemôže pripojiť k svojmu poštovému serveru. Jeho pošta nemusí byť aktuálna.
+
+# review: new
+account-last-error = Posledná chyba ({ $time }): { $error }
 
 account-state-button-sign-in = Znova sa prihlásiť
 

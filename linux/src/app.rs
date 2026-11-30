@@ -221,6 +221,7 @@ fn open_core(
         oauth_providers: Vec::new(),
         // keys are looked up on keys.openpgp.org and the domains' own directories
         pgp_servers: None,
+        sign_in_retry: None,
     };
     let core = pe_core::Core::open_with(store, options, events).ok()?;
     // the UI tests' key server on this computer (the core takes a loopback address only)
@@ -836,7 +837,7 @@ pub fn run_command(command: Command) {
         }
         Command::SignInAgain => {
             if let Some(account) = main.status_account() {
-                spawn(crate::account_status::run(account));
+                spawn(crate::account_status::sign_in_again(account));
             }
         }
         Command::MarkRead => main.mark_selected(true),

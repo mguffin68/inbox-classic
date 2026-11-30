@@ -697,7 +697,7 @@ private func accountProperties(core: Core, account: Int64, accountName: String, 
         // provider's
         var shown = [fields[Field.accountName.rawValue], fields[Field.name.rawValue], others, verifiers]
         while let names = formDialog(title: Text.uiProperties.text, intro: Text.uiSignsInWith.text(["app": signsInWith]),
-                                     fields: shown, help: "account-properties") {
+                                     fields: shown, help: "account-properties", note: core.accountStatus(account).lastError) {
             shown = names
             guard saveField(core: core, account: account, names[2].value, pe_set_account_addresses),
                   saveField(core: core, account: account, names[3].value, pe_set_account_verifiers) else { continue }
@@ -713,7 +713,7 @@ private func accountProperties(core: Core, account: Int64, accountName: String, 
     }
     let was = (imap: stored.imap_security, imapHost: text(stored.imap_host), smtp: stored.smtp_security, smtpHost: text(stored.smtp_host))
     while let filled = formDialog(title: Text.uiProperties.text, intro: Text.uiKeepPassword.text, fields: fields,
-                                  help: "account-properties", validate: validate) {
+                                  help: "account-properties", note: core.accountStatus(account).lastError, validate: validate) {
         fields = filled
         // warned for a side without encryption, unless it was so already to the same server
         let newlyPlain = { (security: Field, host: Field, before: PeSecurity, beforeHost: String) in
@@ -834,11 +834,10 @@ private final class AccountsWindow: NSObject, NSTableViewDataSource, NSTableView
         updateButtons()
     }
 
-    /// Sign In Again while the account needs a sign-in the user can give, as its state says
+    /// Sign In Again: always for an account that signs in through the browser (a new sign-in is never a dead end),
+    /// for a password account while it needs a password, as its state says
     private func updateButtons() {
-        signInAgainButton?.isEnabled = selected.map {
-            core.accountState($0.id) != PE_ACCOUNT_STATE_CONNECTED && core.accountStatus($0.id).canSignInAgain
-        } ?? false
+        signInAgainButton?.isEnabled = selected.map { core.accountStatus($0.id).canSignInAgain } ?? false
     }
 
     func tableViewSelectionDidChange(_ notification: Notification) {
@@ -878,10 +877,10 @@ private final class AccountsWindow: NSObject, NSTableViewDataSource, NSTableView
         }
     }
 
-    /// what the account's state offers: the browser's sign-in, or the password
+    /// a new sign-in in the browser, or a password account's password
     @objc private func signInAgainClicked() {
         guard let account = selected else { return }
-        AppDelegate.shared.main?.runStatusAction(account.id)
+        AppDelegate.shared.main?.signInAgainCommand(account.id)
         updateButtons()
     }
 

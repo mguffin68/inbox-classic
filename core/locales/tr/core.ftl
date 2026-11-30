@@ -1099,9 +1099,15 @@ account-state-bar-admin = { $account } hesabında oturum açık değil: oturum a
 
 account-state-bar-imap-off = { $account } hesabında oturum açık değil: { $provider }, bu posta kutusunda IMAP'in kapalı olduğunu bildiriyor. Posta kutusunun ayarlarından IMAP'i etkinleştirin, ardından yeniden gönderip alın.
 
+# review: new
+account-state-bar-imap-off-browser = { $account } hesabı posta kutusunu açamıyor: { $provider } oturum açmayı kabul ediyor ancak posta kutusu bir süredir bağlanmadı. Posta kutusunun ayarlarında IMAP kapalıysa etkinleştirin. Değilse daha sonra yeniden deneyin.
+
 account-state-bar-other-address = { $account } hesabında oturum açık değil: tarayıcıda { $expected } adresi yerine { $email } adresiyle oturum açıldı. Yeniden deneyin ve { $expected } adresini seçin.
 
 account-state-bar-cannot-connect = { $account } hesabı posta sunucusuna bağlanamıyor. Hesaptaki iletiler güncel olmayabilir.
+
+# review: new
+account-last-error = Son hata ({ $time }): { $error }
 
 account-state-button-sign-in = Yeniden Oturum Aç
 

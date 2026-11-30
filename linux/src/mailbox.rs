@@ -740,6 +740,12 @@ impl Mailbox {
         self.account_bar.shown()
     }
 
+    /// The last error the account bar shows under its words, for the e2e driver
+    #[cfg(feature = "e2e")]
+    pub fn account_bar_detail(&self) -> String {
+        self.account_bar.detail()
+    }
+
     /// New Folder on where the row shown says it makes one (not All Inboxes, nor Flagged with several accounts)
     fn enable_new_folder(&self) {
         let on = self.shown_tree_row().is_some_and(|row| row.new_folder_account != 0);
@@ -4161,12 +4167,12 @@ fn menu_item(label: &str, command: Command) -> gio::MenuItem {
     item
 }
 
-/// The action `sign-in-again` of an account's menu: what its state offers (signing in again, the password, the
-/// administrator's link), off while there is no sign-in to give
+/// The action `sign-in-again` of an account's menu: a new sign-in in the browser, or what a password account's state
+/// offers (the password), off while there is no sign-in to give
 fn sign_in_action(account: i64) -> gio::SimpleAction {
     let action = gio::SimpleAction::new("sign-in-again", None);
     action.set_enabled(crate::account_status::can_sign_in_again(account));
-    action.connect_activate(move |_, _| spawn(crate::account_status::run(account)));
+    action.connect_activate(move |_, _| spawn(crate::account_status::sign_in_again(account)));
     action
 }
 

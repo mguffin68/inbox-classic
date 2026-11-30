@@ -190,6 +190,21 @@ impl Store {
         Ok(())
     }
 
+    /// When the user last signed `id` in through the browser, on this computer or another (Unix milliseconds, 0 for
+    /// never or not known): what settings sync compares before it takes a refresh token
+    pub fn account_signed_in_at(&self, id: AccountId) -> Result<i64> {
+        self.db
+            .query_row("SELECT signed_in_at FROM accounts WHERE id = ?1", [id], |row| {
+                row.get(0)
+            })
+    }
+
+    pub fn set_account_signed_in_at(&self, id: AccountId, at: i64) -> Result<()> {
+        self.db
+            .execute("UPDATE accounts SET signed_in_at = ?2 WHERE id = ?1", params![id, at])?;
+        Ok(())
+    }
+
     /// The signature of an account, as the core sanitized it; empty for none
     pub fn signature(&self, id: AccountId) -> Result<String> {
         self.db

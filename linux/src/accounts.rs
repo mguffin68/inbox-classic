@@ -706,6 +706,9 @@ async fn properties(parent: &gtk::Widget, account: i64, signs_in_with: Option<St
         let sign_in = sign_in_again_button(account);
         let more = gtk::Box::new(gtk::Orientation::Vertical, 12);
         more.append(&sign_in);
+        if let Some(error) = last_error_label(account) {
+            more.append(&error);
+        }
         more.append(&security.group);
         let more = Some(more.upcast_ref::<gtk::Widget>());
         let form = Form::with_more(
@@ -739,7 +742,12 @@ async fn properties(parent: &gtk::Widget, account: i64, signs_in_with: Option<St
         form.close();
         return saved;
     }
-    let more = Some(security.group.upcast_ref::<gtk::Widget>());
+    let more = gtk::Box::new(gtk::Orientation::Vertical, 12);
+    if let Some(error) = last_error_label(account) {
+        more.append(&error);
+    }
+    more.append(&security.group);
+    let more = Some(more.upcast_ref::<gtk::Widget>());
     // last, the other addresses it sends from and the servers whose sender checks it trusts
     let mut fields = server_fields(&stored, &account_name);
     let other_addresses = fields.len();
@@ -812,15 +820,22 @@ async fn properties(parent: &gtk::Widget, account: i64, signs_in_with: Option<St
     saved
 }
 
-/// Properties' Sign In Again of an account that signs in through the browser: what its state offers, on while there
-/// is a sign-in to give
+/// Properties' Sign In Again of an account that signs in through the browser: on whatever its state, so a sign-in
+/// the provider stopped taking (or a mailbox that will not connect) is never a dead end
 fn sign_in_again_button(account: i64) -> gtk::Button {
     let button = gtk::Button::with_label(crate::commands::Command::SignInAgain.label());
     button.set_widget_name("account-sign-in-again");
     button.set_halign(gtk::Align::Start);
-    button.set_sensitive(crate::account_status::can_sign_in_again(account));
-    button.connect_clicked(move |_| spawn(crate::account_status::run(account)));
+    let on = shell().core.account_status(account).is_ok_and(|s| s.can_sign_in_again);
+    button.set_sensitive(on);
+    button.connect_clicked(move |_| spawn(crate::account_status::sign_in_again(account)));
     button
+}
+
+/// The account's last sign-in or connection error with when, quiet, selectable to copy; None without one
+fn last_error_label(account: i64) -> Option<gtk::Label> {
+    let text = shell().core.account_status(account).ok()?.last_error;
+    (!text.is_empty()).then(|| ui::quiet_label(&text, "account-last-error"))
 }
 
 /// The other addresses of Properties saved, or why not said

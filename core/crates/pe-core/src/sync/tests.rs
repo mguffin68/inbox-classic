@@ -17,6 +17,8 @@ struct Computer {
     core: Core,
     device: String,
     clock: Clock,
+    /// The accounts whose sync started
+    syncs: std::sync::Arc<std::sync::Mutex<Vec<pe_store::AccountId>>>,
 }
 
 impl Computer {
@@ -26,12 +28,20 @@ impl Computer {
             passwords: PasswordStore::Memory,
             ..Default::default()
         };
-        let core = Core::open_with(dir.path().join("store.db"), options, |_| {}).unwrap();
+        let syncs = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        let started = syncs.clone();
+        let core = Core::open_with(dir.path().join("store.db"), options, move |event| {
+            if let crate::Event::SyncStarted { account } = event {
+                started.lock().unwrap().push(account);
+            }
+        })
+        .unwrap();
         Computer {
             _dir: dir,
             core,
             device: device.into(),
             clock: Clock::new(device),
+            syncs,
         }
     }
 
@@ -282,4 +292,153 @@ fn a_clash_of_secrets_keeps_none_of_them_aside() {
     // and both end with the same one
     let secret = |c: &Computer, id| c.core.secrets.get(crate::secrets::Key::Account(id));
     assert_eq!(secret(&mac, ann), secret(&pc, on_pc));
+}
+
+/// An account that signs in through the browser on `computer`, signed in just now with `token`
+fn signed_in_account(computer: &Computer, token: &str) -> pe_store::AccountId {
+    let auth = Auth::OAuth2("google".into());
+    let google = pe_oauth::Provider::builtin(pe_oauth::ProviderKind::Google);
+    let settings = crate::with_provider(&settings("bob@gmail.example"), &google, &auth);
+    let id = computer.core.add_account(&settings, token).unwrap();
+    computer.core.signed_in(id).unwrap();
+    id
+}
+
+fn token(computer: &Computer, id: pe_store::AccountId) -> Option<String> {
+    computer.core.secrets.get(crate::secrets::Key::Account(id))
+}
+
+/// A refresh token goes to the other computers only with a sign-in: one the provider rotated stays where it was
+/// rotated, each computer rotating its own; a new sign-in reaches the others
+#[test]
+fn only_a_new_sign_in_carries_a_refresh_token() {
+    let dir = TempDir::new("pe-sync-vault");
+    let (place, id, key) = vault(&dir);
+    let vault = Vault { place: &place, id, key };
+    let (mac, pc) = (Computer::new("mac"), Computer::new("pc"));
+    let bob = signed_in_account(&mac, "grant-1");
+    mac.sync(&vault);
+    pc.sync(&vault);
+    let on_pc = pc.core.store().accounts().unwrap()[0].id;
+    assert_eq!(
+        token(&pc, on_pc).as_deref(),
+        Some("grant-1"),
+        "the account came with its sign-in"
+    );
+    assert!(pc.core.store().account_signed_in_at(on_pc).unwrap() > 0);
+
+    // the provider rotated it on the mac: not sent, the pc keeps its own
+    let generation = mac.core.secrets.generation(bob);
+    mac.core
+        .secrets
+        .set_unless_changed(bob, "rotated-on-mac", generation)
+        .unwrap();
+    assert_eq!(mac.sync(&vault).sent, 0, "a rotation is not carried");
+    pc.sync(&vault);
+    assert_eq!(token(&pc, on_pc).as_deref(), Some("grant-1"));
+    // and rotated on the pc too: neither goes anywhere
+    let generation = pc.core.secrets.generation(on_pc);
+    pc.core
+        .secrets
+        .set_unless_changed(on_pc, "rotated-on-pc", generation)
+        .unwrap();
+    assert_eq!(pc.sync(&vault).sent, 0);
+    mac.sync(&vault);
+    assert_eq!(token(&mac, bob).as_deref(), Some("rotated-on-mac"));
+
+    // signed in again on the pc: the mac takes it, while it was connected without a new sync of its own
+    std::thread::sleep(std::time::Duration::from_millis(5));
+    pc.core
+        .secrets
+        .set(crate::secrets::Key::Account(on_pc), "grant-2")
+        .unwrap();
+    pc.core.signed_in(on_pc).unwrap();
+    assert!(pc.sync(&vault).sent > 0);
+    mac.syncs.lock().unwrap().clear();
+    mac.sync(&vault);
+    assert_eq!(token(&mac, bob).as_deref(), Some("grant-2"));
+    assert_eq!(
+        mac.core.store().account_signed_in_at(bob).unwrap(),
+        pc.core.store().account_signed_in_at(on_pc).unwrap()
+    );
+    assert!(
+        mac.syncs.lock().unwrap().is_empty(),
+        "a connected account goes on as it was"
+    );
+    // nothing more either way
+    assert_eq!(mac.sync(&vault).sent, 0);
+    assert_eq!(pc.sync(&vault).sent, 0);
+}
+
+/// A sign-in older than the one here is never taken: each keeps its own newer one, and the newer reaches the other
+#[test]
+fn an_older_sign_in_is_not_taken() {
+    let dir = TempDir::new("pe-sync-vault");
+    let (place, id, key) = vault(&dir);
+    let vault = Vault { place: &place, id, key };
+    let (mac, pc) = (Computer::new("mac"), Computer::new("pc"));
+    let bob = signed_in_account(&mac, "grant-1");
+    mac.sync(&vault);
+    pc.sync(&vault);
+    let on_pc = pc.core.store().accounts().unwrap()[0].id;
+
+    // signed in on the mac first, then on the pc, the mac syncing last: the pc's sign-in is the newer one
+    mac.core
+        .secrets
+        .set(crate::secrets::Key::Account(bob), "older")
+        .unwrap();
+    mac.core.signed_in(bob).unwrap();
+    std::thread::sleep(std::time::Duration::from_millis(5));
+    pc.core
+        .secrets
+        .set(crate::secrets::Key::Account(on_pc), "newer")
+        .unwrap();
+    pc.core.signed_in(on_pc).unwrap();
+    // the mac keeps its own in the clash, the pc does not take it and sends its newer one again, which the mac takes
+    for _ in 0..3 {
+        pc.sync(&vault);
+        mac.sync(&vault);
+        assert_eq!(
+            token(&pc, on_pc).as_deref(),
+            Some("newer"),
+            "the older one is not taken"
+        );
+    }
+    assert_eq!(
+        token(&mac, bob).as_deref(),
+        Some("newer"),
+        "the newer one reached the other"
+    );
+}
+
+/// A token from another computer for an account here that is stuck (it needs a sign-in) is taken, though no newer
+/// sign-in came with it, and the account syncs at once
+#[test]
+fn a_stuck_account_takes_the_other_computers_token_and_syncs() {
+    let dir = TempDir::new("pe-sync-vault");
+    let (place, id, key) = vault(&dir);
+    let vault = Vault { place: &place, id, key };
+    let (mac, pc) = (Computer::new("mac"), Computer::new("pc"));
+    let bob = signed_in_account(&mac, "grant-1");
+    mac.sync(&vault);
+    pc.sync(&vault);
+    let on_pc = pc.core.store().accounts().unwrap()[0].id;
+
+    // the pc's token stopped working; the mac signs in again
+    pc.core.status.refused(on_pc, crate::SignInReason::Refused);
+    std::thread::sleep(std::time::Duration::from_millis(5));
+    mac.core
+        .secrets
+        .set(crate::secrets::Key::Account(bob), "grant-2")
+        .unwrap();
+    mac.core.signed_in(bob).unwrap();
+    mac.sync(&vault);
+    pc.sync(&vault);
+    assert_eq!(token(&pc, on_pc).as_deref(), Some("grant-2"));
+    let started = || pc.syncs.lock().unwrap().contains(&on_pc);
+    let until = std::time::Instant::now() + std::time::Duration::from_secs(10);
+    while !started() && std::time::Instant::now() < until {
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+    assert!(started(), "the stuck account syncs with the token it got");
 }

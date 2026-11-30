@@ -1072,9 +1072,15 @@ account-state-bar-admin = Kontole { $account } pole sisse logitud: domeeni { $do
 
 account-state-bar-imap-off = Kontole { $account } pole sisse logitud: { $provider } teatab, et selle postkasti IMAP-juurdepääs on välja lülitatud. Lülitage see postkasti seadetes sisse ning proovige uuesti kirju saata ja vastu võtta.
 
+# review: new
+account-state-bar-imap-off-browser = Konto { $account } ei saa oma postkasti avada: { $provider } võtab sisselogimise vastu, kuid pole postkasti juba mõnda aega ühendanud. Kui IMAP-juurdepääs on postkasti seadetes välja lülitatud, lülitage see sisse. Muul juhul proovige hiljem uuesti.
+
 account-state-bar-other-address = Kontole { $account } pole sisse logitud: brauseris logiti sisse aadressiga { $email }, mitte aadressiga { $expected }. Proovige uuesti ja valige { $expected }.
 
 account-state-bar-cannot-connect = Konto { $account } ei saa oma meiliserveriga ühendust. Kontol kuvatavad kirjad ei pruugi olla ajakohased.
+
+# review: new
+account-last-error = Viimane viga ({ $time }): { $error }
 
 account-state-button-sign-in = Logi uuesti sisse
 

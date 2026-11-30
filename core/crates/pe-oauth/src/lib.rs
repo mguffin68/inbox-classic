@@ -564,13 +564,17 @@ enum TokenError {
     Unavailable,
 }
 
-/// Errors that mean the user has to sign in again: the grant is no good, or the user has to consent or sign in at the
-/// provider first (OpenID Connect Core 3.1.2.6)
-const SIGN_IN_ERRORS: [&str; 4] = [
+/// Errors that mean the user has to sign in again: the grant is no good, the user has to consent or sign in at the
+/// provider first (OpenID Connect Core 3.1.2.6), or the provider no longer takes the client the grant was given to
+/// (`invalid_client`, `unauthorized_client`: Microsoft's AADSTS7000218, 700016, a secret that expired), which waiting
+/// does not mend: the account needs a sign-in, with the provider's words, not "cannot connect" for ever
+const SIGN_IN_ERRORS: [&str; 6] = [
     "invalid_grant",
     "consent_required",
     "interaction_required",
     "login_required",
+    "invalid_client",
+    "unauthorized_client",
 ];
 
 /// Tells a refused grant (400 or 401 with `invalid_grant` or a consent error) from a provider that did not answer the
@@ -809,6 +813,14 @@ mod tests {
                 400,
                 br#"{"error":"interaction_required","error_description":"AADSTS50076: MFA"}"#,
             ),
+            (
+                401,
+                br#"{"error":"invalid_client","error_description":"AADSTS7000218: The request body must contain the following parameter: 'client_assertion' or 'client_secret'. Trace ID: 1b2c Correlation ID: 3d4e"}"#,
+            ),
+            (
+                400,
+                br#"{"error":"unauthorized_client","error_description":"AADSTS700016: Application with identifier 'x' was not found in the directory."}"#,
+            ),
         ] {
             let error = parse_tokens(status, body, Some("r"), 0, &p).unwrap_err();
             assert!(
@@ -816,6 +828,16 @@ mod tests {
                 "{status}: {error:?}"
             );
         }
+        let client = parse_tokens(
+            400,
+            br#"{"error":"unauthorized_client","error_description":"AADSTS700016: not found. Trace ID: t1"}"#,
+            Some("r"),
+            0,
+            &p,
+        );
+        assert!(
+            matches!(client, Err(OAuthError::Refused(ref r)) if r == "unauthorized_client: AADSTS700016: not found. Trace ID: t1")
+        );
         let admin = parse_tokens(
             400,
             br#"{"error":"invalid_client","error_description":"AADSTS90094: The grant requires admin permission."}"#,

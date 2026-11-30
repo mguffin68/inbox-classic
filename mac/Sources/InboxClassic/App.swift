@@ -601,7 +601,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValid
             main.syncAsked()
             core.syncAll()
         case .signInAgain:
-            if let account = main.signInAgainAccount { main.runStatusAction(account) }
+            if let account = main.signInAgainAccount { main.signInAgainCommand(account) }
         case .markRead: main.mailbox.markSelected(seen: true)
         case .markUnread: main.mailbox.markSelected(seen: false)
         case .pictures: main.mailbox.loadPictures()
