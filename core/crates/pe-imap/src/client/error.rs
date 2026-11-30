@@ -105,11 +105,9 @@ impl Error {
             // PRIVACYREQUIRED (RFC 5530): the password is taken only over an encrypted connection, typing it again
             // does not help
             Error::AuthenticationFailed { code: Some(code), .. } if is_privacy_required(code) => ErrorKind::Security,
-            // a server that has too many connections or is not available now refuses the sign-in for that alone: the
-            // credentials may be good, so it is a connection that failed, tried again later
-            Error::AuthenticationFailed { .. } if self.is_connection_limit() && !self.is_imap_disabled() => {
-                ErrorKind::Network
-            }
+            // a server that has too many connections, is not available now or tripped over itself refuses the sign-in
+            // for that alone: the credentials may be good, so it is a connection that failed, tried again later
+            Error::AuthenticationFailed { .. } if self.is_temporary_refusal() => ErrorKind::Network,
             Error::AuthenticationFailed { .. } | Error::NoAuthenticationMethod => ErrorKind::Authentication,
             Error::Refused { .. } => ErrorKind::Refused,
             Error::Protocol(_) | Error::TooManyResponses | Error::Unexpected(_) => ErrorKind::Protocol,
@@ -124,12 +122,8 @@ impl Error {
     /// sign-in, or words such as Gmail's "Too many simultaneous connections" and Dovecot's "Maximum number of
     /// connections", in a BYE too), at the greeting or at sign-in. An app with a connection to spare does without it.
     pub fn is_connection_limit(&self) -> bool {
-        let (code, text) = match self {
-            Error::Closed(Some(text)) => (None, text.as_str()),
-            Error::AuthenticationFailed { code, text } | Error::Refused { code, text, .. } => {
-                (code.as_deref(), text.as_str())
-            }
-            _ => return false,
+        let Some((code, text)) = self.said() else {
+            return false;
         };
         let limit_code = code.is_some_and(|code| {
             ["LIMIT", "INUSE", "UNAVAILABLE"]
@@ -145,13 +139,12 @@ impl Error {
     }
 
     /// The provider says IMAP is turned off for this mailbox, at sign-in or in a BYE: Gmail's "Your account is not
-    /// enabled for IMAP use" and "IMAP access is disabled for your domain", Microsoft's "User is authenticated but not
-    /// connected" (what Exchange Online says when IMAP is off for the mailbox), and plain words such as "IMAP is
-    /// disabled". Signing in again does not help; the mailbox's settings do.
+    /// enabled for IMAP use" and "IMAP access is disabled for your domain", and plain words such as "IMAP is
+    /// disabled". Signing in again does not help; the mailbox's settings do. Microsoft's "User is authenticated but not
+    /// connected" is not one of them: see [`Error::is_mailbox_unreachable`].
     pub fn is_imap_disabled(&self) -> bool {
-        let text = match self {
-            Error::Closed(Some(text)) | Error::AuthenticationFailed { text, .. } | Error::Refused { text, .. } => text,
-            _ => return false,
+        let Some((_, text)) = self.said() else {
+            return false;
         };
         let text = text.to_ascii_lowercase();
         [
@@ -160,10 +153,47 @@ impl Error {
             "imap is disabled",
             "imap is not enabled",
             "imap access is not enabled",
-            "authenticated but not connected",
         ]
         .iter()
         .any(|words| text.contains(words))
+    }
+
+    /// Exchange Online's "User is authenticated but not connected.": its front end took the sign-in but could not
+    /// reach the mailbox's back end (a failover, a mailbox being moved, a throttled back end). It is temporary and
+    /// tried again like `[UNAVAILABLE]`; Exchange says the same, for good, when IMAP is turned off for the mailbox, so
+    /// only an answer that lasts through fresh sign-ins over a long time counts as that (pe-core decides when). As
+    /// EmailEngine's login-failure.js tells it.
+    pub fn is_mailbox_unreachable(&self) -> bool {
+        self.said()
+            .is_some_and(|(_, text)| text.to_ascii_lowercase().contains("authenticated but not connected"))
+    }
+
+    /// A sign-in the server refused for its own temporary reasons, not for the credentials: the RFC 5530 codes of a
+    /// server that can not serve the sign-in now (`[UNAVAILABLE]`, `[SERVERBUG]`, `[INUSE]`, `[LIMIT]`), too many
+    /// connections said in words ([`Error::is_connection_limit`]), or [`Error::is_mailbox_unreachable`]. IMAP turned
+    /// off is never one, whatever code it comes with. `[AUTHENTICATIONFAILED]`, `[AUTHORIZATIONFAILED]`, `[EXPIRED]`
+    /// and `[PRIVACYREQUIRED]` are the server's verdict on the credentials.
+    pub fn is_temporary_refusal(&self) -> bool {
+        if self.is_imap_disabled() {
+            return false;
+        }
+        // [UNAVAILABLE], [INUSE] and [LIMIT] are connection limits already
+        let temporary = self
+            .said()
+            .and_then(|(code, _)| code)
+            .is_some_and(|code| code.eq_ignore_ascii_case("SERVERBUG"));
+        temporary || self.is_connection_limit() || self.is_mailbox_unreachable()
+    }
+
+    /// The response code and the words of a refusal or a BYE
+    fn said(&self) -> Option<(Option<&str>, &str)> {
+        match self {
+            Error::Closed(Some(text)) => Some((None, text)),
+            Error::AuthenticationFailed { code, text } | Error::Refused { code, text, .. } => {
+                Some((code.as_deref(), text))
+            }
+            _ => None,
+        }
     }
 }
 
@@ -230,7 +260,6 @@ mod tests {
                 "IMAP access is disabled for your domain. Please contact your domain administrator for questions \
                  about this feature. (Failure)",
             ),
-            login(None, "User is authenticated but not connected."),
             login(Some("UNAVAILABLE"), "IMAP is disabled for this mailbox"),
         ] {
             assert!(off.is_imap_disabled(), "{off}");
@@ -241,7 +270,54 @@ mod tests {
         assert_eq!(bye.kind(), ErrorKind::Authentication);
         assert!(!login(Some("AUTHENTICATIONFAILED"), "Invalid credentials").is_imap_disabled());
         assert!(!login(None, "AUTHENTICATE failed.").is_imap_disabled());
+        assert!(!login(None, "User is authenticated but not connected.").is_imap_disabled());
         assert!(!Error::Timeout.is_imap_disabled());
+    }
+
+    /// What each answer to a sign-in means, as EmailEngine's login-failure.js tells them: the server's own temporary
+    /// trouble is a connection that failed, tried again later; a verdict on the credentials asks the user
+    #[test]
+    fn each_refused_sign_in_is_told_temporary_or_not() {
+        let login = |code: Option<&str>, text: &str| Error::AuthenticationFailed {
+            code: code.map(Into::into),
+            text: text.into(),
+        };
+        for temporary in [
+            login(None, "User is authenticated but not connected."),
+            login(None, "USER IS AUTHENTICATED BUT NOT CONNECTED"),
+            login(Some("UNAVAILABLE"), "Backend down"),
+            login(
+                Some("SERVERBUG"),
+                "Internal error occurred. Refer to server log for more information.",
+            ),
+            login(Some("serverbug"), "Oops"),
+            login(Some("INUSE"), "Mailbox in use"),
+            login(Some("LIMIT"), "Try later"),
+            login(Some("ALERT"), "Too many simultaneous connections. (Failure)"),
+        ] {
+            assert!(temporary.is_temporary_refusal(), "{temporary}");
+            assert_eq!(temporary.kind(), ErrorKind::Network, "{temporary}");
+        }
+        for verdict in [
+            login(Some("AUTHENTICATIONFAILED"), "Invalid credentials (Failure)"),
+            login(Some("AUTHORIZATIONFAILED"), "Not allowed"),
+            login(Some("EXPIRED"), "Password expired"),
+            login(None, "AUTHENTICATE failed."),
+            login(None, "LOGIN failed."),
+            login(Some("UNAVAILABLE"), "IMAP is disabled for this mailbox"),
+            login(Some("ALERT"), "Your account is not enabled for IMAP use. (Failure)"),
+        ] {
+            assert!(!verdict.is_temporary_refusal(), "{verdict}");
+            assert_eq!(verdict.kind(), ErrorKind::Authentication, "{verdict}");
+        }
+        let unreachable = login(None, "User is authenticated but not connected.");
+        assert!(unreachable.is_mailbox_unreachable() && !unreachable.is_imap_disabled());
+        // in a BYE too: a closed connection, tried again
+        let bye = Error::Closed(Some("User is authenticated but not connected.".into()));
+        assert!(bye.is_mailbox_unreachable());
+        assert_eq!(bye.kind(), ErrorKind::Closed);
+        assert!(!login(None, "Invalid credentials").is_mailbox_unreachable());
+        assert!(!Error::Timeout.is_mailbox_unreachable() && !Error::Timeout.is_temporary_refusal());
     }
 }
 

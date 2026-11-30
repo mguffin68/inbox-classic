@@ -412,10 +412,11 @@ void Mailbox::Layout(const RECT& tree, const RECT& list, const RECT& reader) {
     reader_.Layout(reader);
 }
 
-// an information bar over the list (`bar`, owner drawn, with `words`) at the top of `list`: as tall as its words wrapped
-// left of `button` (`buttonWidth` wide, at its right in the middle; none when hidden), the height of the other bars at
-// least; `list` keeps the room under it
-void Mailbox::LayoutInfoBar(HWND bar, HWND button, int buttonWidth, const std::wstring& words, RECT& list) const {
+// an information bar over the list (`bar`, owner drawn, with `words` and `detail` under them) at the top of `list`: as
+// tall as its words wrapped left of `button` (`buttonWidth` wide, at its right in the middle; none when hidden), the
+// height of the other bars at least; `list` keeps the room under it
+void Mailbox::LayoutInfoBar(HWND bar, HWND button, int buttonWidth, const std::wstring& words, RECT& list,
+                            const std::wstring& detail) const {
     if (!IsWindowVisible(bar)) {
         return;
     }
@@ -423,12 +424,18 @@ void Mailbox::LayoutInfoBar(HWND bar, HWND button, int buttonWidth, const std::w
     int pad = Scale(6), inset = Scale(3), buttonHeight = Scale(22);
     bool withButton = button && IsWindowVisible(button);
     RECT wrapped = {0, 0, std::max(Scale(80), width - 3 * pad - iconSize_ - (withButton ? buttonWidth + inset : 0)), 0};
+    RECT under = wrapped;
     HDC dc = GetDC(bar);
     HGDIOBJ old = SelectObject(dc, normal_);
     DrawTextW(dc, words.c_str(), -1, &wrapped, DT_WORDBREAK | DT_NOPREFIX | DT_CALCRECT);
+    int detailHeight = 0;
+    if (!detail.empty()) {
+        DrawTextW(dc, detail.c_str(), -1, &under, DT_WORDBREAK | DT_NOPREFIX | DT_EDITCONTROL | DT_CALCRECT);
+        detailHeight = under.bottom + Scale(2);
+    }
     SelectObject(dc, old);
     ReleaseDC(bar, dc);
-    int height = std::max<int>(Scale(28), wrapped.bottom + Scale(12));
+    int height = std::max<int>(Scale(28), wrapped.bottom + detailHeight + Scale(12));
     MoveWindow(bar, list.left, list.top, width, height, TRUE);
     if (withButton) {
         // over the bar, which does not draw over it (WS_CLIPSIBLINGS)
@@ -441,7 +448,7 @@ void Mailbox::LayoutInfoBar(HWND bar, HWND button, int buttonWidth, const std::w
 // such a bar drawn: the information bar's yellow, its picture (`icon` draws it at its left, top), its words wrapped in
 // the middle of its height, left of `button`
 void Mailbox::DrawInfoBar(const DRAWITEMSTRUCT& item, HWND button, const std::wstring& words,
-                          const std::function<void(HDC, int, int)>& icon) const {
+                          const std::function<void(HDC, int, int)>& icon, const std::wstring& detail) const {
     RECT area = item.rcItem;
     FillRect(item.hDC, &area, look::Brush(look::Role::Note));
     int pad = Scale(6);
@@ -456,10 +463,23 @@ void Mailbox::DrawInfoBar(const DRAWITEMSTRUCT& item, HWND button, const std::ws
     HGDIOBJ old = SelectObject(item.hDC, normal_);
     RECT measured = area;
     DrawTextW(item.hDC, words.c_str(), -1, &measured, DT_LEFT | DT_WORDBREAK | DT_NOPREFIX | DT_CALCRECT);
-    area.top += std::max(0, static_cast<int>((area.bottom - area.top) - (measured.bottom - measured.top))) / 2;
+    RECT under = area;
+    int detailHeight = 0;
+    if (!detail.empty()) {
+        DrawTextW(item.hDC, detail.c_str(), -1, &under, DT_LEFT | DT_WORDBREAK | DT_NOPREFIX | DT_EDITCONTROL | DT_CALCRECT);
+        detailHeight = (under.bottom - under.top) + Scale(2);
+    }
+    int block = (measured.bottom - measured.top) + detailHeight;
+    area.top += std::max(0, static_cast<int>((area.bottom - area.top) - block)) / 2;
     SetTextColor(item.hDC, look::Color(look::Role::NoteText));
     SetBkMode(item.hDC, TRANSPARENT);
     DrawTextW(item.hDC, words.c_str(), -1, &area, DT_LEFT | DT_WORDBREAK | DT_NOPREFIX);
+    if (!detail.empty()) {
+        // quieter than the words: the server's own, for whoever wants them
+        area.top += (measured.bottom - measured.top) + Scale(2);
+        SetTextColor(item.hDC, look::Color(look::Role::NoteGrayText));
+        DrawTextW(item.hDC, detail.c_str(), -1, &area, DT_LEFT | DT_WORDBREAK | DT_NOPREFIX | DT_EDITCONTROL);
+    }
     SelectObject(item.hDC, old);
 }
 
@@ -468,7 +488,7 @@ void Mailbox::LayoutList() {
     RECT list = listArea_;
     int width = list.right - list.left;
     // the bar of the account's state, then that of an action the server did not do (its close button square)
-    LayoutInfoBar(accountBar_, accountButton_, ButtonWidth({GetWindowString(accountButton_)}), barText_, list);
+    LayoutInfoBar(accountBar_, accountButton_, ButtonWidth({GetWindowString(accountButton_)}), barText_, list, barDetail_);
     LayoutInfoBar(undoneBar_, undoneClose_, Scale(22), undoneText_, list);
     if (IsWindowVisible(searchBar_)) {
         // as the reading pane's bars, Create Rule left of Clear search
@@ -2126,27 +2146,31 @@ void Mailbox::UpdateAccountBar() {
     // the account the core says the list of the row chosen speaks for, while it is not connected
     const TreeRow* row = SelectedTreeRow();
     int64_t account = row ? pe_status_account_for(core_, row->list, row->folder) : 0;
-    std::wstring text, button;
+    std::wstring text, button, detail;
     PeAccountMark mark = PE_ACCOUNT_MARK_NONE;
     if (account) {
         core::AccountStatus status(core_, account);
         if (!status.Connected()) {
             text = Text(status->bar);
             button = Text(status->button);
+            detail = Text(status->last_error);
             mark = status->mark;
         }
     }
     bool shown = !text.empty();
-    if ((IsWindowVisible(accountBar_) != FALSE) == shown && text == barText_ && mark == barMark_ &&
+    if ((IsWindowVisible(accountBar_) != FALSE) == shown && text == barText_ && detail == barDetail_ && mark == barMark_ &&
         button == GetWindowString(accountButton_)) {
         barAccount_ = shown ? account : 0;
         return;
     }
     barAccount_ = shown ? account : 0;
     barText_ = text;
+    barDetail_ = detail;
     barMark_ = mark;
-    // the bar's words are its name for a screen reader; the button's own words say what it does, the bar's why
+    // the bar's words are its name for a screen reader, the last error its description; the button's own words say
+    // what it does, the bar's why
     SetWindowTextW(accountBar_, text.c_str());
+    SetAccessibleDescription(accountBar_, detail);
     SetWindowTextW(accountButton_, button.c_str());
     SetAccessibleDescription(accountButton_, text);
     if ((!shown || button.empty()) && GetFocus() == accountButton_) {
@@ -2165,7 +2189,9 @@ int Mailbox::TestTreeMark(const std::wstring& text) const {
         if (row.label != label) {
             continue;
         }
-        if (line != std::wstring::npos && row.markTip != text.substr(line + 1)) {
+        // the whole tooltip, or its first line (the state, without the last error under it)
+        std::wstring tip = line == std::wstring::npos ? L"" : text.substr(line + 1);
+        if (line != std::wstring::npos && row.markTip != tip && row.markTip.rfind(tip + L"\n", 0) != 0) {
             return 1;
         }
         return 10 + static_cast<int>(row.mark);
@@ -3706,8 +3732,9 @@ bool Mailbox::OnDrawItem(const DRAWITEMSTRUCT& item) {
     }
     if (item.hwndItem == accountBar_) {
         // the mark of the account's state, then what it is
-        DrawInfoBar(item, accountButton_, barText_,
-                    [this](HDC dc, int left, int top) { DrawAccountMark(dc, barMark_, left, top, iconSize_); });
+        DrawInfoBar(
+            item, accountButton_, barText_,
+            [this](HDC dc, int left, int top) { DrawAccountMark(dc, barMark_, left, top, iconSize_); }, barDetail_);
         return true;
     }
     if (item.hwndItem != findIcon_ && item.hwndItem != findClear_ && item.hwndItem != undoneClose_) {

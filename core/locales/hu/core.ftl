@@ -1086,9 +1086,15 @@ account-state-bar-admin = Bejelentkezés szükséges ehhez a fiókhoz: { $accoun
 
 account-state-bar-imap-off = Bejelentkezés szükséges ehhez a fiókhoz: { $account }. { $provider } szerint ehhez a postafiókhoz ki van kapcsolva az IMAP. Kapcsolja be a postafiók beállításaiban, majd indítsa újra a küldést és fogadást.
 
+# review: new
+account-state-bar-imap-off-browser = A postafiók nem nyitható meg ehhez a fiókhoz: { $account }. { $provider } szerint a bejelentkezés sikeres, de a postafiók egy ideje nem kapcsolódott. Ha a postafiók beállításaiban ki van kapcsolva az IMAP, kapcsolja be. Ellenkező esetben próbálja újra később.
+
 account-state-bar-other-address = Bejelentkezés szükséges ehhez a fiókhoz: { $account }. A böngészőben másik címhez történt bejelentkezés: { $email }. A várt cím: { $expected }. Próbálja újra, és válassza ezt: { $expected }.
 
 account-state-bar-cannot-connect = Nem sikerül kapcsolódni a fiók levelezőkiszolgálójához. Fiók: { $account }. A fiók levelezése nem feltétlenül naprakész.
+
+# review: new
+account-last-error = Utolsó hiba ({ $time }): { $error }
 
 account-state-button-sign-in = Újra bejelentkezés
 

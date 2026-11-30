@@ -1331,8 +1331,10 @@ private:
     static LRESULT CALLBACK TreeProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam, UINT_PTR, DWORD_PTR data);
     // an information bar over the list (the account's state, an action the server did not do): placed at the top of
     // `list`, which keeps the room under it, with its button at its right; drawn with its picture and words
-    void LayoutInfoBar(HWND bar, HWND button, int buttonWidth, const std::wstring& words, RECT& list) const;
-    void DrawInfoBar(const DRAWITEMSTRUCT& item, HWND button, const std::wstring& words, const std::function<void(HDC, int, int)>& icon) const;
+    void LayoutInfoBar(HWND bar, HWND button, int buttonWidth, const std::wstring& words, RECT& list,
+                       const std::wstring& detail = L"") const;
+    void DrawInfoBar(const DRAWITEMSTRUCT& item, HWND button, const std::wstring& words, const std::function<void(HDC, int, int)>& icon,
+                     const std::wstring& detail = L"") const;
     // some row of the tree has an account's mark: only then is each row's drawing and a click looked at for one
     bool anyMark_ = false;
     // the spaces a marked row's name keeps for its mark, by the font it is drawn in (measured once a tree's filling)
@@ -1535,6 +1537,8 @@ private:
     int64_t barAccount_ = 0;
     PeAccountMark barMark_ = PE_ACCOUNT_MARK_NONE;
     std::wstring barText_;
+    // the account's last error under the words, in gray: empty for none
+    std::wstring barDetail_;
     // the bar over the list when the server did not do an action: its words and its close button
     HWND undoneBar_ = nullptr;
     HWND undoneClose_ = nullptr;
@@ -1983,6 +1987,8 @@ enum KeysControlId : WORD {
     // Account Properties of an account that signs in through the browser: Sign In Again, and what its state is
     IDC_ACCOUNT_SIGN_IN_AGAIN,
     IDC_ACCOUNT_SIGN_IN_STATE,
+    // Account Properties: the account's last sign-in or connection error, with when
+    IDC_ACCOUNT_LAST_ERROR,
 };
 
 // the controls of Export and Import Settings and Accounts (setup.cpp), which the UI test finds by them

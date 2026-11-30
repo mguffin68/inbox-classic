@@ -359,6 +359,18 @@ const sections = [
                 ]
             },
             {
+                shot: 'status-10-not-connected',
+                name: 'A mailbox the provider does not connect',
+                what: 'Microsoft sometimes takes the sign-in but answers "User is authenticated but not connected" while it moves the mailbox or its servers are busy. Inbox Classic treats it as a connection that failed and tries again with a fresh token: after two checks the account shows the quiet gray mark and a bar with Try Again, never a dead end. Only when it lasts over half an hour of fresh sign-ins does the bar say IMAP may be turned off. The mark\'s tooltip, a quieter line under the bar\'s words and the account\'s Properties show the last error in the server\'s words with its time, and Sign In Again stays on for an account that signs in through the browser. A small log of sign-in and connection events (inbox-classic.log in the profile folder, no passwords, tokens or mail) keeps them for support.',
+                how: 'Point at the mark, read the bar, or open the account\'s Properties.',
+                checked: [
+                    'One answer shows no mark and asks nothing',
+                    'Two show the gray mark and the bar with Try Again, not IMAP turned off',
+                    'The tooltip, the bar and Properties show the last error',
+                    'Properties offer Sign In Again, on'
+                ]
+            },
+            {
                 shot: 'status-6-cannot-connect',
                 name: 'An account that can not connect',
                 what: 'When an account can not reach its server for two checks in a row, a quiet gray mark replaces its count in the folder tree, a bar says it can not connect with Try Again, and the status bar says so instead of Done. It goes by itself once the server answers again.',

@@ -104,6 +104,7 @@ extension UITest {
         _ = await waitUntil(20) { self.treeRow { $0.folder == folder } != nil }
         let inboxRow = { self.treeRow { $0.folder == folder } }
         let heading = { self.treeRow { $0.kind == PE_TREE_ROW_KIND_ACCOUNT && $0.account == alice } }
+        try await mailboxNotConnected(alice, inboxRow)
 
         // the sign-in revoked: Sign in again? asked once, No leaves the marks
         try await imapKit("POST", "/oauth/tokens/revoke", ["user": "alice@example.com", "type": "refresh"])
@@ -122,6 +123,7 @@ extension UITest {
         let menu = main.mailbox.accountMenu(alice).items.first { $0.title == Command.signInAgain.label }
         check(menu?.isEnabled == true, "the account's menu offers Sign In Again")
         await shot(main.window, "status-3-oauth")
+        await accountsOfferSignIn(alice, shot: "status-3b-properties")
         if let all = treeRow(PE_TREE_ROW_KIND_ALL_INBOXES) {
             tree.selectRowIndexes(IndexSet(integer: all), byExtendingSelection: false)
             check(await waitUntil(20) { main.mailbox.accountBarText.text == status.bar },
@@ -258,6 +260,75 @@ extension UITest {
         NSApp.stopModal()
         _ = await waitUntil(10) { !outbox.isVisible }
         main.showOutbox()
+    }
+
+    // ---- Microsoft's mailbox not connected ----
+
+    /// Microsoft's "User is authenticated but not connected" (its back end away for a while): no sign-in asked for and
+    /// never IMAP turned off at once; after two syncs the account can not connect, with the server's words as its last
+    /// error in the mark's tooltip, under the bar's words and in Properties; Accounts offers Sign In Again
+    func mailboxNotConnected(_ alice: Int64, _ inboxRow: () -> Int?) async throws {
+        step("Microsoft's mailbox not connected")
+        if let row = inboxRow() { tree.selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false) }
+        let rule = try await imapKit("POST", "/script/rules", [
+            "on": "command", "match": "(LOGIN|AUTHENTICATE) ",
+            "send": "$TAG NO User is authenticated but not connected.\r\n",
+        ])
+        let dialogs = modalsOpened.mapValues(\.at)
+        await syncDropping(alice, user: "alice@example.com")
+        check(main.core.accountStatus(alice).connected,
+              "\"authenticated but not connected\" once is no sign-in to ask for, nor IMAP turned off")
+        await syncToEnd(alice)
+        let status = await waitStatus(alice) { $0.state == PE_ACCOUNT_STATE_CANNOT_CONNECT }
+        check(status.state == PE_ACCOUNT_STATE_CANNOT_CONNECT && status.reason != PE_SIGN_IN_REASON_IMAP_OFF,
+              "again: the account can not connect, not marked as IMAP turned off")
+        check(status.lastError.contains("User is authenticated but not connected."),
+              "its last error is the server's words (\(status.lastError))")
+        check(status.action == PE_STATUS_ACTION_SYNC_NOW && status.canSignInAgain, "it offers Try Again, and Sign In Again")
+        check(modalsOpened.mapValues(\.at) == dialogs, "no dialog asks anything")
+        await checkMark(row: inboxRow(), PE_ACCOUNT_MARK_CANNOT_CONNECT, status.tooltip,
+                        "the mark's tooltip says the state and the last error")
+        check(status.tooltip.hasSuffix(status.lastError), "the last error on the tooltip's last line")
+        await checkBar(status, "the bar says it can not connect, with Try Again")
+        check(await waitUntil(20) { main.mailbox.accountBarDetail == status.lastError },
+              "the bar shows the last error under its words (\(main.mailbox.accountBarDetail))")
+        check(main.signInAgainAccount == alice && menuEnabled(.signInAgain), "Tools > Sign In Again is on")
+        await shot(main.window, "status-10-not-connected")
+        await accountsOfferSignIn(alice, shot: "status-11-properties")
+        if let id = (rule as? [String: Any])?["id"] {
+            try await imapKit("DELETE", "/script/rules/\(id)")
+        }
+        await syncToEnd(alice)
+        check(await waitStatus(alice) { $0.connected }.connected, "once Microsoft connects the mailbox, the account is connected")
+    }
+
+    /// File > Accounts with `account` selected offers Sign In Again, on, and its Properties show the last error
+    func accountsOfferSignIn(_ account: Int64, shot name: String) async {
+        command(.accounts)
+        guard let accounts = await waitWindow("accounts", 10) else {
+            check(false, "File > Accounts opens")
+            return
+        }
+        let list: NSTableView? = find("accounts.list", in: accounts)
+        if let row = main.core.accounts().firstIndex(where: { $0.id == account }) {
+            list?.selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false)
+        }
+        let signIn: NSButton? = find("accounts.signInAgain", in: accounts)
+        check(signIn?.isEnabled == true, "Accounts offers Sign In Again for the account, on")
+        press(find("accounts.properties", in: accounts))
+        if let form = await waitFor(10, { window("form").flatMap { $0.title == Text.uiProperties.text ? $0 : nil } }) {
+            let note: NSTextField? = find("form.note", in: form)
+            let expected = main.core.accountStatus(account).lastError
+            check(!expected.isEmpty && note?.stringValue == expected,
+                  "Properties show the last error (\(note?.stringValue ?? "none"))")
+            await shot(form, name)
+            press(find("form.cancel", in: form))
+            _ = await waitUntil(10) { !form.isVisible }
+        } else {
+            check(false, "Properties opens")
+        }
+        press(find("accounts.close", in: accounts))
+        _ = await waitUntil(10) { !accounts.isVisible }
     }
 
     // ---- the server down ----

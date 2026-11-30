@@ -1108,9 +1108,15 @@ account-state-bar-admin = Kontot { $account } är inte inloggat: en administrat�
 
 account-state-bar-imap-off = Kontot { $account } är inte inloggat: { $provider } uppger att IMAP är avstängt för den här brevlådan. Slå på det i brevlådans inställningar och försök skicka och ta emot igen.
 
+# review: new
+account-state-bar-imap-off-browser = Kontot { $account } kan inte öppna brevlådan: { $provider } godtar inloggningen men brevlådan har inte varit ansluten på en stund. Om IMAP är avstängt i brevlådans inställningar slår du på det. Försök annars igen senare.
+
 account-state-bar-other-address = Kontot { $account } är inte inloggat: webbläsaren loggade in med { $email } i stället för { $expected }. Försök igen och välj { $expected }.
 
 account-state-bar-cannot-connect = Kontot { $account } kan inte ansluta till e-postservern. E-posten kanske inte är uppdaterad.
+
+# review: new
+account-last-error = Senaste fel ({ $time }): { $error }
 
 account-state-button-sign-in = Logga in igen
 

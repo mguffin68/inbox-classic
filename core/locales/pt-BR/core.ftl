@@ -1161,9 +1161,15 @@ account-state-bar-admin = Não foi feito login na conta { $account }: um adminis
 
 account-state-bar-imap-off = Não foi feito login na conta { $account }: { $provider } informa que o IMAP está desativado para esta caixa de correio. Ative-o nas configurações da caixa de correio e tente enviar e receber novamente.
 
+# review: new
+account-state-bar-imap-off-browser = A conta { $account } não consegue abrir a caixa de correio: { $provider } aceita o login, mas há algum tempo a caixa de correio não está conectada. Se o IMAP estiver desativado nas configurações da caixa de correio, ative-o. Caso contrário, tente novamente mais tarde.
+
 account-state-bar-other-address = Não foi feito login na conta { $account }: o navegador fez login com { $email } em vez de { $expected }. Tente novamente e escolha { $expected }.
 
 account-state-bar-cannot-connect = A conta { $account } não consegue conectar ao servidor de e-mail. Os e-mails podem estar desatualizados.
+
+# review: new
+account-last-error = Último erro ({ $time }): { $error }
 
 account-state-button-sign-in = Fazer login novamente
 

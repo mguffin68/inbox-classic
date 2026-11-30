@@ -859,9 +859,15 @@ account-state-bar-admin = { $account }にサインインしていません：サ
 
 account-state-bar-imap-off = { $account }にサインインしていません：{ $provider }によると、このメールボックスではIMAPが無効になっています。メールボックスの設定で有効にしてから、もう一度送受信してください。
 
+# review: new
+account-state-bar-imap-off-browser = { $account }のメールボックスを開けません：{ $provider }はサインインを受け付けていますが、しばらくメールボックスに接続されていません。メールボックスの設定でIMAPが無効になっている場合は、有効にしてください。それ以外の場合は、後でもう一度お試しください。
+
 account-state-bar-other-address = { $account }にサインインしていません：ブラウザーでは{ $expected }ではなく{ $email }でサインインしました。もう一度試して{ $expected }を選択してください。
 
 account-state-bar-cannot-connect = { $account }のメール サーバーに接続できません。このアカウントのメールは最新の状態ではない可能性があります。
+
+# review: new
+account-last-error = 最後のエラー（{ $time }）：{ $error }
 
 account-state-button-sign-in = 再サインイン
 

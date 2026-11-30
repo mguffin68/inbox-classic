@@ -27,7 +27,7 @@ constexpr int kMixed = -1;
 constexpr std::array<int, kRoles> kSystem = {
     COLOR_WINDOW,        COLOR_WINDOWTEXT, COLOR_BTNFACE, COLOR_BTNTEXT,  COLOR_GRAYTEXT, COLOR_BTNSHADOW,
     COLOR_BTNFACE,       COLOR_HIGHLIGHT,  COLOR_HIGHLIGHTTEXT, COLOR_BTNFACE, COLOR_BTNTEXT, kMixed,
-    COLOR_HOTLIGHT,      COLOR_WINDOW,     COLOR_INFOBK,  COLOR_INFOTEXT, COLOR_MENU,
+    COLOR_HOTLIGHT,      COLOR_WINDOW,     COLOR_INFOBK,  COLOR_INFOTEXT, COLOR_INFOTEXT, COLOR_MENU,
     // the security bar's tones: colors of their own
     kMixed, kMixed, kMixed, kMixed, kMixed, kMixed, kMixed, kMixed, kMixed, kMixed, kMixed, kMixed,
 };
@@ -112,6 +112,8 @@ Colors LightColors() {
         set(role, light::kText);
     }
     set(Role::GrayText, light::kGrayText);
+    // read on a note's tint too: 5.7 to 1 on Windows' blue (look_test)
+    set(Role::NoteGrayText, light::kGrayText);
     set(Role::Line, light::kLine);
     set(Role::Divider, light::kDivider);
     set(Role::Selected, SelectionTint(accent));

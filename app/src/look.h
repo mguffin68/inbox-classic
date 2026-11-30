@@ -30,6 +30,7 @@ enum class Role {
     Well,              // where a message's body lies
     Note,              // information bars and notes
     NoteText,          // the words on them
+    NoteGrayText,      // quiet words on them (an account bar's last error)
     Menu,              // a menu's background, under its pictures
     // the security bar over a signed or encrypted message, in the tones of the labels of its parts (pe-html secure.rs):
     // the frame, the fill and the words of each

@@ -1167,7 +1167,7 @@ Screenshots: `accounts-1-list`, `accounts-2-properties`, `accounts-unexpected`, 
 
 ## 44a. An account that is not signed in
 
-Screenshots: `status-1-sign-in`, `status-2-cancelled`, `status-3-oauth`, `status-4-admin`, `status-5-other-address`, `status-6-cannot-connect`, `status-7-fixed`, `status-8-compose`, `status-9-outbox`
+Screenshots: `status-1-sign-in`, `status-2-cancelled`, `status-3-oauth`, `status-3b-properties` (not yet on Windows), `status-4-admin`, `status-5-other-address`, `status-6-cannot-connect`, `status-7-fixed`, `status-8-compose`, `status-9-outbox`, `status-10-not-connected`, `status-11-properties`
 
 - ImapKit refuses the account's password: Send/Recv asks once for the password; Cancel leaves a warning mark on the account's row (its Inbox when it is the only account) with the reason as its tooltip, a bar over its list (the account is not signed in, its mail may be out of date) with Enter Password, and the status bar saying the account needs a sign-in, not Done
 - the next Send/Recv asks nothing more, and the mark, the bar and the status bar stay
@@ -1175,6 +1175,8 @@ Screenshots: `status-1-sign-in`, `status-2-cancelled`, `status-3-oauth`, `status
 - Enter Password with the new password signs it in: the mark and the bar go, the status bar says Done (nothing on Windows, whose idle status bar is empty)
 - the OAuth account's refresh token revoked: the bar offers Sign In Again, which signs in through the browser (the test's sign-in page) and takes the mark away
 - the token endpoint answers 503: no mark (not a refused sign-in)
+- ImapKit answers the OAuth account's sign-in with Microsoft's "User is authenticated but not connected": no dialog and no mark after one sync (not IMAP turned off); after two the quiet gray mark, whose tooltip ends with the last error ("Last error (time): ... User is authenticated but not connected."), the bar with Try Again and the last error under its words, Sign In Again on (Tools, and the account's Properties, which show the last error too); the rule taken away, the account connects again
+- while the OAuth account needs a sign-in, its Properties (the Mac: File > Accounts) offer Sign In Again, on, and show the last error
 - the token endpoint answers AADSTS65001: the bar says the administrator must allow Inbox Classic, with Copy Link for Administrator, and no Sign In button
 - the browser signs in as another address: the bar names it and offers Try Again, which asks for the provider's account picker
 - the server closes every connection: after two failed syncs a quiet gray mark and a bar with Try Again; the server back, Try Again takes them away

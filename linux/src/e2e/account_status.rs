@@ -1,9 +1,11 @@
 //! An account that needs a sign-in or can not connect, against ImapKit's REST API: the password the server stops
 //! taking (one dialog, Cancel, then only the mark, the bar and the status bar; Compose's note, and the message waiting
 //! in the Outbox with the account's reason; the bar's Enter Password fixes it and the message goes), a server that resets every connection for two syncs (the gray mark, whose
-//! click tries again), and an account that signs in through ImapKit's OAuth provider: its sign-in revoked, an
-//! organization that wants its administrator, the browser signed in to another address, then signed in again. Every
-//! account, sign-in app and rule of ImapKit is as it was afterwards.
+//! click tries again), and an account that signs in through ImapKit's OAuth provider: Microsoft's "User is
+//! authenticated but not connected" (a connection that failed, not IMAP turned off; its last error in the mark's
+//! tooltip, the bar and Properties, whose Sign In Again is on), its sign-in revoked, an organization that wants its
+//! administrator, the browser signed in to another address, then signed in again. Every account, sign-in app and rule
+//! of ImapKit is as it was afterwards.
 
 use super::*;
 use pe_core::{AccountState, SignInReason, StatusAction, TreeMark};
@@ -465,6 +467,7 @@ async fn signed_in_through_browser(d: &Driver) {
         return;
     };
     if let Some(inbox) = inbox_of(alice) {
+        mailbox_not_connected(d, alice, inbox).await;
         revoked(d, alice, inbox).await;
     }
     // ImapKit, the account and the sign-in app as they were
@@ -525,6 +528,7 @@ async fn revoked(d: &Driver, alice: i64, inbox: i64) {
         menu_of(-alice).contains(&label),
         "the account's heading menu offers Sign In Again",
     );
+    properties_offer_sign_in(d, alice, "status-3b-properties").await;
     // All Inboxes speaks for the account that needs a sign-in
     shell().main().folders.select(crate::folders::ALL_INBOXES, false);
     d.check(
@@ -536,6 +540,103 @@ async fn revoked(d: &Driver, alice: i64, inbox: i64) {
     d.shot(&main_window(), "status-3-oauth").await;
     administrator(d, alice, accounts).await;
     other_address(d, alice, inbox).await;
+}
+
+/// Microsoft's "User is authenticated but not connected" (its back end away for a while): no sign-in asked for and
+/// never IMAP turned off at once; after two syncs the account cannot connect, with the server's words as its last
+/// error in the mark's tooltip, under the bar's words and in Properties, which offers Sign In Again
+async fn mailbox_not_connected(d: &Driver, alice: i64, inbox: i64) {
+    let accounts = account_count();
+    shell().main().folders.select(inbox, false);
+    wait_list_settled().await;
+    let rules = "/v1/script/rules";
+    let rule = json!({
+        "on": "command",
+        "match": "(LOGIN|AUTHENTICATE) ",
+        "send": "$TAG NO User is authenticated but not connected.\r\n"
+    });
+    rest(d, "POST", rules, Some(rule));
+    shell().core.woke();
+    send_receive(accounts).await;
+    d.check(
+        state(alice) == AccountState::Connected && no_second_dialog().await,
+        "\"authenticated but not connected\" once is no sign-in to ask for, nor IMAP turned off",
+    );
+    send_receive(accounts).await;
+    d.check(
+        wait_until(30, || state(alice) == AccountState::CannotConnect).await,
+        &format!(
+            "again: the account cannot connect, not marked as IMAP turned off ({:?})",
+            state(alice)
+        ),
+    );
+    let status = status(alice);
+    d.check(
+        status.last_error.contains("User is authenticated but not connected."),
+        &format!("its last error is the server's words ({})", status.last_error),
+    );
+    d.check(
+        status.action == StatusAction::SyncNow && status.can_sign_in_again,
+        "it offers Try Again, and Sign In Again",
+    );
+    d.check(
+        wait_until(10, || marked(inbox, &status)).await && status.tooltip.ends_with(&status.last_error),
+        &format!("the mark's tooltip says the last error ({})", status.tooltip),
+    );
+    d.check(
+        wait_until(10, || {
+            bar_shows(alice, &status) && shell().main().account_bar_detail() == status.last_error
+        })
+        .await,
+        "the bar says it, with the last error under its words",
+    );
+    d.check(
+        command_enabled(Command::SignInAgain),
+        "Tools > Sign In Again is on for an account that signs in through the browser",
+    );
+    d.shot(&main_window(), "status-10-not-connected").await;
+    properties_offer_sign_in(d, alice, "status-11-properties").await;
+    rest(d, "DELETE", rules, None);
+    send_receive(accounts).await;
+    d.check(
+        wait_until(60, || state(alice) == AccountState::Connected).await,
+        "once Microsoft connects the mailbox again, the account is connected",
+    );
+    d.check(
+        wait_until(20, || unmarked(inbox) && bar_hidden()).await,
+        "the mark and the bar go",
+    );
+}
+
+/// The account's Properties offer Sign In Again, on, and show its last error
+async fn properties_offer_sign_in(d: &Driver, account: i64, shot: &str) {
+    crate::app::spawn(async move {
+        crate::accounts::account_properties(&main_window(), account).await;
+    });
+    let Some(form) = wait_dialog(10, "account-properties").await else {
+        d.check(false, "Properties opens");
+        return;
+    };
+    let form_widget: gtk::Widget = form.clone().upcast();
+    d.check(
+        named_in(&form_widget, "account-sign-in-again").is_some_and(|b| b.is_sensitive()),
+        "Properties offers Sign In Again, on",
+    );
+    let error = named_in(&form_widget, "account-last-error")
+        .and_downcast::<gtk::Label>()
+        .map(|l| l.text().to_string());
+    let expected = shell()
+        .core
+        .account_status(account)
+        .map(|s| s.last_error)
+        .unwrap_or_default();
+    d.check(
+        !expected.is_empty() && error.as_deref() == Some(expected.as_str()),
+        &format!("and shows the last error ({error:?})"),
+    );
+    d.shot(&form, shot).await;
+    click(&form_widget, "dialog-cancel");
+    wait_gone(10, "account-properties").await;
 }
 
 /// The provider says the organization has not approved the app: said once, and the bar copies the administrator's

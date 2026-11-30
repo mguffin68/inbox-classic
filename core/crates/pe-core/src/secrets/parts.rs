@@ -158,6 +158,8 @@ mod tests {
             if text.encode_utf16().count() > PART_LIMIT {
                 return Err("the password is too long".into());
             }
+            // as slow as the Credential Manager may be, so two saves at once would interleave
+            std::thread::sleep(std::time::Duration::from_millis(1));
             self.credentials.lock().unwrap().insert((key, part), text.into());
             Ok(())
         }
@@ -230,5 +232,41 @@ mod tests {
         secrets.set(3, &long).unwrap();
         store.remove_part(Key::Account(3), 1);
         assert!(self::secrets(&store).lookup(3).is_err());
+    }
+
+    /// Two saves of one long secret at once (a worker keeping a rotated token, settings sync keeping another
+    /// computer's sign-in): never parts of both, and what a later run reads is what memory held last
+    #[test]
+    fn saves_of_one_secret_do_not_interleave() {
+        let store = Arc::new(Limited::default());
+        let secrets = secrets(&store);
+        let long = |letter: char| letter.to_string().repeat(3000);
+        let generation = secrets.generation(1);
+        let threads: Vec<_> = ['a', 'b', 'c', 'd']
+            .into_iter()
+            .map(|letter| {
+                let secrets = secrets.clone();
+                std::thread::spawn(move || {
+                    for _ in 0..5 {
+                        if letter == 'd' {
+                            secrets.set_unless_changed(1, &long(letter), generation).unwrap();
+                        } else {
+                            secrets.set(1, &long(letter)).unwrap();
+                        }
+                    }
+                })
+            })
+            .collect();
+        threads.into_iter().for_each(|t| t.join().unwrap());
+        let kept = self::secrets(&store).get(1).unwrap();
+        assert_eq!(
+            Some(kept.clone()),
+            secrets.get(1),
+            "what was saved last is what memory holds"
+        );
+        assert!(
+            ['a', 'b', 'c', 'd'].iter().any(|&letter| kept == long(letter)),
+            "the parts of one save"
+        );
     }
 }

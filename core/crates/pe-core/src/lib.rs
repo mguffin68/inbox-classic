@@ -30,6 +30,7 @@ pub mod layout;
 pub mod list_bar;
 mod list_load;
 mod list_view;
+pub mod log;
 mod lookup;
 pub mod mailto;
 pub mod opening;
@@ -556,6 +557,9 @@ pub struct Options {
     /// Where OpenPGP keys are looked up and published, in place of keys.openpgp.org and the domains' own directories
     /// (tests)
     pub pgp_servers: Option<pe_keys::Servers>,
+    /// How long an OAuth account waits before its one more try when the server refused an access token made just now
+    /// (None: 30 seconds; tests make it short)
+    pub sign_in_retry: Option<std::time::Duration>,
 }
 
 pub struct Core {
@@ -720,7 +724,11 @@ impl Core {
                 events(event);
             }
         });
-        let status = Arc::new(status::Status::new(events.clone()));
+        let status = Arc::new(status::Status::new(
+            events.clone(),
+            log::Log::beside(&path),
+            options.sign_in_retry.unwrap_or(status::SIGN_IN_RETRY),
+        ));
         let core = Core {
             wake,
             synced: Arc::new(worker::Synced::new(Default::default())),
@@ -1630,10 +1638,21 @@ impl Core {
             ..Default::default()
         };
         let auth = pe_store::Auth::OAuth2(signed_in.with.auth_name());
-        self.add_account(
+        let account = self.add_account(
             &with_provider(&settings, &signed_in.provider, &auth),
             &signed_in.refresh_token,
-        )
+        )?;
+        self.signed_in(account)?;
+        Ok(account)
+    }
+
+    /// `account` was signed in through the browser just now: a new grant, which settings sync carries to the other
+    /// computers (a token the provider rotates later is not carried), and a line in the connection log
+    fn signed_in(&self, account: AccountId) -> Result<()> {
+        self.store()
+            .set_account_signed_in_at(account, sync::stamp::now_millis() as i64)?;
+        self.status.log(account, "signed in through the browser");
+        Ok(())
     }
 
     /// Gives an OAuth account the refresh token of the finished sign-in `request` (Sign In Again), and syncs it.
@@ -1654,6 +1673,7 @@ impl Core {
         self.store().update_account(account, &settings)?;
         self.stop_worker(account);
         self.keep_password(account, &refresh_token);
+        self.signed_in(account)?;
         self.sync(account)?;
         Ok(Reauthorized::SignedIn)
     }

@@ -949,9 +949,15 @@ account-state-bar-admin = 帐户{ $account }未登录：域{ $domain }的管理�
 
 account-state-bar-imap-off = 帐户{ $account }未登录：{ $provider }表示此邮箱已关闭 IMAP。请在邮箱设置中将其打开，然后重新发送和接收邮件。
 
+# review: new
+account-state-bar-imap-off-browser = 帐户{ $account }无法打开其邮箱：{ $provider }接受了登录，但邮箱已有一段时间未连接。如果邮箱设置中关闭了 IMAP，请将其打开。否则，请稍后重试。
+
 account-state-bar-other-address = 帐户{ $account }未登录：浏览器登录的是{ $email }，而不是{ $expected }。请重试并选择{ $expected }。
 
 account-state-bar-cannot-connect = 帐户{ $account }无法连接到其邮件服务器。此帐户的邮件可能不是最新状态。
+
+# review: new
+account-last-error = 上次错误（{ $time }）：{ $error }
 
 account-state-button-sign-in = 重新登录
 
