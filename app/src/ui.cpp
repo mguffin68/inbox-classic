@@ -1028,26 +1028,26 @@ void SetColumnTitle(HWND list, int index, const std::wstring& title) {
 
 namespace {
 
-// the ink a set's icons are drawn in (scripts/build-icons.sh), and the one they take in dark mode: Fluent's light
-// foreground, the security bar's dark tones (look.cpp), gray text for the quiet marks
+// the ink a set's icons are drawn in (scripts/build-icons.sh), and the one they take in dark mode: the palette's
+// words (Fluent's light foreground), the security bar's tones, gray text for the quiet marks
 struct Ink {
     COLORREF light, dark;
 };
 
 Ink InkOf(IconSet set) {
     switch (set) {
-    case IconSet::SecureVerified: return {RGB(0x1B, 0x5E, 0x20), RGB(0xA5, 0xD6, 0xA7)};
-    case IconSet::SecureGood: return {RGB(0x17, 0x4A, 0x87), RGB(0xBC, 0xD6, 0xF7)};
-    case IconSet::SecureWarning: return {RGB(0x7A, 0x48, 0x00), RGB(0xF6, 0xD2, 0x9C)};
-    case IconSet::SecureNeutral: return {RGB(0x44, 0x44, 0x44), RGB(0xCC, 0xCC, 0xCC)};
-    case IconSet::Marks: return {RGB(0x6D, 0x6D, 0x6D), look::dark::kGrayText};
+    case IconSet::SecureVerified: return {RGB(0x1B, 0x5E, 0x20), look::Color(look::Role::VerifiedText)};
+    case IconSet::SecureGood: return {RGB(0x17, 0x4A, 0x87), look::Color(look::Role::GoodText)};
+    case IconSet::SecureWarning: return {RGB(0x7A, 0x48, 0x00), look::Color(look::Role::WarningText)};
+    case IconSet::SecureNeutral: return {RGB(0x44, 0x44, 0x44), look::Color(look::Role::NeutralText)};
+    case IconSet::Marks: return {RGB(0x6D, 0x6D, 0x6D), look::Color(look::Role::GrayText)};
     case IconSet::Toolbar:
     case IconSet::Format:
     case IconSet::Folders:
     case IconSet::List:
     case IconSet::Files: break;
     }
-    return {RGB(0x24, 0x24, 0x24), RGB(0xFF, 0xFF, 0xFF)};
+    return {RGB(0x24, 0x24, 0x24), look::Color(look::Role::Text)};
 }
 
 // the pixels of `ink.light` in a strip (BGRA, with the small differences of their smoothed edges) turned to

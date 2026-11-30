@@ -98,15 +98,9 @@ LRESULT CALLBACK FindFieldProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lP
             return TRUE;
         }
         break;
-    case WM_CTLCOLOREDIT: {
-        // the box on the field's color (a step over the command bar in dark)
-        auto dc = reinterpret_cast<HDC>(wParam);
-        SetTextColor(dc, look::Color(look::Role::Text));
-        SetBkColor(dc, look::Color(look::Role::Field));
-        return reinterpret_cast<LRESULT>(look::Brush(look::Role::Field));
-    }
     case WM_COMMAND:
     case WM_DRAWITEM:
+    case WM_CTLCOLOREDIT:
     case WM_CTLCOLORSTATIC:
     case WM_CTLCOLORBTN:
         return SendMessageW(GetParent(hwnd), message, wParam, lParam);
@@ -1531,6 +1525,13 @@ void Mailbox::CustomDraw(NMLVCUSTOMDRAW* draw, LRESULT& result) {
         // conversation, the Subject cell is drawn here, the font then chosen for each cell
         const PeMessage* row = Row(index);
         result = CDRF_NOTIFYPOSTPAINT | CDRF_NOTIFYSUBITEMDRAW;
+        // the row's color as one band, as Explorer's selection: the cells fill only their own text's box, the
+        // columns' borders between them showing through otherwise
+        RECT band;
+        if (ListView_GetItemRect(list_, index, &band, LVIR_BOUNDS)) {
+            bool selected = (ListView_GetItemState(list_, index, LVIS_SELECTED) & LVIS_SELECTED) != 0;
+            FillRect(draw->nmcd.hdc, &band, look::Brush(selected ? SelectionColor() : look::Role::Window));
+        }
         if (row && row->bold) {
             SelectObject(draw->nmcd.hdc, bold_);
             result |= CDRF_NEWFONT;

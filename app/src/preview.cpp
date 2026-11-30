@@ -619,9 +619,12 @@ void Preview::Clear(bool noMessage) {
         ShowState(PE_READER_STATE_NO_MESSAGE);
         return;
     }
-    // empty, in the window's color of the mode (pe-html dark.rs's dark background)
-    Show(L"<!doctype html><html><head><meta name=\"color-scheme\" content=\"light dark\"><style>html{background:#fff}"
-         L"@media (prefers-color-scheme:dark){html{background:#1e1f22}}</style></head><body></body></html>");
+    // empty, in the window's color of the mode
+    wchar_t dark[8];
+    swprintf_s(dark, L"#%02x%02x%02x", GetRValue(look::dark::kWindow), GetGValue(look::dark::kWindow), GetBValue(look::dark::kWindow));
+    Show(std::wstring(L"<!doctype html><html><head><meta name=\"color-scheme\" content=\"light dark\"><style>html{background:#fff}"
+                      L"@media (prefers-color-scheme:dark){html{background:") +
+         dark + L"}}</style></head><body></body></html>");
 }
 
 void Preview::ShowState(PeReaderState state, PeFailureKind failure, const std::string& reason, uint64_t size) {

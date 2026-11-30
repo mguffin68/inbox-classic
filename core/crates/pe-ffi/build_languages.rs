@@ -209,11 +209,12 @@ fn sign_in_buttons() -> String {
     let mut out = format!(
         "// {NOTE}\n// the sign-in buttons of Add Mail Account, Google's and Microsoft's own, and with the words of each language\n// (scripts/build-sign-in-buttons.sh), named after their files (PictureResource in accounts.cpp)\n"
     );
-    for provider in ["google", "microsoft"] {
-        let file = format!("brands/{provider}-sign-in.png");
+    // light and dark (Windows' dark mode)
+    for picture in ["google-sign-in", "google-sign-in-dark", "microsoft-sign-in", "microsoft-sign-in-dark"] {
+        let file = format!("brands/{picture}.png");
         writeln!(out, "{} RCDATA \"{file}\"", picture_resource(&file)).unwrap();
         for code in others() {
-            let file = format!("brands/{provider}-sign-in.{code}.png");
+            let file = format!("brands/{picture}.{code}.png");
             writeln!(out, "{} RCDATA \"{file}\"", picture_resource(&file)).unwrap();
         }
     }

@@ -370,6 +370,13 @@ HFONT SemiboldOf(HFONT font) {
     return semibold;
 }
 
+// what a control lies on, as its window paints it (WM_CTLCOLORSTATIC: the face, a tab strip's pane)
+HBRUSH BackgroundOf(HWND control, HDC dc) {
+    auto brush = reinterpret_cast<HBRUSH>(SendMessageW(GetParent(control), WM_CTLCOLORSTATIC, reinterpret_cast<WPARAM>(dc),
+                                                       reinterpret_cast<LPARAM>(control)));
+    return brush ? brush : Brush(Role::Face);
+}
+
 // a group box: no frame, its title a semibold heading over the controls, as Windows 11's settings have it
 LRESULT CALLBACK GroupProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam, UINT_PTR, DWORD_PTR) {
     switch (message) {
@@ -379,9 +386,7 @@ LRESULT CALLBACK GroupProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam
         RECT area;
         GetClientRect(hwnd, &area);
         // what the window it lies on paints its controls on (the pane of a tab strip, a dialog's face)
-        auto brush = reinterpret_cast<HBRUSH>(SendMessageW(GetParent(hwnd), WM_CTLCOLORSTATIC, reinterpret_cast<WPARAM>(dc),
-                                                           reinterpret_cast<LPARAM>(hwnd)));
-        FillRect(dc, &area, brush ? brush : Brush(Role::Face));
+        FillRect(dc, &area, BackgroundOf(hwnd, dc));
         HGDIOBJ old = SelectObject(dc, SemiboldOf(reinterpret_cast<HFONT>(SendMessageW(hwnd, WM_GETFONT, 0, 0))));
         SetBkMode(dc, TRANSPARENT);
         SetTextColor(dc, Color(IsWindowEnabled(hwnd) ? Role::FaceText : Role::GrayText));
@@ -474,9 +479,7 @@ void PaintRule(HWND hwnd) {
     RECT area;
     GetWindowRect(hwnd, &area);
     OffsetRect(&area, -area.left, -area.top);
-    auto brush = reinterpret_cast<HBRUSH>(SendMessageW(GetParent(hwnd), WM_CTLCOLORSTATIC, reinterpret_cast<WPARAM>(dc),
-                                                       reinterpret_cast<LPARAM>(hwnd)));
-    FillRect(dc, &area, brush ? brush : Brush(Role::Face));
+    FillRect(dc, &area, BackgroundOf(hwnd, dc));
     area.bottom = area.top + 1;
     SetDCBrushColor(dc, Color(Role::Line));
     FillRect(dc, &area, static_cast<HBRUSH>(GetStockObject(DC_BRUSH)));
@@ -502,6 +505,32 @@ LRESULT CALLBACK RuleProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam,
     return DefSubclassProc(hwnd, message, wParam, lParam);
 }
 
+// a split button's arrow in dark, in the face's words: the theme's own is drawn too dim to see there. The arrow's
+// place painted in the color around it first (taken from its corner), then a chevron
+void DropArrow(const NMTBCUSTOMDRAW* draw) {
+    HWND bar = draw->nmcd.hdr.hwndFrom;
+    TBBUTTONINFOW info = {sizeof(info), TBIF_STYLE};
+    auto id = static_cast<WPARAM>(draw->nmcd.dwItemSpec);
+    RECT drop;
+    if (SendMessageW(bar, TB_GETBUTTONINFOW, id, reinterpret_cast<LPARAM>(&info)) < 0 ||
+        !(info.fsStyle & (BTNS_DROPDOWN | BTNS_WHOLEDROPDOWN)) ||
+        !SendMessageW(bar, TB_GETITEMDROPDOWNRECT, SendMessageW(bar, TB_COMMANDTOINDEX, id, 0), reinterpret_cast<LPARAM>(&drop))) {
+        return;
+    }
+    HDC dc = draw->nmcd.hdc;
+    int size = Scale(8), x = (drop.left + drop.right) / 2, y = (drop.top + drop.bottom) / 2;
+    RECT place = {x - size / 2 - 1, y - size / 2, x + size / 2 + 2, y + size / 2 + 1};
+    SetDCBrushColor(dc, GetPixel(dc, x, drop.top + Scale(3)));
+    FillRect(dc, &place, static_cast<HBRUSH>(GetStockObject(DC_BRUSH)));
+    HPEN pen = CreatePen(PS_SOLID, std::max(1, Scale(1)), Color(Role::FaceText));
+    HGDIOBJ old = SelectObject(dc, pen);
+    int half = size / 2, rise = size / 4;
+    POINT chevron[] = {{x - half, y - rise}, {x, y + rise}, {x + half + 1, y - rise - 1}};
+    Polyline(dc, chevron, 3);
+    SelectObject(dc, old);
+    DeleteObject(pen);
+}
+
 // the window a toolbar lies on draws its buttons' hover and pressed states as Windows 11's command bars: a rounded tint
 // of the text over the face, no 3D edge and no offset
 LRESULT CALLBACK ToolbarHostProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam, UINT_PTR, DWORD_PTR) {
@@ -520,6 +549,10 @@ LRESULT CALLBACK ToolbarHostProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM 
     if (draw->nmcd.dwDrawStage == CDDS_PREPAINT) {
         return CDRF_NOTIFYITEMDRAW;
     }
+    if (draw->nmcd.dwDrawStage == CDDS_ITEMPOSTPAINT) {
+        DropArrow(draw);
+        return CDRF_DODEFAULT;
+    }
     if (draw->nmcd.dwDrawStage != CDDS_ITEMPREPAINT) {
         return CDRF_DODEFAULT;
     }
@@ -534,7 +567,7 @@ LRESULT CALLBACK ToolbarHostProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM 
     // the labels in the face's words, which the theme would draw black
     if (g_dark && !(state & CDIS_DISABLED)) {
         draw->clrText = draw->clrTextHighlight = Color(Role::FaceText);
-        flags |= TBCDRF_USECDCOLORS;
+        flags |= TBCDRF_USECDCOLORS | CDRF_NOTIFYPOSTPAINT;
     }
     return flags;
 }
@@ -611,12 +644,13 @@ void ThemeControl(HWND window) {
     wchar_t name[64] = L"";
     GetClassNameW(window, name, static_cast<int>(std::size(name)));
     const wchar_t* explorer = g_dark ? L"DarkMode_Explorer" : nullptr;
-    auto theme = [window](const wchar_t* className) {
-        AllowDark(window);
-        SetWindowTheme(window, className, nullptr);
+    auto themeOf = [](HWND control, const wchar_t* className) {
+        AllowDark(control);
+        SetWindowTheme(control, className, nullptr);
     };
+    auto theme = [&](const wchar_t* className) { themeOf(window, className); };
     if (_wcsicmp(name, WC_TREEVIEWW) == 0) {
-        theme(g_dark ? L"DarkMode_Explorer" : L"Explorer");
+        theme(g_dark ? explorer : L"Explorer");
         TreeView_SetBkColor(window, g_dark ? Color(Role::Window) : static_cast<COLORREF>(-1));
         TreeView_SetTextColor(window, g_dark ? Color(Role::Text) : static_cast<COLORREF>(-1));
     } else if (_wcsicmp(name, WC_LISTVIEWW) == 0) {
@@ -626,15 +660,13 @@ void ThemeControl(HWND window) {
         ListView_SetTextBkColor(window, back);
         ListView_SetTextColor(window, g_dark ? Color(Role::Text) : GetSysColor(COLOR_WINDOWTEXT));
         if (HWND header = ListView_GetHeader(window)) {
-            AllowDark(header);
-            SetWindowTheme(header, g_dark ? L"DarkMode_ItemsView" : nullptr, nullptr);
+            themeOf(header, g_dark ? L"DarkMode_ItemsView" : nullptr);
         }
     } else if (_wcsicmp(name, WC_EDITW) == 0 || _wcsicmp(name, WC_COMBOBOXW) == 0) {
         theme(g_dark ? L"DarkMode_CFD" : nullptr);
         COMBOBOXINFO combo = {sizeof(combo)};
         if (_wcsicmp(name, WC_COMBOBOXW) == 0 && GetComboBoxInfo(window, &combo) && combo.hwndList) {
-            AllowDark(combo.hwndList);
-            SetWindowTheme(combo.hwndList, explorer, nullptr);
+            themeOf(combo.hwndList, explorer);
         }
     } else if (_wcsicmp(name, WC_LISTBOXW) == 0 || _wcsicmp(name, L"ComboLBox") == 0 || _wcsicmp(name, WC_SCROLLBARW) == 0 ||
                _wcsicmp(name, TOOLTIPS_CLASSW) == 0 || _wcsicmp(name, WC_BUTTONW) == 0 || _wcsicmp(name, TOOLBARCLASSNAMEW) == 0) {
@@ -650,16 +682,20 @@ void ThemeControl(HWND window) {
     }
 }
 
+// a window made while the app is dark takes its dark theme once it is made (WM_CREATE)
+LRESULT CreatedDark(HWND hwnd, WPARAM wParam, LPARAM lParam) {
+    LRESULT result = DefSubclassProc(hwnd, WM_CREATE, wParam, lParam);
+    if (g_dark && result != -1) {
+        ThemeControl(hwnd);
+    }
+    return result;
+}
+
 // a control made while the app is dark takes its dark theme once it is made; a list draws its header's words light
 LRESULT CALLBACK ControlProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam, UINT_PTR, DWORD_PTR) {
     switch (message) {
-    case WM_CREATE: {
-        LRESULT result = DefSubclassProc(hwnd, message, wParam, lParam);
-        if (g_dark && result != -1) {
-            ThemeControl(hwnd);
-        }
-        return result;
-    }
+    case WM_CREATE:
+        return CreatedDark(hwnd, wParam, lParam);
     case WM_NOTIFY: {
         auto* header = reinterpret_cast<NMHDR*>(lParam);
         if (!g_dark || header->code != NM_CUSTOMDRAW || header->hwndFrom != ListView_GetHeader(hwnd)) {
@@ -675,19 +711,12 @@ LRESULT CALLBACK ControlProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPar
         return CDRF_DODEFAULT;
     }
     case WM_NCDESTROY:
-        RemovePropW(hwnd, kDecorated);
         RemoveWindowSubclass(hwnd, ControlProc, 0);
         break;
     }
     return DefSubclassProc(hwnd, message, wParam, lParam);
 }
 
-// what a control lies on, as its window paints it (WM_CTLCOLORSTATIC: the face, a tab strip's pane)
-HBRUSH BackgroundOf(HWND control, HDC dc) {
-    auto brush = reinterpret_cast<HBRUSH>(SendMessageW(GetParent(control), WM_CTLCOLORSTATIC, reinterpret_cast<WPARAM>(dc),
-                                                       reinterpret_cast<LPARAM>(control)));
-    return brush ? brush : Brush(Role::Face);
-}
 
 // whether a window shows its focus and its keys' letters (they are hidden until the keyboard is used)
 bool ShowsCues(HWND window, UINT flag) {
@@ -793,9 +822,13 @@ LRESULT CALLBACK CheckProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam
     case WM_MOUSELEAVE:
     case WM_LBUTTONDOWN:
     case WM_LBUTTONUP: {
-        // the button may draw its new state at once, its own way: drawn again over it, in its dark colors
+        // the button may draw its new state at once, its own way: drawn again over it, in its dark colors (a move of
+        // the mouse only when it changed the hot or pushed state)
+        LRESULT before = SendMessageW(hwnd, BM_GETSTATE, 0, 0);
         LRESULT result = DefSubclassProc(hwnd, message, wParam, lParam);
-        InvalidateRect(hwnd, nullptr, FALSE);
+        if (message != WM_MOUSEMOVE || SendMessageW(hwnd, BM_GETSTATE, 0, 0) != before) {
+            InvalidateRect(hwnd, nullptr, FALSE);
+        }
         return result;
     }
     }
@@ -999,13 +1032,8 @@ void CoverColumnLines(NMCUSTOMDRAW* draw) {
 // every window of the app's own classes: in dark its controls' colors, its menu bar and its title bar
 LRESULT CALLBACK AppProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam, UINT_PTR, DWORD_PTR) {
     switch (message) {
-    case WM_CREATE: {
-        LRESULT result = DefSubclassProc(hwnd, message, wParam, lParam);
-        if (g_dark && result != -1) {
-            ThemeControl(hwnd);
-        }
-        return result;
-    }
+    case WM_CREATE:
+        return CreatedDark(hwnd, wParam, lParam);
     case WM_CTLCOLOREDIT:
     case WM_CTLCOLORLISTBOX:
     case WM_CTLCOLORSTATIC:

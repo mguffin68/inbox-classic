@@ -4827,15 +4827,14 @@ public static class Dragger {
     [void][Native.Win]::SetForegroundWindow($main)
     $box = New-Object Native.Win+RECT
     [void][Native.Win]::GetWindowRect($field, [ref]$box)
-    $listBox = New-Object Native.Win+RECT
-    [void][Native.Win]::GetWindowRect($list, [ref]$listBox)
+    $treeBox = New-Object Native.Win+RECT
+    [void][Native.Win]::GetWindowRect($tree, [ref]$treeBox)
     $middle = [int](($box.Top + $box.Bottom) / 2)
     foreach ($point in @(@(($box.Left + 6), $middle, 'its left end'), @(($box.Right - 6), $middle, 'its right end'), @([int](($box.Left + $box.Right) / 2), ($box.Top + 4), 'its top edge'))) {
-        # somewhere else first: the list, near its bottom, which may be a row. Not within the double-click time of the
-        # click there before, which Windows takes for a double-click on that row and opens its message in a window
-        Start-Sleep -Milliseconds ([System.Windows.Forms.SystemInformation]::DoubleClickTime + 100)
-        [Native.Win]::MouseClick($listBox.Left + 60, $listBox.Bottom - 10)
-        [void](WaitFor { [Native.Win]::FocusOf($main) -eq $list } 3)
+        # somewhere else first: the folder tree below its rows. Not the list, whose rows may reach its bottom: two
+        # clicks on one row there, the search field's between them, are a double-click that opens the message
+        [Native.Win]::MouseClick($treeBox.Left + 20, $treeBox.Bottom - 10)
+        [void](WaitFor { [Native.Win]::FocusOf($main) -eq $tree } 3)
         [Native.Win]::MouseClick($point[0], $point[1])
         Check ([bool](WaitFor { [Native.Win]::FocusOf($main) -eq $find } 3)) "a click at $($point[2]) of the search field gives the Find box the focus"
     }
