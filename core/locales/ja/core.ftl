@@ -668,6 +668,8 @@ pgp-recipient-own = 自分のキー
 pgp-recipient-looking = キーを検索しています...
 pgp-recipient-missing = キーなし
 pgp-recipient-not-found = キーなし：{ $date }に検索しましたが、見つかりませんでした
+# review: new
+pgp-contact-not-found = キーなし：{ $date }に検索しましたが、見つかりませんでした。公開キーを送ってもらうよう依頼してください。
 pgp-recipient-unusable = キーを使用できません：{ $state }
 pgp-recipients-intro = メッセージは、各受信者のキーと自分のキー宛てに暗号化されます。
 pgp-recipients-intro-missing = { $count ->

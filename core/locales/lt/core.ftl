@@ -889,6 +889,8 @@ pgp-recipient-own = Jūsų raktas
 pgp-recipient-looking = Ieškoma rakto...
 pgp-recipient-missing = Rakto nėra
 pgp-recipient-not-found = Rakto nerasta. Paskutinė paieška: { $date }
+# review: new
+pgp-contact-not-found = Rakto nerasta. Paskutinė paieška: { $date }. Paprašykite atsiųsti viešąjį raktą.
 pgp-recipient-unusable = Rakto naudoti negalima: { $state }
 pgp-recipients-intro = Laiškas šifruojamas kiekvieno gavėjo raktu ir jūsų raktu.
 pgp-recipients-intro-missing = { $count ->

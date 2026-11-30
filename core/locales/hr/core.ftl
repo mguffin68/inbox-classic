@@ -861,6 +861,8 @@ pgp-recipient-own = Vaš ključ
 pgp-recipient-looking = Traži se ključ...
 pgp-recipient-missing = Nema ključa
 pgp-recipient-not-found = Ključ nije pronađen. Posljednja pretraga: { $date }
+# review: new
+pgp-contact-not-found = Ključ nije pronađen. Posljednja pretraga: { $date }. Zatražite javni ključ od vlasnika adrese.
 pgp-recipient-unusable = Ključ se ne može koristiti: { $state }
 pgp-recipients-intro = Poruka se šifrira ključem svakog primatelja i vašim.
 pgp-recipients-intro-missing = { $count ->

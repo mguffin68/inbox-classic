@@ -730,6 +730,8 @@ pgp-recipient-own = 您自己的金鑰
 pgp-recipient-looking = 正在尋找金鑰...
 pgp-recipient-missing = 沒有金鑰
 pgp-recipient-not-found = 沒有金鑰：{ $date }時找不到
+# review: new
+pgp-contact-not-found = 沒有金鑰：{ $date }時找不到。請要求對方將公開金鑰寄給您。
 pgp-recipient-unusable = 無法使用金鑰：{ $state }
 pgp-recipients-intro = 郵件會使用每位收件者的金鑰以及您的金鑰加密。
 pgp-recipients-intro-missing = { $count ->

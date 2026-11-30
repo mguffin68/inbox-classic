@@ -835,6 +835,8 @@ pgp-recipient-own = Votre propre clé
 pgp-recipient-looking = Recherche d’une clé...
 pgp-recipient-missing = Aucune clé
 pgp-recipient-not-found = Aucune clé trouvée. Dernière recherche : { $date }
+# review: new
+pgp-contact-not-found = Aucune clé trouvée. Dernière recherche : { $date }. Demandez-lui de vous envoyer sa clé publique.
 pgp-recipient-unusable = Clé inutilisable : { $state }
 pgp-recipients-intro = Inbox Classic utilisera les clés des destinataires et la vôtre pour chiffrer le message.
 pgp-recipients-intro-missing = { $count ->

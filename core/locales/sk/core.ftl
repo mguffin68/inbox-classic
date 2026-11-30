@@ -900,6 +900,8 @@ pgp-recipient-own = Váš kľúč
 pgp-recipient-looking = Hľadá sa kľúč...
 pgp-recipient-missing = Žiadny kľúč
 pgp-recipient-not-found = Kľúč sa nenašiel. Posledné vyhľadávanie: { $date }
+# review: new
+pgp-contact-not-found = Kľúč sa nenašiel. Posledné vyhľadávanie: { $date }. Požiadajte o zaslanie verejného kľúča.
 pgp-recipient-unusable = Kľúč nemožno použiť: { $state }
 pgp-recipients-intro = Správa sa šifruje kľúčom každého príjemcu aj vaším kľúčom.
 pgp-recipients-intro-missing = { $count ->

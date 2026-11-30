@@ -864,6 +864,8 @@ pgp-recipient-own = Váš klíč
 pgp-recipient-looking = Hledá se klíč...
 pgp-recipient-missing = Žádný klíč
 pgp-recipient-not-found = Klíč nebyl nalezen. Poslední hledání: { $date }
+# review: new
+pgp-contact-not-found = Klíč nebyl nalezen. Poslední hledání: { $date }. Požádejte o zaslání veřejného klíče.
 pgp-recipient-unusable = Klíč nelze použít: { $state }
 pgp-recipients-intro = Zpráva se zašifruje pomocí klíčů příjemců a vašeho klíče.
 pgp-recipients-intro-missing = { $count ->

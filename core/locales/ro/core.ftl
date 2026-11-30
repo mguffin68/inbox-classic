@@ -892,6 +892,8 @@ pgp-recipient-own = Cheia dvs.
 pgp-recipient-looking = Se caută o cheie...
 pgp-recipient-missing = Nicio cheie
 pgp-recipient-not-found = Nu s-a găsit nicio cheie. Ultima căutare: { $date }
+# review: new
+pgp-contact-not-found = Nu s-a găsit nicio cheie. Ultima căutare: { $date }. Cereți cheia publică.
 pgp-recipient-unusable = Cheia nu poate fi folosită: { $state }
 pgp-recipients-intro = Mesajul este criptat cu cheia fiecărui destinatar și cu cheia dvs.
 pgp-recipients-intro-missing = { $count ->

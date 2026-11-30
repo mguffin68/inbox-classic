@@ -739,6 +739,8 @@ pgp-recipient-own = Khóa của chính bạn
 pgp-recipient-looking = Đang tìm khóa...
 pgp-recipient-missing = Không có khóa
 pgp-recipient-not-found = Không có khóa: không tìm thấy khóa nào vào { $date }
+# review: new
+pgp-contact-not-found = Không có khóa: không tìm thấy khóa nào vào { $date }. Hãy đề nghị họ gửi khóa công khai cho bạn.
 pgp-recipient-unusable = Không thể dùng khóa: { $state }
 pgp-recipients-intro = Thư được mã hóa bằng khóa của từng người nhận và bằng khóa của bạn.
 pgp-recipients-intro-missing = { $count ->

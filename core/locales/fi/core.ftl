@@ -825,6 +825,8 @@ pgp-recipient-own = Oma avaimesi
 pgp-recipient-looking = Haetaan avainta...
 pgp-recipient-missing = Ei avainta
 pgp-recipient-not-found = Avainta ei löytynyt. Viimeisin haku: { $date }
+# review: new
+pgp-contact-not-found = Avainta ei löytynyt. Viimeisin haku: { $date }. Pyydä osoitteen haltijalta hänen julkinen avaimensa.
 pgp-recipient-unusable = Avainta ei voi käyttää: { $state }
 pgp-recipients-intro = Viesti salataan kunkin vastaanottajan avaimella sekä omalla avaimellasi.
 pgp-recipients-intro-missing = { $count ->

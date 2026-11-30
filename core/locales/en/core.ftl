@@ -829,6 +829,8 @@ pgp-recipient-own = Your own key
 pgp-recipient-looking = Looking for a key...
 pgp-recipient-missing = No key
 pgp-recipient-not-found = No key: none was found on { $date }
+# a contact's key row after Find Key found nothing
+pgp-contact-not-found = No key: none was found on { $date }. Ask them to send you their public key.
 pgp-recipient-unusable = Key can not be used: { $state }
 pgp-recipients-intro = The message is encrypted to each recipient’s key, and to yours.
 pgp-recipients-intro-missing = { $count ->

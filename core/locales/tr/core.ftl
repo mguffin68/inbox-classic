@@ -818,6 +818,8 @@ pgp-recipient-own = Kendi anahtarınız
 pgp-recipient-looking = Anahtar aranıyor...
 pgp-recipient-missing = Anahtar yok
 pgp-recipient-not-found = Anahtar bulunamadı. Son arama: { $date }
+# review: new
+pgp-contact-not-found = Anahtar bulunamadı. Son arama: { $date }. Ortak anahtarı göndermesini isteyin.
 pgp-recipient-unusable = Anahtar kullanılamıyor: { $state }
 pgp-recipients-intro = İleti, alıcıların anahtarları ve sizin anahtarınız kullanılarak şifrelenecek.
 pgp-recipients-intro-missing = { $count ->

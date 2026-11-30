@@ -900,6 +900,8 @@ pgp-recipient-own = Jūsu atslēga
 pgp-recipient-looking = Meklē atslēgu...
 pgp-recipient-missing = Nav atslēgas
 pgp-recipient-not-found = Atslēga nav atrasta. Pēdējā meklēšana: { $date }
+# review: new
+pgp-contact-not-found = Atslēga nav atrasta. Pēdējā meklēšana: { $date }. Palūdziet, lai jums nosūta publisko atslēgu.
 pgp-recipient-unusable = Atslēgu nevar izmantot: { $state }
 pgp-recipients-intro = Ziņojums tiek šifrēts ar katra adresāta atslēgu un ar jūsējo.
 pgp-recipients-intro-missing = { $count ->

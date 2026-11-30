@@ -631,7 +631,7 @@ impl Core {
         if !self.may_ask_again(&address, unix_now())? {
             return Ok(None);
         }
-        self.pgp_find_again(&[address])
+        self.pgp_find_again(&[address], crate::lookup::Misses::Said)
     }
 
     /// Insert > Attach My Public Key: the public key of the address the message goes from, written out as a file to

@@ -4826,7 +4826,9 @@ void pe_contact_key_list_free(struct PeContactKeyList *list);
 // Find Key on one row of a contact's keys (its `can_find`): the address's key looked up in its domain's Web Key
 // Directory, then on keys.openpgp.org (unless Settings turns that off). `KeysFound` follows with the request in
 // `uid`, the key found in the key book by then (a different key for an address that has one waits):
-// `pe_pgp_find_result` gives the words for the window, which then shows its rows again (`pe_contact_address_keys`)
+// `pe_pgp_find_result` gives the words for the window, which then shows its rows again (`pe_contact_address_keys`);
+// a key not found is said on its row, so those words are then empty (they say what is about no one row, such as no
+// connection)
 // and the Address Book its list (`pe_cards`, for the key marks). 0 when it can not be asked now: being looked up,
 // or asked in the last minute.
 //

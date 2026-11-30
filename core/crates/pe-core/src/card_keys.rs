@@ -5,6 +5,7 @@
 //! holding several of the card's addresses shows on each of their rows. The words come from the core's own data: the
 //! address, the fingerprint and where the key came from, never a key's user id.
 
+use pe_i18n::{Text, tr_args};
 use pe_store::normal_address;
 
 use crate::compose_keys::RecipientKey;
@@ -22,7 +23,8 @@ pub struct AddressKey {
     pub key: RecipientKey,
     /// The colour of its mark: green verified, blue found or own, amber for a key that can not be used, grey for none
     pub tone: Tone,
-    /// The key in words: "Key verified", "Key not verified", "No key", "No key: none was found on 3 May 2027"
+    /// The key in words: "Key verified", "Key not verified", "No key", "No key: none was found on 3 May 2027. Ask them
+    /// to send you their public key."
     pub text: String,
     /// The key in use in short, the last four groups of its fingerprint and where it came from: "21C0 9F3A 77B2 0D4E
     /// · From keys.openpgp.org"; empty without one
@@ -54,7 +56,16 @@ impl Core {
 
     fn address_key(&self, shown: &str, now: i64) -> Result<AddressKey> {
         let address = normal_address(shown);
-        let (key, text, pending) = self.recipient_key(&address, "", now)?;
+        let (key, mut text, pending) = self.recipient_key(&address, "", now)?;
+        // looked up in vain: the row says so with what to do, the one place that says it
+        if key == RecipientKey::Missing
+            && let Some((at, false)) = self.store().pgp_lookup(&address)?
+        {
+            text = tr_args(
+                Text::PgpContactNotFound,
+                &[("date", (&crate::calendar::local_date(at)).into())],
+            );
+        }
         let fingerprint = match key {
             RecipientKey::Own | RecipientKey::Looking | RecipientKey::Missing => None,
             RecipientKey::Verified | RecipientKey::Found | RecipientKey::Unusable => {
@@ -93,7 +104,12 @@ impl Core {
     /// the last time, nor while it is looked up. [`crate::Event::KeysFound`] follows with the request; None when it
     /// can not be asked now ([`AddressKey::can_find`]).
     pub fn contact_find_key(&self, address: &str) -> Result<Option<u64>> {
-        self.compose_find_key(address)
+        let address = normal_address(address);
+        if !self.may_ask_again(&address, unix_now())? {
+            return Ok(None);
+        }
+        // the row says what was not found, so the words under the rows do not say it again
+        self.pgp_find_again(&[address], crate::lookup::Misses::OnRows)
     }
 }
 

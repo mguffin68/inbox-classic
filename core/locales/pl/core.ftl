@@ -911,6 +911,8 @@ pgp-recipient-own = Twój klucz
 pgp-recipient-looking = Wyszukiwanie klucza...
 pgp-recipient-missing = Brak klucza
 pgp-recipient-not-found = Nie znaleziono klucza. Ostatnie wyszukiwanie: { $date }
+# review: new
+pgp-contact-not-found = Nie znaleziono klucza. Ostatnie wyszukiwanie: { $date }. Poproś o przesłanie klucza publicznego.
 pgp-recipient-unusable = Nie można użyć klucza: { $state }
 pgp-recipients-intro = Wiadomość jest szyfrowana kluczem każdego odbiorcy oraz Twoim.
 pgp-recipients-intro-missing = { $count ->

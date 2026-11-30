@@ -936,6 +936,8 @@ pgp-recipient-own = Ваш власний ключ
 pgp-recipient-looking = Пошук ключа...
 pgp-recipient-missing = Немає ключа
 pgp-recipient-not-found = Ключ не знайдено. Останній пошук: { $date }
+# review: new
+pgp-contact-not-found = Ключ не знайдено. Останній пошук: { $date }. Попросіть надіслати відкритий ключ.
 pgp-recipient-unusable = Ключ не можна використати: { $state }
 pgp-recipients-intro = Під час надсилання повідомлення шифрується ключами одержувачів і вашим власним ключем.
 pgp-recipients-intro-missing = { $count ->

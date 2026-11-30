@@ -739,6 +739,8 @@ pgp-recipient-own = Kunci Anda sendiri
 pgp-recipient-looking = Mencari kunci...
 pgp-recipient-missing = Tidak ada kunci
 pgp-recipient-not-found = Tidak ada kunci: tidak ditemukan pada { $date }
+# review: new
+pgp-contact-not-found = Tidak ada kunci: tidak ditemukan pada { $date }. Minta mereka mengirimkan kunci publiknya kepada Anda.
 pgp-recipient-unusable = Kunci tidak dapat digunakan: { $state }
 pgp-recipients-intro = Pesan dienkripsi dengan kunci setiap penerima, dan dengan kunci Anda.
 pgp-recipients-intro-missing = { $count ->

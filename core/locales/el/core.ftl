@@ -857,6 +857,8 @@ pgp-recipient-own = Το δικό σας κλειδί
 pgp-recipient-looking = Αναζήτηση κλειδιού...
 pgp-recipient-missing = Χωρίς κλειδί
 pgp-recipient-not-found = Δεν βρέθηκε κλειδί. Τελευταία αναζήτηση: { $date }
+# review: new
+pgp-contact-not-found = Δεν βρέθηκε κλειδί. Τελευταία αναζήτηση: { $date }. Ζητήστε να σας στείλουν το δημόσιο κλειδί τους.
 pgp-recipient-unusable = Το κλειδί δεν μπορεί να χρησιμοποιηθεί: { $state }
 pgp-recipients-intro = Το μήνυμα θα κρυπτογραφηθεί με τα κλειδιά των παραληπτών και το δικό σας.
 pgp-recipients-intro-missing = { $count ->

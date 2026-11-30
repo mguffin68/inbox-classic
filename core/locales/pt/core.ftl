@@ -850,6 +850,8 @@ pgp-recipient-own = A sua própria chave
 pgp-recipient-looking = A procurar uma chave...
 pgp-recipient-missing = Sem chave
 pgp-recipient-not-found = Não foi encontrada nenhuma chave. Última pesquisa: { $date }
+# review: new
+pgp-contact-not-found = Não foi encontrada nenhuma chave. Última pesquisa: { $date }. Peça ao titular que envie a sua chave pública.
 pgp-recipient-unusable = A chave não pode ser usada: { $state }
 pgp-recipients-intro = O Inbox Classic utilizará as chaves dos destinatários e a sua para encriptar a mensagem.
 pgp-recipients-intro-missing = { $count ->

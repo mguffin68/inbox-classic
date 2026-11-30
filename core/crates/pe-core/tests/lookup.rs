@@ -469,17 +469,16 @@ fn find_key_for_a_contact_and_the_book_marks() {
     assert_eq!(w.core.contact_find_key("bob@example.org").unwrap(), None);
     // Find Key on the other address: neither its directory nor the key server has one, so plainly none
     let request = w.core.contact_find_key("bob@work.example").unwrap().unwrap();
+    // the row says so, with what to do, and the words under the rows do not say it again
     let outcome = w.result(request);
-    assert_eq!(
-        outcome.text,
-        pe_core::i18n::tr_args(Text::PgpFoundNone, &[("addresses", "bob@work.example".into())])
-    );
+    assert_eq!(outcome.text, "");
+    assert_eq!(outcome.addresses, [("bob@work.example".to_string(), false)]);
     let after = rows(&w);
     assert!(after[1].offers_find && !after[1].can_find, "asked a moment ago");
-    assert!(
-        after[1].text.starts_with(&tr(Text::PgpRecipientMissing)),
-        "{}",
-        after[1].text
+    let today = pe_core::calendar::local_date(now());
+    assert_eq!(
+        after[1].text,
+        pe_core::i18n::tr_args(Text::PgpContactNotFound, &[("date", (&today).into())])
     );
 
     assert_eq!(

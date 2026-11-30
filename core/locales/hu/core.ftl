@@ -805,6 +805,8 @@ pgp-recipient-own = Saját kulcs
 pgp-recipient-looking = Kulcs keresése...
 pgp-recipient-missing = Nincs kulcs
 pgp-recipient-not-found = Nem található kulcs. Az utolsó keresés ideje: { $date }
+# review: new
+pgp-contact-not-found = Nem található kulcs. Az utolsó keresés ideje: { $date }. Kérje el a nyilvános kulcsot.
 pgp-recipient-unusable = A kulcs nem használható: { $state }
 pgp-recipients-intro = A titkosítás minden címzett kulcsával és a feladó saját kulcsával történik.
 pgp-recipients-intro-missing = { $count ->

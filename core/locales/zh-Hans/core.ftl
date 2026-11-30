@@ -736,6 +736,8 @@ pgp-recipient-own = 您自己的密钥
 pgp-recipient-looking = 正在查找密钥...
 pgp-recipient-missing = 无密钥
 pgp-recipient-not-found = 无密钥：{ $date }查找时未找到
+# review: new
+pgp-contact-not-found = 无密钥：{ $date }查找时未找到。请让对方将其公钥发送给您。
 pgp-recipient-unusable = 密钥无法使用：{ $state }
 pgp-recipients-intro = 邮件将使用每位收件人的密钥以及您的密钥加密。
 pgp-recipients-intro-missing = { $count ->

@@ -835,6 +835,8 @@ pgp-recipient-own = La vostra clau
 pgp-recipient-looking = S’està cercant una clau...
 pgp-recipient-missing = Cap clau
 pgp-recipient-not-found = No s’ha trobat cap clau. Darrera cerca: { $date }
+# review: new
+pgp-contact-not-found = No s’ha trobat cap clau. Darrera cerca: { $date }. Demaneu-li que us enviï la clau pública.
 pgp-recipient-unusable = La clau no es pot fer servir: { $state }
 pgp-recipients-intro = Inbox Classic farà servir les claus dels destinataris i la vostra per xifrar el missatge.
 pgp-recipients-intro-missing = { $count ->

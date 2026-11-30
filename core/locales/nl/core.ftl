@@ -822,6 +822,8 @@ pgp-recipient-own = Je eigen sleutel
 pgp-recipient-looking = Sleutel zoeken...
 pgp-recipient-missing = Geen sleutel
 pgp-recipient-not-found = Geen sleutel gevonden. Laatst gezocht: { $date }
+# review: new
+pgp-contact-not-found = Geen sleutel gevonden. Laatst gezocht: { $date }. Vraag om de openbare sleutel.
 pgp-recipient-unusable = Sleutel kan niet worden gebruikt: { $state }
 pgp-recipients-intro = Inbox Classic gebruikt de sleutels van alle ontvangers en je eigen sleutel om het bericht te versleutelen.
 pgp-recipients-intro-missing = { $count ->

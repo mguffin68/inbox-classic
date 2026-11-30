@@ -795,6 +795,8 @@ pgp-recipient-own = Teie enda võti
 pgp-recipient-looking = Otsitakse võtit...
 pgp-recipient-missing = Võtit pole
 pgp-recipient-not-found = Võtit ei leitud. Viimane otsing: { $date }
+# review: new
+pgp-contact-not-found = Võtit ei leitud. Viimane otsing: { $date }. Paluge aadressi omanikul saata teile oma avalik võti.
 pgp-recipient-unusable = Võtit ei saa kasutada: { $state }
 pgp-recipients-intro = Kirja krüpteerimiseks kasutatakse kõigi saajate võtmeid ja teie enda võtit.
 pgp-recipients-intro-missing = { $count ->

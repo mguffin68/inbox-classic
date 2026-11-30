@@ -818,6 +818,8 @@ pgp-recipient-own = Din egen nyckel
 pgp-recipient-looking = Söker efter en nyckel...
 pgp-recipient-missing = Ingen nyckel
 pgp-recipient-not-found = Ingen nyckel hittades. Senaste sökning: { $date }
+# review: new
+pgp-contact-not-found = Ingen nyckel hittades. Senaste sökning: { $date }. Be om att få den offentliga nyckeln.
 pgp-recipient-unusable = Nyckeln kan inte användas: { $state }
 pgp-recipients-intro = När meddelandet skickas krypteras det med mottagarnas nycklar och din egen nyckel.
 pgp-recipients-intro-missing = { $count ->
