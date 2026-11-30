@@ -6,6 +6,10 @@
 # then this, when a window the homepage shows changed; the page chooses the visitor's platform. Needs ImageMagick.
 #
 #   scripts/homepage-screenshots.sh [platform...]     windows, mac, linux; all three without
+#
+# WINDOWS_SHOTS, MAC_SHOTS and LINUX_SHOTS name another directory to take a platform's screenshots from, such as a
+# downloaded CI artifact (gh run download <run> -n ui-e2e -D build/ci-ui-e2e): CI's Windows runner has an English
+# regional format, where a build machine's own may write the dates in another language.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 HOMEPAGE=${HOMEPAGE:-../inboxclassic.com}
@@ -16,9 +20,9 @@ platforms=("$@")
 
 for platform in "${platforms[@]}"; do
     case "$platform" in
-        windows) from=build/ui-e2e ;;
-        mac) from=build/ui-e2e-mac ;;
-        linux) from=build/ui-e2e-linux ;;
+        windows) from=${WINDOWS_SHOTS:-build/ui-e2e} ;;
+        mac) from=${MAC_SHOTS:-build/ui-e2e-mac} ;;
+        linux) from=${LINUX_SHOTS:-build/ui-e2e-linux} ;;
         *) echo "no platform $platform" >&2; exit 1 ;;
     esac
     mkdir -p "$HOMEPAGE/img/$platform"
