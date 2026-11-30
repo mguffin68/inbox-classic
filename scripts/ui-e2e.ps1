@@ -1335,13 +1335,15 @@ try {
     function SelectRow([int]$row) {
         # a list still loading (a search, a folder) takes the selection away when it comes
         Settled
-        # the row asked for on screen first (Modern's rows are taller, so fewer show), then a click into the first row
-        # shown gives the list the keyboard, as it does for a user (its middle: the rows are taller in Modern, and the
-        # header too)
+        # the row asked for on screen first, then a click into the first row shown gives the list the keyboard, as it
+        # does for a user (at its middle down, the header's height is the system's)
         [void][Native.Win]::SendMessage($list, 0x1013, [IntPtr]$row, [IntPtr]::Zero)
         $shown = [Native.Win]::RemoteRect($list, 0x100E, [IntPtr]([int][Native.Win]::SendMessage($list, 0x1027, [IntPtr]::Zero, [IntPtr]::Zero)), 0)
-        # the middle of the row across too: the marks' columns at its start (flag, read) would act on a click
-        $point = [IntPtr]((([int](($shown.Top + $shown.Bottom) / 2)) -shl 16) -bor [int](($shown.Left + $shown.Right) / 2))
+        # across: in the Classic layout the row's middle, as the marks' columns at its start (flag, read) act on a
+        # click; in Columns (one column, LVM_GETHEADER's HDM_GETITEMCOUNT) its start, the conversation's box at its end
+        $columns = [int][Native.Win]::SendMessage([Native.Win]::SendMessage($list, 0x101F, [IntPtr]::Zero, [IntPtr]::Zero), 0x1200, [IntPtr]::Zero, [IntPtr]::Zero)
+        $x = if ($columns -gt 1) { [int](($shown.Left + $shown.Right) / 2) } else { 60 }
+        $point = [IntPtr]((([int](($shown.Top + $shown.Bottom) / 2)) -shl 16) -bor $x)
         [void][Native.Win]::PostMessage($list, 0x0201, [IntPtr]1, $point)
         [void][Native.Win]::PostMessage($list, 0x0202, [IntPtr]::Zero, $point)
         [void](WaitFor { [Native.Win]::FocusOf($list) -eq $list } 3)
@@ -1350,6 +1352,13 @@ try {
         # since, say), and a row selected before is not taken for it. The keys posted after the click come after it
         $first = [int][Native.Win]::SendMessage($list, 0x1027, [IntPtr]::Zero, [IntPtr]::Zero)
         if ($row -ne $first) { [void](WaitFor { (SelectedRow) -eq $first -and (Shown) } 3) }
+        elseif ((Rows) -gt 1) {
+            # the row asked for is the one clicked: a neighbour shown first, so it is opened again all the same
+            $neighbour = if ($row + 1 -lt (Rows)) { $row + 1 } else { $row - 1 }
+            Key $list $VK_HOME
+            for ($i = 0; $i -lt $neighbour; $i++) { Key $list $VK_DOWN }
+            [void](WaitFor { (SelectedRow) -eq $neighbour -and (Shown) } 3)
+        }
         Key $list $VK_HOME
         for ($i = 0; $i -lt $row; $i++) { Key $list $VK_DOWN }
         if (WaitFor { (SelectedRow) -eq $row } 5) {
@@ -5881,6 +5890,8 @@ public static class Dragger {
     Step 'message window'
     $IDC_PREVIOUS = 231; $IDC_NEXT = 232
     [void](WaitFor { if ((Rows) -ge 2) { Rows } } 20)
+    # the Inbox loaded in full before its first rows are read: a page shown first may be in another order
+    Settled
     $firstSubject = [Native.Win]::RemoteListText($list, 0, $COL_SUBJECT)
     $secondSubject = [Native.Win]::RemoteListText($list, 1, $COL_SUBJECT)
     $firstPattern = "Subject: $([regex]::Escape($firstSubject))"
