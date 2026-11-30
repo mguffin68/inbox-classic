@@ -279,7 +279,7 @@ extension UITest {
                   "her provider's directory answered first, the key server was not asked (\(found))")
             check((find("contact.key.verify.0", in: person) as NSButton?) != nil, "with Verify")
             let said: NSTextField? = find("contact.key.found", in: person)
-            check(said?.stringValue.isEmpty == false, "and the words of what was found (\(said?.stringValue ?? ""))")
+            check(said == nil, "with no other line under the rows saying it again (\(said?.stringValue ?? ""))")
             check((find("contact.key.find.0", in: person) as NSButton?) == nil, "Find Key goes once her address has a key")
             await shot(person, "keys-15-contact-find")
             await darkShot(person, "keys-15-contact-find-dark")
