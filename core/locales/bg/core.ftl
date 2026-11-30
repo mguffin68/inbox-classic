@@ -61,7 +61,6 @@ header-from = От
 header-date = Дата
 header-to = До
 header-cc = Копие
-# review: new
 header-reply-to = Отговор до
 header-sent = Изпратено
 header-subject = Тема
@@ -72,15 +71,10 @@ fold-show-earlier = Показване на по-ранните съобщени
 
 ## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
 
-# review: new
 details-transit = Доставка
-# review: new
-details-transit-tls-version = Шифровано при пренос (TLS { $version })
-# review: new
-details-transit-tls = Шифровано при пренос (TLS)
-# review: new
-details-transit-plain = Не е шифровано при пренос
-# review: new
+details-transit-tls-version = Шифрована връзка (TLS { $version })
+details-transit-tls = Шифрована връзка (TLS)
+details-transit-plain = Нешифрована връзка
 details-signed-by = Подписано от
 
 ## Bounces: the card at the top of a notice that a message was not delivered

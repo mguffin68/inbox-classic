@@ -172,6 +172,19 @@ These current placements supersede earlier shortcut notes for the same labels.
 
 Use the established Address Book name in lookup prose: Danish Adressekartotek (Adressekartoteket in a sentence) and Finnish Osoitekirja.
 
+## Message details
+
+The recipient/date line opens details whenever they are available, even when the line is not truncated. Show Details
+is the tooltip and accessibility action; Hide Details replaces the line while it is open. Details show the sender,
+listed To/Cc recipients, a differing reply address and date, plus available delivery, signing-domain and protection
+information. Do not promise hidden Bcc recipients or fields absent from the message.
+
+Delivery describes one receiving connection recorded by the provider, possibly an internal provider connection.
+Use encrypted/unencrypted connection wording; this does not establish encryption along the entire route or say
+whether the message content uses OpenPGP. Signed by lists domains whose DKIM signatures the provider accepted and
+that share the sender address's organizational domain. It does not verify the person's identity. Keep this domain
+information distinct from the OpenPGP Security row.
+
 ## Conversations, settings sync and reactions
 
 Settings sync transfers selected setup data, not mail or local-only drafts. Added accounts download only mail
@@ -179,6 +192,10 @@ available on their servers. Conflicting changes keep one version; do not promise
 History excludes passwords, sign-in credentials and private keys. Restore points contain setup data, not mail.
 Removing a computer from sync leaves its synced data available. Shared selection instructions must work for both
 checkboxes and Linux switches.
+
+Each conversation now stays on one row in the message list. Its marker does not expand it into message rows.
+The old list Expand/Collapse All commands and Show the whole conversation setting are gone. Turning grouping off
+lists individual messages. Opening/folding messages still applies inside the reading pane.
 
 Conversation open/fold wording describes the initial view; later views remember user choices. The starting message
 is open even when read. Clicking an open message selects it; its arrow opens or folds it. Draft frames have Edit
@@ -193,8 +210,8 @@ Digitally signed and encrypted messages now appear alongside the others, with th
 pictures in one, select that message first. The pictures bar can offer images from other open messages, so do not
 say every bar applies only to the selected message. Conversation printing still omits unavailable, digitally
 signed and encrypted messages. When extending actions to other folders, Archive and Move leave additional
-Sent/Drafts messages there; explicitly selected messages still follow the action. Windows/Linux Enter in the
-message list expands a collapsed conversation; Mac Return opens it. Keep the platform-specific shortcut row.
+Sent/Drafts messages there; explicitly selected messages still follow the action. Enter on Windows/Linux and Return
+on Mac open the selected message or conversation in its own window, or edit a draft. They no longer expand list rows.
 
 Reaction badges show up to three distinct emoji and a total when more than one reaction exists. Notification counts
 are new reactions in the batch, possibly across messages, not historical totals for the displayed subject. Sender
@@ -1091,7 +1108,7 @@ Plurals: `[one]` 1, 21, 31 (not 11); `[few]` 2 to 9, 22 to 29; `*[other]` 0, 10 
 - One-character terms match whole words; longer terms match prefixes. after: includes the UTC start date;
   relative months and years mean 30 and 365 days. to:/cc:/bcc: share recipient fields. Keep literal code examples.
 - Combined folders and Flagged are "rodiniai". All Sent/All Drafts precede Flagged with several accounts.
-  Collapsed unread totals exclude junk/deleted folders; collapsed conversation actions cover members in the list.
+  Collapsed unread totals exclude junk/deleted folders; conversation-row actions cover members in the list.
 - Inserted labels follow quoted head nouns (rodinys, parinktis, mygtukas); settings paths follow "čia:".
   The Mac sidebar shortcut also requires Control, which the current help formatter omits from the displayed key.
 - Watched-conversation notices require enabled notifications and a background window. Column layout falls back
@@ -1840,8 +1857,8 @@ Terms: Saapuneet; Lähtevät; Lähetetyt; Poistetut; Luonnokset; Roskaposti; vie
 Poista lippu); Vastaa kaikille; Välitä edelleen (toolbar: Välitä).
 
 - Informal singular ("Valitse", "Kirjoita"); sentence case.
-- Help terms: "työkalurivi", "lukuruutu", "tilarivi", "kansioluettelo". A collapsed conversation is
-  "supistettu keskustelu"; its messages are hidden, not closed or ended.
+- Help terms: "työkalurivi", "lukuruutu", "tilarivi", "kansioluettelo". Conversation list rows stay on one line;
+  do not call them "supistettu keskustelu" now. Opening and folding refer to messages inside the reading pane.
 - Placeables never inflect: a head noun takes the case ("kansioon { $folder }", "tililtä { $account }") or a label and
   colon is used ("Siirretty: { $messages }. Kohde: { $folder }"); `their-folders` and `transfer-another-account` are
   nominative to fit "Kohde:".

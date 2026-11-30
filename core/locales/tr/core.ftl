@@ -60,7 +60,6 @@ header-from = Kimden
 header-date = Tarih
 header-to = Kime
 header-cc = Bilgi
-# review: new
 header-reply-to = Yanıt adresi
 header-sent = Gönderildi
 header-subject = Konu
@@ -71,15 +70,10 @@ fold-show-earlier = Önceki iletileri göster
 
 ## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
 
-# review: new
 details-transit = Teslim
-# review: new
-details-transit-tls-version = Aktarım sırasında şifreli (TLS { $version })
-# review: new
-details-transit-tls = Aktarım sırasında şifreli (TLS)
-# review: new
-details-transit-plain = Aktarım sırasında şifresiz
-# review: new
+details-transit-tls-version = Şifreli bağlantı (TLS { $version })
+details-transit-tls = Şifreli bağlantı (TLS)
+details-transit-plain = Şifresiz bağlantı
 details-signed-by = İmzalayan
 
 ## Geri dönen iletiler: bir iletinin teslim edilmediğini bildiren notun üstündeki kart

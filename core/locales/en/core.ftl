@@ -76,9 +76,9 @@ fold-show-earlier = Show the earlier messages
 
 # the label of the line that says whether the message came to the reader's mail server encrypted
 details-transit = Delivery
-details-transit-tls-version = Encrypted in transit (TLS { $version })
-details-transit-tls = Encrypted in transit (TLS)
-details-transit-plain = Not encrypted in transit
+details-transit-tls-version = Encrypted connection (TLS { $version })
+details-transit-tls = Encrypted connection (TLS)
+details-transit-plain = Unencrypted connection
 # the label of the domains whose DKIM signatures the mail server checked and that are the sender's own
 details-signed-by = Signed by
 

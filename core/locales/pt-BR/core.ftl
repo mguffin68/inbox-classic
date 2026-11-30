@@ -66,7 +66,6 @@ header-from = De
 header-date = Data
 header-to = Para
 header-cc = Cc
-# review: new
 header-reply-to = Responder para
 header-sent = Enviada
 header-subject = Assunto
@@ -77,15 +76,10 @@ fold-show-earlier = Mostrar as mensagens anteriores
 
 ## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
 
-# review: new
 details-transit = Entrega
-# review: new
-details-transit-tls-version = Criptografada em trânsito (TLS { $version })
-# review: new
-details-transit-tls = Criptografada em trânsito (TLS)
-# review: new
-details-transit-plain = Não criptografada em trânsito
-# review: new
+details-transit-tls-version = Conexão criptografada (TLS { $version })
+details-transit-tls = Conexão criptografada (TLS)
+details-transit-plain = Conexão não criptografada
 details-signed-by = Assinada por
 
 ## Bounces: the card at the top of a notice that a message was not delivered

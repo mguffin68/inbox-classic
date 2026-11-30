@@ -63,7 +63,6 @@ header-from = De la
 header-date = Dată
 header-to = Către
 header-cc = Cc
-# review: new
 header-reply-to = Răspuns către
 header-sent = Trimis
 header-subject = Subiect
@@ -74,15 +73,10 @@ fold-show-earlier = Afișați mesajele anterioare
 
 ## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
 
-# review: new
 details-transit = Livrare
-# review: new
-details-transit-tls-version = Criptat în tranzit (TLS { $version })
-# review: new
-details-transit-tls = Criptat în tranzit (TLS)
-# review: new
-details-transit-plain = Necriptat în tranzit
-# review: new
+details-transit-tls-version = Conexiune criptată (TLS { $version })
+details-transit-tls = Conexiune criptată (TLS)
+details-transit-plain = Conexiune necriptată
 details-signed-by = Semnat de
 
 ## Bounces: the card at the top of a notice that a message was not delivered

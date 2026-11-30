@@ -1,50 +1,42 @@
-# Translation review, round 11
+# Translation review, round 12
 
-## Resume here
+## Status
 
-Authoritative checkout: `/Users/andris/Projects/PostalExpress`, local `master`.
-**Round 11 is complete.** Reviewed content is committed in `cacbccffec3f43c0d02636785b56b148d071796d`.
-REVIEWED points to that commit. The final check reports zero pending and zero unaccounted translation changes.
-This round is archived in `translation-review-round11-state.json` and `translation-review-round11-progress.md`. **Do not push.** No tests, builds, GUI runs or CI checks.
-Starting commit: `117580f3bc744d123c35b4499df2d059b18dddc3`. Previous reviewed baseline: `82a928b66c7309c3068f9f7438d43e6ed85d4d8b`.
-Round 10 is complete and archived. Current repository guidance was explicitly authorized by the user.
+All current-master English originals and translations in this round have been reviewed. Content and baseline commits remain.
+Checkout: `/Users/andris/Projects/PostalExpress`, local `master`, starting at `b68dddd5ae0effb6f13f69a50dae574267d391bc`.
+Previous reviewed baseline: `cacbccffec3f43c0d02636785b56b148d071796d`. Round 11 is complete and archived.
+The user requested parallel language work and local master commits without pushing. Current repository guidance was used as authorized.
 
-## Reviewed changes
+## Reviewed and corrected
 
-Reviewed all **38 new or changed English catalog entries** and improved four values. Added **1,292 translations**
-across all **34 target languages**. Also corrected the existing Russian `reader-failed-network` message to cover
-interrupted connections, with its matching help quotation. Target review: **1,293 catalog entries/values**.
+- English: 8 catalog entries reviewed, 3 values corrected; 3 complete help topics reviewed, 2 with prose edits.
+- All 34 target languages reviewed in three parallel groups: 272 catalog entries reviewed, 105 values corrected.
+- Three complete help topics per language: conversations, keyboard-shortcuts and read-messages; 105 full-topic reviews including English.
+- Target help: 52 topics received prose corrections; review wrappers were removed from all 102 reviewed target topics.
 
-Reviewed two complete help topics per language (`no-connection` and `password-not-accepted`): **70 full-topic reviews**
-including English. Also reviewed and changed the exact conversation View menu paragraph in each language:
-**35 paragraph reviews**, without claiming another full-topic review. All 105 affected help files changed.
+Delivery labels now describe an encrypted or unencrypted connection. Help limits this to one receiving connection
+recorded by the provider and distinguishes accepted signing domains from personal identity verification and OpenPGP.
+Details open even when the recipient line fits and show listed recipients and available fields. Conversation list rows
+stay on one line; Enter/Return opens the message or conversation in its own window, or edits a draft. Related localized
+summaries, terminology and grammar were corrected. One existing assertion literal follows the edited English label;
+no test logic or runtime implementation changed. Shared decisions are recorded in `core/locales/GLOSSARY.md`.
 
-The account-status feature distinguishes a rejected sign-in from a connection or TLS failure. The wording explains
-administrator approval, IMAP access, wrong browser accounts and stale mail without inflecting arbitrary names.
-The compose connection warning now makes Outbox waiting conditional on sending failure, because outgoing mail may
-still connect independently. The help avoids a universal expiry period, a lockout-prevention guarantee and stale
-dialog quotations. Source evidence and decisions are recorded in the state and English ledger.
+## Verification
 
-PR #275 has merged: the existing conversation View menu instructions now appear on Windows as well as Mac/Linux.
-The selected-message wording from round 10 is preserved. Glossary guidance reflects the current behavior.
+Static localization checks passed with no new issues: 35 languages, 2,135 catalog/help files, 1,667 catalog IDs and
+55 help topics per language, 5,775 platform help variants, and 2,730 mnemonic scopes. The 560 previously recorded
+localized example/reference differences are unchanged. All 34 language checkers emitted only their expected removed-review-mark
+diagnostics (1,722 each). Fluent parsing, placeholders, references, markup and `git diff --check` passed.
+Before advancing REVIEWED, all 272 unmarked catalog entries and 335 help passages were matched to exact reviewed scopes;
+no queued review marks remain. Final hashes authenticated all catalog/help files and runtime context, with no unaccounted changes.
+No tests, builds, GUI sessions, CI checks or workflows were run. Nothing was pushed.
 
-Three reviewers processed language groups in parallel; the parent reviewed English and took over Greek for the final
-batch. All 35 exact language ledgers are authenticated against the final English revision (3), with no unresolved
-passages. No application code or generated sources were changed.
+Evidence: `build/i18n-round12-20261130`, with per-language exact before/after ledgers and final reviewer manifests.
 
-## Validation
+## Other source branches
 
-All **2,135 catalog/help files** are accounted for. Each of 35 languages has **1,663 catalog IDs and 55 help topics**;
-there are no missing messages/topics or pending review marks. The Fluent parser and all 34 static language checkers
-have zero structural findings. Each checker reports only 1,718 expected missing-draft-mark diagnostics for already
-reviewed content. All **2,730 menu/dialog mnemonic scopes** pass (78 per language).
-
-The help audit checked **5,775 platform-specific help variants** for markup, references, platform branches and literal keys.
-The 560 historical source/translation reference or literal differences are unchanged; no new differences appeared.
-The late source refresh still matches `117580f3bc744d123c35b4499df2d059b18dddc3`, and all unreviewed files are unchanged.
-Static checks and contextual editing do not constitute native-speaker approval.
-
-Evidence is in the ignored `build/i18n-round11-20261128/` directory: exact language ledgers, `final-quality-audit.json`,
-`late-arrival-audit.json`, source hashes and the review inventory. The final baseline check passed. No pending work remains in this round.
-
-All review changes are committed on local master. Nothing was pushed by this review session.
+The final refresh found no additional changes on master. PR #293 (fix/sign-in-states) remains open at
+`89b44a2c3d87f75127a7bc570abbc3e4e50cafae`: two new catalog entries per language (`account-state-bar-imap-off-browser`
+and `account-last-error`) and additions to password-not-accepted help await review after integration.
+PR #294 (look-palette) remains open at `6d9ca58bda81d19ba7c81a9bb9fba621c2cd034a` and introduces no catalog/help changes.
+Neither feature was merged by this translation review.

@@ -56,7 +56,6 @@ header-from = Saatja
 header-date = Kuupäev
 header-to = Saaja
 header-cc = Koopia
-# review: new
 header-reply-to = Vastus aadressile
 header-sent = Saadetud
 header-subject = Teema
@@ -67,15 +66,10 @@ fold-show-earlier = Näita varasemaid kirju
 
 ## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
 
-# review: new
 details-transit = Kohaletoimetamine
-# review: new
-details-transit-tls-version = Edastamisel krüpteeritud (TLS { $version })
-# review: new
-details-transit-tls = Edastamisel krüpteeritud (TLS)
-# review: new
-details-transit-plain = Edastamisel krüpteerimata
-# review: new
+details-transit-tls-version = Krüpteeritud ühendus (TLS { $version })
+details-transit-tls = Krüpteeritud ühendus (TLS)
+details-transit-plain = Krüpteerimata ühendus
 details-signed-by = Allkirjastaja
 
 ## Tagastatud kirjad: kaart kirja kohal, mis teatab, et kirja ei saanud kätte toimetada

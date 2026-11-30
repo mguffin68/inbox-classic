@@ -1,16 +1,16 @@
 <h1>Ler mensagens</h1>
 <p class="summary">Leia uma mensagem no painel de leitura ou numa janela própria, e percorra o seu correio com o teclado.</p>
 <p>Selecione uma mensagem na lista para a ver no painel de leitura, por baixo do remetente, da data, dos destinatários e do assunto. Uma mensagem é marcada como lida depois de ser mostrada durante um segundo. A lista mostra a data de cada mensagem, mas nunca uma data posterior à da chegada, por isso o correio com data no futuro não fica no topo.</p>
-<!--review--><p>Quando volta a uma pasta, o Inbox Classic seleciona a última mensagem que tinha aberta ou a conversa a que pertence, se ainda estiver na lista. Caso contrário, seleciona a mensagem mais recente ou a conversa a que pertence. A linha de uma conversa mostra a conversa inteira, a partir da mensagem por ler mais antiga, ou da mais recente quando todas estão lidas. O Inbox Classic memoriza a pasta e a última mensagem visualizada entre reinícios.</p><!--/review-->
+<p>Quando volta a uma pasta, o Inbox Classic seleciona a última mensagem que tinha aberta ou a conversa a que pertence, se ainda estiver na lista. Caso contrário, seleciona a mensagem mais recente ou a conversa a que pertence. A linha de uma conversa mostra a conversa inteira, a partir da mensagem por ler mais antiga, ou da mais recente quando todas estão lidas. O Inbox Classic memoriza a pasta e a última mensagem visualizada entre reinícios.</p>
 <ul>
     <li>Para a marcar manualmente, escolha <b data-text="menu-edit"></b> &gt; <b data-text="cmd-mark-read"></b> (<kbd data-command="mark_read"></kbd>) ou <b data-text="cmd-mark-unread"></b>.</li>
     <li>Para marcar todas as mensagens de uma pasta como lidas, escolha <b data-text="menu-edit"></b> &gt; <b data-text="cmd-mark-all-read"></b> (<kbd data-command="mark_all_read"></kbd>), ou clique na pasta com o botão direito do rato.</li>
 </ul>
-<!--review-->
+
 <h2>Os detalhes de uma mensagem</h2>
-<p>Por baixo do nome do remetente, uma linha indica os destinatários e a data. Quando está cortada, clique nela para ver por baixo os detalhes da mensagem: a lista completa de destinatários e quando foi enviada. Clique em <b data-text="ui-conversation-hide-details"></b> para os recolher novamente.</p>
-<p><b data-text="details-transit"></b> indica se a mensagem foi encriptada no caminho até ao seu fornecedor de correio. <b data-text="details-signed-by"></b> indica os domínios do remetente cujas assinaturas o seu fornecedor verificou. Ambas as informações vêm do seu fornecedor de correio, e o Inbox Classic só as mostra quando consegue determinar que foi o seu fornecedor que as acrescentou.</p>
-<!--/review-->
+<p>Clique na linha dos destinatários e da data, por baixo do nome do remetente, para abrir os detalhes da mensagem. Estes mostram o remetente, os destinatários indicados, o endereço de resposta caso seja diferente e a data da mensagem, sem cortes. Clique em <b data-text="ui-conversation-hide-details"></b> para voltar a ocultar os detalhes.</p>
+<p><b data-text="details-transit"></b> indica se a ligação de receção registada pelo seu fornecedor de correio estava encriptada. Não descreve todas as ligações por que a mensagem passou. <b data-text="details-signed-by"></b> apresenta os domínios de assinatura relacionados com o endereço do remetente cujas assinaturas foram aceites pelo seu fornecedor. Isto não verifica a identidade do remetente. Estas linhas só aparecem quando o Inbox Classic consegue identificar os registos correspondentes do seu fornecedor.</p>
+
 <h2>Só as mensagens não lidas</h2>
 <p>Para mostrar só as mensagens que não leu, escolha <b data-text="menu-view"></b> &gt; <b data-text="cmd-hide-read"></b>, ou clique <!--os:windows-->em <b data-text="ui-tool-unread-only"></b> na barra de ferramentas<!--/os--><!--os:mac-->no botão de filtro da barra de ferramentas<!--/os--><!--os:linux-->no botão de filtro da barra de cabeçalho<!--/os-->. Funciona em todas as pastas e fica ativo até o desativar. Uma mensagem marcada como lida depois de abrir a lista atual continua visível até mudar de lista.</p>
 <h2>Uma mensagem numa janela própria</h2>
@@ -18,7 +18,7 @@
 <h2>Ler com o teclado</h2>
 <ul>
     <li><b data-text="menu-view"></b> &gt; <b data-text="cmd-next-message"></b> (<kbd data-command="next_message"></kbd>) e <b data-text="cmd-previous-message"></b> (<kbd data-command="previous_message"></kbd>) descem e sobem na lista.</li>
-    <li><b data-text="menu-view"></b> &gt; <b data-text="cmd-next-unread"></b>, ou <kbd>N</kbd> na lista de mensagens, encontra a mensagem não lida seguinte. Quando a pasta já não tem nenhuma, propõe abrir a próxima pasta com mensagens por ler.</li>
+    <li><b data-text="menu-view"></b> &gt; <b data-text="cmd-next-unread"></b>, ou <kbd>N</kbd> na lista de mensagens, encontra a mensagem não lida seguinte. Quando a pasta atual já não tem nenhuma, pode propor abrir outra pasta com mensagens por ler.</li>
     <li><b data-text="menu-view"></b> &gt; <b data-text="cmd-go-to-folder"></b> (<kbd data-command="go_to_folder"></kbd>) abre qualquer pasta de qualquer conta. Escreva parte do nome para a encontrar.</li>
     <li><b data-text="menu-edit"></b> &gt; <b data-text="cmd-find-in-message"></b> (<kbd data-command="find_in_message"></kbd>) encontra palavras na mensagem mostrada.</li>
 </ul>

@@ -61,7 +61,6 @@ header-from = Lähettäjä
 header-date = Päivämäärä
 header-to = Vastaanottaja
 header-cc = Kopio
-# review: new
 header-reply-to = Vastausosoite
 header-sent = Lähetetty
 header-subject = Aihe
@@ -72,15 +71,10 @@ fold-show-earlier = Näytä aiemmat viestit
 
 ## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
 
-# review: new
 details-transit = Toimitus
-# review: new
-details-transit-tls-version = Salattu siirron aikana (TLS { $version })
-# review: new
-details-transit-tls = Salattu siirron aikana (TLS)
-# review: new
-details-transit-plain = Salaamaton siirron aikana
-# review: new
+details-transit-tls-version = Salattu yhteys (TLS { $version })
+details-transit-tls = Salattu yhteys (TLS)
+details-transit-plain = Salaamaton yhteys
 details-signed-by = Allekirjoittaja
 
 ## Bounces: the card at the top of a notice that a message was not delivered

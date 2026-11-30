@@ -67,7 +67,6 @@ header-from = Da
 header-date = Data
 header-to = A
 header-cc = Cc
-# review: new
 header-reply-to = Rispondi a
 header-sent = Inviato
 header-subject = Oggetto
@@ -78,15 +77,10 @@ fold-show-earlier = Mostra i messaggi precedenti
 
 ## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
 
-# review: new
 details-transit = Consegna
-# review: new
-details-transit-tls-version = Crittografato in transito (TLS { $version })
-# review: new
-details-transit-tls = Crittografato in transito (TLS)
-# review: new
-details-transit-plain = Non crittografato in transito
-# review: new
+details-transit-tls-version = Connessione crittografata (TLS { $version })
+details-transit-tls = Connessione crittografata (TLS)
+details-transit-plain = Connessione non crittografata
 details-signed-by = Firmato da
 
 ## Bounces: the card at the top of a notice that a message was not delivered

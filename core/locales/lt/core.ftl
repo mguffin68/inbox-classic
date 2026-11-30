@@ -62,7 +62,6 @@ header-from = Nuo
 header-date = Data
 header-to = Kam
 header-cc = Kopija
-# review: new
 header-reply-to = Atsakyti kam
 header-sent = Išsiųsta
 header-subject = Tema
@@ -73,15 +72,10 @@ fold-show-earlier = Rodyti ankstesnius laiškus
 
 ## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
 
-# review: new
 details-transit = Pristatymas
-# review: new
-details-transit-tls-version = Perduodant užšifruotas (TLS { $version })
-# review: new
-details-transit-tls = Perduodant užšifruotas (TLS)
-# review: new
-details-transit-plain = Perduodant neužšifruotas
-# review: new
+details-transit-tls-version = Šifruotas ryšys (TLS { $version })
+details-transit-tls = Šifruotas ryšys (TLS)
+details-transit-plain = Nešifruotas ryšys
 details-signed-by = Pasirašė
 
 ## Bounces: the card at the top of a notice that a message was not delivered

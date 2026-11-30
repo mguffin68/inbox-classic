@@ -91,9 +91,7 @@ ui-conversation-hidden = { $count ->
 }
 ui-conversation-open-message = Üzenet megnyitása
 ui-conversation-fold-message = Üzenet összecsukása
-# review: new
 ui-conversation-show-details = Részletek megjelenítése
-# review: new
 ui-conversation-hide-details = Részletek elrejtése
 ui-conversation-more = Továbbiak
 ui-conversation-edit = Szerkesztés

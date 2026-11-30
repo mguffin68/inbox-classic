@@ -1,16 +1,16 @@
 <h1>Læs meddelelser</h1>
 <p class="summary">Læs en meddelelse i læseruden eller i sit eget vindue, og gå gennem din mail med tastaturet.</p>
 <p>Marker en meddelelse på listen for at se den i læseruden under afsender, dato, modtagere og emne. En meddelelse markeres som læst, når den har været vist i et sekund. Listen viser meddelelsens dato, dog højst modtagelsestidspunktet. Meddelelser med en dato i fremtiden bliver derfor ikke liggende øverst.</p>
-<!--review--><p>Når du vender tilbage til en mappe, vælger Inbox Classic den meddelelse, du sidst havde åben, eller dens samtale, hvis den stadig er på listen. Ellers vælges den nyeste meddelelse eller dens samtale. En samtales række viser meddelelserne samlet, fra den ældste ulæste meddelelse, eller den nyeste, når alle er læst. Inbox Classic husker mappen og den sidst viste meddelelse også efter en genstart.</p><!--/review-->
+<p>Når du vender tilbage til en mappe, vælger Inbox Classic den meddelelse, du sidst havde åben, eller dens samtale, hvis den stadig er på listen. Ellers vælges den nyeste meddelelse eller dens samtale. En samtales række viser meddelelserne samlet, fra den ældste ulæste meddelelse, eller den nyeste, når alle er læst. Inbox Classic husker mappen og den sidst viste meddelelse også efter en genstart.</p>
 <ul>
     <li>Hvis du selv vil markere den, skal du vælge <b data-text="menu-edit"></b> &gt; <b data-text="cmd-mark-read"></b> (<kbd data-command="mark_read"></kbd>) eller <b data-text="cmd-mark-unread"></b>.</li>
     <li>Hvis du vil markere alle meddelelser i en mappe som læste, skal du vælge <b data-text="menu-edit"></b> &gt; <b data-text="cmd-mark-all-read"></b> (<kbd data-command="mark_all_read"></kbd>) eller højreklikke på mappen.</li>
 </ul>
-<!--review-->
+
 <h2>En meddelelses detaljer</h2>
-<p>Under afsenderens navn står en linje med modtagerne og datoen. Når den er afkortet, kan du klikke på den for at se meddelelsens detaljer under den: alle, meddelelsen blev sendt til, uforkortet, og hvornår den blev sendt. Klik på <b data-text="ui-conversation-hide-details"></b> for at folde dem sammen igen.</p>
-<p><b data-text="details-transit"></b> viser, om meddelelsen var krypteret på vej til din mailudbyder. <b data-text="details-signed-by"></b> viser de af afsenderens domæner, hvis signaturer din udbyder har kontrolleret. Begge dele kommer fra din mailudbyder, og Inbox Classic viser dem kun, når programmet kan se, at din udbyder har tilføjet dem.</p>
-<!--/review-->
+<p>Klik på linjen med modtagerne og datoen under afsenderens navn for at åbne meddelelsens detaljer. De viser afsenderen, de angivne modtagere, en eventuel særskilt svaradresse og meddelelsens dato uden forkortelser. Klik på <b data-text="ui-conversation-hide-details"></b> for at skjule detaljerne igen.</p>
+<p><b data-text="details-transit"></b> viser, om den modtagelsesforbindelse, din mailudbyder har registreret, var krypteret. Det beskriver ikke alle de forbindelser, meddelelsen har passeret. <b data-text="details-signed-by"></b> viser de signerende domæner, der er knyttet til afsenderens adresse, og hvis signaturer din udbyder har accepteret. Det bekræfter ikke afsenderens identitet. Disse linjer vises kun, når Inbox Classic kan genkende de relevante oplysninger fra din udbyder.</p>
+
 <h2>Kun ulæste meddelelser</h2>
 <p>Hvis du kun vil se de meddelelser, du ikke har læst, skal du vælge <b data-text="menu-view"></b> &gt; <b data-text="cmd-hide-read"></b> eller klikke på <!--os:windows--><b data-text="ui-tool-unread-only"></b> på værktøjslinjen<!--/os--><!--os:mac-->filterknappen på værktøjslinjen<!--/os--><!--os:linux-->filterknappen i titellinjen<!--/os-->. Filteret gælder i alle mapper, indtil du slår det fra. En meddelelse, der markeres som læst, efter at du har åbnet den aktuelle liste, bliver stående, indtil du skifter liste.</p>
 <h2>En meddelelse i sit eget vindue</h2>
@@ -18,7 +18,7 @@
 <h2>Læs med tastaturet</h2>
 <ul>
     <li><b data-text="menu-view"></b> &gt; <b data-text="cmd-next-message"></b> (<kbd data-command="next_message"></kbd>) og <b data-text="cmd-previous-message"></b> (<kbd data-command="previous_message"></kbd>) går ned og op ad listen.</li>
-    <li><b data-text="menu-view"></b> &gt; <b data-text="cmd-next-unread"></b>, eller <kbd>N</kbd> på meddelelseslisten, finder den næste ulæste meddelelse. Når mappen ikke har flere ulæste meddelelser, foreslår programmet den næste mappe med ulæst mail.</li>
+    <li><b data-text="menu-view"></b> &gt; <b data-text="cmd-next-unread"></b>, eller <kbd>N</kbd> på meddelelseslisten, finder den næste ulæste meddelelse. Når den aktuelle mappe ikke har flere ulæste meddelelser, kan programmet foreslå en anden mappe med ulæst mail.</li>
     <li><b data-text="menu-view"></b> &gt; <b data-text="cmd-go-to-folder"></b> (<kbd data-command="go_to_folder"></kbd>) åbner en hvilken som helst mappe i en hvilken som helst konto. Skriv en del af navnet for at finde den.</li>
     <li><b data-text="menu-edit"></b> &gt; <b data-text="cmd-find-in-message"></b> (<kbd data-command="find_in_message"></kbd>) finder ord i den viste meddelelse.</li>
 </ul>

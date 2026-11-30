@@ -1,16 +1,16 @@
 <h1>Üzenetek olvasása</h1>
 <p class="summary">Olvassa az üzeneteket az olvasóablakban vagy külön ablakban, és lépkedjen közöttük a billentyűzettel.</p>
 <p>A listában kijelölt üzenet az olvasóablakban jelenik meg, a feladó, a dátum, a címzettek és a tárgy alatt. A program egy másodperc után olvasottként jelöli meg. Ha az üzenetet az érkezésénél későbbre keltezték, a listában az érkezés időpontja jelenik meg. Így a jövőre keltezett levelek nem ragadnak a lista tetején.</p>
-<!--review--><p>Ha visszatér egy mappába, az Inbox Classic kijelöli a legutóbb megtekintett üzenetet vagy a hozzá tartozó beszélgetést, ha még szerepel a listán. Ellenkező esetben a legújabb üzenetet vagy a hozzá tartozó beszélgetést jelöli ki. A beszélgetés sora együtt nyitja meg az üzeneteit, a legrégebbi olvasatlannál kezdve, vagy a legújabbnál, ha mind olvasott. Az Inbox Classic az újraindítások között is megjegyzi a mappát és a legutóbb megtekintett üzenetet.</p><!--/review-->
+<p>Ha visszatér egy mappába, az Inbox Classic kijelöli a legutóbb megtekintett üzenetet vagy a hozzá tartozó beszélgetést, ha még szerepel a listán. Ellenkező esetben a legújabb üzenetet vagy a hozzá tartozó beszélgetést jelöli ki. A beszélgetés sora együtt nyitja meg az üzeneteit, a legrégebbi olvasatlannál kezdve, vagy a legújabbnál, ha mind olvasott. Az Inbox Classic az újraindítások között is megjegyzi a mappát és a legutóbb megtekintett üzenetet.</p>
 <ul>
     <li>Az olvasottság kézi módosításához válassza ezt: <b data-text="menu-edit"></b> &gt; <b data-text="cmd-mark-read"></b> (<kbd data-command="mark_read"></kbd>) vagy <b data-text="cmd-mark-unread"></b>.</li>
     <li>Egy mappa összes üzenetének olvasottként jelöléséhez válassza ezt: <b data-text="menu-edit"></b> &gt; <b data-text="cmd-mark-all-read"></b> (<kbd data-command="mark_all_read"></kbd>). A parancs a mappa helyi menüjében is elérhető.</li>
 </ul>
-<!--review-->
+
 <h2>Az üzenet részletei</h2>
-<p>A feladó neve alatt egy sor mutatja a címzetteket és a dátumot. Ha le van rövidítve, kattintson rá, és alatta megjelennek az üzenet részletei: mindenki, akinek az üzenetet küldték, teljes egészében, és az elküldés ideje. A <b data-text="ui-conversation-hide-details"></b> feliratra kattintva újra összecsukhatja őket.</p>
-<p>A <b data-text="details-transit"></b> sor azt mutatja, hogy az üzenet titkosítva érkezett-e a levelezési szolgáltatójához. Az <b data-text="details-signed-by"></b> sor a feladó azon tartományait sorolja fel, amelyek aláírását a szolgáltatója ellenőrizte. Mindkettő a levelezési szolgáltatójától származik, és az Inbox Classic csak akkor jeleníti meg őket, ha meg tudja állapítani, hogy a szolgáltatója adta hozzá őket.</p>
-<!--/review-->
+<p>Az üzenet részleteinek megnyitásához kattintson a feladó neve alatti, címzetteket és dátumot mutató sorra. A részletekben teljes egészében látható a feladó, a felsorolt címzettek, az esetleges külön válaszcím és az üzenet dátuma. Az újbóli elrejtéshez kattintson a <b data-text="ui-conversation-hide-details"></b> feliratra.</p>
+<p>A <b data-text="details-transit"></b> mező azt jelzi, hogy a levelezési szolgáltató által rögzített fogadó kapcsolat titkosított volt-e. Nem ad tájékoztatást minden kapcsolatról, amelyen az üzenet áthaladt. Az <b data-text="details-signed-by"></b> mező a feladó címéhez kapcsolódó azon aláíró tartományokat sorolja fel, amelyek aláírását a szolgáltató érvényesnek fogadta el. Ez nem igazolja a feladó személyazonosságát. Ezek a sorok csak akkor jelennek meg, ha az Inbox Classic azonosítani tudja a szolgáltatótól származó megfelelő bejegyzéseket.</p>
+
 <h2>Csak az olvasatlan üzenetek</h2>
 <p>Ha csak az olvasatlan üzeneteket szeretné látni, válassza ezt: <b data-text="menu-view"></b> &gt; <b data-text="cmd-hide-read"></b>, vagy kattintson <!--os:windows-->az eszköztár <b data-text="ui-tool-unread-only"></b> gombjára<!--/os--><!--os:mac-->az eszköztár szűrőgombjára<!--/os--><!--os:linux-->a fejlécsáv szűrőgombjára<!--/os-->. A szűrő minden mappában érvényes, amíg ki nem kapcsolja. Az aktuális lista megnyitása után olvasottként megjelölt üzenet látható marad, amíg másik listára nem vált.</p>
 <h2>Üzenet külön ablakban</h2>

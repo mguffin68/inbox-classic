@@ -60,7 +60,6 @@ header-from = Feladó
 header-date = Dátum
 header-to = Címzett
 header-cc = Másolat
-# review: new
 header-reply-to = Válaszcím
 header-sent = Elküldve
 header-subject = Tárgy
@@ -71,15 +70,10 @@ fold-show-earlier = A korábbi üzenetek megjelenítése
 
 ## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
 
-# review: new
 details-transit = Kézbesítés
-# review: new
-details-transit-tls-version = Továbbítás közben titkosítva (TLS { $version })
-# review: new
-details-transit-tls = Továbbítás közben titkosítva (TLS)
-# review: new
-details-transit-plain = Továbbítás közben titkosítatlan
-# review: new
+details-transit-tls-version = Titkosított kapcsolat (TLS { $version })
+details-transit-tls = Titkosított kapcsolat (TLS)
+details-transit-plain = Titkosítatlan kapcsolat
 details-signed-by = Aláíró
 
 ## Bounces: the card at the top of a notice that a message was not delivered

@@ -90,9 +90,7 @@ ui-conversation-hidden = { $count ->
 }
 ui-conversation-open-message = Ava kiri
 ui-conversation-fold-message = Ahenda kiri
-# review: new
 ui-conversation-show-details = Näita üksikasju
-# review: new
 ui-conversation-hide-details = Peida üksikasjad
 ui-conversation-more = Rohkem
 ui-conversation-edit = Muuda

@@ -54,7 +54,6 @@ header-from = 发件人
 header-date = 日期
 header-to = 收件人
 header-cc = 抄送
-# review: new
 header-reply-to = 回复地址
 header-sent = 发送时间
 header-subject = 主题
@@ -65,15 +64,10 @@ fold-show-earlier = 显示之前的邮件
 
 ## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
 
-# review: new
 details-transit = 投递
-# review: new
-details-transit-tls-version = 传输中已加密（TLS { $version }）
-# review: new
-details-transit-tls = 传输中已加密（TLS）
-# review: new
-details-transit-plain = 传输中未加密
-# review: new
+details-transit-tls-version = 加密连接（TLS { $version }）
+details-transit-tls = 加密连接（TLS）
+details-transit-plain = 未加密连接
 details-signed-by = 签名方
 
 ## 退信：邮件未送达通知顶部的卡片

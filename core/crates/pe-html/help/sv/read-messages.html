@@ -1,16 +1,16 @@
 <h1>Läsa meddelanden</h1>
 <p class="summary">Läs ett meddelande i läsfönstret eller i ett eget fönster, och gå igenom din e-post med tangentbordet.</p>
 <p>Markera ett meddelande i listan för att se det i läsfönstret, under avsändare, datum, mottagare och ämne. Ett meddelande markeras som läst när det har visats i en sekund. Listan visar varje meddelandes datum, men aldrig ett senare än när det kom fram, så e-post som är daterad i framtiden stannar inte överst.</p>
-<!--review--><p>När du går tillbaka till en mapp markerar Inbox Classic meddelandet du senast hade öppet, eller dess konversation, om det fortfarande finns i listan. Annars markeras det senaste meddelandet eller dess konversation. En konversations rad visar hela konversationen, från det äldsta olästa meddelandet, eller det senaste när alla är lästa. Inbox Classic kommer ihåg mappen och det senast visade meddelandet även efter en omstart.</p><!--/review-->
+<p>När du går tillbaka till en mapp markerar Inbox Classic meddelandet du senast hade öppet, eller dess konversation, om det fortfarande finns i listan. Annars markeras det senaste meddelandet eller dess konversation. En konversations rad visar hela konversationen, från det äldsta olästa meddelandet, eller det senaste när alla är lästa. Inbox Classic kommer ihåg mappen och det senast visade meddelandet även efter en omstart.</p>
 <ul>
     <li>Om du vill markera det själv väljer du <b data-text="menu-edit"></b> &gt; <b data-text="cmd-mark-read"></b> (<kbd data-command="mark_read"></kbd>) eller <b data-text="cmd-mark-unread"></b>.</li>
     <li>Om du vill markera alla meddelanden i en mapp som lästa väljer du <b data-text="menu-edit"></b> &gt; <b data-text="cmd-mark-all-read"></b> (<kbd data-command="mark_all_read"></kbd>), eller högerklickar på mappen.</li>
 </ul>
-<!--review-->
+
 <h2>Ett meddelandes detaljer</h2>
-<p>Under avsändarens namn finns en rad med mottagarna och datumet. När den är förkortad klickar du på den för att se meddelandets detaljer under den: alla som meddelandet skickades till, i sin helhet, och när det skickades. Klicka på <b data-text="ui-conversation-hide-details"></b> för att fälla ihop dem igen.</p>
-<p><b data-text="details-transit"></b> visar om meddelandet var krypterat på vägen till din e-postleverantör. <b data-text="details-signed-by"></b> visar de av avsändarens domäner vars signaturer din leverantör har kontrollerat. Båda uppgifterna kommer från din e-postleverantör, och Inbox Classic visar dem bara när programmet kan se att din leverantör har lagt till dem.</p>
-<!--/review-->
+<p>Klicka på raden med mottagarna och datumet under avsändarens namn för att öppna meddelandets detaljer. Där visas avsändaren, de angivna mottagarna, en eventuell separat svarsadress och meddelandets datum i sin helhet. Klicka på <b data-text="ui-conversation-hide-details"></b> för att dölja detaljerna igen.</p>
+<p><b data-text="details-transit"></b> visar om anslutningen för mottagning som din e-postleverantör har registrerat var krypterad. Det beskriver inte alla anslutningar som meddelandet har passerat. <b data-text="details-signed-by"></b> visar signerande domäner som hör ihop med avsändarens adress och vars signaturer din leverantör har godkänt. Det verifierar inte avsändarens identitet. Dessa rader visas bara när Inbox Classic kan identifiera de relevanta uppgifterna från din leverantör.</p>
+
 <h2>Bara olästa meddelanden</h2>
 <p>Om du bara vill se de meddelanden du inte har läst väljer du <b data-text="menu-view"></b> &gt; <b data-text="cmd-hide-read"></b>, eller klickar på <!--os:windows--><b data-text="ui-tool-unread-only"></b> i verktygsfältet<!--/os--><!--os:mac-->filterknappen i verktygsfältet<!--/os--><!--os:linux-->filterknappen i rubrikfältet<!--/os-->. Det fungerar i alla mappar och är på tills du stänger av det. Ett meddelande som markeras som läst efter att du öppnat den aktuella listan står kvar tills du byter lista.</p>
 <h2>Ett meddelande i ett eget fönster</h2>
@@ -18,7 +18,7 @@
 <h2>Läsa med tangentbordet</h2>
 <ul>
     <li><b data-text="menu-view"></b> &gt; <b data-text="cmd-next-message"></b> (<kbd data-command="next_message"></kbd>) och <b data-text="cmd-previous-message"></b> (<kbd data-command="previous_message"></kbd>) går nedåt och uppåt i listan.</li>
-    <li><b data-text="menu-view"></b> &gt; <b data-text="cmd-next-unread"></b>, eller <kbd>N</kbd> i meddelandelistan, hittar nästa olästa meddelande. När mappen inte har några kvar föreslår den nästa mapp som har det.</li>
+    <li><b data-text="menu-view"></b> &gt; <b data-text="cmd-next-unread"></b>, eller <kbd>N</kbd> i meddelandelistan, hittar nästa olästa meddelande. När den aktuella mappen inte har några kvar kan programmet föreslå en annan mapp med olästa meddelanden.</li>
     <li><b data-text="menu-view"></b> &gt; <b data-text="cmd-go-to-folder"></b> (<kbd data-command="go_to_folder"></kbd>) öppnar vilken mapp som helst i vilket konto som helst. Skriv en del av namnet för att hitta den.</li>
     <li><b data-text="menu-edit"></b> &gt; <b data-text="cmd-find-in-message"></b> (<kbd data-command="find_in_message"></kbd>) söker efter ord i meddelandet som visas.</li>
 </ul>

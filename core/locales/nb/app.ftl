@@ -93,9 +93,7 @@ ui-conversation-hidden = { $count ->
 }
 ui-conversation-open-message = Åpne melding
 ui-conversation-fold-message = Trekk sammen melding
-# review: new
 ui-conversation-show-details = Vis detaljer
-# review: new
 ui-conversation-hide-details = Skjul detaljer
 ui-conversation-more = Mer
 ui-conversation-edit = Rediger

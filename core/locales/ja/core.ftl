@@ -47,7 +47,6 @@ header-from = 差出人
 header-date = 日付
 header-to = 宛先
 header-cc = CC
-# review: new
 header-reply-to = 返信先
 header-sent = 送信日時
 header-subject = 件名
@@ -58,15 +57,10 @@ fold-show-earlier = 以前のメッセージを表示
 
 ## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
 
-# review: new
 details-transit = 配信
-# review: new
-details-transit-tls-version = 転送中は暗号化（TLS { $version }）
-# review: new
-details-transit-tls = 転送中は暗号化（TLS）
-# review: new
-details-transit-plain = 転送中は暗号化なし
-# review: new
+details-transit-tls-version = 暗号化された接続（TLS { $version }）
+details-transit-tls = 暗号化された接続（TLS）
+details-transit-plain = 暗号化されていない接続
 details-signed-by = 署名元
 
 ## Bounces: the card at the top of a notice that a message was not delivered

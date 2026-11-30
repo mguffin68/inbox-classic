@@ -76,7 +76,6 @@ header-from = Fra
 header-date = Dato
 header-to = Til
 header-cc = Cc
-# review: new
 header-reply-to = Svar til
 header-sent = Sendt
 header-subject = Emne
@@ -87,15 +86,10 @@ fold-show-earlier = Vis de tidligere meddelelser
 
 ## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
 
-# review: new
 details-transit = Levering
-# review: new
-details-transit-tls-version = Krypteret under overførsel (TLS { $version })
-# review: new
-details-transit-tls = Krypteret under overførsel (TLS)
-# review: new
-details-transit-plain = Ikke krypteret under overførsel
-# review: new
+details-transit-tls-version = Krypteret forbindelse (TLS { $version })
+details-transit-tls = Krypteret forbindelse (TLS)
+details-transit-plain = Ukrypteret forbindelse
 details-signed-by = Signeret af
 
 ## Bounces: the card at the top of a notice that a message was not delivered

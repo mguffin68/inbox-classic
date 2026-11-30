@@ -54,7 +54,6 @@ header-from = 보낸 사람
 header-date = 날짜
 header-to = 받는 사람
 header-cc = 참조
-# review: new
 header-reply-to = 회신 주소
 header-sent = 보낸 날짜
 header-subject = 제목
@@ -65,15 +64,10 @@ fold-show-earlier = 이전 메시지 표시
 
 ## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
 
-# review: new
 details-transit = 배달
-# review: new
-details-transit-tls-version = 전송 중 암호화됨(TLS { $version })
-# review: new
-details-transit-tls = 전송 중 암호화됨(TLS)
-# review: new
-details-transit-plain = 전송 중 암호화 안 됨
-# review: new
+details-transit-tls-version = 암호화된 연결(TLS { $version })
+details-transit-tls = 암호화된 연결(TLS)
+details-transit-plain = 암호화되지 않은 연결
 details-signed-by = 서명자
 
 ## 반송: 메시지가 배달되지 않았다는 알림 맨 위의 카드
