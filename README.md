@@ -6,7 +6,7 @@
 > - **Found a bug?** [Open an issue](https://github.com/postalsys/inbox-classic/issues) on GitHub.
 > - **Want a feature?** Suggest it, or vote for one already there, on the [feature board](https://features.inboxclassic.com).
 
-An email client for Windows, the Mac and Linux in the style of Outlook Express: folders on the left, messages on top, the reading pane below. The protocol and parsing code is Rust, ported from our own JavaScript libraries, the same on every platform; each platform's windows are a thin native layer on top of it: C++ and Win32 in the classic look on Windows, Swift and AppKit on the Mac, Rust and GTK 4 on Linux. Homepage: https://inboxclassic.com
+An email client for Windows, the Mac and Linux with the classic three-pane layout: folders on the left, messages on top, the reading pane below. The protocol and parsing code is Rust, ported from our own JavaScript libraries, the same on every platform; each platform's windows are a thin native layer on top of it: C++ and Win32 in the Windows 11 look on Windows, Swift and AppKit on the Mac, Rust and GTK 4 on Linux, each light or dark as the system is set. Homepage: https://inboxclassic.com
 
 - Any IMAP and SMTP account, its servers looked up from the address; Gmail, Google Workspace, Outlook.com and Microsoft 365 add with Sign in with Google or Microsoft, so the password is typed on their page, never into the app
 - Sign-in apps: an OAuth client of your own at Google, Microsoft or any OpenID Connect provider, for signing in through the browser with it; each sign-in app, the built-in ones included, can be turned off for new accounts
@@ -63,7 +63,7 @@ Everything that a remote party writes, such as IMAP responses, message headers a
 - **Rust core**: IMAP (a port of [ImapFlow](https://github.com/postalsys/imapflow)), SMTP and MIME building (a port of the client parts of [Nodemailer](https://github.com/nodemailer/nodemailer)), MIME parsing (a port of [postal-mime](https://github.com/postalsys/postal-mime)), separating what a sender wrote from quoted history (a port of [email-content](https://github.com/postalsys/email-content)), bounce and one-time code detection (ports of our own JavaScript libraries), OpenPGP (rPGP), HTML sanitizing (ammonia), the local store (SQLite), account autodiscovery over DNS-over-HTTPS, the OAuth 2.0 sign-in (PKCE, loopback redirect) and the passwords, tokens and keys kept in the system's own store (the Windows Credential Manager, the Mac's keychain, the Secret Service on Linux). It is linked into the Windows and Mac apps as a static library behind a small C API (`pe-ffi`, the only crate with `unsafe` code); the Linux app, being Rust, links it as a crate.
 - **WebView2**: renders the sanitized message HTML with scripts off, network requests refused (remote images only after the user allows them) and links opened in the default browser. The compose editor and the Print window are the only pages that run a script, their own, allowed by a nonce in their Content-Security-Policy.
 - **On the Mac and Linux**, WKWebView and WebKitGTK show the same documents the same way: served from the app's own scheme, every other load blocked by the core's content rules.
-- **The windows**: C++ on Windows, in the classic Outlook Express look; Swift and AppKit on the Mac; Rust, GTK 4 and libadwaita on Linux. None parses anything a remote party wrote. The menus' commands and the settings' pages come from one list each in the core, so the three apps can not drift apart; `docs/shells.md` says where each feature lives on each platform.
+- **The windows**: C++ on Windows, in the Windows 11 look with its dark mode; Swift and AppKit on the Mac; Rust, GTK 4 and libadwaita on Linux. None parses anything a remote party wrote. The menus' commands and the settings' pages come from one list each in the core, so the three apps can not drift apart; `docs/shells.md` says where each feature lives on each platform.
 
 ## Layout
 
@@ -76,7 +76,7 @@ Everything that a remote party writes, such as IMAP responses, message headers a
 | `core/locales/`                | the words of the app in every language (Fluent), with the glossary of each                                            |
 | `core/crates/pe-html/help/`    | the user help, one topic a file in every language                                                                     |
 | `core/e2e/`                    | the ImapKit test server the end-to-end tests run against                                                              |
-| `app/`                         | the Win32 GUI (C++, common controls without visual styles for the classic look, WebView2 for message bodies)          |
+| `app/`                         | the Win32 GUI (C++, Common Controls 6 in the Windows 11 look, WebView2 for message bodies)                            |
 | `app/res/`                     | the manifest and the icons (Fluent UI System Icons, SVG and the bitmap strips made from them)                         |
 | `mac/`                         | the Mac app (Swift package: AppKit, WKWebView, Sparkle), with its in-process UI end-to-end test                       |
 | `linux/`                       | the Linux app (Rust: GTK 4, libadwaita, WebKitGTK), its Dockerfile and its packaging                                  |

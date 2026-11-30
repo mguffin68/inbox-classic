@@ -1531,6 +1531,22 @@ async fn reading(d: &Driver) {
     );
     pause(1500).await;
     d.shot(&main, "read-1-html").await;
+    // the same window in the system's dark style, for the homepage's dark page, then light again for the steps after
+    let styles = adw::StyleManager::default();
+    styles.set_color_scheme(adw::ColorScheme::ForceDark);
+    d.check(
+        wait_until(5, || styles.is_dark()).await,
+        "the window turns dark with the system's dark style while a newsletter is shown",
+    );
+    d.check(
+        wait_until(5, || dark::dark_background(&shell().main().reader.preview().view)).await,
+        "the reading pane turns dark around the newsletter",
+    );
+    // the page drawn again in its dark look
+    pause(1000).await;
+    d.shot(&main, "read-1c-html-dark").await;
+    styles.set_color_scheme(adw::ColorScheme::Default);
+    d.check(wait_until(5, || !styles.is_dark()).await, "and light again");
     inline_pictures::pictures_in_text(d).await;
 
     d.step("message properties");
