@@ -794,6 +794,7 @@ ui-account-key = &Kunci untuk akun ini:
 ui-account-key-none = Tidak ada
 ui-account-key-new = Kunci &Baru...
 ui-account-autocrypt = Kiri&m kunci publik saya bersama pesan saya (Autocrypt)
+# review: changed
 ui-contact-key = Kunci enkripsi:
 ui-contact-key-none = Tidak ada kunci
 ui-contact-key-use-new = Gunakan Kunci &Baru

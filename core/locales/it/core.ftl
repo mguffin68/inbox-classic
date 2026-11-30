@@ -809,7 +809,8 @@ pgp-error-protect = Impossibile firmare o crittografare il messaggio: { $reason 
 pgp-found-keys = Chiavi trovate per: { $addresses }.
 pgp-found-none = Nessuna chiave trovata per: { $addresses }. Richiedi le chiavi pubbliche necessarie.
 pgp-found-no-key = Nessuna chiave trovata.
-pgp-find-unavailable = Al momento non è possibile cercare le chiavi: { $error }
+# review: changed
+pgp-find-unavailable = Al momento non è possibile cercare le chiavi. Controlla la connessione a Internet e riprova più tardi.
 pgp-publish-pending = La chiave è stata inviata a keys.openpgp.org e sono stati richiesti link di conferma per: { $addresses }. Apri il link per ogni indirizzo ancora da confermare, così gli altri potranno trovare la chiave tramite quell’indirizzo.
 pgp-publish-done = La chiave è stata inviata a keys.openpgp.org per gli indirizzi: { $addresses }.
 pgp-publish-failed = Impossibile pubblicare la chiave: { $error }

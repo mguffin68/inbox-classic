@@ -873,7 +873,8 @@ pgp-error-protect = Nie udało się podpisać ani zaszyfrować wiadomości: { $r
 pgp-found-keys = Znaleziono klucze dla adresów: { $addresses }.
 pgp-found-none = Nie znaleziono klucza dla: { $addresses }. Poproś o przesłanie klucza publicznego.
 pgp-found-no-key = Nie znaleziono klucza.
-pgp-find-unavailable = Nie można teraz wyszukać kluczy: { $error }
+# review: changed
+pgp-find-unavailable = Nie można teraz wyszukać kluczy. Sprawdź połączenie z internetem i spróbuj ponownie później.
 pgp-publish-pending = Serwis keys.openpgp.org wysłał linki potwierdzające na adresy: { $addresses }. Potwierdź każdy adres, aby można było znaleźć Twój klucz na jego podstawie.
 pgp-publish-done = Twój klucz jest opublikowany na keys.openpgp.org dla { $addresses }.
 pgp-publish-failed = Nie udało się opublikować klucza: { $error }

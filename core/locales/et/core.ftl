@@ -761,7 +761,8 @@ pgp-error-protect = Kirja ei saanud allkirjastada ega krüpteerida: { $reason }
 pgp-found-keys = Võtmed leiti järgmiste aadresside jaoks: { $addresses }.
 pgp-found-none = Võtit ei leitud järgmiste aadresside jaoks: { $addresses }. Paluge nende aadresside omanikel saata teile oma avalik võti.
 pgp-found-no-key = Võtit ei leitud.
-pgp-find-unavailable = Võtmeid ei saa praegu otsida: { $error }
+# review: changed
+pgp-find-unavailable = Võtmeid ei saa praegu otsida. Kontrollige internetiühendust ja proovige hiljem uuesti.
 pgp-publish-pending = keys.openpgp.org saatis kinnituslingi järgmistele aadressidele: { $addresses }. Kinnitage iga aadress, et teie võtit saaks selle aadressi järgi leida.
 pgp-publish-done = Teie võti on saidil keys.openpgp.org avaldatud järgmiste aadresside jaoks: { $addresses }.
 pgp-publish-failed = Võtit ei saanud avaldada: { $error }

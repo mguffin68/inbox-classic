@@ -839,7 +839,8 @@ ui-account-key = &Cheie pentru acest cont:
 ui-account-key-none = Niciuna
 ui-account-key-new = Cheie &nouă...
 ui-account-autocrypt = &Trimitere cheie publică proprie împreună cu mesajele (Autocrypt)
-ui-contact-key = Cheie de criptare:
+# review: changed
+ui-contact-key = Chei de criptare:
 ui-contact-key-none = Nicio cheie
 ui-contact-key-use-new = Folosire cheie &nouă
 ui-contact-key-keep = &Păstrare cheie actuală

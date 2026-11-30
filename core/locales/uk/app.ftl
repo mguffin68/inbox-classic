@@ -848,7 +848,8 @@ ui-account-key = &Ключ для цього облікового запису:
 ui-account-key-none = Немає
 ui-account-key-new = &Новий ключ...
 ui-account-autocrypt = Надсилати мі&й відкритий ключ разом із повідомленнями (Autocrypt)
-ui-contact-key = Ключ шифрування:
+# review: changed
+ui-contact-key = Ключі шифрування:
 ui-contact-key-none = Немає ключа
 ui-contact-key-use-new = Використати &новий ключ
 ui-contact-key-keep = &Залишити поточний

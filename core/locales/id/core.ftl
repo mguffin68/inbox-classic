@@ -706,7 +706,8 @@ pgp-error-protect = Pesan tidak dapat ditandatangani atau dienkripsi: { $reason 
 pgp-found-keys = Kunci ditemukan untuk: { $addresses }.
 pgp-found-none = Tidak ditemukan kunci untuk { $addresses }. Minta mereka mengirimkan kunci publiknya kepada Anda.
 pgp-found-no-key = Tidak ditemukan kunci.
-pgp-find-unavailable = Kunci tidak dapat dicari sekarang: { $error }
+# review: changed
+pgp-find-unavailable = Kunci tidak dapat dicari sekarang. Periksa koneksi internet dan coba lagi nanti.
 pgp-publish-pending = keys.openpgp.org mengirim tautan konfirmasi ke alamat berikut: { $addresses }. Konfirmasikan setiap alamat agar kunci Anda dapat ditemukan menggunakan alamat tersebut.
 pgp-publish-done = Kunci Anda telah dipublikasikan di keys.openpgp.org untuk { $addresses }.
 pgp-publish-failed = Kunci tidak dapat dipublikasikan: { $error }

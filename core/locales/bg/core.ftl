@@ -797,7 +797,8 @@ pgp-error-protect = Съобщението не можа да бъде подп�
 pgp-found-keys = Намерени ключове за: { $addresses }.
 pgp-found-none = Не са намерени ключове за: { $addresses }. Поискайте публичен ключ за всеки адрес.
 pgp-found-no-key = Не е намерен ключ.
-pgp-find-unavailable = В момента не може да се търсят ключове: { $error }
+# review: changed
+pgp-find-unavailable = В момента не може да се търсят ключове. Проверете връзката с интернет и опитайте отново по-късно.
 pgp-publish-pending = keys.openpgp.org изпрати връзки за потвърждение до: { $addresses }. Потвърдете всеки адрес, за да може ключът ви да бъде намерен чрез него.
 pgp-publish-done = Ключът ви е публикуван в keys.openpgp.org за { $addresses }.
 pgp-publish-failed = Ключът не можа да бъде публикуван: { $error }

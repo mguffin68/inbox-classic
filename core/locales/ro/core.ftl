@@ -852,7 +852,8 @@ pgp-error-protect = Mesajul nu a putut fi semnat sau criptat: { $reason }
 pgp-found-keys = Chei găsite pentru: { $addresses }.
 pgp-found-none = Nu s-a găsit nicio cheie pentru adresele: { $addresses }. Cereți destinatarilor cheile publice corespunzătoare.
 pgp-found-no-key = Nu s-a găsit nicio cheie.
-pgp-find-unavailable = Cheile nu pot fi căutate acum: { $error }
+# review: changed
+pgp-find-unavailable = Cheile nu pot fi căutate acum. Verificați conexiunea la internet și încercați din nou mai târziu.
 pgp-publish-pending = keys.openpgp.org a trimis un link de confirmare la fiecare dintre aceste adrese: { $addresses }. Confirmați fiecare adresă pentru ca cheia dvs. să poată fi găsită folosind adresa respectivă.
 pgp-publish-done = Cheia dvs. este publicată pe keys.openpgp.org pentru { $addresses }.
 pgp-publish-failed = Cheia nu a putut fi publicată: { $error }

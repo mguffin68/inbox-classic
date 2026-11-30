@@ -835,7 +835,8 @@ ui-account-key = &Ključ za ovaj račun:
 ui-account-key-none = Nema
 ui-account-key-new = &Novi ključ...
 ui-account-autocrypt = &Šalji moj javni ključ uz moje poruke (Autocrypt)
-ui-contact-key = Ključ za šifriranje:
+# review: changed
+ui-contact-key = Ključevi za šifriranje:
 ui-contact-key-none = Nema ključa
 ui-contact-key-use-new = Koristi &novi ključ
 ui-contact-key-keep = Zadrži &trenutačni

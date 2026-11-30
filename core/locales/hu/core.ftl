@@ -767,7 +767,8 @@ pgp-error-protect = Az üzenetet nem sikerült digitálisan aláírni vagy titko
 pgp-found-keys = Kulcs található a következő címekhez: { $addresses }.
 pgp-found-none = Nem található kulcs a következő címekhez: { $addresses }. Kérje el a címzettek nyilvános kulcsát.
 pgp-found-no-key = Nem található kulcs.
-pgp-find-unavailable = A kulcsokat most nem sikerült megkeresni: { $error }
+# review: changed
+pgp-find-unavailable = A kulcsokat most nem sikerült megkeresni. Ellenőrizze az internetkapcsolatot, és próbálja újra később.
 pgp-publish-pending = A keys.openpgp.org megerősítő hivatkozást küldött a következő címekre: { $addresses }. Erősítse meg mindegyik címet, hogy a kulcsa az adott cím alapján megtalálható legyen.
 pgp-publish-done = A kulcsa elérhető a keys.openpgp.org oldalon a következő címekhez: { $addresses }.
 pgp-publish-failed = A kulcsot nem sikerült közzétenni: { $error }

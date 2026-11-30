@@ -848,7 +848,8 @@ pgp-error-protect = Laiško nepavyko pasirašyti ar užšifruoti: { $reason }
 pgp-found-keys = Adresai, kuriems rasti raktai: { $addresses }.
 pgp-found-none = Šiems adresams raktų nerasta: { $addresses }. Paprašykite adresų savininkų atsiųsti savo viešuosius raktus.
 pgp-found-no-key = Rakto nerasta.
-pgp-find-unavailable = Šiuo metu raktų ieškoti nepavyko: { $error }
+# review: changed
+pgp-find-unavailable = Šiuo metu raktų ieškoti nepavyko. Patikrinkite interneto ryšį ir bandykite vėliau.
 pgp-publish-pending = keys.openpgp.org išsiuntė patvirtinimo nuorodas šiais adresais: { $addresses }. Patvirtinkite kiekvieną adresą, kad pagal jį būtų galima rasti jūsų raktą.
 pgp-publish-done = Jūsų raktą keys.openpgp.org galima rasti pagal šiuos adresus: { $addresses }.
 pgp-publish-failed = Rakto paskelbti nepavyko: { $error }

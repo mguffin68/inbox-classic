@@ -859,7 +859,8 @@ pgp-error-protect = Ziņojumu nevarēja parakstīt vai šifrēt: { $reason }
 pgp-found-keys = Atslēgas atrastas šīm adresēm: { $addresses }.
 pgp-found-none = Atslēga netika atrasta: { $addresses }. Palūdziet, lai jums nosūta savu publisko atslēgu.
 pgp-found-no-key = Neviena atslēga netika atrasta.
-pgp-find-unavailable = Atslēgas pašlaik nevarēja meklēt: { $error }
+# review: changed
+pgp-find-unavailable = Atslēgas pašlaik nevarēja meklēt. Pārbaudiet interneta savienojumu un mēģiniet vēlreiz vēlāk.
 pgp-publish-pending = keys.openpgp.org nosūtīja apstiprinājuma saiti uz šīm adresēm: { $addresses }. Apstipriniet katru adresi, lai pēc tās varētu atrast jūsu atslēgu.
 pgp-publish-done = Jūsu atslēga vietnē keys.openpgp.org ir pieejama šīm adresēm: { $addresses }.
 pgp-publish-failed = Atslēgu nevarēja publicēt: { $error }

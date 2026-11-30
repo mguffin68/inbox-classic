@@ -781,7 +781,8 @@ pgp-error-protect = Meddelandet kunde inte signeras eller krypteras: { $reason }
 pgp-found-keys = Nycklar hittades för: { $addresses }.
 pgp-found-none = Ingen nyckel hittades för { $addresses }. Be om att få deras offentliga nyckel.
 pgp-found-no-key = Ingen nyckel hittades.
-pgp-find-unavailable = Nycklar kunde inte sökas upp just nu: { $error }
+# review: changed
+pgp-find-unavailable = Nycklar kunde inte sökas upp just nu. Kontrollera internetanslutningen och försök igen senare.
 pgp-publish-pending = keys.openpgp.org skickade en bekräftelselänk till följande adresser: { $addresses }. Bekräfta varje adress så att nyckeln kan hittas med den adressen.
 pgp-publish-done = Din nyckel är publicerad på keys.openpgp.org för { $addresses }.
 pgp-publish-failed = Nyckeln kunde inte publiceras: { $error }

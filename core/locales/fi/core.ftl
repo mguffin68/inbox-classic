@@ -787,7 +787,8 @@ pgp-error-protect = Viestiä ei voitu allekirjoittaa tai salata: { $reason }
 pgp-found-keys = Seuraaville osoitteille löytyi julkinen avain: { $addresses }.
 pgp-found-none = Avainta ei löytynyt seuraaville osoitteille: { $addresses }. Pyydä kunkin osoitteen haltijalta hänen julkinen avaimensa.
 pgp-found-no-key = Avainta ei löytynyt.
-pgp-find-unavailable = Avaimia ei voitu hakea nyt: { $error }
+# review: changed
+pgp-find-unavailable = Avaimia ei voitu hakea nyt. Tarkista internetyhteys ja yritä myöhemmin uudelleen.
 pgp-publish-pending = keys.openpgp.org lähetti vahvistuslinkin jokaiseen seuraavista osoitteista: { $addresses }. Vahvista jokainen osoite, jotta avaimesi löytyy sen avulla.
 pgp-publish-done = Avaimesi on julkaistu palvelussa keys.openpgp.org. Sähköpostiosoitteet: { $addresses }.
 pgp-publish-failed = Avainta ei voitu julkaista: { $error }

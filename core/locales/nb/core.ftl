@@ -785,7 +785,8 @@ pgp-error-protect = Meldingen kunne ikke signeres eller krypteres: { $reason }
 pgp-found-keys = Fant nøkler for følgende adresser: { $addresses }.
 pgp-found-none = Fant ingen nøkkel for følgende adresser: { $addresses }. Be mottakerne sende deg de offentlige nøklene sine.
 pgp-found-no-key = Fant ingen nøkkel.
-pgp-find-unavailable = Kunne ikke slå opp nøkler nå: { $error }
+# review: changed
+pgp-find-unavailable = Kunne ikke slå opp nøkler nå. Kontroller internettforbindelsen, og prøv igjen senere.
 pgp-publish-pending = keys.openpgp.org har sendt bekreftelseslenker til følgende adresser: { $addresses }. Klikk på lenken i hver e-post for å gjøre nøkkelen søkbar for den adressen.
 pgp-publish-done = Nøkkelen din kan nå finnes på keys.openpgp.org ved å søke etter følgende adresser: { $addresses }.
 pgp-publish-failed = Nøkkelen kunne ikke publiseres: { $error }

@@ -704,7 +704,8 @@ pgp-error-protect = Không thể ký hoặc mã hóa thư: { $reason }
 pgp-found-keys = Đã tìm thấy khóa cho: { $addresses }.
 pgp-found-none = Không tìm thấy khóa nào cho { $addresses }. Hãy đề nghị họ gửi khóa công khai cho bạn.
 pgp-found-no-key = Không tìm thấy khóa nào.
-pgp-find-unavailable = Hiện không thể tra cứu khóa: { $error }
+# review: changed
+pgp-find-unavailable = Hiện không thể tra cứu khóa. Hãy kiểm tra kết nối internet và thử lại sau.
 pgp-publish-pending = keys.openpgp.org đã gửi liên kết xác nhận đến các địa chỉ này: { $addresses }. Hãy xác nhận từng địa chỉ để người khác có thể tìm khóa của bạn bằng địa chỉ đó.
 pgp-publish-done = Khóa của bạn đã được công bố trên keys.openpgp.org cho { $addresses }.
 pgp-publish-failed = Không thể công bố khóa: { $error }

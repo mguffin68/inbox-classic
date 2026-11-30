@@ -770,7 +770,8 @@ pgp-error-protect = Die Nachricht konnte nicht signiert oder verschlüsselt werd
 pgp-found-keys = Schlüssel gefunden für: { $addresses }.
 pgp-found-none = Für folgende Adressen wurde kein Schlüssel gefunden: { $addresses }. Bitten Sie die Empfänger, Ihnen ihre öffentlichen Schlüssel zu senden.
 pgp-found-no-key = Es wurde kein Schlüssel gefunden.
-pgp-find-unavailable = Die Schlüsselsuche ist derzeit nicht verfügbar: { $error }
+# review: changed
+pgp-find-unavailable = Die Schlüsselsuche ist derzeit nicht verfügbar. Prüfen Sie die Internetverbindung und versuchen Sie es später erneut.
 pgp-publish-pending = keys.openpgp.org hat einen Bestätigungslink an folgende Adressen gesendet: { $addresses }. Bestätigen Sie jede Adresse, damit Ihr Schlüssel darüber gefunden werden kann.
 pgp-publish-done = Ihr Schlüssel ist auf keys.openpgp.org für { $addresses } veröffentlicht.
 pgp-publish-failed = Der Schlüssel konnte nicht veröffentlicht werden: { $error }

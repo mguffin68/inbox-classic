@@ -636,7 +636,8 @@ pgp-error-protect = メッセージに署名または暗号化できませんで
 pgp-found-keys = キーが見つかったアドレス：{ $addresses }。
 pgp-found-none = { $addresses }のキーは見つかりませんでした。公開キーを送ってもらうよう依頼してください。
 pgp-found-no-key = キーは見つかりませんでした。
-pgp-find-unavailable = 現在キーを検索できません：{ $error }
+# review: changed
+pgp-find-unavailable = 現在キーを検索できません。インターネット接続を確認して、後でもう一度お試しください。
 pgp-publish-pending = keys.openpgp.orgから次のアドレスに確認のリンクが送信されました：{ $addresses }。各アドレスを確認すると、そのアドレスでキーを検索できるようになります。
 pgp-publish-done = { $addresses }のキーをkeys.openpgp.orgに公開しました。
 pgp-publish-failed = キーを公開できませんでした：{ $error }

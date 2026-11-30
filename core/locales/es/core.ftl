@@ -785,7 +785,8 @@ pgp-error-protect = No se pudo firmar ni cifrar el mensaje: { $reason }
 pgp-found-keys = Claves encontradas para: { $addresses }.
 pgp-found-none = No se encontró ninguna clave para estas direcciones: { $addresses }. Pida a los destinatarios que le envíen sus claves públicas.
 pgp-found-no-key = No se encontró ninguna clave.
-pgp-find-unavailable = La búsqueda de claves no está disponible en este momento: { $error }
+# review: changed
+pgp-find-unavailable = La búsqueda de claves no está disponible en este momento. Compruebe la conexión a Internet e inténtelo de nuevo más tarde.
 pgp-publish-pending = keys.openpgp.org ha enviado un enlace de confirmación a las siguientes direcciones: { $addresses }. Confirme cada dirección para que su clave pueda encontrarse a través de ella.
 pgp-publish-done = Su clave está publicada en keys.openpgp.org para { $addresses }.
 pgp-publish-failed = No se pudo publicar la clave: { $error }

@@ -823,7 +823,8 @@ ui-account-key = &Nyckel för det här kontot:
 ui-account-key-none = Ingen
 ui-account-key-new = N&y nyckel...
 ui-account-autocrypt = &Skicka min offentliga nyckel med mina meddelanden (Autocrypt)
-ui-contact-key = Krypteringsnyckel:
+# review: changed
+ui-contact-key = Krypteringsnycklar:
 ui-contact-key-none = Ingen nyckel
 ui-contact-key-use-new = Använd den &nya nyckeln
 ui-contact-key-keep = &Behåll den nuvarande

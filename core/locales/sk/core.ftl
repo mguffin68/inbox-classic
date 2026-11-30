@@ -862,7 +862,8 @@ pgp-error-protect = Správu sa nepodarilo digitálne podpísať alebo zašifrova
 pgp-found-keys = Našli sa kľúče pre adresy: { $addresses }.
 pgp-found-none = Pre tieto adresy sa nenašiel žiadny kľúč: { $addresses }. Požiadajte príjemcov, aby vám poslali svoje verejné kľúče.
 pgp-found-no-key = Nenašiel sa žiadny kľúč.
-pgp-find-unavailable = Kľúče teraz nemožno vyhľadať: { $error }
+# review: changed
+pgp-find-unavailable = Kľúče teraz nemožno vyhľadať. Skontrolujte pripojenie na internet a skúste to znova neskôr.
 pgp-publish-pending = Služba keys.openpgp.org poslala potvrdzovací odkaz na tieto adresy: { $addresses }. Potvrďte každú adresu, aby sa podľa nej dal váš kľúč vyhľadať.
 pgp-publish-done = Váš kľúč je zverejnený na keys.openpgp.org pre adresy: { $addresses }.
 pgp-publish-failed = Kľúč sa nepodarilo zverejniť: { $error }

@@ -700,7 +700,8 @@ pgp-error-protect = 메시지에 서명하거나 메시지를 암호화할 수 �
 pgp-found-keys = 키를 찾은 주소: { $addresses }.
 pgp-found-none = { $addresses }의 키를 찾지 못했습니다. 상대방에게 공개 키를 보내 달라고 요청하십시오.
 pgp-found-no-key = 키를 찾지 못했습니다.
-pgp-find-unavailable = 지금은 키를 찾을 수 없습니다: { $error }
+# review: changed
+pgp-find-unavailable = 지금은 키를 찾을 수 없습니다. 인터넷 연결을 확인하고 나중에 다시 시도하세요.
 pgp-publish-pending = keys.openpgp.org에서 다음 주소로 확인 링크를 보냈습니다: { $addresses }. 각 주소를 확인해야 해당 주소로 내 키를 찾을 수 있습니다.
 pgp-publish-done = keys.openpgp.org에 { $addresses }의 키가 게시되었습니다.
 pgp-publish-failed = 키를 게시할 수 없습니다: { $error }

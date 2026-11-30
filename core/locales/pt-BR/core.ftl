@@ -824,7 +824,8 @@ pgp-error-protect = Não foi possível assinar ou criptografar a mensagem: { $re
 pgp-found-keys = Chaves encontradas para: { $addresses }.
 pgp-found-none = Nenhuma chave foi encontrada para { $addresses }. Solicite a chave pública de cada destinatário.
 pgp-found-no-key = Nenhuma chave foi encontrada.
-pgp-find-unavailable = Não foi possível procurar chaves agora: { $error }
+# review: changed
+pgp-find-unavailable = Não foi possível procurar chaves agora. Verifique a conexão com a internet e tente novamente mais tarde.
 pgp-publish-pending = O serviço keys.openpgp.org enviou links de confirmação para estes endereços: { $addresses }. Confirme cada endereço para que sua chave possa ser encontrada por ele.
 pgp-publish-done = Sua chave está publicada em keys.openpgp.org para { $addresses }.
 pgp-publish-failed = Não foi possível publicar a chave: { $error }

@@ -820,7 +820,8 @@ ui-account-key = Se&lle konto võti:
 ui-account-key-none = Puudub
 ui-account-key-new = &Uus võti...
 ui-account-autocrypt = &Saada oma avalik võti kirjadega kaasa (Autocrypt)
-ui-contact-key = Krüpteerimisvõti:
+# review: changed
+ui-contact-key = Krüpteerimisvõtmed:
 ui-contact-key-none = Võtit pole
 ui-contact-key-use-new = Kasuta &uut võtit
 ui-contact-key-keep = &Säilita senine võti

@@ -851,7 +851,8 @@ pgp-error-protect = Poruku nije moguće potpisati ni šifrovati: { $reason }
 pgp-found-keys = Pronađeni su ključevi za sledeće adrese: { $addresses }.
 pgp-found-none = Nisu pronađeni ključevi za sledeće adrese: { $addresses }. Zamolite primaoce da vam pošalju svoje javne ključeve.
 pgp-found-no-key = Nije pronađen nijedan ključ.
-pgp-find-unavailable = Ključeve sada nije moguće potražiti: { $error }
+# review: changed
+pgp-find-unavailable = Ključeve sada nije moguće potražiti. Proverite internet vezu i pokušajte ponovo kasnije.
 pgp-publish-pending = keys.openpgp.org je poslao poruke sa vezama za potvrdu na sledeće adrese: { $addresses }. Kliknite na vezu u svakoj poruci da bi ključ mogao da se pronađe pretragom te adrese.
 pgp-publish-done = Vaš ključ može da se pronađe na keys.openpgp.org pretragom sledećih adresa: { $addresses }.
 pgp-publish-failed = Ključ nije moguće objaviti: { $error }

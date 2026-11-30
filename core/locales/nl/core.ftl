@@ -788,7 +788,8 @@ pgp-error-protect = Het bericht kon niet worden ondertekend of versleuteld: { $r
 pgp-found-keys = Sleutels gevonden voor: { $addresses }.
 pgp-found-none = Geen sleutel gevonden voor: { $addresses }. Vraag de benodigde openbare sleutels op.
 pgp-found-no-key = Er is geen sleutel gevonden.
-pgp-find-unavailable = De sleutels konden niet worden opgezocht: { $error }
+# review: changed
+pgp-find-unavailable = De sleutels konden nu niet worden opgezocht. Controleer de internetverbinding en probeer het later opnieuw.
 pgp-publish-pending = Bij keys.openpgp.org is een bevestigingsmail aangevraagd voor: { $addresses }. Bevestig elk adres via de ontvangen link zodat je sleutel op dat adres kan worden gevonden.
 pgp-publish-done = Je sleutel is gepubliceerd op keys.openpgp.org voor { $addresses }.
 pgp-publish-failed = De sleutel kon niet worden gepubliceerd: { $error }

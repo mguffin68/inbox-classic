@@ -823,7 +823,8 @@ pgp-error-protect = Δεν ήταν δυνατή η υπογραφή ή η κρ�
 pgp-found-keys = Βρέθηκαν κλειδιά για: { $addresses }.
 pgp-found-none = Δεν βρέθηκε κλειδί για { $addresses }. Ζητήστε τους να σας στείλουν το δημόσιο κλειδί τους.
 pgp-found-no-key = Δεν βρέθηκε κλειδί.
-pgp-find-unavailable = Δεν ήταν δυνατή η αναζήτηση κλειδιών τώρα: { $error }
+# review: changed
+pgp-find-unavailable = Δεν ήταν δυνατή η αναζήτηση κλειδιών τώρα. Ελέγξτε τη σύνδεση στο διαδίκτυο και δοκιμάστε ξανά αργότερα.
 pgp-publish-pending = Το keys.openpgp.org έστειλε συνδέσμους επιβεβαίωσης στις διευθύνσεις: { $addresses }. Επιβεβαιώστε κάθε διεύθυνση ξεχωριστά, ώστε το κλειδί σας να μπορεί να βρεθεί μέσω αυτής.
 pgp-publish-done = Το κλειδί σας δημοσιεύτηκε στο keys.openpgp.org για { $addresses }.
 pgp-publish-failed = Δεν ήταν δυνατή η δημοσίευση του κλειδιού: { $error }

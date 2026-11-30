@@ -801,7 +801,8 @@ pgp-error-protect = No s’ha pogut signar ni xifrar el missatge: { $reason }
 pgp-found-keys = Adreces per a les quals s’han trobat claus: { $addresses }.
 pgp-found-none = No s’ha trobat cap clau per a: { $addresses }. Demaneu la clau pública als contactes corresponents.
 pgp-found-no-key = No s’ha trobat cap clau.
-pgp-find-unavailable = Ara no es poden cercar claus: { $error }
+# review: changed
+pgp-find-unavailable = Ara no es poden cercar claus. Comproveu la connexió a internet i torneu-ho a provar més tard.
 pgp-publish-pending = keys.openpgp.org ha enviat un enllaç de confirmació a cada adreça: { $addresses }. Confirmeu cada adreça per fer-hi accessible la vostra clau.
 pgp-publish-done = La vostra clau està publicada a keys.openpgp.org. Adreces: { $addresses }.
 pgp-publish-failed = No s’ha pogut publicar la clau: { $error }

@@ -892,7 +892,8 @@ pgp-error-protect = Не вдалося підписати чи зашифрув
 pgp-found-keys = Знайдено ключі для адрес: { $addresses }.
 pgp-found-none = Не знайдено ключів для адрес: { $addresses }. Попросіть власників надіслати свої відкриті ключі.
 pgp-found-no-key = Ключа не знайдено.
-pgp-find-unavailable = Зараз неможливо шукати ключі: { $error }
+# review: changed
+pgp-find-unavailable = Зараз неможливо шукати ключі. Перевірте підключення до інтернету й повторіть спробу пізніше.
 pgp-publish-pending = keys.openpgp.org надіслав посилання для підтвердження на адреси: { $addresses }. Підтвердьте кожну адресу, щоб за нею можна було знайти ваш ключ.
 pgp-publish-done = Ваш ключ опубліковано на keys.openpgp.org для адрес: { $addresses }.
 pgp-publish-failed = Не вдалося опублікувати ключ: { $error }

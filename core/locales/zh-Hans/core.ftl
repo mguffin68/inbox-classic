@@ -703,7 +703,8 @@ pgp-error-protect = 无法为邮件签名或加密：{ $reason }
 pgp-found-keys = 已找到以下地址的密钥：{ $addresses }。
 pgp-found-none = 未找到{ $addresses }的密钥。请让对方将其公钥发送给您。
 pgp-found-no-key = 未找到密钥。
-pgp-find-unavailable = 现在无法查找密钥：{ $error }
+# review: changed
+pgp-find-unavailable = 现在无法查找密钥。请检查互联网连接，稍后再试。
 pgp-publish-pending = keys.openpgp.org 已向以下地址发送确认链接：{ $addresses }。请确认每个地址，以便其他人可以通过该地址找到您的密钥。
 pgp-publish-done = 您的密钥已在 keys.openpgp.org 上针对{ $addresses }发布。
 pgp-publish-failed = 无法发布密钥：{ $error }
