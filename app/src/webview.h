@@ -53,6 +53,13 @@ void UntrackTextZoom(ICoreWebView2Controller* controller);
 // the UI test's check: the zoom of the first web view made at the text size (the reading pane's), in percent
 int TestTextZoom();
 
+// the look (look.h) of every web view that shows the app's documents (the reading pane, message windows, the help, the
+// editor), set as each is made and again when Windows' app mode changes: the color scheme the documents that carry a
+// light and a dark look choose by (prefers-color-scheme), and the window's color behind a document before it paints, so
+// a dark window shows no white flash
+void FollowLook(ICoreWebView2Controller* controller);
+void UnfollowLook(ICoreWebView2Controller* controller);
+
 // the page at `url` is all the view shows: navigation elsewhere is cancelled and no window opens from it
 void StayOnPage(ICoreWebView2* view, const wchar_t* url);
 

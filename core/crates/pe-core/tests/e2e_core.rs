@@ -5365,3 +5365,89 @@ fn a_reaction_leaves_the_inbox_and_comes_as_a_reaction() {
         std::thread::sleep(std::time::Duration::from_millis(200));
     }
 }
+
+/// Open All in a conversation whose messages are not downloaded, while the reader is busy with another message: they
+/// come from the top of the stack down, as it is read, not the one asked for last first (the reader takes only the
+/// latest of the requests that waited for it)
+#[test]
+fn open_all_downloads_a_conversation_from_the_top() {
+    let Some(s) = setup() else { return };
+    let message = |n: u32| {
+        let answers = match n {
+            1 => String::new(),
+            _ => format!(
+                "In-Reply-To: <walk{}@example.com>\r\nReferences: <walk1@example.com>\r\n",
+                n - 1
+            ),
+        };
+        format!(
+            "From: Person {n} <person{n}@example.com>\r\nTo: Receiver <receiver@example.com>\r\nSubject: Walk\r\n\
+             Message-ID: <walk{n}@example.com>\r\n{answers}Date: Mon, 6 Oct 2025 1{n}:00:00 +0000\r\n\r\nPart {n}\r\n"
+        )
+    };
+    // five, the four before the last read (folded until Open All)
+    let uids: Vec<u64> = (1..=5)
+        .map(|n| {
+            s.server
+                .add_message("INBOX", &message(n), if n < 5 { &["\\Seen"] } else { &[] })
+        })
+        .collect();
+    let slow = s
+        .server
+        .add_message("INBOX", &rfc822("Elsewhere", "Another message"), &[]);
+    let account = s.core.add_account(&settings(&s.server), PASSWORD).unwrap();
+    s.core.sync(account).unwrap();
+    s.wait(|e| *e == Event::SyncFinished { account, failure: None });
+    let inbox = s
+        .core
+        .folders(account)
+        .unwrap()
+        .into_iter()
+        .find(|f| f.info.path == "INBOX")
+        .unwrap()
+        .id;
+    let focus = MessageRef {
+        folder: inbox,
+        uid: uids[4],
+    };
+    s.core.open_message(inbox, focus.uid).unwrap();
+    s.wait(|e| {
+        *e == Event::MessageReady {
+            folder: inbox,
+            uid: focus.uid,
+        }
+    });
+    s.wait_until(
+        || {
+            s.core
+                .conversation_view(focus, false, false)
+                .is_some_and(|v| v.conversation.is_some())
+        },
+        "the five shown as a conversation",
+    );
+    s.core.conversation_open_all(focus, true);
+    // the reader busy meanwhile: another message's download waits at the server, far longer than building the view
+    s.server.request(
+        "POST",
+        "/v1/script/rules",
+        Some(json!({
+            "on": "command", "command": "UID FETCH", "match": format!("UID FETCH {slow} .*BODY\\.PEEK\\[\\]"),
+            "delay": 5000, "times": 1
+        })),
+    );
+    s.core.open_message(inbox, slow).unwrap();
+    s.drain();
+    let view = s.core.conversation_view(focus, false, false).unwrap();
+    let waiting = view.conversation.unwrap().waiting;
+    assert_eq!(waiting.len(), 4, "the four before it wait for their downloads");
+    let first =
+        s.wait(|e| matches!(e, Event::MessageReady { folder, uid } if *folder == inbox && uids[..4].contains(uid)));
+    assert_eq!(
+        first,
+        Event::MessageReady {
+            folder: inbox,
+            uid: uids[0]
+        },
+        "the top of the conversation first"
+    );
+}

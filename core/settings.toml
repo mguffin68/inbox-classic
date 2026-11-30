@@ -139,7 +139,6 @@ label = "ui-settings-messages"
 id = "dark_messages"
 kind = "switch"
 label = "ui-dark-messages"
-platforms = ["mac", "linux"]
 
 [[page.group.setting]]
 id = "show_previews"

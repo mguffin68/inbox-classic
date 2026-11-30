@@ -717,7 +717,8 @@ ui-download-ahead-never = Só quando são abertas
 ui-download-limit = &Limite de armazenamento por conta:
 ui-send-delay = Tempo &de espera antes do envio:
 ui-send-delay-note = Durante o tempo de espera configurado, você pode cancelar o envio com Desfazer.
-ui-dark-messages = Mostrar as mensagens em um fundo escuro quando o sistema está no modo escuro
+# review: changed
+ui-dark-messages = Mostrar as mensagens &em um fundo escuro quando o sistema está no modo escuro
 ui-preview-show = Mostrar os a&nexos nas mensagens
 ui-preview-show-note = Mostra imagens e as primeiras páginas de arquivos PDF depois do texto da mensagem. O Inbox Classic cria essas visualizações localmente, sem executar scripts ou carregar conteúdo externo dos arquivos.
 ui-preview-pdfs = Mostrar arquivos PD&F nas mensagens

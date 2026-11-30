@@ -709,7 +709,8 @@ ui-download-ahead-never = Csak megnyitáskor
 ui-download-limit = &Tárhelykorlát fiókonként:
 ui-send-delay = &Várakozás küldés előtt:
 ui-send-delay-note = A küldés előtti visszaszámlálás alatt a Visszavonás paranccsal leállíthatja a küldést.
-ui-dark-messages = Üzenetek sötét háttéren, ha a rendszer sötét módban van
+# review: changed
+ui-dark-messages = &Üzenetek sötét háttéren, ha a rendszer sötét módban van
 ui-preview-show = Mellékletek me&gjelenítése az üzenetekben
 ui-preview-show-note = Az üzenet szövege után megjeleníti a képeket és a PDF-fájlok első oldalait. Az Inbox Classic maga készíti el az előnézeteket, a fájlokban lévő kód futtatása nélkül.
 ui-preview-pdfs = &PDF-fájlok megjelenítése az üzenetekben

@@ -711,7 +711,8 @@ ui-download-ahead-never = Kun når de åbnes
 ui-download-limit = &Lagergrænse pr. konto:
 ui-send-delay = &Forsinkelse før afsendelse:
 ui-send-delay-note = Under nedtællingen kan du annullere afsendelsen med Fortryd. Muligheden ophører, når nedtællingen udløber, også hvis meddelelsen stadig venter på at blive sendt.
-ui-dark-messages = Vis meddelelser på mørk baggrund, når systemet er i mørk tilstand
+# review: changed
+ui-dark-messages = Vis &meddelelser på mørk baggrund, når systemet er i mørk tilstand
 ui-preview-show = Vis v&edhæftede filer i meddelelser
 ui-preview-show-note = Viser billeder og de første sider af PDF-filer efter meddelelsens tekst. Inbox Classic laver selv forhåndsvisningerne uden at køre scripts eller andet aktivt indhold i filerne.
 ui-preview-pdfs = Vis &PDF-filer i meddelelser

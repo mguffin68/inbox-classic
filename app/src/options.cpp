@@ -352,6 +352,8 @@ int CurrentValue(const OptionsState& state, PeSetting setting, const WindowOptio
         return window.newestFirst ? 1 : 0;
     case PE_SETTING_LIST_PICTURES:
         return window.listPictures;
+    case PE_SETTING_DARK_MESSAGES:
+        return window.darkMessages;
     case PE_SETTING_SHOW_PREVIEWS:
         return window.previews;
     case PE_SETTING_PDF_PREVIEWS:
@@ -418,6 +420,9 @@ void StoreValue(PeCore* core, PeSetting setting, int value, WindowOptions& windo
         return;
     case PE_SETTING_LIST_PICTURES:
         window.listPictures = value != 0;
+        return;
+    case PE_SETTING_DARK_MESSAGES:
+        window.darkMessages = value != 0;
         return;
     case PE_SETTING_SHOW_PREVIEWS:
         window.previews = value != 0;
@@ -612,6 +617,7 @@ std::vector<std::wstring> ChoiceItems(const OptionsState& state, PeSetting setti
     case PE_SETTING_EML_DEFAULT:
     case PE_SETTING_GROUP_BY_CONVERSATION:
     case PE_SETTING_LIST_PICTURES:
+    case PE_SETTING_DARK_MESSAGES:
     case PE_SETTING_SHOW_PREVIEWS:
     case PE_SETTING_PDF_PREVIEWS:
     case PE_SETTING_PICTURES_ALWAYS:
@@ -671,6 +677,8 @@ SettingIds Ids(PeSetting setting) {
         return {IDC_OPTIONS_CONVERSATION_ORDER};
     case PE_SETTING_LIST_PICTURES:
         return {IDC_OPTIONS_LIST_PICTURES, IDC_OPTIONS_LIST_PICTURES_NOTE};
+    case PE_SETTING_DARK_MESSAGES:
+        return {IDC_OPTIONS_DARK_MESSAGES};
     case PE_SETTING_SHOW_PREVIEWS:
         return {IDC_OPTIONS_PREVIEWS, IDC_OPTIONS_PREVIEWS_NOTE};
     case PE_SETTING_PDF_PREVIEWS:

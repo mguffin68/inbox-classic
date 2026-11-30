@@ -269,7 +269,7 @@ LRESULT CALLBACK QuestionProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPa
         return 0;
     case WM_CTLCOLORSTATIC:
         if (reinterpret_cast<HWND>(lParam) == state->warning) {
-            SetTextColor(reinterpret_cast<HDC>(wParam), RGB(0xb0, 0x00, 0x00));
+            SetTextColor(reinterpret_cast<HDC>(wParam), look::Color(look::Role::ErrorText));
         }
         // the read-only body white, as a message is
         if (GetDlgCtrlID(reinterpret_cast<HWND>(lParam)) == IDC_AGENT_BODY) {

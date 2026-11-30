@@ -5505,7 +5505,7 @@ pub extern "C" fn pe_download_limit_text(index: usize) -> *mut c_char {
     .unwrap_or(null_mut())
 }
 
-/// Options' "Show messages on a dark background when the system is dark" (the Mac and Linux)
+/// Options' "Show messages on a dark background when the system is dark"
 ///
 /// # Safety
 /// `core` must be a live handle.
@@ -5525,8 +5525,7 @@ pub unsafe extern "C" fn pe_set_dark_messages(core: *const PeCore, on: bool) -> 
     unsafe { with(core, false, |core| core.set_dark_messages(on).is_ok()) }
 }
 
-/// The documents follow a dark window as the setting says: the Mac calls it once at start (Windows never does, so its
-/// documents stay light)
+/// The documents follow a dark window as the setting says: the Mac and Windows call it once at start
 ///
 /// # Safety
 /// `core` must be a live handle.

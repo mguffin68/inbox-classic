@@ -686,7 +686,8 @@ ui-download-ahead-never = Chỉ khi mở
 ui-download-limit = &Giới hạn dung lượng cho mỗi tài khoản:
 ui-send-delay = Thời gian chờ trước khi &gửi:
 ui-send-delay-note = Trong lúc đếm ngược, bạn có thể hủy gửi bằng Hoàn tác. Khi hết thời gian đếm ngược, bạn không thể dùng Hoàn tác để hủy gửi nữa, kể cả khi thư vẫn còn trong Hộp thư đi.
-ui-dark-messages = Hiển thị thư trên nền tối khi hệ thống ở chế độ tối
+# review: changed
+ui-dark-messages = Hiển thị thư trên nền tối khi hệ thống ở &chế độ tối
 # Reading settings: previews of the pictures and PDF files attached, after a message's text
 ui-preview-show = Hiển thị tệp đính &kèm trong thư
 ui-preview-show-note = Hiển thị ảnh và các trang đầu của tệp PDF sau phần nội dung thư. Inbox Classic tạo các bản xem trước này mà không chạy mã từ tệp và không tải tài nguyên bên ngoài của tệp.

@@ -916,7 +916,7 @@ impl Core {
         Ok(self.store().trusted_senders()?)
     }
 
-    /// Options' "Show messages on a dark background when the system is dark" (the Mac and Linux): on until turned off
+    /// Options' "Show messages on a dark background when the system is dark": on until turned off
     pub fn dark_messages(&self) -> bool {
         self.store().dark_messages().unwrap_or(true)
     }
@@ -928,8 +928,7 @@ impl Core {
         Ok(())
     }
 
-    /// Lets the documents follow a dark window as the setting says: the Mac and Linux call it once at start; Windows
-    /// never does, so its documents stay light
+    /// Lets the documents follow a dark window as the setting says: every app calls it once at start
     pub fn follow_dark_windows(&self) {
         pe_html::set_dark(self.dark_messages());
     }
@@ -2029,19 +2028,27 @@ impl Core {
                 Some(shown) => {
                     views.insert(at, shown);
                 }
-                None => {
-                    // asked for now; the window builds the view again once it is here
-                    let _ = self.open_message(at.folder, at.uid);
-                    waiting.push(at);
-                }
+                None => waiting.push(at),
             }
         }
+        self.ask_from_the_top(&waiting);
         let place = conversation::Place {
             home: folder,
             folders: &folders,
             own: &own,
         };
         Some(conversation::into_view(view, &plan, &place, views, waiting))
+    }
+
+    /// The open messages of a conversation still downloading (`waiting`, in the stack's order) asked for, the window
+    /// building the view again as each comes: from the top of the stack down, as it is read. The reader fetches only
+    /// the one asked for last of those waiting for it (the user's latest click), so the first is asked for last; and
+    /// first as well, for a reader that takes the first request before the others are asked
+    fn ask_from_the_top(&self, waiting: &[pe_store::MessageRef]) {
+        let Some(&top) = waiting.first() else { return };
+        for at in std::iter::once(top).chain(waiting.iter().rev().copied()) {
+            let _ = self.open_message(at.folder, at.uid);
+        }
     }
 
     /// A message of the conversation shown at `focus` clicked, its row or its frame (`index` its

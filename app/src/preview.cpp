@@ -147,13 +147,9 @@ void Preview::Configure() {
     if (textZoom_) {
         webview::TrackTextZoom(controller_.Get());
     }
-    // the classic light look, also when Windows uses dark mode: the labels of a signed or encrypted message's parts
-    // in the colours of the security bar over them
-    ComPtr<ICoreWebView2_13> withProfile;
-    ComPtr<ICoreWebView2Profile> profile;
-    if (SUCCEEDED(view_.As(&withProfile)) && SUCCEEDED(withProfile->get_Profile(&profile)) && profile) {
-        profile->put_PreferredColorScheme(COREWEBVIEW2_PREFERRED_COLOR_SCHEME_LIGHT);
-    }
+    // light or dark as Windows' app mode is: the documents that carry both looks (messages while Options' dark messages
+    // is on, the labels of a signed or encrypted message's parts, the help) show the one of the mode
+    webview::FollowLook(controller_.Get());
 
     // the document from memory; nothing from the network, also not what a CSP would let through, but images when the
     // user asked for them
@@ -623,9 +619,9 @@ void Preview::Clear(bool noMessage) {
         ShowState(PE_READER_STATE_NO_MESSAGE);
         return;
     }
-    // white like the documents of messages, also when Windows uses dark mode
-    Show(L"<!doctype html><html><head><meta name=\"color-scheme\" content=\"light\"><style>html{background:#fff}</style>"
-         L"</head><body></body></html>");
+    // empty, in the window's color of the mode (pe-html dark.rs's dark background)
+    Show(L"<!doctype html><html><head><meta name=\"color-scheme\" content=\"light dark\"><style>html{background:#fff}"
+         L"@media (prefers-color-scheme:dark){html{background:#1e1f22}}</style></head><body></body></html>");
 }
 
 void Preview::ShowState(PeReaderState state, PeFailureKind failure, const std::string& reason, uint64_t size) {
@@ -747,6 +743,7 @@ void Preview::Close() {
     EndPreviews();
     if (controller_) {
         webview::UntrackTextZoom(controller_.Get());
+        webview::UnfollowLook(controller_.Get());
         controller_->Close();
     }
     view_.Reset();

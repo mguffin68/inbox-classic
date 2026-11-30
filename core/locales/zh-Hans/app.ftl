@@ -686,7 +686,8 @@ ui-download-ahead-never = 仅在打开时
 ui-download-limit = 每个帐户的存储上限(&S)：
 ui-send-delay = 发送前延迟(&S)：
 ui-send-delay-note = 倒计时期间，您可以使用“撤消”取消发送。倒计时结束后，即使邮件仍在发件箱中，也无法再撤消。
-ui-dark-messages = 系统处于深色模式时，以深色背景显示邮件
+# review: changed
+ui-dark-messages = 系统处于深色模式时，以深色背景显示邮件(&D)
 # Reading settings: previews of the pictures and PDF files attached, after a message's text
 ui-preview-show = 在邮件中显示附件(&S)
 ui-preview-show-note = 在邮件正文之后显示图片和 PDF 文件的前几页。Inbox Classic 创建这些预览时，不会运行文件中的代码，也不会加载其外部资源。

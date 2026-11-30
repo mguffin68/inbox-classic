@@ -1,4 +1,4 @@
-// The rules of the look (src/lookrules.h): Windows 11 light's colors read on each other. Built with the app and run by
+// The rules of the look (src/lookrules.h): Windows 11 light's and dark's colors read on each other. Built with the app and run by
 // scripts/win-build.cmd; prints each failure and exits with 1 when there is one.
 #include "lookrules.h"
 
@@ -39,6 +39,32 @@ void Colors() {
     Check(Mix(RGB(0, 0, 0), RGB(255, 255, 255), 255) == RGB(255, 255, 255), "a mix of all");
 }
 
+// dark mode: the same rules on the dark colors
+void DarkColors() {
+    using namespace look;
+    Check(Contrast(dark::kText, dark::kWindow) >= 7, "dark: text on the window");
+    Check(Contrast(dark::kText, dark::kFace) >= 7, "dark: text on the face");
+    Check(Contrast(dark::kGrayText, dark::kWindow) >= 4.5, "dark: gray text on the window");
+    Check(Contrast(dark::kGrayText, dark::kPane) >= 4.5, "dark: gray text on a tab's pane");
+    Check(Contrast(dark::kGrayText, dark::kField) >= 4.5, "dark: gray text in a field");
+    Check(Luminance(dark::kField) > Luminance(dark::kFace), "dark: a field stands out of the face");
+    Check(Contrast(dark::kGrayText, dark::kSelectedIdle) >= 4.5, "dark: gray text on an idle selection");
+    COLORREF tint = DarkSelectionTint(light::kAccent);
+    Check(Contrast(dark::kText, tint) >= 7, "dark: text on a selected row");
+    Check(Contrast(dark::kGrayText, tint) >= 4.5, "dark: gray text on a selected row");
+    Check(tint != dark::kHotRow && tint != dark::kSelectedIdle && tint != dark::kWindow, "dark: selection, hot row and idle selection differ");
+    Check(Contrast(dark::kGrayText, DarkNoteTint(light::kAccent)) >= 4.5, "dark: gray text on a note");
+    // links: the accent's lighter step while it reads, Windows' light blue when it does not (a dark accent)
+    Check(DarkLinkColor(dark::kAccentLight) == dark::kAccentLight, "dark: Windows' light blue is a link color");
+    Check(Contrast(DarkLinkColor(RGB(0x30, 0x10, 0x60)), dark::kWindow) >= 4.5, "dark: a dark accent's links still read");
+    // lines show on the window, the hot row and the selection differ from it
+    Check(Luminance(dark::kLine) > Luminance(dark::kWindow) && Luminance(dark::kLine) < Luminance(dark::kGrayText), "dark: lines between window and gray text");
+    Check(Luminance(dark::kHotRow) > Luminance(dark::kWindow), "dark: the hot row lifts off the window");
+    // the error words read on both faces
+    Check(Contrast(kErrorLight, RGB(0xF0, 0xF0, 0xF0)) >= 4.5, "error words on the light face");
+    Check(Contrast(kErrorDark, dark::kFace) >= 4.5, "error words on the dark face");
+}
+
 // the taskbar badge: a smooth rounded square, filled to its edges, premultiplied
 void Badge() {
     using namespace look;
@@ -71,6 +97,7 @@ void Badge() {
 
 int main() {
     Colors();
+    DarkColors();
     Badge();
     if (g_failures == 0) {
         std::printf("look tests passed\n");

@@ -1,4 +1,4 @@
-// The rules of the look that need no window (look.h): the colors of Windows 11 light and how they are mixed. Kept
+// The rules of the look that need no window (look.h): the colors of Windows 11 light and dark and how they are mixed. Kept
 // apart from look.cpp so the small test exe (tests/look_test.cpp) checks them without the app.
 #pragma once
 
@@ -34,6 +34,30 @@ constexpr COLORREF kAccent = RGB(0x00, 0x78, 0xD4);
 constexpr COLORREF kAccentDark = RGB(0x00, 0x5F, 0xB8);
 }  // namespace light
 
+// Windows 11's dark colors, as File Explorer, Notepad and Settings draw them in dark mode. The window is the dark
+// background of the documents (pe-html dark.rs), so a message's body and the card around it are one surface
+namespace dark {
+constexpr COLORREF kWindow = RGB(0x1E, 0x1F, 0x22);
+constexpr COLORREF kFace = RGB(0x20, 0x20, 0x20);
+constexpr COLORREF kText = RGB(0xFF, 0xFF, 0xFF);
+constexpr COLORREF kGrayText = RGB(0xAD, 0xAD, 0xAD);
+constexpr COLORREF kLine = RGB(0x3D, 0x3D, 0x3D);
+constexpr COLORREF kDivider = RGB(0x2C, 0x2C, 0x2C);
+constexpr COLORREF kHotRow = RGB(0x2D, 0x2D, 0x2D);
+constexpr COLORREF kSelectedIdle = RGB(0x38, 0x38, 0x38);
+constexpr COLORREF kMenu = RGB(0x2B, 0x2B, 0x2B);
+// a tab strip's pane, a layer over the face as Settings' cards
+constexpr COLORREF kPane = RGB(0x2B, 0x2B, 0x2B);
+// a text field, as WinUI's dark text boxes: a step over the face
+constexpr COLORREF kField = RGB(0x2D, 0x2D, 0x2D);
+// the accent's lighter step when Windows names none (Windows' blue), the color links are drawn in
+constexpr COLORREF kAccentLight = RGB(0x4C, 0xC2, 0xFF);
+}  // namespace dark
+
+// words that say something went wrong: Windows' red, lightened in dark (WinUI's critical colors)
+constexpr COLORREF kErrorLight = RGB(0xC0, 0x00, 0x00);
+constexpr COLORREF kErrorDark = RGB(0xFF, 0x99, 0xA4);
+
 // a selected row: the accent faded to a tint, under the ordinary text
 inline COLORREF SelectionTint(COLORREF accent) {
     return Mix(accent, light::kWindow, 204);
@@ -42,6 +66,15 @@ inline COLORREF SelectionTint(COLORREF accent) {
 // a note's band (the information bars): the accent faded further
 inline COLORREF NoteTint(COLORREF accent) {
     return Mix(accent, light::kWindow, 232);
+}
+
+// the same in dark: the accent faded toward the dark window, under the light text
+inline COLORREF DarkSelectionTint(COLORREF accent) {
+    return Mix(accent, dark::kWindow, 190);
+}
+
+inline COLORREF DarkNoteTint(COLORREF accent) {
+    return Mix(accent, dark::kWindow, 220);
 }
 
 // the relative luminance of a color (WCAG 2), 0 to 1
@@ -63,6 +96,12 @@ inline double Contrast(COLORREF a, COLORREF b) {
 // else Windows' own blue
 inline COLORREF LinkColor(COLORREF accentDark) {
     return Contrast(accentDark, light::kWindow) >= 4.5 ? accentDark : light::kAccentDark;
+}
+
+// the color of links in dark: the lighter step of the user's accent while it reads on the dark window, else the
+// lighter step of Windows' blue
+inline COLORREF DarkLinkColor(COLORREF accentLight) {
+    return Contrast(accentLight, dark::kWindow) >= 4.5 ? accentLight : dark::kAccentLight;
 }
 
 // the taskbar's unread badge: a red rounded square filling the icon, the count white on it

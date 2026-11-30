@@ -1136,9 +1136,9 @@ With the second account still there:
 - the next Move to Folder offers Archive of the second account under Recent
 - a message dragged onto a folder of the second account is moved there
 
-## 43a. Messages in dark mode (the Mac and Linux)
+## 43a. Messages in dark mode
 
-Screenshots: `dark-1-plain`, `dark-2-written`, `dark-3-newsletter`, `dark-4-cards`, `dark-5-compose`, `dark-6-switch-off` (Windows keeps the classic light look and has no such step: `notYet.windows` in `feature-map.mjs`)
+Screenshots: `dark-1-plain`, `dark-2-written`, `dark-3-newsletter`, `dark-4-cards`, `dark-5-compose`, `dark-6-switch-off`, and on Windows `dark-7-windows` (Windows takes `dark-1-plain`, `dark-3-newsletter`, `dark-5-compose` and `dark-6-switch-off` in its dark pass below; `dark-2-written`, `dark-4-cards` and `secure-13-dark` are in `notYet.windows` in `feature-map.mjs`)
 
 Three messages added to the Inbox (read, dated before the others): a plain one, one written in a mail program (a text color too dark for a dark background, a red one, a link, a quote) and a receipt with backgrounds of its own. Settings' "Show messages on a dark background when the system is dark" is on at first; the app is switched to the dark appearance:
 
@@ -1150,6 +1150,23 @@ Three messages added to the Inbox (read, dated before the others): a plain one, 
 - a reply to the written message is written in a dark editor, and what is written carries no colors
 - the switch turned off in Settings, Reading pane: the written message shown is made again, light on white in the dark window, its colors as sent
 - the switch on again and the system's appearance back, for the steps after this one
+
+On Windows a dark pass at the end of the run (`DarkPass` in `ui-e2e.ps1`; `-DarkOnly` runs only the account, the first
+sync and it): the app mode of whoever runs the test is kept, set to dark with `reg.exe` (`AppsUseLightTheme` 0) and put
+back at the end, also after a run stopped midway. The app started again in dark mode, the passwords asked for again
+(`dark-win-logon`, dark), a conversation of two, a newsletter with backgrounds of its own and a plain message added.
+Each check samples the screen's pixels: a dark surface has a median brightness under 70, its words a pixel over 170.
+
+- the main window with the conversation's cards (`dark-7-windows`): the title bar, the menu bar, the command bar, the
+  folder tree, the message list and its header, the status bar and the cards dark, their words light
+- the plain message's body dark (`dark-1-plain`), the newsletter's light (`dark-3-newsletter`), Enter opens the message
+  in a dark window of its own (`dark-win-message-window`), the folder tree's menu is dark (`dark-win-menu`)
+- writing: the To and Subject fields and the editor dark (`dark-5-compose`)
+- Options' Reading page dark, its tabs and a check box too, "Show messages on a dark background" on
+  (`dark-win-options`); Add Mail Account (`dark-win-account`), the Address Book (`dark-win-address-book`), Encryption
+  Keys (`dark-win-keys`) and the help, its contents and its topic (`dark-win-help`) dark
+- dark messages turned off in Options: the message's body light, the windows still dark (`dark-6-switch-off`); on again
+- the app mode back to light while the app runs: the list light at once (`dark-win-light-again`); dark again
 
 ## 44. Accounts
 

@@ -712,7 +712,8 @@ ui-download-ahead-never = Vain avattaessa
 ui-download-limit = &Tallennustilan raja tiliä kohden:
 ui-send-delay = &Viive ennen lähettämistä:
 ui-send-delay-note = Voit perua lähetyksen Kumoa-toiminnolla määritetyn viiveen aikana. Viiveen päättyminen ei vahvista viestin perillemenoa.
-ui-dark-messages = Näytä viestit tummalla taustalla, kun järjestelmä on tummassa tilassa
+# review: changed
+ui-dark-messages = Näytä &viestit tummalla taustalla, kun järjestelmä on tummassa tilassa
 ui-preview-show = Näytä l&iitteet viesteissä
 ui-preview-show-note = Näyttää kuvat ja PDF-liitteiden ensimmäiset sivut viestin tekstin jälkeen. Inbox Classic muodostaa esikatselukuvat suorittamatta tiedostojen skriptejä.
 ui-preview-pdfs = Näytä &PDF-tiedostot viesteissä

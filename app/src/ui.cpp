@@ -1028,8 +1028,44 @@ void SetColumnTitle(HWND list, int index, const std::wstring& title) {
 
 namespace {
 
-// the strip with alpha of `strip` (a PNG), in a 32-bit image list
-HIMAGELIST AlphaIconList(const IconStrip& strip) {
+// the ink a set's icons are drawn in (scripts/build-icons.sh), and the one they take in dark mode: Fluent's light
+// foreground, the security bar's dark tones (look.cpp), gray text for the quiet marks
+struct Ink {
+    COLORREF light, dark;
+};
+
+Ink InkOf(IconSet set) {
+    switch (set) {
+    case IconSet::SecureVerified: return {RGB(0x1B, 0x5E, 0x20), RGB(0xA5, 0xD6, 0xA7)};
+    case IconSet::SecureGood: return {RGB(0x17, 0x4A, 0x87), RGB(0xBC, 0xD6, 0xF7)};
+    case IconSet::SecureWarning: return {RGB(0x7A, 0x48, 0x00), RGB(0xF6, 0xD2, 0x9C)};
+    case IconSet::SecureNeutral: return {RGB(0x44, 0x44, 0x44), RGB(0xCC, 0xCC, 0xCC)};
+    case IconSet::Marks: return {RGB(0x6D, 0x6D, 0x6D), look::dark::kGrayText};
+    case IconSet::Toolbar:
+    case IconSet::Format:
+    case IconSet::Folders:
+    case IconSet::List:
+    case IconSet::Files: break;
+    }
+    return {RGB(0x24, 0x24, 0x24), RGB(0xFF, 0xFF, 0xFF)};
+}
+
+// the pixels of `ink.light` in a strip (BGRA, with the small differences of their smoothed edges) turned to
+// `ink.dark`, their alpha kept; the other colors (a file's lock badge) stay
+void DarkInk(void* bits, size_t pixels, Ink ink) {
+    auto* pixel = static_cast<BYTE*>(bits);
+    auto alike = [](BYTE a, BYTE b) { return std::abs(a - b) <= 40; };
+    for (size_t i = 0; i < pixels; i++, pixel += 4) {
+        if (alike(pixel[0], GetBValue(ink.light)) && alike(pixel[1], GetGValue(ink.light)) && alike(pixel[2], GetRValue(ink.light))) {
+            pixel[0] = GetBValue(ink.dark);
+            pixel[1] = GetGValue(ink.dark);
+            pixel[2] = GetRValue(ink.dark);
+        }
+    }
+}
+
+// the strip with alpha of `strip` (a PNG) put in `list` (a 32-bit image list, made when null), in the ink of the mode
+HIMAGELIST AlphaIconList(const IconStrip& strip, Ink ink, HIMAGELIST list = nullptr) {
     Microsoft::WRL::ComPtr<IWICImagingFactory> factory;
     CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(&factory));
     auto frame = factory ? PictureFrame(factory.Get(), MAKEINTRESOURCEW(strip.resource)) : nullptr;
@@ -1040,15 +1076,39 @@ HIMAGELIST AlphaIconList(const IconStrip& strip) {
         if (bitmap) {
             DeleteObject(bitmap);
         }
-        return nullptr;
+        return list;
     }
-    HIMAGELIST list = ImageList_Create(strip.size, strip.size, ILC_COLOR32, size.bmWidth / std::abs(size.bmHeight), 0);
-    if (list && ImageList_Add(list, bitmap, nullptr) < 0) {
+    if (look::Dark()) {
+        DarkInk(bits, static_cast<size_t>(size.bmWidth) * std::abs(size.bmHeight), ink);
+    }
+    if (list) {
+        ImageList_RemoveAll(list);
+    } else {
+        list = ImageList_Create(strip.size, strip.size, ILC_COLOR32, size.bmWidth / std::abs(size.bmHeight), 0);
+    }
+    if (list && ImageList_Add(list, bitmap, nullptr) < 0 && ImageList_GetImageCount(list) == 0) {
         ImageList_Destroy(list);
         list = nullptr;
     }
     DeleteObject(bitmap);
     return list;
+}
+
+// one image list a strip, for all the windows, as long as the app runs, with the set it is of
+struct MadeList {
+    HIMAGELIST list = nullptr;
+    const IconStrip* strip = nullptr;
+    IconSet set = IconSet::Toolbar;
+};
+std::unordered_map<int, MadeList> g_iconLists;
+
+// the mode changed (look::OnChange): every strip again in its ink, into the same image lists the controls hold
+void InkAgain() {
+    for (auto& [resource, made] : g_iconLists) {
+        if (made.list) {
+            AlphaIconList(*made.strip, InkOf(made.set), made.list);
+        }
+    }
 }
 
 }  // namespace
@@ -1075,13 +1135,12 @@ HIMAGELIST IconList(IconSet set) {
             break;
         }
     }
-    // one image list a strip, for all the windows, as long as the app runs
-    static std::unordered_map<int, HIMAGELIST> lists;
-    HIMAGELIST& list = lists[chosen->resource];
-    if (!list) {
-        list = AlphaIconList(*chosen);
+    MadeList& made = g_iconLists[chosen->resource];
+    if (!made.list) {
+        made = {AlphaIconList(*chosen, InkOf(set)), chosen, set};
+        look::OnChange(InkAgain);
     }
-    return list;
+    return made.list;
 }
 
 bool CanSignInAgain(const PeCore* core, int64_t account) {

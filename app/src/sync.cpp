@@ -30,9 +30,6 @@ constexpr int kButton = 25;
 constexpr int kGap = 6;
 constexpr int kCheckIndent = 18;
 
-// the problem lines, in the red of an error
-constexpr COLORREF kProblemColor = RGB(0xC0, 0x00, 0x00);
-
 HWND Item(HWND dialog, int id) {
     return GetDlgItem(dialog, id);
 }
@@ -494,7 +491,7 @@ LRESULT CALLBACK SetUpProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam
     case WM_CTLCOLORSTATIC: {
         LRESULT brush = ButtonFaceColor(reinterpret_cast<HDC>(wParam));
         if (reinterpret_cast<HWND>(lParam) == Item(hwnd, IDC_SYNC_PROBLEM)) {
-            SetTextColor(reinterpret_cast<HDC>(wParam), kProblemColor);
+            SetTextColor(reinterpret_cast<HDC>(wParam), look::Color(look::Role::ErrorText));
         }
         return brush;
     }
