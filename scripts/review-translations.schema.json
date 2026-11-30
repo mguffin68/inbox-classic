@@ -1,0 +1,15 @@
+{
+    "type": "object",
+    "additionalProperties": false,
+    "required": ["status", "summary", "languages_reviewed", "catalog_entries_reviewed", "help_topics_reviewed", "unresolved", "pushed", "tests_run"],
+    "properties": {
+        "status": { "type": "string", "enum": ["complete", "no_changes", "blocked"] },
+        "summary": { "type": "string" },
+        "languages_reviewed": { "type": "array", "items": { "type": "string" } },
+        "catalog_entries_reviewed": { "type": "integer", "minimum": 0 },
+        "help_topics_reviewed": { "type": "integer", "minimum": 0 },
+        "unresolved": { "type": "array", "items": { "type": "string" } },
+        "pushed": { "type": "boolean" },
+        "tests_run": { "type": "boolean" }
+    }
+}

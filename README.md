@@ -84,6 +84,8 @@ Everything that a remote party writes, such as IMAP responses, message headers a
 | `scripts/`                     | build, test, package, release and screenshot helpers: `win-*` on the build machine, `mac-*` here, `linux-*` in Docker |
 | `installer/`                   | the NSIS installer script                                                                                             |
 
+The local toolchain can run `node scripts/review-translations.mjs` to review and edit changed English and translations, commit the completed review to master and exit without pushing. See [translation review automation](docs/translation-review-automation.md) for prerequisites, exit codes and logs.
+
 ## Building
 
 The Rust core builds and tests on any platform with Rust 1.92 or newer:
