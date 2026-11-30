@@ -2,7 +2,10 @@
 
 ## Status
 
-All current-master English originals and translations in this round have been reviewed. Content and baseline commits remain.
+Complete. All current-master English originals and translations in this round have been reviewed.
+Reviewed content commit: `a79cfa608392d6267e98a9fdddc60585d37b4a2f`. REVIEWED points to that concrete commit.
+The final baseline check reports zero messages, zero help passages and zero unmarked changes.
+The regenerated review page is empty. The completion record is committed separately; all commits remain local.
 Checkout: `/Users/andris/Projects/PostalExpress`, local `master`, starting at `c17abe1a4cc243364e68b16a09ffa1321d09e40e`, with PRs #295 and #296 merged.
 Previous reviewed baseline: `6b2ee7d1dc39c073b0f885c440208ac8df89ba33`. Round 13 is complete and archived; its commits were already included upstream at the start of this round.
 The user requested parallel review and local master commits without pushing. Current repository guidance was used as authorized.

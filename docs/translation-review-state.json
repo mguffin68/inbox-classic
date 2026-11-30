@@ -1,6 +1,6 @@
 {
   "round": 14,
-  "status": "in_progress",
+  "status": "complete",
   "starting_commit": "c17abe1a4cc243364e68b16a09ffa1321d09e40e",
   "starting_review_baseline": "6b2ee7d1dc39c073b0f885c440208ac8df89ba33",
   "previous_round": 13,
@@ -4445,12 +4445,13 @@
   },
   "validation_policy": "No tests, builds, CI queries or manually triggered workflows. Translation static checks and caller inspection only.",
   "evidence_checkpoint": "/Users/andris/Projects/PostalExpress/build/i18n-round14-20261130",
-  "next_batch": "Commit reviewed content, advance REVIEWED to that concrete commit, verify zero pending changes, then archive and commit round 14 metadata. Do not push.",
+  "next_batch": "Current master is complete. Check later source changes in a new round. Do not push these commits.",
   "publication": {
     "authorized": false,
     "instruction": "Commit to master; do not push",
     "pushed": false,
-    "target": "local master"
+    "target": "local master",
+    "reviewed_content_commit": "a79cfa608392d6267e98a9fdddc60585d37b4a2f"
   },
   "parallel_review": true,
   "created_at": "2026-11-30T19:37:05.432330+00:00",
@@ -4963,5 +4964,24 @@
     "Static mnemonic checks cannot substitute for native UI verification.",
     "Previously reviewed localized example/reference differences remain recorded; no new unreconciled differences.",
     "Review does not establish independent native-speaker approval."
-  ]
+  ],
+  "reviewed_content_commit": "a79cfa608392d6267e98a9fdddc60585d37b4a2f",
+  "reviewed_baseline": "a79cfa608392d6267e98a9fdddc60585d37b4a2f",
+  "completed_at": "2026-11-30T20:02:02.685588+00:00",
+  "final_baseline_check": {
+    "command": "node scripts/i18n-review.mjs --check",
+    "exit_code": 0,
+    "summary": "0 messages and 0 help passages wait for a review; 0 new or changed without a mark",
+    "log_sha256": "b1c34ba0bdb98083b3495bd5142c475b9a57f7e00a57bfe38fadbde7c1539398"
+  },
+  "review_html": {
+    "path": "build/i18n-round14-20261130/review.html",
+    "sha256": "58091c4947d14da38efec19d29a833d2b9c2d328487d7ac494fb9226f3e1825c",
+    "pending_messages": 0,
+    "pending_help_passages": 0
+  },
+  "archive": {
+    "state": "docs/translation-review-round14-state.json",
+    "progress": "docs/translation-review-round14-progress.md"
+  }
 }
