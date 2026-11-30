@@ -579,3 +579,79 @@ fn the_book_decides_what_the_windows_show() {
 
     unsafe { pe_core_close(core) };
 }
+
+/// A row of `pe_contact_address_keys`, its strings copied
+struct KeyRow {
+    address: String,
+    fingerprint: Option<String>,
+    key: PeRecipientKey,
+    text: String,
+    detail: String,
+    offers_find: bool,
+    can_find: bool,
+    can_verify: bool,
+}
+
+fn contact_keys(core: *const PeCore, addresses: &[&str]) -> Vec<KeyRow> {
+    let owned: Vec<CString> = addresses.iter().map(|a| c(a)).collect();
+    let pointers: Vec<*const c_char> = owned.iter().map(|a| a.as_ptr()).collect();
+    let list = unsafe { pe_contact_address_keys(core, pointers.as_ptr(), pointers.len()) };
+    assert!(!list.is_null());
+    let rows = (0..unsafe { pe_contact_key_list_count(list) })
+        .map(|i| {
+            let row = unsafe { &*pe_contact_key_list_get(list, i) };
+            assert!(row.pending.is_null());
+            KeyRow {
+                address: text(row.address),
+                fingerprint: (!row.fingerprint.is_null()).then(|| text(row.fingerprint)),
+                key: row.key,
+                text: text(row.text),
+                detail: text(row.detail),
+                offers_find: row.offers_find,
+                can_find: row.can_find,
+                can_verify: row.can_verify,
+            }
+        })
+        .collect();
+    assert!(unsafe { pe_contact_key_list_get(list, 99) }.is_null());
+    unsafe { pe_contact_key_list_free(list) };
+    rows
+}
+
+#[test]
+fn a_contacts_keys_a_row_for_each_address() {
+    let dir = TempDir::new("ffi-contact-keys");
+    let path = c(dir.path().join("store.db").to_str().unwrap());
+    let core = unsafe { pe_core_open_with(path.as_ptr(), PE_OPEN_MEMORY_PASSWORDS, null(), None, null_mut()) };
+    assert!(!core.is_null());
+    // Bob's key holds bob@example.net; his other address has none
+    let bob = std::fs::read(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../../scripts/ui-e2e/keys/bob.pub.asc"
+    ))
+    .unwrap();
+    let mut message: *mut c_char = null_mut();
+    let imported = unsafe { pe_pgp_import(core, bob.as_ptr(), bob.len(), null(), PeKeySource::File, &mut message) };
+    assert_eq!(imported, PeImportOutcome::Imported);
+    unsafe { pe_string_free(message) };
+    let rows = contact_keys(core, &["Bob@Example.net", "bob@home.example"]);
+    assert_eq!(rows.len(), 2);
+    let keyed = &rows[0];
+    assert_eq!(keyed.address, "Bob@Example.net");
+    assert!(keyed.fingerprint.as_ref().is_some_and(|f| f.len() == 40));
+    assert_eq!(keyed.key, PeRecipientKey::Found);
+    assert!(!keyed.detail.is_empty() && !keyed.offers_find && !keyed.can_find && keyed.can_verify);
+    let keyless = &rows[1];
+    assert!(keyless.fingerprint.is_none() && keyless.detail.is_empty() && !keyless.can_verify);
+    assert_eq!(keyless.key, PeRecipientKey::Missing);
+    assert!(!keyless.text.is_empty() && keyless.offers_find && keyless.can_find);
+    // no addresses: no rows; NULL handles refused
+    assert!(contact_keys(core, &[]).is_empty());
+    unsafe {
+        assert!(pe_contact_address_keys(null(), null(), 0).is_null());
+        assert_eq!(pe_contact_key_list_count(null()), 0);
+        pe_contact_key_list_free(null_mut());
+        assert_eq!(pe_contact_find_key(core, null()), 0);
+        pe_core_close(core);
+    }
+}

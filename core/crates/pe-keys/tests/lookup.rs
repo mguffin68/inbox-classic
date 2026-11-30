@@ -294,3 +294,77 @@ async fn the_real_key_server() {
         Found::Unavailable(why) => panic!("keys.openpgp.org: {why}"),
     }
 }
+
+/// The address of a port nothing listens on: a host that is not there (as a domain without a directory is)
+async fn nobody() -> String {
+    let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+    format!("http://{}", listener.local_addr().unwrap())
+}
+
+#[tokio::test]
+async fn no_directory_and_none_on_the_key_server_is_none() {
+    // the domain has no directory host at all, the key server has nothing for the address
+    let server = serve(HashMap::new()).await;
+    let s = Servers {
+        keyserver: server.base.clone(),
+        wkd_base: Some(nobody().await),
+    };
+    assert_eq!(wkd("bob@example.org", &s, now()).await, Found::NotFound);
+    assert_eq!(find("bob@example.org", &s, true, now()).await, Found::NotFound);
+    // and without the key server, the directory that is not there is no key either, not "try later"
+    assert_eq!(find("bob@example.org", &s, false, now()).await, Found::NotFound);
+}
+
+#[tokio::test]
+async fn a_directory_that_answers_404_and_none_on_the_key_server_is_none() {
+    let server = serve(HashMap::new()).await;
+    assert_eq!(
+        find("bob@example.org", &servers(&server.base), true, now()).await,
+        Found::NotFound
+    );
+    let asked = server.asked.lock().unwrap().clone();
+    assert!(asked.iter().any(|a| a.contains("/advanced/")), "{asked:?}");
+    assert!(asked.iter().any(|a| a.contains("/vks/v1/by-email/")), "{asked:?}");
+}
+
+#[tokio::test]
+async fn no_network_is_try_later() {
+    // neither the directory nor the key server can be reached: the key server is always there, so this is no
+    // connection at all, not "no key"
+    let s = Servers {
+        keyserver: nobody().await,
+        wkd_base: Some(nobody().await),
+    };
+    assert!(matches!(
+        find("bob@example.org", &s, true, now()).await,
+        Found::Unavailable(_)
+    ));
+}
+
+#[tokio::test]
+async fn a_key_in_the_directory_wins_over_a_key_server_out_of_reach() {
+    let bob = key("bob@example.org");
+    let mut routes = HashMap::new();
+    routes.insert(wkd_path("advanced", "bob@example.org"), (200, bob.cert().to_bytes()));
+    let server = serve(routes).await;
+    let s = Servers {
+        keyserver: nobody().await,
+        wkd_base: Some(server.base.clone()),
+    };
+    assert!(matches!(
+        find("bob@example.org", &s, true, now()).await,
+        Found::Key(_, Source::Wkd)
+    ));
+}
+
+/// With PE_NETWORK_TESTS=1: a domain whose name does not exist has no directory, which is no key, not an error
+#[tokio::test]
+async fn a_domain_that_does_not_exist_has_no_directory() {
+    if std::env::var_os("PE_NETWORK_TESTS").is_none() {
+        return;
+    }
+    assert_eq!(
+        wkd("someone@no-such-domain.invalid", &Servers::default(), now()).await,
+        Found::NotFound
+    );
+}

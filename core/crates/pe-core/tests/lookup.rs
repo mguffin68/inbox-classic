@@ -8,6 +8,7 @@ use std::sync::mpsc::{Receiver, channel};
 use std::sync::{Arc, Mutex};
 
 use pe_core::book::KeyMark;
+use pe_core::compose_keys::RecipientKey;
 use pe_core::i18n::{Text, tr};
 use pe_core::keys::KeySource;
 use pe_core::{Core, Event, Options, PasswordStore};
@@ -416,33 +417,70 @@ fn find_key_for_a_contact_and_the_book_marks() {
     let none = |card| (card, KeyMark::None, String::new());
     assert_eq!(marks(&w), [none(card), none(other)]);
 
-    assert!(w.core.contact_can_find_keys(card));
-    let request = w.core.contact_find_keys(card).unwrap().unwrap();
-    // nothing more to ask while it is looked up
-    assert!(!w.core.contact_can_find_keys(card));
+    // a row for each address, in the card's order, each with Find Key of its own
+    let rows = |w: &World| {
+        w.core
+            .contact_address_keys(&["Bob@Example.org".into(), "bob@work.example".into()])
+            .unwrap()
+    };
+    let before = rows(&w);
+    assert_eq!(before.len(), 2);
+    assert_eq!(before[0].address, "Bob@Example.org", "as the card has it");
+    for row in &before {
+        assert_eq!(row.key, RecipientKey::Missing);
+        assert_eq!(row.text, tr(Text::PgpRecipientMissing));
+        assert!(row.fingerprint.is_none() && row.detail.is_empty() && !row.can_verify);
+        assert!(row.offers_find && row.can_find);
+    }
+    let request = w.core.contact_find_key("Bob@Example.org").unwrap().unwrap();
+    // nothing more to ask for that address while it is looked up; the other row's Find Key stays
+    let looking = rows(&w);
+    assert_eq!(looking[0].key, RecipientKey::Looking);
+    assert!(looking[0].offers_find && !looking[0].can_find);
+    assert!(looking[1].can_find);
     let outcome = w.result(request);
-    assert_eq!(
-        outcome.addresses,
-        [
-            ("bob@example.org".to_string(), true),
-            ("bob@work.example".to_string(), false)
-        ]
-    );
-    // each domain's directory was asked first, then the key server
+    assert_eq!(outcome.addresses, [("bob@example.org".to_string(), true)]);
+    // the domain's directory was asked first, then the key server
     let asked = w.asked.lock().unwrap().clone();
     assert!(
         asked.iter().any(|path| path.contains("/.well-known/openpgpkey/")),
         "{asked:?}"
     );
-    assert_eq!(
-        w.core.pgp_peer("bob@example.org").unwrap().in_use.unwrap(),
-        bob.fingerprint()
+    let after = rows(&w);
+    assert_eq!(after[0].key, RecipientKey::Found);
+    assert_eq!(after[0].fingerprint.as_deref(), Some(bob.fingerprint().as_str()));
+    assert!(after[0].can_verify && !after[0].offers_find && !after[0].can_find);
+    // the fingerprint in short and where it came from, never the key's own name
+    let grouped = w.core.pgp_key(&bob.fingerprint()).unwrap().grouped;
+    let tail: Vec<&str> = grouped.split_whitespace().collect();
+    assert!(
+        after[0].detail.starts_with(&tail[tail.len() - 4..].join(" ")),
+        "{}",
+        after[0].detail
     );
-    // asked again at once: the key server allows one lookup a minute, Bob's key is there
-    assert_eq!(w.core.contact_find_keys(card).unwrap(), None);
-    assert!(!w.core.contact_can_find_keys(card));
-    assert!(w.core.contact_find_keys(0).is_err());
-    assert!(!w.core.contact_can_find_keys(0));
+    assert!(
+        after[0].detail.ends_with(&tr(Text::PgpSourceKeyserver)),
+        "{}",
+        after[0].detail
+    );
+    assert!(!after[0].detail.contains("Bob"), "{}", after[0].detail);
+    // the other address is still without a key, and asked again at once nothing is asked for Bob's
+    assert_eq!(after[1].key, RecipientKey::Missing);
+    assert_eq!(w.core.contact_find_key("bob@example.org").unwrap(), None);
+    // Find Key on the other address: neither its directory nor the key server has one, so plainly none
+    let request = w.core.contact_find_key("bob@work.example").unwrap().unwrap();
+    let outcome = w.result(request);
+    assert_eq!(
+        outcome.text,
+        pe_core::i18n::tr_args(Text::PgpFoundNone, &[("addresses", "bob@work.example".into())])
+    );
+    let after = rows(&w);
+    assert!(after[1].offers_find && !after[1].can_find, "asked a moment ago");
+    assert!(
+        after[1].text.starts_with(&tr(Text::PgpRecipientMissing)),
+        "{}",
+        after[1].text
+    );
 
     assert_eq!(
         marks(&w),
@@ -453,4 +491,70 @@ fn find_key_for_a_contact_and_the_book_marks() {
         marks(&w),
         [(card, KeyMark::Verified, tr(Text::UiBookKeyVerified)), none(other)]
     );
+}
+
+#[test]
+fn a_key_with_two_addresses_of_a_card_shows_on_both_rows() {
+    let w = world("lookup-two-addresses");
+    let bob = pe_pgp::generate(
+        "Bob",
+        &["bob@example.org".into(), "bob@work.example".into()],
+        now() - 60,
+    )
+    .unwrap();
+    w.core
+        .pgp_import(bob.cert().armored().as_bytes(), None, KeySource::Paste)
+        .unwrap();
+    let rows = w
+        .core
+        .contact_address_keys(&[
+            "bob@example.org".into(),
+            "bob@work.example".into(),
+            "bob@home.example".into(),
+        ])
+        .unwrap();
+    let fingerprints: Vec<Option<&str>> = rows.iter().map(|row| row.fingerprint.as_deref()).collect();
+    assert_eq!(
+        fingerprints,
+        [Some(bob.fingerprint().as_str()), Some(bob.fingerprint().as_str()), None]
+    );
+    assert_eq!(rows[0].detail, rows[1].detail);
+    assert!(rows[2].offers_find);
+    // an address that is not one has a row, and nothing to look up
+    let odd = w.core.contact_address_keys(&["not an address".into()]).unwrap();
+    assert!(!odd[0].offers_find && !odd[0].can_find);
+}
+
+#[test]
+fn no_network_says_so_plainly() {
+    // nothing listens where the key server and the directories should be: no network at all, as far as the core can
+    // tell; the window gets plain words, never the network library's
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let base = format!("http://{}", listener.local_addr().unwrap());
+    drop(listener);
+    let dir = pe_testkit::TempDir::new("lookup-offline");
+    let (sender, events) = channel();
+    let options = Options {
+        passwords: PasswordStore::Memory,
+        pgp_servers: Some(pe_keys::Servers {
+            keyserver: base.clone(),
+            wkd_base: Some(base),
+        }),
+        ..Default::default()
+    };
+    let core = Core::open_with(dir.path().join("store.db"), options, move |event| {
+        let _ = sender.send(event);
+    })
+    .unwrap();
+    let request = core.contact_find_key("bob@example.org").unwrap().unwrap();
+    loop {
+        let event = events.recv_timeout(pe_testkit::patience()).expect("KeysFound");
+        if matches!(event, Event::KeysFound { request: done, .. } if done == request) {
+            break;
+        }
+    }
+    let outcome = core.pgp_find_result(request).unwrap();
+    assert_eq!(outcome.text, tr(Text::PgpFindUnavailable));
+    // not remembered as a miss: Find Key may ask again once the minute is over
+    assert_eq!(outcome.addresses, [("bob@example.org".to_string(), false)]);
 }

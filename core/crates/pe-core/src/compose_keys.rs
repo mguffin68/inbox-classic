@@ -403,7 +403,12 @@ impl Core {
     }
 
     /// The key of one recipient
-    fn recipient_key(&self, address: &str, from: &str, now: i64) -> Result<(RecipientKey, String, Option<String>)> {
+    pub(crate) fn recipient_key(
+        &self,
+        address: &str,
+        from: &str,
+        now: i64,
+    ) -> Result<(RecipientKey, String, Option<String>)> {
         let store = self.store();
         // the user's own addresses: the one it goes from is always encrypted to, the others by their own key
         if address == from || store.pgp_identity(address)?.is_some() {

@@ -353,7 +353,8 @@ impl Core {
     }
 
     /// The sender of message `uid` of `folder` into the address book: the card that has their address already, or a
-    /// new one with their name and address; with what the status bar says. [`Error::NotFound`] when the message is not
+    /// new one, saved, with their name as the name shown and their address; with what the status bar says. The
+    /// windows then open the card (Cancel there keeps a new one: it is saved already). [`Error::NotFound`] when the message is not
     /// there.
     pub fn add_sender(&self, folder: FolderId, uid: u64) -> Result<SenderAdded> {
         let message = self.store().message(folder, uid)?.ok_or(Error::NotFound)?;
@@ -369,14 +370,10 @@ impl Core {
         let (id, added) = match known {
             Some(card) => (card.id, false),
             None => {
-                let name = message.info.from_name.trim();
-                let mut words = name.split_whitespace();
-                let first = words.next().unwrap_or_default().to_string();
-                let last = words.collect::<Vec<_>>().join(" ");
+                // the name as the sender wrote it, whole: which words of "Lenovo US" or "Smith, Mary" are a first
+                // and a last name is not known, so the user fills those in on the card that opens
                 let card = Card {
-                    name: name.to_string(),
-                    first,
-                    last,
+                    name: message.info.from_name.trim().to_string(),
                     addresses: vec![address.clone()],
                     ..Default::default()
                 };
@@ -850,6 +847,7 @@ mod tests {
                         from(1, "Mary Smith", "mary@example.com"),
                         from(2, "", "nobody@example.com"),
                         from(3, "Nobody", ""),
+                        from(4, "Lenovo US", "lenovo@ecomm.lenovo.com"),
                     ],
                 )
                 .unwrap();
@@ -859,7 +857,18 @@ mod tests {
         assert!(added.card > 0 && added.added);
         assert_eq!(added.status, "Mary Smith was added to the Address Book.");
         let card = core.card(added.card).unwrap().unwrap();
-        assert_eq!((card.first.as_str(), card.last.as_str()), ("Mary", "Smith"));
+        // the name whole, not split into a first and a last name
+        assert_eq!(
+            (card.name.as_str(), card.first.as_str(), card.last.as_str()),
+            ("Mary Smith", "", "")
+        );
+        assert_eq!(card.addresses, ["mary@example.com"]);
+        let lenovo = core.add_sender(folder, 4).unwrap();
+        let card = core.card(lenovo.card).unwrap().unwrap();
+        assert_eq!(
+            (card.name.as_str(), card.first.as_str(), card.last.as_str()),
+            ("Lenovo US", "", "")
+        );
         let again = core.add_sender(folder, 1).unwrap();
         assert_eq!((again.card, again.added), (added.card, false));
         assert_eq!(again.status, "Mary Smith is already in the Address Book.");

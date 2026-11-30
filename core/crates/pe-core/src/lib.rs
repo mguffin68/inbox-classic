@@ -16,6 +16,7 @@ pub mod book;
 mod bounce;
 pub mod calendar;
 pub mod calendar_reply;
+pub mod card_keys;
 pub mod card_pictures;
 mod compose;
 pub mod compose_keys;

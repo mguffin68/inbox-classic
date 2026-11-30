@@ -342,7 +342,7 @@ typedef enum PeEventKind {
   // The message rules sorted `count` messages of `account`'s new mail, or of its Inbox when one was applied there
   PE_EVENT_KIND_RULES_APPLIED = 24,
   // OpenPGP keys were looked up (`pe_compose_find_keys`, `pe_compose_find_key`, `pe_pgp_find_handle`,
-  // `pe_contact_find_keys`) and what was found is in the key book already: the window that asked takes the words
+  // `pe_contact_find_key`) and what was found is in the key book already: the window that asked takes the words
   // with `pe_pgp_find_result` (the request in `uid`); with `count` above 0 (that many addresses got a key) the
   // windows that show keys read them again (the Address Book's marks, a contact's keys)
   PE_EVENT_KIND_KEYS_FOUND = 25,
@@ -835,6 +835,9 @@ typedef struct PeCardView PeCardView;
 
 // The compose window's signing and encrypting, with its recipients; free with `pe_compose_security_free`
 typedef struct PeComposeSecurity PeComposeSecurity;
+
+// The keys of a contact's addresses
+typedef struct PeContactKeyList PeContactKeyList;
 
 typedef struct PeContactList PeContactList;
 
@@ -1983,6 +1986,31 @@ typedef struct PeKey {
   const char *expires_text;
 } PeKey;
 
+// The key of one address of a contact, a row of its window's keys (`pe_contact_address_keys`)
+typedef struct PeContactKey {
+  // The address as the window has it
+  const char *address;
+  // The key in use, for Verify (`pe_pgp_key`); NULL without one
+  const char *fingerprint;
+  enum PeRecipientKey key;
+  // The colour of its mark: green verified, blue found or own, amber for a key that can not be used, grey for none
+  enum PeProtectionTone tone;
+  // The key in words: "Key verified", "Key not verified", "No key", "No key: none was found on 3 May 2027"
+  const char *text;
+  // The fingerprint's last four groups and where the key came from ("21C0 9F3A 77B2 0D4E · From
+  // keys.openpgp.org"); empty without a key
+  const char *detail;
+  // "A different key for bob@example.net was found on 3 May 2027.", NULL when none waits: Use the New Key and
+  // Keep the Current One (`pe_pgp_decide`) under it
+  const char *pending;
+  // The row offers Find Key (`pe_contact_find_key`): the address has no key that can encrypt
+  bool offers_find;
+  // Find Key can be clicked now (greyed while it is looked up, and for a minute after)
+  bool can_find;
+  // Verify applies: a correspondent's key in use
+  bool can_verify;
+} PeContactKey;
+
 // A correspondent's keys: the one in use and a newer one waiting for the user's decision
 typedef struct PePeerKeys {
   // NULL when the address has no key
@@ -2848,10 +2876,11 @@ size_t pe_book_members_add(const struct PeMember *members,
 bool pe_group_delete(const struct PeCore *core, int64_t id);
 
 // Adds the sender of message `uid` of `folder` to the address book (Add Sender to Address Book): the id of the card
-// that has their address already, or of a new one with their name and address, `added` (when not NULL) true for a
-// new one. 0 when the message is not there or its sender has no address. `status` (when not NULL) gets what the
-// status bar says in every case (added, there already, no address to add, or why it failed); free it with
-// `pe_string_free`.
+// that has their address already, or of a new one (saved) with their name as the name shown and their address,
+// `added` (when not NULL) true for a new one. 0 when the message is not there or its sender has no address. `status`
+// (when not NULL) gets what the status bar says in every case (added, there already, no address to add, or why it
+// failed); free it with `pe_string_free`. The window then opens the card's Contact Properties (Cancel there keeps a
+// new card: it is saved already).
 //
 // # Safety
 // `core` must be a live handle, `added` and `status` NULL or valid pointers.
@@ -3044,7 +3073,7 @@ uint64_t pe_compose_find_keys(const struct PeCore *core,
 uint64_t pe_compose_find_key(const struct PeCore *core,
                              const char *address);
 
-// What a lookup (`pe_compose_find_keys`, `pe_compose_find_key`, `pe_pgp_find_handle`, `pe_contact_find_keys`)
+// What a lookup (`pe_compose_find_keys`, `pe_compose_find_key`, `pe_pgp_find_handle`, `pe_contact_find_key`)
 // found, after its `KeysFound`, for the window that started it, once: what to tell the user (the status bar, or the
 // window's own line). The keys are in the key book already, whether a window takes this or not. NULL for another
 // window's request or one still running. Free with `pe_string_free`.
@@ -4769,26 +4798,42 @@ enum PeImportOutcome pe_pgp_import_attachment(const struct PeCore *core,
 uint64_t pe_pgp_find_handle(const struct PeCore *core,
                             const char *handle);
 
-// Find Key in a contact's window: looks up the keys of the card's addresses that have none, or one that can no
-// longer encrypt, in each domain's Web Key Directory and then on keys.openpgp.org (unless Settings turns that off),
-// as the compose window's Find Key does. `KeysFound` follows with the request in `uid`, the keys found in the key
-// book by then (a different key for an address that has one waits, as `pe_pgp_peer` then says):
-// `pe_pgp_find_result` gives the words for the window; then the window reads its key rows again (`pe_pgp_peer` and
-// `pe_pgp_key` for each address) and the Address Book its list (`pe_cards`, for the key marks). 0 when there is
-// nothing to ask: every address has a usable key, was asked in the last minute or is being looked up.
+// The key of each of `addresses`, a contact's as its window has them now (the default first, saved or not), a row
+// each in their order: the window shows them again when its addresses change and on `KeysFound`. NULL on failure;
+// free with `pe_contact_key_list_free`.
 //
 // # Safety
-// `core` must be a live handle.
-uint64_t pe_contact_find_keys(const struct PeCore *core,
-                              int64_t card);
+// `core` must be a live handle, `addresses` NULL or `count` NUL-terminated strings.
+struct PeContactKeyList *pe_contact_address_keys(const struct PeCore *core,
+                                                 const char *const *addresses,
+                                                 size_t count);
 
-// Whether a contact's Find Key has anything to ask now (`pe_contact_find_keys` would start a lookup): the window
-// enables Find Key by it, after a lookup ends and whenever it shows its keys again. False for a card not saved.
+// # Safety
+// `list` must be NULL or a list that was not freed yet.
+size_t pe_contact_key_list_count(const struct PeContactKeyList *list);
+
+// The row at `index`, NULL past the end; it lives as long as the list
 //
 // # Safety
-// `core` must be a live handle.
-bool pe_contact_can_find_keys(const struct PeCore *core,
-                              int64_t card);
+// `list` must be NULL or a list that was not freed yet.
+const struct PeContactKey *pe_contact_key_list_get(const struct PeContactKeyList *list,
+                                                   size_t index);
+
+// # Safety
+// `list` must be NULL or a list that was not freed yet.
+void pe_contact_key_list_free(struct PeContactKeyList *list);
+
+// Find Key on one row of a contact's keys (its `can_find`): the address's key looked up in its domain's Web Key
+// Directory, then on keys.openpgp.org (unless Settings turns that off). `KeysFound` follows with the request in
+// `uid`, the key found in the key book by then (a different key for an address that has one waits):
+// `pe_pgp_find_result` gives the words for the window, which then shows its rows again (`pe_contact_address_keys`)
+// and the Address Book its list (`pe_cards`, for the key marks). 0 when it can not be asked now: being looked up,
+// or asked in the last minute.
+//
+// # Safety
+// `core` must be a live handle, `address` a NUL-terminated string.
+uint64_t pe_contact_find_key(const struct PeCore *core,
+                             const char *address);
 
 // The public key, armored, to save or attach; NULL when there is no such key. Free with `pe_string_free`.
 //

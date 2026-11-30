@@ -121,7 +121,9 @@ async fn get(url: &str) -> Result<http::Response, http::HttpError> {
     http::send(Request::get(url, TIMEOUT)).await
 }
 
-/// What an answer of a lookup is: a key (checked by `accept`), none, or try later
+/// What an answer of a lookup is: a key (checked by `accept`), none, or try later. Only no connection at all, a
+/// server that did not answer in time, too many requests or a server error are "try later": anything else the server
+/// said (a 404, a redirect, what is not a key) is that it has none.
 fn answer(
     response: Result<http::Response, http::HttpError>,
     accept: impl Fn(&[u8]) -> Option<Vec<u8>>,
@@ -140,16 +142,43 @@ fn answer(
     }
 }
 
+/// Whether a Web Key Directory host failed in a way that says the domain has none there: its name does not exist,
+/// nothing listens, or its certificate is not one for it (a domain's own web site, not set up for the directory)
+fn no_directory(error: &http::HttpError) -> bool {
+    match error {
+        http::HttpError::Net(error @ pe_net::Error::Io(_)) => error.host_absent(),
+        http::HttpError::Net(pe_net::Error::Tls(_)) | http::HttpError::BadUrl | http::HttpError::Malformed => true,
+        _ => false,
+    }
+}
+
+/// [`answer`] for a Web Key Directory host: a host that is not there is a directory that is not there
+fn directory_answer(
+    response: Result<http::Response, http::HttpError>,
+    accept: impl Fn(&[u8]) -> Option<Vec<u8>>,
+) -> Found {
+    match response {
+        Err(error) if no_directory(&error) => Found::NotFound,
+        response => answer(response, accept, Source::Wkd),
+    }
+}
+
 /// The key `address`'s domain publishes in its Web Key Directory: the advanced method, and the direct one only when
-/// the advanced host can not be reached at all (the draft: when `openpgpkey.<domain>` does not exist)
+/// the advanced host can not be reached at all (the draft: when `openpgpkey.<domain>` does not exist). A domain
+/// without a directory, which is most of them, has no key there: only a host that may be there and did not answer
+/// is "try later".
 pub async fn wkd(address: &str, servers: &Servers, now: i64) -> Found {
     let Some((advanced, direct)) = wkd_urls(address, servers) else {
         return Found::NotFound;
     };
     let accept = |body: &[u8]| trimmed(body, address, now);
     match get(&advanced).await {
-        Err(http::HttpError::Net(_)) => answer(get(&direct).await, accept, Source::Wkd),
-        response => answer(response, accept, Source::Wkd),
+        Err(error @ http::HttpError::Net(_)) => match directory_answer(get(&direct).await, accept) {
+            // the advanced host may be there and did not answer, and the direct one has nothing: try later
+            Found::NotFound if !no_directory(&error) => Found::Unavailable(error.to_string()),
+            found => found,
+        },
+        response => directory_answer(response, accept),
     }
 }
 
@@ -183,15 +212,14 @@ pub async fn by_fingerprint(handle: &str, servers: &Servers) -> Found {
     answer(get(&url).await, accept, Source::Keyserver)
 }
 
-/// The key of `address`: the Web Key Directory first, then (when `use_keyserver`) keys.openpgp.org
+/// The key of `address`: the Web Key Directory first, then (when `use_keyserver`) keys.openpgp.org, whose answer is
+/// the last word: none there is none, whatever the directory said; the key server out of reach (which is always
+/// there, so no network either) is "try later"
 pub async fn find(address: &str, servers: &Servers, use_keyserver: bool, now: i64) -> Found {
     let wkd = wkd(address, servers, now).await;
     match wkd {
         Found::Key(..) => wkd,
-        _ if use_keyserver => match by_email(address, servers, now).await {
-            Found::NotFound if matches!(wkd, Found::Unavailable(_)) => wkd,
-            other => other,
-        },
+        _ if use_keyserver => by_email(address, servers, now).await,
         _ => wkd,
     }
 }

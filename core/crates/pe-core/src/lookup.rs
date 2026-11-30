@@ -40,6 +40,17 @@ pub struct FindOutcome {
     pub learned: usize,
 }
 
+impl FindOutcome {
+    /// A lookup that could not be made: the plain words, never what the network library said
+    fn unavailable() -> FindOutcome {
+        FindOutcome {
+            addresses: Vec::new(),
+            text: tr(Text::PgpFindUnavailable),
+            learned: 0,
+        }
+    }
+}
+
 /// What publishing came to
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PublishOutcome {
@@ -173,39 +184,6 @@ impl Core {
         self.start_lookup(Wanted::Handle(handle), true)
     }
 
-    /// Find Key in a contact's window: the keys of the card's addresses that have none or one that can no longer
-    /// encrypt, from each domain's Web Key Directory, then keys.openpgp.org (unless Settings turns it off), as the
-    /// compose window's Find Key asks: an address asked in the last minute, or being looked up, is not asked again.
-    /// What is found is learned as any key is (a different key for an address that has one waits for the user's
-    /// decision). [`Event::KeysFound`] follows with the request; None when there is nothing to ask
-    /// ([`Core::contact_can_find_keys`]).
-    pub fn contact_find_keys(&self, card: pe_store::CardId) -> Result<Option<u64>> {
-        let wanted = self.contact_wanted(card)?;
-        self.pgp_find_again(&wanted)
-    }
-
-    /// Whether a contact's Find Key has anything to ask now ([`Core::contact_find_keys`]): its window enables the
-    /// button by it. False for a card not saved yet.
-    pub fn contact_can_find_keys(&self, card: pe_store::CardId) -> bool {
-        self.contact_wanted(card).is_ok_and(|wanted| !wanted.is_empty())
-    }
-
-    /// The addresses of a card that Find Key asks for
-    fn contact_wanted(&self, card: pe_store::CardId) -> Result<Vec<String>> {
-        let Some(card) = self.store().card(card)? else {
-            return Err(crate::Error::NotFound);
-        };
-        let now = unix_now();
-        let mut addresses = Vec::new();
-        for address in &card.addresses {
-            let address = pe_store::normal_address(address);
-            if self.may_ask_again(&address, now)? {
-                addresses.push(address);
-            }
-        }
-        self.wanted(&addresses, ASKED_KEPT, true)
-    }
-
     fn start_lookup(&self, wanted: Wanted, use_keyserver: bool) -> Result<u64> {
         let request = self.next_request.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         let servers = self.key_servers();
@@ -239,11 +217,7 @@ impl Core {
             // learned here, before the windows hear of it: one whose window closed meanwhile loses nothing
             tokio::task::spawn_blocking(move || learner.learn(found))
                 .await
-                .unwrap_or_else(|error| FindOutcome {
-                    addresses: Vec::new(),
-                    text: tr_args(Text::PgpFindUnavailable, &[("error", (&error.to_string()).into())]),
-                    learned: 0,
-                })
+                .unwrap_or_else(|_| FindOutcome::unavailable())
         };
         self.pgp_lookups.start_with(
             self.runtime()?,
@@ -355,11 +329,7 @@ impl Learner {
     fn learn(self, found: Vec<(String, pe_keys::Found)>) -> FindOutcome {
         match pe_store::Store::open(&self.path) {
             Ok(store) => learn_found(&store, &self.secrets, &self.certs, found, unix_now()),
-            Err(error) => FindOutcome {
-                addresses: Vec::new(),
-                text: tr_args(Text::PgpFindUnavailable, &[("error", (&error.to_string()).into())]),
-                learned: 0,
-            },
+            Err(_) => FindOutcome::unavailable(),
         }
     }
 }
@@ -375,7 +345,8 @@ fn learn_found(
     let mut addresses = Vec::new();
     let mut used = Vec::new();
     let mut waiting = Vec::new();
-    let mut unavailable = None;
+    let mut unavailable = false;
+    let mut missing = Vec::new();
     let mut learned_any = false;
     for (address, found) in found {
         let mut has_key = false;
@@ -410,19 +381,16 @@ fn learn_found(
             pe_keys::Found::NotFound => {
                 if !address.is_empty() {
                     let _ = store.set_pgp_lookup(&address, now, false);
+                    missing.push(address.clone());
                 }
             }
-            pe_keys::Found::Unavailable(why) => unavailable = Some(why),
+            // why is for no window: the words say what the user can do about it
+            pe_keys::Found::Unavailable(_) => unavailable = true,
         }
         if !address.is_empty() {
             addresses.push((address, has_key));
         }
     }
-    let missing: Vec<&str> = addresses
-        .iter()
-        .filter(|(_, has)| !has)
-        .map(|(address, _)| address.as_str())
-        .collect();
     let mut text = Vec::new();
     if !used.is_empty() {
         text.push(tr_args(Text::PgpFoundKeys, &[("addresses", (&used.join(", ")).into())]));
@@ -433,13 +401,14 @@ fn learn_found(
             &[("addresses", (&waiting.join(", ")).into())],
         ));
     }
-    if let Some(why) = unavailable {
-        text.push(tr_args(Text::PgpFindUnavailable, &[("error", (&why).into())]));
-    } else if !missing.is_empty() {
+    if !missing.is_empty() {
         text.push(tr_args(
             Text::PgpFoundNone,
             &[("addresses", (&missing.join(", ")).into())],
         ));
+    }
+    if unavailable {
+        text.push(tr(Text::PgpFindUnavailable));
     } else if !learned_any && addresses.is_empty() {
         text.push(tr(Text::PgpFoundNoKey));
     }
