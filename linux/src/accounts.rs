@@ -330,7 +330,12 @@ fn first_run_button(label: &str, name: &str, send: &async_channel::Sender<Start>
 /// a line under it that says so and Why?
 fn sign_in_button(kind: ProviderKind, on: bool, chosen: &async_channel::Sender<Start>) -> gtk::Widget {
     let (id, label, picture) = provider_button(kind);
-    // in the language in use, its words in it (the core picks the file)
+    // in the language in use, its words in it (the core picks the file); the provider's dark button in dark mode, as
+    // its guidelines give it for a dark background
+    let picture = match adw::StyleManager::default().is_dark() {
+        true => picture.replace("-sign-in.", "-sign-in-dark."),
+        false => picture.to_string(),
+    };
     let resource = format!(
         "/com/inboxclassic/InboxClassic/{}",
         pe_core::i18n::localized_picture(&format!("brands/{picture}"))

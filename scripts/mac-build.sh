@@ -59,10 +59,10 @@ for svg in app/res/icons/*.svg; do
     name=$(basename "$svg" .svg)
     rsvg-convert -f pdf "$svg" -o "$APP/Contents/Resources/icons/$name.pdf"
 done
-# the sign-in buttons, in English and each language with its own words (scripts/build-sign-in-buttons.sh)
-cp app/res/brands/{google,microsoft}-sign-in.png "$APP/Contents/Resources/brands/"
+# the sign-in buttons, light and dark, in English and each language with its own words (scripts/build-sign-in-buttons.sh)
+cp app/res/brands/{google,microsoft}-sign-in{,-dark}.png "$APP/Contents/Resources/brands/"
 for code in $LANGUAGES; do
-    [ "$code" = en ] || cp app/res/brands/{google,microsoft}-sign-in."$code".png "$APP/Contents/Resources/brands/"
+    [ "$code" = en ] || cp app/res/brands/{google,microsoft}-sign-in{,-dark}."$code".png "$APP/Contents/Resources/brands/"
 done
 cp LICENSE "$APP/Contents/Resources/LICENSE.txt"
 

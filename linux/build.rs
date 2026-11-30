@@ -29,7 +29,7 @@ fn main() {
         )
         .unwrap();
     }
-    // the sign-in buttons, in English and each language of pe_i18n::LANGUAGES with its own words
+    // the sign-in buttons, light and dark, in English and each language of pe_i18n::LANGUAGES with its own words
     // (scripts/build-sign-in-buttons.sh)
     let languages = pe_i18n::LANGUAGES.iter().map(|(code, _)| {
         if *code == "en" {
@@ -39,8 +39,8 @@ fn main() {
         }
     });
     for language in languages {
-        for provider in ["google", "microsoft"] {
-            let name = format!("brands/{provider}-sign-in{language}.png");
+        for provider in ["google-sign-in", "google-sign-in-dark", "microsoft-sign-in", "microsoft-sign-in-dark"] {
+            let name = format!("brands/{provider}{language}.png");
             writeln!(xml, "    <file alias=\"{name}\">app/res/{name}</file>").unwrap();
         }
     }
