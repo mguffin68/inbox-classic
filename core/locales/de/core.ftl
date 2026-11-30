@@ -56,7 +56,6 @@ header-from = Von
 header-date = Datum
 header-to = An
 header-cc = Cc
-# review: new
 header-reply-to = Antwort an
 header-sent = Gesendet
 header-subject = Betreff
@@ -67,15 +66,10 @@ fold-show-earlier = Frühere Nachrichten anzeigen
 
 ## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
 
-# review: new
 details-transit = Zustellung
-# review: new
-details-transit-tls-version = Bei der Übertragung verschlüsselt (TLS { $version })
-# review: new
-details-transit-tls = Bei der Übertragung verschlüsselt (TLS)
-# review: new
-details-transit-plain = Bei der Übertragung nicht verschlüsselt
-# review: new
+details-transit-tls-version = Verschlüsselte Verbindung (TLS { $version })
+details-transit-tls = Verschlüsselte Verbindung (TLS)
+details-transit-plain = Unverschlüsselte Verbindung
 details-signed-by = Signiert von
 
 ## Unzustellbarkeitsberichte: die Karte über einer Nachricht, die nicht zugestellt wurde
@@ -1068,7 +1062,7 @@ account-state-tooltip-refused = Nicht angemeldet: Die Anmeldung wurde abgelehnt
 
 account-state-tooltip-admin = Nicht angemeldet: Ein Administrator muss Inbox Classic zuerst freigeben
 
-account-state-tooltip-imap-off = Nicht angemeldet: IMAP ist für dieses Postfach ausgeschaltet
+account-state-tooltip-imap-off = Postfach nicht verfügbar: IMAP ist möglicherweise ausgeschaltet
 
 account-state-tooltip-other-address = Nicht angemeldet: Im Browser wurde eine andere Adresse angemeldet
 
@@ -1082,16 +1076,14 @@ account-state-bar-refused-password = Das Konto { $account } ist nicht angemeldet
 
 account-state-bar-admin = Das Konto { $account } ist nicht angemeldet: Ein Administrator für die Domain { $domain } muss Inbox Classic vor der Anmeldung freigeben. Die Nachrichten sind möglicherweise nicht aktuell.
 
-account-state-bar-imap-off = Das Konto { $account } ist nicht angemeldet: { $provider } meldet, dass IMAP für dieses Postfach ausgeschaltet ist. Schalten Sie es in den Postfacheinstellungen ein und senden und empfangen Sie erneut.
+account-state-bar-imap-off = Das Konto { $account } kann sein Postfach nicht öffnen: { $provider } hat IMAP möglicherweise ausgeschaltet. Prüfen Sie die Postfacheinstellungen und senden und empfangen Sie erneut.
 
-# review: new
-account-state-bar-imap-off-browser = Das Konto { $account } kann sein Postfach nicht öffnen: { $provider } akzeptiert die Anmeldung, hat das Postfach aber seit einer Weile nicht verbunden. Wenn IMAP in den Postfacheinstellungen ausgeschaltet ist, schalten Sie es ein. Andernfalls versuchen Sie es später erneut.
+account-state-bar-imap-off-browser = Das Konto { $account } kann sein Postfach nicht öffnen: { $provider } akzeptiert die Anmeldung, aber das Postfach ist weiterhin nicht verfügbar. Wenn IMAP in den Postfacheinstellungen ausgeschaltet ist, schalten Sie es ein. Andernfalls versuchen Sie es später erneut.
 
 account-state-bar-other-address = Das Konto { $account } ist nicht angemeldet: Im Browser wurde { $email } statt { $expected } angemeldet. Versuchen Sie es erneut und wählen Sie { $expected }.
 
 account-state-bar-cannot-connect = Das Konto { $account } kann keine Verbindung zu seinem Mailserver herstellen. Die Nachrichten sind möglicherweise nicht aktuell.
 
-# review: new
 account-last-error = Letzter Fehler ({ $time }): { $error }
 
 account-state-button-sign-in = Erneut anmelden
@@ -1108,15 +1100,15 @@ account-state-admin-link-copied = Der Link wurde kopiert. Senden Sie ihn an den 
 
 account-state-app-password-hint = Falls Ihr Anbieter für E-Mail-Programme ein App-Passwort verlangt, geben Sie es hier anstelle Ihres üblichen Passworts ein.
 
-account-status-sign-in = Sie müssen sich beim Konto { $account } anmelden
+account-status-sign-in = Das Konto { $account } erfordert Ihre Aufmerksamkeit
 
 account-status-cannot-connect = Das Konto { $account } kann keine Verbindung herstellen
 
 account-status-failed = { $account }: { $reason }
 
 account-status-sign-in-many = { $count ->
-    [one] Sie müssen sich bei { $count } Konto anmelden
-   *[other] Sie müssen sich bei { $count } Konten anmelden
+    [one] { $count } Konto erfordert Ihre Aufmerksamkeit
+   *[other] { $count } Konten erfordern Ihre Aufmerksamkeit
 }
 
 account-status-cannot-connect-many = { $count ->
@@ -1124,7 +1116,7 @@ account-status-cannot-connect-many = { $count ->
    *[other] { $count } Konten können keine Verbindung herstellen
 }
 
-account-notify-title-sign-in = Das Konto { $account } ist nicht angemeldet
+account-notify-title-sign-in = Das Konto { $account } erfordert Ihre Aufmerksamkeit
 
 account-notify-text-refused-browser = { $provider } hat die Anmeldung abgelehnt. Melden Sie sich erneut an, um neue Nachrichten zu empfangen.
 
@@ -1132,7 +1124,7 @@ account-notify-text-refused-password = Der Mailserver hat das Passwort abgelehnt
 
 account-notify-text-admin = Ein Administrator für die Domain { $domain } muss Inbox Classic zuerst freigeben.
 
-account-notify-text-imap-off = { $provider } meldet, dass IMAP für dieses Postfach ausgeschaltet ist.
+account-notify-text-imap-off = { $provider } konnte dieses Postfach nicht öffnen. IMAP ist möglicherweise ausgeschaltet.
 
 account-notify-text-other-address = Im Browser wurde { $email } angemeldet. Versuchen Sie es erneut und wählen Sie { $expected }.
 
@@ -1140,10 +1132,10 @@ account-notify-title-cannot-connect = Das Konto { $account } kann keine Verbindu
 
 account-notify-text-cannot-connect = Keine Verbindung zum Mailserver möglich. Inbox Classic versucht es weiter.
 
-account-state-compose-sign-in = Dieses Konto ist nicht angemeldet; die Nachricht wartet im Postausgang.
+account-state-compose-sign-in = Dieses Konto erfordert Ihre Aufmerksamkeit; die Nachricht wartet im Postausgang.
 
 account-state-compose-cannot-connect = Dieses Konto hat ein Verbindungsproblem. Schlägt das Senden fehl, bleibt die Nachricht im Postausgang.
 
-account-state-outbox-sign-in = Wartet: Das Konto { $account } ist nicht angemeldet
+account-state-outbox-sign-in = Wartet: Das Konto { $account } erfordert Ihre Aufmerksamkeit
 
 account-state-outbox-cannot-connect = Wartet: Das Konto { $account } kann keine Verbindung herstellen

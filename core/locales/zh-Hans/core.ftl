@@ -54,7 +54,6 @@ header-from = 发件人
 header-date = 日期
 header-to = 收件人
 header-cc = 抄送
-# review: new
 header-reply-to = 回复地址
 header-sent = 发送时间
 header-subject = 主题
@@ -65,15 +64,10 @@ fold-show-earlier = 显示之前的邮件
 
 ## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
 
-# review: new
 details-transit = 投递
-# review: new
-details-transit-tls-version = 传输中已加密（TLS { $version }）
-# review: new
-details-transit-tls = 传输中已加密（TLS）
-# review: new
-details-transit-plain = 传输中未加密
-# review: new
+details-transit-tls-version = 加密连接（TLS { $version }）
+details-transit-tls = 加密连接（TLS）
+details-transit-plain = 未加密连接
 details-signed-by = 签名方
 
 ## 退信：邮件未送达通知顶部的卡片
@@ -933,7 +927,7 @@ account-state-tooltip-refused = 未登录：登录未被接受
 
 account-state-tooltip-admin = 未登录：管理员必须先批准 Inbox Classic
 
-account-state-tooltip-imap-off = 未登录：此邮箱已关闭 IMAP
+account-state-tooltip-imap-off = 邮箱不可用：IMAP 可能已关闭
 
 account-state-tooltip-other-address = 未登录：浏览器登录了另一个地址
 
@@ -947,16 +941,14 @@ account-state-bar-refused-password = 帐户{ $account }未登录：邮件服务�
 
 account-state-bar-admin = 帐户{ $account }未登录：域{ $domain }的管理员必须先批准 Inbox Classic，才能登录。此帐户的邮件可能不是最新状态。
 
-account-state-bar-imap-off = 帐户{ $account }未登录：{ $provider }表示此邮箱已关闭 IMAP。请在邮箱设置中将其打开，然后重新发送和接收邮件。
+account-state-bar-imap-off = 帐户{ $account }无法打开其邮箱：{ $provider }可能关闭了 IMAP。请检查邮箱设置，然后重新发送和接收邮件。
 
-# review: new
-account-state-bar-imap-off-browser = 帐户{ $account }无法打开其邮箱：{ $provider }接受了登录，但邮箱已有一段时间未连接。如果邮箱设置中关闭了 IMAP，请将其打开。否则，请稍后重试。
+account-state-bar-imap-off-browser = 帐户{ $account }无法打开其邮箱：{ $provider }接受了登录，但邮箱仍不可用。如果邮箱设置中关闭了 IMAP，请将其打开。否则，请稍后重试。
 
 account-state-bar-other-address = 帐户{ $account }未登录：浏览器登录的是{ $email }，而不是{ $expected }。请重试并选择{ $expected }。
 
 account-state-bar-cannot-connect = 帐户{ $account }无法连接到其邮件服务器。此帐户的邮件可能不是最新状态。
 
-# review: new
 account-last-error = 上次错误（{ $time }）：{ $error }
 
 account-state-button-sign-in = 重新登录
@@ -973,17 +965,17 @@ account-state-admin-link-copied = 链接已复制。请将其发送给您组织�
 
 account-state-app-password-hint = 如果您的提供商要求邮件程序使用应用密码，请在此输入应用密码，而不是平时的密码。
 
-account-status-sign-in = 帐户{ $account }需要登录
+account-status-sign-in = 帐户{ $account }需要您处理
 
 account-status-cannot-connect = 帐户{ $account }无法连接
 
 account-status-failed = { $account }：{ $reason }
 
-account-status-sign-in-many = { $count }个帐户需要登录
+account-status-sign-in-many = { $count }个帐户需要您处理
 
 account-status-cannot-connect-many = { $count }个帐户无法连接
 
-account-notify-title-sign-in = 帐户{ $account }未登录
+account-notify-title-sign-in = 帐户{ $account }需要您处理
 
 account-notify-text-refused-browser = { $provider }未接受登录。请重新登录以接收新邮件。
 
@@ -991,7 +983,7 @@ account-notify-text-refused-password = 邮件服务器未接受密码。请重�
 
 account-notify-text-admin = 域{ $domain }的管理员必须先批准 Inbox Classic。
 
-account-notify-text-imap-off = { $provider }表示此邮箱已关闭 IMAP。
+account-notify-text-imap-off = { $provider }无法打开此邮箱。IMAP 可能已关闭。
 
 account-notify-text-other-address = 浏览器登录的是{ $email }。请重试并选择{ $expected }。
 
@@ -999,10 +991,10 @@ account-notify-title-cannot-connect = 帐户{ $account }无法连接
 
 account-notify-text-cannot-connect = Inbox Classic 无法连接到邮件服务器，将继续尝试。
 
-account-state-compose-sign-in = 此帐户未登录，邮件将在发件箱中等待。
+account-state-compose-sign-in = 此帐户需要您处理，邮件将在发件箱中等待。
 
 account-state-compose-cannot-connect = 此帐户存在连接问题。如果发送失败，邮件会留在发件箱中。
 
-account-state-outbox-sign-in = 等待中：帐户{ $account }未登录
+account-state-outbox-sign-in = 等待中：帐户{ $account }需要您处理
 
 account-state-outbox-cannot-connect = 等待中：帐户{ $account }无法连接

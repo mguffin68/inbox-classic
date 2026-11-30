@@ -76,7 +76,6 @@ header-from = Fra
 header-date = Dato
 header-to = Til
 header-cc = Cc
-# review: new
 header-reply-to = Svar til
 header-sent = Sendt
 header-subject = Emne
@@ -87,15 +86,10 @@ fold-show-earlier = Vis de tidligere meddelelser
 
 ## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
 
-# review: new
 details-transit = Levering
-# review: new
-details-transit-tls-version = Krypteret under overførsel (TLS { $version })
-# review: new
-details-transit-tls = Krypteret under overførsel (TLS)
-# review: new
-details-transit-plain = Ikke krypteret under overførsel
-# review: new
+details-transit-tls-version = Krypteret forbindelse (TLS { $version })
+details-transit-tls = Krypteret forbindelse (TLS)
+details-transit-plain = Ukrypteret forbindelse
 details-signed-by = Signeret af
 
 ## Bounces: the card at the top of a notice that a message was not delivered
@@ -1113,7 +1107,7 @@ account-state-tooltip-refused = Ikke logget ind: loginforsøget blev afvist
 
 account-state-tooltip-admin = Ikke logget ind: en administrator skal først godkende Inbox Classic
 
-account-state-tooltip-imap-off = Ikke logget ind: IMAP er slået fra for denne postkasse
+account-state-tooltip-imap-off = Postkassen er ikke tilgængelig: IMAP kan være slået fra
 
 account-state-tooltip-other-address = Ikke logget ind: browseren loggede ind med en anden adresse
 
@@ -1127,16 +1121,14 @@ account-state-bar-refused-password = Kontoen { $account } er ikke logget ind: ma
 
 account-state-bar-admin = Kontoen { $account } er ikke logget ind: en administrator for domænet { $domain } skal godkende Inbox Classic, før du kan logge ind. Meddelelserne er muligvis ikke ajour.
 
-account-state-bar-imap-off = Kontoen { $account } er ikke logget ind: { $provider } oplyser, at IMAP er slået fra for denne postkasse. Slå det til i postkassens indstillinger, og prøv at sende og modtage igen.
+account-state-bar-imap-off = Kontoen { $account } kan ikke åbne postkassen: { $provider } kan have slået IMAP fra. Kontrollér postkassens indstillinger, og prøv at sende og modtage igen.
 
-# review: new
-account-state-bar-imap-off-browser = Kontoen { $account } kan ikke åbne postkassen: { $provider } accepterer login, men har i et stykke tid ikke forbundet postkassen. Hvis IMAP er slået fra i postkassens indstillinger, skal du slå det til. Ellers kan du prøve igen senere.
+account-state-bar-imap-off-browser = Kontoen { $account } kan ikke åbne postkassen: { $provider } accepterer login, men postkassen er stadig ikke tilgængelig. Hvis IMAP er slået fra i postkassens indstillinger, skal du slå det til. Ellers kan du prøve igen senere.
 
 account-state-bar-other-address = Kontoen { $account } er ikke logget ind: browseren loggede ind med { $email } i stedet for { $expected }. Prøv igen, og vælg { $expected }.
 
 account-state-bar-cannot-connect = Kontoen { $account } kan ikke oprette forbindelse til mailserveren. Meddelelserne er muligvis ikke ajour.
 
-# review: new
 account-last-error = Seneste fejl ({ $time }): { $error }
 
 account-state-button-sign-in = Log ind igen
@@ -1153,15 +1145,15 @@ account-state-admin-link-copied = Linket er kopieret. Send det til administrator
 
 account-state-app-password-hint = Hvis udbyderen kræver en appadgangskode til mailprogrammer, skal du angive den her i stedet for din normale adgangskode.
 
-account-status-sign-in = Du skal logge ind på kontoen { $account }
+account-status-sign-in = Kontoen { $account } kræver din opmærksomhed
 
 account-status-cannot-connect = Kontoen { $account } kan ikke oprette forbindelse
 
 account-status-failed = { $account }: { $reason }
 
 account-status-sign-in-many = { $count ->
-    [one] Du skal logge ind på { $count } konto
-   *[other] Du skal logge ind på { $count } konti
+    [one] { $count } konto kræver din opmærksomhed
+   *[other] { $count } konti kræver din opmærksomhed
 }
 
 account-status-cannot-connect-many = { $count ->
@@ -1169,7 +1161,7 @@ account-status-cannot-connect-many = { $count ->
    *[other] { $count } konti kan ikke oprette forbindelse
 }
 
-account-notify-title-sign-in = Kontoen { $account } er ikke logget ind
+account-notify-title-sign-in = Kontoen { $account } kræver din opmærksomhed
 
 account-notify-text-refused-browser = { $provider } afviste loginforsøget. Log ind igen for at modtage ny mail.
 
@@ -1177,7 +1169,7 @@ account-notify-text-refused-password = Mailserveren afviste adgangskoden. Angiv 
 
 account-notify-text-admin = En administrator for domænet { $domain } skal først godkende Inbox Classic.
 
-account-notify-text-imap-off = { $provider } oplyser, at IMAP er slået fra for denne postkasse.
+account-notify-text-imap-off = { $provider } kunne ikke åbne denne postkasse. IMAP kan være slået fra.
 
 account-notify-text-other-address = Browseren loggede ind med { $email }. Prøv igen, og vælg { $expected }.
 
@@ -1185,10 +1177,10 @@ account-notify-title-cannot-connect = Kontoen { $account } kan ikke oprette forb
 
 account-notify-text-cannot-connect = Kan ikke oprette forbindelse til mailserveren. Inbox Classic bliver ved med at prøve.
 
-account-state-compose-sign-in = Denne konto er ikke logget ind; meddelelsen venter i Udbakke.
+account-state-compose-sign-in = Denne konto kræver din opmærksomhed; meddelelsen venter i Udbakke.
 
 account-state-compose-cannot-connect = Denne konto har et forbindelsesproblem. Hvis afsendelsen mislykkes, bliver meddelelsen i Udbakke.
 
-account-state-outbox-sign-in = Venter: kontoen { $account } er ikke logget ind
+account-state-outbox-sign-in = Venter: kontoen { $account } kræver din opmærksomhed
 
 account-state-outbox-cannot-connect = Venter: kontoen { $account } kan ikke oprette forbindelse

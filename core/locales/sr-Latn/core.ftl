@@ -66,7 +66,6 @@ header-from = Od
 header-date = Datum
 header-to = Za
 header-cc = Cc
-# review: new
 header-reply-to = Odgovori na
 header-sent = Poslato
 header-subject = Tema
@@ -77,15 +76,10 @@ fold-show-earlier = Prikaži ranije poruke
 
 ## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
 
-# review: new
 details-transit = Isporuka
-# review: new
-details-transit-tls-version = Šifrovano u prenosu (TLS { $version })
-# review: new
-details-transit-tls = Šifrovano u prenosu (TLS)
-# review: new
-details-transit-plain = Nije šifrovano u prenosu
-# review: new
+details-transit-tls-version = Šifrovana veza (TLS { $version })
+details-transit-tls = Šifrovana veza (TLS)
+details-transit-plain = Nešifrovana veza
 details-signed-by = Potpisnik
 
 ## Bounces: the card at the top of a notice that a message was not delivered
@@ -1199,7 +1193,7 @@ account-state-tooltip-refused = Nalog nije prijavljen: prijava nije prihvaćena
 
 account-state-tooltip-admin = Nalog nije prijavljen: administrator prvo mora da odobri Inbox Classic
 
-account-state-tooltip-imap-off = Nalog nije prijavljen: IMAP je isključen za ovo poštansko sanduče
+account-state-tooltip-imap-off = Poštansko sanduče nije dostupno: IMAP je možda isključen
 
 account-state-tooltip-other-address = Nalog nije prijavljen: u pregledaču je prijavljena druga adresa
 
@@ -1213,16 +1207,14 @@ account-state-bar-refused-password = Nalog „{ $account }“ nije prijavljen: s
 
 account-state-bar-admin = Nalog „{ $account }“ nije prijavljen: administrator domena { $domain } mora da odobri Inbox Classic pre nego što prijava bude moguća. Pošta naloga možda nije ažurna.
 
-account-state-bar-imap-off = Nalog „{ $account }“ nije prijavljen. { $provider }: IMAP je isključen za ovo poštansko sanduče. Uključite ga u podešavanjima sandučeta, pa ponovo pošaljite i primite poštu.
+account-state-bar-imap-off = Nalog „{ $account }“ ne može da otvori svoje poštansko sanduče. { $provider }: IMAP je možda isključen. Proverite podešavanja sandučeta, pa ponovo pošaljite i primite poštu.
 
-# review: new
-account-state-bar-imap-off-browser = Nalog „{ $account }“ ne može da otvori svoje poštansko sanduče. { $provider }: prijava je prihvaćena, ali sanduče već neko vreme nije povezano. Ako je IMAP isključen u podešavanjima sandučeta, uključite ga. U suprotnom, pokušajte ponovo kasnije.
+account-state-bar-imap-off-browser = Nalog „{ $account }“ ne može da otvori svoje poštansko sanduče. { $provider }: prijava je prihvaćena, ali sanduče je i dalje nedostupno. Ako je IMAP isključen u podešavanjima sandučeta, uključite ga. U suprotnom, pokušajte ponovo kasnije.
 
 account-state-bar-other-address = Nalog „{ $account }“ nije prijavljen: u pregledaču je prijavljena adresa { $email }, a ne { $expected }. Pokušajte ponovo i izaberite { $expected }.
 
 account-state-bar-cannot-connect = Nalog „{ $account }“ ne može da se poveže sa svojim serverom e-pošte. Njegova pošta možda nije ažurna.
 
-# review: new
 account-last-error = Poslednja greška ({ $time }): { $error }
 
 account-state-button-sign-in = Ponovo se prijavi
@@ -1239,16 +1231,16 @@ account-state-admin-link-copied = Veza je kopirana. Pošaljite je administratoru
 
 account-state-app-password-hint = Ako pružalac usluge traži lozinku za aplikaciju za programe za poštu, unesite je ovde umesto uobičajene lozinke.
 
-account-status-sign-in = Nalog „{ $account }“ zahteva prijavu
+account-status-sign-in = Nalog „{ $account }“ zahteva pažnju
 
 account-status-cannot-connect = Nalog „{ $account }“ ne može da se poveže
 
 account-status-failed = { $account }: { $reason }
 
 account-status-sign-in-many = { $count ->
-    [one] { $count } nalog zahteva prijavu
-    [few] { $count } naloga zahtevaju prijavu
-   *[other] { $count } naloga zahteva prijavu
+    [one] { $count } nalog zahteva pažnju
+    [few] { $count } naloga zahtevaju pažnju
+   *[other] { $count } naloga zahteva pažnju
 }
 
 account-status-cannot-connect-many = { $count ->
@@ -1257,7 +1249,7 @@ account-status-cannot-connect-many = { $count ->
    *[other] { $count } naloga ne može da se poveže
 }
 
-account-notify-title-sign-in = Nalog „{ $account }“ nije prijavljen
+account-notify-title-sign-in = Nalog „{ $account }“ zahteva pažnju
 
 account-notify-text-refused-browser = { $provider }: prijava nije prihvaćena. Prijavite se ponovo da biste primali novu poštu.
 
@@ -1265,7 +1257,7 @@ account-notify-text-refused-password = Server e-pošte nije prihvatio lozinku. U
 
 account-notify-text-admin = Administrator domena { $domain } prvo mora da odobri Inbox Classic.
 
-account-notify-text-imap-off = { $provider }: IMAP je isključen za ovo poštansko sanduče.
+account-notify-text-imap-off = { $provider }: ovo poštansko sanduče nije moguće otvoriti. IMAP je možda isključen.
 
 account-notify-text-other-address = U pregledaču je prijavljena adresa { $email }. Pokušajte ponovo i izaberite { $expected }.
 
@@ -1273,10 +1265,10 @@ account-notify-title-cannot-connect = Nalog „{ $account }“ ne može da se po
 
 account-notify-text-cannot-connect = Inbox Classic ne može da se poveže sa serverom e-pošte. Nastaviće da pokušava.
 
-account-state-compose-sign-in = Ovaj nalog nije prijavljen; poruka će sačekati u fascikli Izlazno sanduče.
+account-state-compose-sign-in = Ovaj nalog zahteva pažnju; poruka će sačekati u fascikli Izlazno sanduče.
 
 account-state-compose-cannot-connect = Ovaj nalog ima problem sa vezom. Ako slanje ne uspe, poruka će ostati u fascikli Izlazno sanduče.
 
-account-state-outbox-sign-in = Čekanje: nalog „{ $account }“ nije prijavljen
+account-state-outbox-sign-in = Čekanje: nalog „{ $account }“ zahteva pažnju
 
 account-state-outbox-cannot-connect = Čekanje: nalog „{ $account }“ ne može da se poveže

@@ -62,7 +62,6 @@ header-from = От
 header-date = Дата
 header-to = Кому
 header-cc = Копия
-# review: new
 header-reply-to = Адрес для ответа
 header-sent = Отправлено
 header-subject = Тема
@@ -73,15 +72,10 @@ fold-show-earlier = Показать предыдущие сообщения
 
 ## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
 
-# review: new
 details-transit = Доставка
-# review: new
-details-transit-tls-version = Зашифровано при передаче (TLS { $version })
-# review: new
-details-transit-tls = Зашифровано при передаче (TLS)
-# review: new
-details-transit-plain = Не зашифровано при передаче
-# review: new
+details-transit-tls-version = Зашифрованное соединение (TLS { $version })
+details-transit-tls = Зашифрованное соединение (TLS)
+details-transit-plain = Незашифрованное соединение
 details-signed-by = Подписано
 
 ## Bounces: the card at the top of a notice that a message was not delivered
@@ -1244,7 +1238,7 @@ account-state-tooltip-refused = Вход не выполнен: попытка �
 
 account-state-tooltip-admin = Вход не выполнен: сначала администратор должен одобрить Inbox Classic
 
-account-state-tooltip-imap-off = Вход не выполнен: IMAP отключен для этого почтового ящика
+account-state-tooltip-imap-off = Почтовый ящик недоступен: возможно, IMAP отключен
 
 account-state-tooltip-other-address = Вход не выполнен: в браузере выбран другой адрес
 
@@ -1258,16 +1252,14 @@ account-state-bar-refused-password = Вход в учетную запись «{
 
 account-state-bar-admin = Вход в учетную запись «{ $account }» не выполнен: администратор домена { $domain } должен одобрить Inbox Classic, прежде чем вход станет возможен. Почта в этой учетной записи может быть неактуальной.
 
-account-state-bar-imap-off = Вход в учетную запись «{ $account }» не выполнен. { $provider }: IMAP отключен для этого почтового ящика. Включите его в настройках ящика, затем снова отправьте и получите почту.
+account-state-bar-imap-off = Не удается открыть почтовый ящик учетной записи «{ $account }». { $provider }: возможно, IMAP отключен. Проверьте настройки ящика, затем снова отправьте и получите почту.
 
-# review: new
-account-state-bar-imap-off-browser = Учетная запись «{ $account }» не может открыть свой почтовый ящик. { $provider }: вход принят, но почтовый ящик уже некоторое время не подключен. Если IMAP отключен в настройках ящика, включите его. В противном случае повторите попытку позже.
+account-state-bar-imap-off-browser = Не удается открыть почтовый ящик учетной записи «{ $account }». { $provider }: вход выполнен, но почтовый ящик по-прежнему недоступен. Если IMAP отключен в настройках ящика, включите его. В противном случае повторите попытку позже.
 
 account-state-bar-other-address = Вход в учетную запись «{ $account }» не выполнен: в браузере выполнен вход с адресом { $email }, а не { $expected }. Попробуйте снова и выберите { $expected }.
 
 account-state-bar-cannot-connect = Учетная запись «{ $account }» не может подключиться к своему почтовому серверу. Почта в ней может быть неактуальной.
 
-# review: new
 account-last-error = Последняя ошибка ({ $time }): { $error }
 
 account-state-button-sign-in = Войти снова
@@ -1284,17 +1276,17 @@ account-state-admin-link-copied = Ссылка скопирована. Отпр�
 
 account-state-app-password-hint = Если провайдер требует пароль приложения для почтовых программ, введите его здесь вместо обычного пароля.
 
-account-status-sign-in = Требуется вход в учетную запись «{ $account }»
+account-status-sign-in = Учетная запись «{ $account }» требует внимания
 
 account-status-cannot-connect = Учетная запись «{ $account }» не может подключиться
 
 account-status-failed = { $account }: { $reason }
 
 account-status-sign-in-many = { $count ->
-    [one] Требуется вход в { $count } учетную запись
-    [few] Требуется вход в { $count } учетные записи
-    [many] Требуется вход в { $count } учетных записей
-   *[other] Требуется вход в { $count } учетной записи
+    [one] { $count } учетная запись требует внимания
+    [few] { $count } учетные записи требуют внимания
+    [many] { $count } учетных записей требуют внимания
+   *[other] { $count } учетной записи требуют внимания
 }
 
 account-status-cannot-connect-many = { $count ->
@@ -1304,7 +1296,7 @@ account-status-cannot-connect-many = { $count ->
    *[other] { $count } учетной записи не могут подключиться
 }
 
-account-notify-title-sign-in = Вход в учетную запись «{ $account }» не выполнен
+account-notify-title-sign-in = Учетная запись «{ $account }» требует внимания
 
 account-notify-text-refused-browser = { $provider }: вход отклонен. Войдите снова, чтобы получать новую почту.
 
@@ -1312,7 +1304,7 @@ account-notify-text-refused-password = Почтовый сервер не при
 
 account-notify-text-admin = Администратор домена { $domain } должен сначала одобрить Inbox Classic.
 
-account-notify-text-imap-off = { $provider }: IMAP отключен для этого почтового ящика.
+account-notify-text-imap-off = { $provider }: не удалось открыть этот почтовый ящик. Возможно, IMAP отключен.
 
 account-notify-text-other-address = В браузере выполнен вход с адресом { $email }. Попробуйте снова и выберите { $expected }.
 
@@ -1320,10 +1312,10 @@ account-notify-title-cannot-connect = Учетная запись «{ $account }
 
 account-notify-text-cannot-connect = Inbox Classic не может подключиться к почтовому серверу. Программа продолжит попытки.
 
-account-state-compose-sign-in = Вход в эту учетную запись не выполнен; сообщение будет ждать в папке «Исходящие».
+account-state-compose-sign-in = Эта учетная запись требует внимания; сообщение будет ждать в папке «Исходящие».
 
 account-state-compose-cannot-connect = У этой учетной записи проблема с подключением. Если отправка не удастся, сообщение останется в папке «Исходящие».
 
-account-state-outbox-sign-in = Ожидание: вход в учетную запись «{ $account }» не выполнен
+account-state-outbox-sign-in = Ожидание: учетная запись «{ $account }» требует внимания
 
 account-state-outbox-cannot-connect = Ожидание: учетная запись «{ $account }» не может подключиться

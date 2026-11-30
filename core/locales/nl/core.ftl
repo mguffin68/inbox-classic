@@ -60,7 +60,6 @@ header-from = Van
 header-date = Datum
 header-to = Aan
 header-cc = Cc
-# review: new
 header-reply-to = Antwoord aan
 header-sent = Verzonden
 header-subject = Onderwerp
@@ -71,15 +70,10 @@ fold-show-earlier = Eerdere berichten weergeven
 
 ## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
 
-# review: new
 details-transit = Bezorging
-# review: new
-details-transit-tls-version = Versleuteld tijdens transport (TLS { $version })
-# review: new
-details-transit-tls = Versleuteld tijdens transport (TLS)
-# review: new
-details-transit-plain = Niet versleuteld tijdens transport
-# review: new
+details-transit-tls-version = Versleutelde verbinding (TLS { $version })
+details-transit-tls = Versleutelde verbinding (TLS)
+details-transit-plain = Onversleutelde verbinding
 details-signed-by = Ondertekend door
 
 ## Bounces: the card at the top of a notice that a message was not delivered
@@ -1087,7 +1081,7 @@ account-state-tooltip-refused = Niet aangemeld: de aanmelding is geweigerd
 
 account-state-tooltip-admin = Niet aangemeld: een beheerder moet Inbox Classic eerst toestemming geven
 
-account-state-tooltip-imap-off = Niet aangemeld: IMAP is uitgeschakeld voor deze mailbox
+account-state-tooltip-imap-off = Mailbox niet beschikbaar: IMAP is mogelijk uitgeschakeld
 
 account-state-tooltip-other-address = Niet aangemeld: de browser is aangemeld met een ander adres
 
@@ -1101,16 +1095,14 @@ account-state-bar-refused-password = Het account { $account } is niet aangemeld:
 
 account-state-bar-admin = Het account { $account } is niet aangemeld: een beheerder van het domein { $domain } moet Inbox Classic eerst toestemming geven. De mail is mogelijk niet bijgewerkt.
 
-account-state-bar-imap-off = Het account { $account } is niet aangemeld: volgens { $provider } is IMAP uitgeschakeld voor deze mailbox. Schakel het in bij de instellingen van de mailbox en probeer opnieuw te verzenden en ontvangen.
+account-state-bar-imap-off = Het account { $account } kan de mailbox niet openen: IMAP is mogelijk uitgeschakeld bij { $provider }. Controleer de instellingen van de mailbox en probeer opnieuw te verzenden en ontvangen.
 
-# review: new
-account-state-bar-imap-off-browser = Het account { $account } kan de mailbox niet openen: volgens { $provider } is de aanmelding geaccepteerd, maar is de mailbox al een tijdje niet verbonden. Als IMAP is uitgeschakeld in de instellingen van de mailbox, schakel het dan in. Probeer het anders later opnieuw.
+account-state-bar-imap-off-browser = Het account { $account } kan de mailbox niet openen: volgens { $provider } is de aanmelding geaccepteerd, maar de mailbox is nog steeds niet beschikbaar. Als IMAP is uitgeschakeld in de instellingen van de mailbox, schakel het dan in. Probeer het anders later opnieuw.
 
 account-state-bar-other-address = Het account { $account } is niet aangemeld: de browser is aangemeld met { $email } in plaats van { $expected }. Probeer het opnieuw en kies { $expected }.
 
 account-state-bar-cannot-connect = Het account { $account } kan geen verbinding maken met de mailserver. De mail is mogelijk niet bijgewerkt.
 
-# review: new
 account-last-error = Laatste fout ({ $time }): { $error }
 
 account-state-button-sign-in = Opnieuw aanmelden
@@ -1127,15 +1119,15 @@ account-state-admin-link-copied = De koppeling is gekopieerd. Stuur deze naar de
 
 account-state-app-password-hint = Als je provider een app-wachtwoord vereist voor e-mailprogramma’s, gebruik dat dan hier in plaats van je gewone wachtwoord.
 
-account-status-sign-in = Je moet je aanmelden bij het account { $account }
+account-status-sign-in = Het account { $account } heeft aandacht nodig
 
 account-status-cannot-connect = Het account { $account } kan geen verbinding maken
 
 account-status-failed = { $account }: { $reason }
 
 account-status-sign-in-many = { $count ->
-    [one] Je moet je aanmelden bij { $count } account
-   *[other] Je moet je aanmelden bij { $count } accounts
+    [one] { $count } account heeft aandacht nodig
+   *[other] { $count } accounts hebben aandacht nodig
 }
 
 account-status-cannot-connect-many = { $count ->
@@ -1143,7 +1135,7 @@ account-status-cannot-connect-many = { $count ->
    *[other] { $count } accounts kunnen geen verbinding maken
 }
 
-account-notify-title-sign-in = Het account { $account } is niet aangemeld
+account-notify-title-sign-in = Het account { $account } heeft aandacht nodig
 
 account-notify-text-refused-browser = De aanmelding is geweigerd door { $provider }. Meld je opnieuw aan om nieuwe mail te ontvangen.
 
@@ -1151,7 +1143,7 @@ account-notify-text-refused-password = De mailserver heeft het wachtwoord geweig
 
 account-notify-text-admin = Een beheerder van het domein { $domain } moet Inbox Classic eerst toestemming geven.
 
-account-notify-text-imap-off = Volgens { $provider } is IMAP uitgeschakeld voor deze mailbox.
+account-notify-text-imap-off = Deze mailbox kon niet worden geopend door { $provider }. IMAP is mogelijk uitgeschakeld.
 
 account-notify-text-other-address = De browser is aangemeld met { $email }. Probeer het opnieuw en kies { $expected }.
 
@@ -1159,10 +1151,10 @@ account-notify-title-cannot-connect = Het account { $account } kan geen verbindi
 
 account-notify-text-cannot-connect = Kan geen verbinding maken met de mailserver. Inbox Classic blijft het proberen.
 
-account-state-compose-sign-in = Dit account is niet aangemeld; het bericht blijft wachten in Postvak UIT.
+account-state-compose-sign-in = Dit account heeft aandacht nodig; het bericht blijft wachten in Postvak UIT.
 
 account-state-compose-cannot-connect = Dit account heeft een verbindingsprobleem. Als het verzenden mislukt, blijft het bericht in Postvak UIT staan.
 
-account-state-outbox-sign-in = In afwachting: het account { $account } is niet aangemeld
+account-state-outbox-sign-in = In afwachting: het account { $account } heeft aandacht nodig
 
 account-state-outbox-cannot-connect = In afwachting: het account { $account } kan geen verbinding maken

@@ -61,7 +61,6 @@ header-from = От
 header-date = Дата
 header-to = До
 header-cc = Копие
-# review: new
 header-reply-to = Отговор до
 header-sent = Изпратено
 header-subject = Тема
@@ -72,15 +71,10 @@ fold-show-earlier = Показване на по-ранните съобщени
 
 ## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
 
-# review: new
 details-transit = Доставка
-# review: new
-details-transit-tls-version = Шифровано при пренос (TLS { $version })
-# review: new
-details-transit-tls = Шифровано при пренос (TLS)
-# review: new
-details-transit-plain = Не е шифровано при пренос
-# review: new
+details-transit-tls-version = Шифрована връзка (TLS { $version })
+details-transit-tls = Шифрована връзка (TLS)
+details-transit-plain = Нешифрована връзка
 details-signed-by = Подписано от
 
 ## Bounces: the card at the top of a notice that a message was not delivered
@@ -1105,7 +1099,7 @@ account-state-tooltip-refused = Не сте влезли: влизането н�
 
 account-state-tooltip-admin = Не сте влезли: администратор трябва първо да одобри Inbox Classic
 
-account-state-tooltip-imap-off = Не сте влезли: IMAP е изключен за тази пощенска кутия
+account-state-tooltip-imap-off = Пощенската кутия е недостъпна: IMAP може да е изключен
 
 account-state-tooltip-other-address = Не сте влезли: в браузъра е избран друг адрес
 
@@ -1119,16 +1113,14 @@ account-state-bar-refused-password = Не сте влезли в акаунта 
 
 account-state-bar-admin = Не сте влезли в акаунта „{ $account }“: администратор на { $domain } трябва да одобри Inbox Classic, за да можете да влезете. Пощата в акаунта може да не е актуална.
 
-account-state-bar-imap-off = Не сте влезли в акаунта „{ $account }“: { $provider } съобщава, че IMAP е изключен за тази пощенска кутия. Включете го в настройките на кутията и опитайте отново да изпратите и получите поща.
+account-state-bar-imap-off = Акаунтът „{ $account }“ не може да отвори пощенската си кутия. { $provider }: IMAP може да е изключен. Проверете настройките на кутията и опитайте отново да изпратите и получите поща.
 
-# review: new
-account-state-bar-imap-off-browser = Акаунтът „{ $account }“ не може да отвори пощенската си кутия: { $provider } приема влизането, но от известно време не е свързал пощенската кутия. Ако IMAP е изключен в настройките на кутията, включете го. В противен случай опитайте отново по-късно.
+account-state-bar-imap-off-browser = Акаунтът „{ $account }“ не може да отвори пощенската си кутия: { $provider } приема влизането, но кутията остава недостъпна. Ако IMAP е изключен в настройките на кутията, включете го. В противен случай опитайте отново по-късно.
 
 account-state-bar-other-address = Не сте влезли в акаунта „{ $account }“: в браузъра сте влезли с { $email }, а не с { $expected }. Опитайте отново и изберете { $expected }.
 
 account-state-bar-cannot-connect = Акаунтът „{ $account }“ не може да се свърже с пощенския си сървър. Пощата в него може да не е актуална.
 
-# review: new
 account-last-error = Последна грешка ({ $time }): { $error }
 
 account-state-button-sign-in = Повторно влизане
@@ -1145,15 +1137,15 @@ account-state-admin-link-copied = Връзката е копирана. Изпр
 
 account-state-app-password-hint = Ако доставчикът изисква парола за приложение за пощенски програми, въведете я тук вместо обичайната си парола.
 
-account-status-sign-in = Трябва да влезете в акаунта „{ $account }“
+account-status-sign-in = Акаунтът „{ $account }“ изисква внимание
 
 account-status-cannot-connect = Акаунтът „{ $account }“ не може да се свърже
 
 account-status-failed = { $account }: { $reason }
 
 account-status-sign-in-many = { $count ->
-    [one] Трябва да влезете в { $count } акаунт
-   *[other] Трябва да влезете в { $count } акаунта
+    [one] { $count } акаунт изисква внимание
+   *[other] { $count } акаунта изискват внимание
 }
 
 account-status-cannot-connect-many = { $count ->
@@ -1161,7 +1153,7 @@ account-status-cannot-connect-many = { $count ->
    *[other] { $count } акаунта не могат да се свържат
 }
 
-account-notify-title-sign-in = Не сте влезли в акаунта „{ $account }“
+account-notify-title-sign-in = Акаунтът „{ $account }“ изисква внимание
 
 account-notify-text-refused-browser = { $provider } не прие влизането. Влезте отново, за да получите нова поща.
 
@@ -1169,7 +1161,7 @@ account-notify-text-refused-password = Пощенският сървър не п
 
 account-notify-text-admin = Администратор на { $domain } трябва първо да одобри Inbox Classic.
 
-account-notify-text-imap-off = { $provider } съобщава, че IMAP е изключен за тази пощенска кутия.
+account-notify-text-imap-off = { $provider }: тази пощенска кутия не може да се отвори. IMAP може да е изключен.
 
 account-notify-text-other-address = В браузъра сте влезли с { $email }. Опитайте отново и изберете { $expected }.
 
@@ -1177,10 +1169,10 @@ account-notify-title-cannot-connect = Акаунтът „{ $account }“ не �
 
 account-notify-text-cannot-connect = Inbox Classic не може да се свърже с пощенския сървър. Програмата ще продължи да опитва.
 
-account-state-compose-sign-in = Не сте влезли в този акаунт; съобщението ще изчака в „Изходящи“.
+account-state-compose-sign-in = Този акаунт изисква внимание; съобщението ще изчака в „Изходящи“.
 
 account-state-compose-cannot-connect = Този акаунт има проблем с връзката. Ако изпращането не успее, съобщението ще остане в „Изходящи“.
 
-account-state-outbox-sign-in = Изчакване: не сте влезли в акаунта „{ $account }“
+account-state-outbox-sign-in = Изчакване: акаунтът „{ $account }“ изисква внимание
 
 account-state-outbox-cannot-connect = Изчакване: акаунтът „{ $account }“ не може да се свърже

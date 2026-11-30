@@ -61,7 +61,6 @@ header-from = Fra
 header-date = Dato
 header-to = Til
 header-cc = Kopi
-# review: new
 header-reply-to = Svar til
 header-sent = Sendt
 header-subject = Emne
@@ -72,15 +71,10 @@ fold-show-earlier = Vis de tidligere meldingene
 
 ## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
 
-# review: new
 details-transit = Levering
-# review: new
-details-transit-tls-version = Kryptert under overføring (TLS { $version })
-# review: new
-details-transit-tls = Kryptert under overføring (TLS)
-# review: new
-details-transit-plain = Ikke kryptert under overføring
-# review: new
+details-transit-tls-version = Kryptert tilkobling (TLS { $version })
+details-transit-tls = Kryptert tilkobling (TLS)
+details-transit-plain = Ukryptert tilkobling
 details-signed-by = Signert av
 
 ## Bounces: the card at the top of a notice that a message was not delivered
@@ -1093,7 +1087,7 @@ account-state-tooltip-refused = Ikke pålogget: påloggingen ble avvist
 
 account-state-tooltip-admin = Ikke pålogget: en administrator må først godkjenne Inbox Classic
 
-account-state-tooltip-imap-off = Ikke pålogget: IMAP er slått av for denne postkassen
+account-state-tooltip-imap-off = Postkassen er utilgjengelig: IMAP kan være slått av
 
 account-state-tooltip-other-address = Ikke pålogget: nettleseren logget på med en annen adresse
 
@@ -1107,16 +1101,14 @@ account-state-bar-refused-password = Kontoen { $account } er ikke pålogget: e-p
 
 account-state-bar-admin = Kontoen { $account } er ikke pålogget: en administrator for domenet { $domain } må godkjenne Inbox Classic før du kan logge på. E-posten er kanskje ikke oppdatert.
 
-account-state-bar-imap-off = Kontoen { $account } er ikke pålogget: { $provider } opplyser at IMAP er slått av for denne postkassen. Slå det på i innstillingene for postkassen, og prøv å sende og motta igjen.
+account-state-bar-imap-off = Kontoen { $account } kan ikke åpne postkassen: { $provider } kan ha slått av IMAP. Kontroller innstillingene for postkassen, og prøv å sende og motta igjen.
 
-# review: new
-account-state-bar-imap-off-browser = Kontoen { $account } kan ikke åpne postkassen: { $provider } godtar påloggingen, men postkassen har ikke vært tilkoblet på en stund. Hvis IMAP er slått av i innstillingene for postkassen, slår du det på. Ellers prøver du igjen senere.
+account-state-bar-imap-off-browser = Kontoen { $account } kan ikke åpne postkassen: { $provider } godtar påloggingen, men postkassen er fortsatt utilgjengelig. Hvis IMAP er slått av i innstillingene for postkassen, slår du det på. Ellers prøver du igjen senere.
 
 account-state-bar-other-address = Kontoen { $account } er ikke pålogget: nettleseren logget på med { $email } i stedet for { $expected }. Prøv igjen, og velg { $expected }.
 
 account-state-bar-cannot-connect = Kontoen { $account } kan ikke koble til e-postserveren. E-posten er kanskje ikke oppdatert.
 
-# review: new
 account-last-error = Siste feil ({ $time }): { $error }
 
 account-state-button-sign-in = Logg på igjen
@@ -1133,15 +1125,15 @@ account-state-admin-link-copied = Lenken er kopiert. Send den til administratore
 
 account-state-app-password-hint = Hvis leverandøren krever et app-passord for e-postprogrammer, skriver du det inn her i stedet for det vanlige passordet.
 
-account-status-sign-in = Du må logge på kontoen { $account }
+account-status-sign-in = Kontoen { $account } trenger din oppmerksomhet
 
 account-status-cannot-connect = Kontoen { $account } kan ikke koble til
 
 account-status-failed = { $account }: { $reason }
 
 account-status-sign-in-many = { $count ->
-    [one] Du må logge på { $count } konto
-   *[other] Du må logge på { $count } kontoer
+    [one] { $count } konto trenger din oppmerksomhet
+   *[other] { $count } kontoer trenger din oppmerksomhet
 }
 
 account-status-cannot-connect-many = { $count ->
@@ -1149,7 +1141,7 @@ account-status-cannot-connect-many = { $count ->
    *[other] { $count } kontoer kan ikke koble til
 }
 
-account-notify-title-sign-in = Kontoen { $account } er ikke pålogget
+account-notify-title-sign-in = Kontoen { $account } trenger din oppmerksomhet
 
 account-notify-text-refused-browser = { $provider } avviste påloggingen. Logg på igjen for å motta ny e-post.
 
@@ -1157,7 +1149,7 @@ account-notify-text-refused-password = E-postserveren avviste passordet. Skriv d
 
 account-notify-text-admin = En administrator for domenet { $domain } må først godkjenne Inbox Classic.
 
-account-notify-text-imap-off = { $provider } opplyser at IMAP er slått av for denne postkassen.
+account-notify-text-imap-off = { $provider } kunne ikke åpne denne postkassen. IMAP kan være slått av.
 
 account-notify-text-other-address = Nettleseren logget på med { $email }. Prøv igjen, og velg { $expected }.
 
@@ -1165,10 +1157,10 @@ account-notify-title-cannot-connect = Kontoen { $account } kan ikke koble til
 
 account-notify-text-cannot-connect = Kan ikke koble til e-postserveren. Inbox Classic fortsetter å prøve.
 
-account-state-compose-sign-in = Denne kontoen er ikke pålogget; meldingen venter i Utboks.
+account-state-compose-sign-in = Denne kontoen trenger din oppmerksomhet; meldingen venter i Utboks.
 
 account-state-compose-cannot-connect = Denne kontoen har et tilkoblingsproblem. Hvis sendingen mislykkes, blir meldingen liggende i Utboks.
 
-account-state-outbox-sign-in = Venter: kontoen { $account } er ikke pålogget
+account-state-outbox-sign-in = Venter: kontoen { $account } trenger din oppmerksomhet
 
 account-state-outbox-cannot-connect = Venter: kontoen { $account } kan ikke koble til

@@ -80,9 +80,7 @@ ui-conversation-found-in = { $folder }にあります
 ui-conversation-hidden = ほかに{ $count }件のメッセージ
 ui-conversation-open-message = メッセージを開く
 ui-conversation-fold-message = メッセージを折りたたむ
-# review: new
 ui-conversation-show-details = 詳細を表示
-# review: new
 ui-conversation-hide-details = 詳細を非表示
 ui-conversation-more = その他
 ui-conversation-edit = 編集

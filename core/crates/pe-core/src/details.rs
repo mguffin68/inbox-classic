@@ -121,7 +121,7 @@ mod tests {
             ["From", "To", "Cc", "Reply-To", "Date", "Delivery", "Signed by"]
         );
         assert!(rows[1].1.contains("Carol <carol@example.com>"), "{rows:?}");
-        assert_eq!(rows[5].1, "Encrypted in transit (TLS 1.3)");
+        assert_eq!(rows[5].1, "Encrypted connection (TLS 1.3)");
         // the email service's own signature is not the sender's
         assert_eq!(rows[6].1, "news.shop.com");
     }

@@ -60,7 +60,6 @@ header-from = Feladó
 header-date = Dátum
 header-to = Címzett
 header-cc = Másolat
-# review: new
 header-reply-to = Válaszcím
 header-sent = Elküldve
 header-subject = Tárgy
@@ -71,15 +70,10 @@ fold-show-earlier = A korábbi üzenetek megjelenítése
 
 ## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
 
-# review: new
 details-transit = Kézbesítés
-# review: new
-details-transit-tls-version = Továbbítás közben titkosítva (TLS { $version })
-# review: new
-details-transit-tls = Továbbítás közben titkosítva (TLS)
-# review: new
-details-transit-plain = Továbbítás közben titkosítatlan
-# review: new
+details-transit-tls-version = Titkosított kapcsolat (TLS { $version })
+details-transit-tls = Titkosított kapcsolat (TLS)
+details-transit-plain = Titkosítatlan kapcsolat
 details-signed-by = Aláíró
 
 ## Bounces: the card at the top of a notice that a message was not delivered
@@ -1070,7 +1064,7 @@ account-state-tooltip-refused = Nincs bejelentkezve: a bejelentkezést elutasít
 
 account-state-tooltip-admin = Nincs bejelentkezve: a rendszergazdának előbb jóvá kell hagynia az Inbox Classic használatát
 
-account-state-tooltip-imap-off = Nincs bejelentkezve: ehhez a postafiókhoz ki van kapcsolva az IMAP
+account-state-tooltip-imap-off = A postafiók nem érhető el: lehet, hogy az IMAP ki van kapcsolva
 
 account-state-tooltip-other-address = Nincs bejelentkezve: a böngészőben egy másik címhez történt bejelentkezés
 
@@ -1084,16 +1078,14 @@ account-state-bar-refused-password = Bejelentkezés szükséges ehhez a fiókhoz
 
 account-state-bar-admin = Bejelentkezés szükséges ehhez a fiókhoz: { $account }. Ehhez a tartomány rendszergazdájának jóvá kell hagynia az Inbox Classic használatát. Tartomány: { $domain }. A fiók levelezése nem feltétlenül naprakész.
 
-account-state-bar-imap-off = Bejelentkezés szükséges ehhez a fiókhoz: { $account }. { $provider } szerint ehhez a postafiókhoz ki van kapcsolva az IMAP. Kapcsolja be a postafiók beállításaiban, majd indítsa újra a küldést és fogadást.
+account-state-bar-imap-off = A postafiók nem nyitható meg ehhez a fiókhoz: { $account }. { $provider }: lehet, hogy az IMAP ki van kapcsolva. Ellenőrizze a postafiók beállításait, majd indítsa újra a küldést és fogadást.
 
-# review: new
-account-state-bar-imap-off-browser = A postafiók nem nyitható meg ehhez a fiókhoz: { $account }. { $provider } szerint a bejelentkezés sikeres, de a postafiók egy ideje nem kapcsolódott. Ha a postafiók beállításaiban ki van kapcsolva az IMAP, kapcsolja be. Ellenkező esetben próbálja újra később.
+account-state-bar-imap-off-browser = A postafiók nem nyitható meg ehhez a fiókhoz: { $account }. { $provider }: a bejelentkezés sikeres, de a postafiók továbbra sem érhető el. Ha a postafiók beállításaiban ki van kapcsolva az IMAP, kapcsolja be. Ellenkező esetben próbálja újra később.
 
 account-state-bar-other-address = Bejelentkezés szükséges ehhez a fiókhoz: { $account }. A böngészőben másik címhez történt bejelentkezés: { $email }. A várt cím: { $expected }. Próbálja újra, és válassza ezt: { $expected }.
 
 account-state-bar-cannot-connect = Nem sikerül kapcsolódni a fiók levelezőkiszolgálójához. Fiók: { $account }. A fiók levelezése nem feltétlenül naprakész.
 
-# review: new
 account-last-error = Utolsó hiba ({ $time }): { $error }
 
 account-state-button-sign-in = Újra bejelentkezés
@@ -1110,15 +1102,15 @@ account-state-admin-link-copied = A hivatkozás a vágólapra került. Küldje e
 
 account-state-app-password-hint = Ha a szolgáltató alkalmazásjelszót kér a levelezőprogramokhoz, itt azt adja meg a szokásos jelszó helyett.
 
-account-status-sign-in = Bejelentkezés szükséges. Fiók: { $account }
+account-status-sign-in = Figyelmet igénylő fiók: { $account }
 
 account-status-cannot-connect = Nem sikerül kapcsolódni. Fiók: { $account }
 
 account-status-failed = { $account }: { $reason }
 
 account-status-sign-in-many = { $count ->
-    [one] { $count } fiókhoz bejelentkezés szükséges
-   *[other] { $count } fiókhoz bejelentkezés szükséges
+    [one] { $count } fiók figyelmet igényel
+   *[other] { $count } fiók figyelmet igényel
 }
 
 account-status-cannot-connect-many = { $count ->
@@ -1126,7 +1118,7 @@ account-status-cannot-connect-many = { $count ->
    *[other] { $count } fiók nem tud kapcsolódni
 }
 
-account-notify-title-sign-in = Nincs bejelentkezve. Fiók: { $account }
+account-notify-title-sign-in = Figyelmet igénylő fiók: { $account }
 
 account-notify-text-refused-browser = { $provider } nem fogadta el a bejelentkezést. Új levelek fogadásához jelentkezzen be újra.
 
@@ -1134,7 +1126,7 @@ account-notify-text-refused-password = A levelezőkiszolgáló nem fogadta el a 
 
 account-notify-text-admin = A tartomány rendszergazdájának előbb jóvá kell hagynia az Inbox Classic használatát. Tartomány: { $domain }.
 
-account-notify-text-imap-off = { $provider } szerint ehhez a postafiókhoz ki van kapcsolva az IMAP.
+account-notify-text-imap-off = { $provider }: ezt a postafiókot nem sikerült megnyitni. Lehet, hogy az IMAP ki van kapcsolva.
 
 account-notify-text-other-address = A böngészőben ehhez a címhez történt bejelentkezés: { $email }. Próbálja újra, és válassza ezt: { $expected }.
 
@@ -1142,10 +1134,10 @@ account-notify-title-cannot-connect = Nem sikerül kapcsolódni. Fiók: { $accou
 
 account-notify-text-cannot-connect = Az Inbox Classic nem tud kapcsolódni a levelezőkiszolgálóhoz. Továbbra is próbálkozni fog.
 
-account-state-compose-sign-in = Ez a fiók nincs bejelentkezve; az üzenet a Postázandó üzenetek mappában várakozik majd.
+account-state-compose-sign-in = Ez a fiók figyelmet igényel; az üzenet a Postázandó üzenetek mappában várakozik majd.
 
 account-state-compose-cannot-connect = Ennél a fióknál kapcsolódási probléma van. Ha a küldés nem sikerül, az üzenet a Postázandó üzenetek mappában marad.
 
-account-state-outbox-sign-in = Várakozás bejelentkezésre. Fiók: { $account }
+account-state-outbox-sign-in = Várakozás. Figyelmet igénylő fiók: { $account }
 
 account-state-outbox-cannot-connect = Várakozás kapcsolódásra. Fiók: { $account }

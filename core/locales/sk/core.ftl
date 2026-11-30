@@ -62,7 +62,6 @@ header-from = Od
 header-date = Dátum
 header-to = Komu
 header-cc = Kópia
-# review: new
 header-reply-to = Odpovedať komu
 header-sent = Odoslané
 header-subject = Predmet
@@ -73,15 +72,10 @@ fold-show-earlier = Zobraziť staršie správy
 
 ## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
 
-# review: new
 details-transit = Doručenie
-# review: new
-details-transit-tls-version = Šifrované pri prenose (TLS { $version })
-# review: new
-details-transit-tls = Šifrované pri prenose (TLS)
-# review: new
-details-transit-plain = Nešifrované pri prenose
-# review: new
+details-transit-tls-version = Šifrované spojenie (TLS { $version })
+details-transit-tls = Šifrované spojenie (TLS)
+details-transit-plain = Nešifrované spojenie
 details-signed-by = Podpísané
 
 ## Bounces: the card at the top of a notice that a message was not delivered
@@ -1214,7 +1208,7 @@ account-state-tooltip-refused = Neprihlásené: prihlásenie nebolo prijaté
 
 account-state-tooltip-admin = Neprihlásené: správca musí najprv schváliť Inbox Classic
 
-account-state-tooltip-imap-off = Neprihlásené: pre túto schránku je vypnutý IMAP
+account-state-tooltip-imap-off = Schránka je nedostupná: IMAP môže byť vypnutý
 
 account-state-tooltip-other-address = Neprihlásené: v prehliadači je prihlásená iná adresa
 
@@ -1228,16 +1222,14 @@ account-state-bar-refused-password = Konto „{ $account }“ nie je prihlásen�
 
 account-state-bar-admin = Konto „{ $account }“ nie je prihlásené: správca domény { $domain } musí schváliť Inbox Classic, aby sa konto mohlo prihlásiť. Pošta konta nemusí byť aktuálna.
 
-account-state-bar-imap-off = Konto „{ $account }“ nie je prihlásené. { $provider }: pre túto schránku je vypnutý IMAP. Zapnite ho v nastaveniach schránky a znova odošlite a prijmite poštu.
+account-state-bar-imap-off = Konto „{ $account }“ nemôže otvoriť svoju schránku. { $provider }: IMAP môže byť vypnutý. Skontrolujte nastavenia schránky a znova odošlite a prijmite poštu.
 
-# review: new
-account-state-bar-imap-off-browser = Konto „{ $account }“ nemôže otvoriť svoju schránku. { $provider }: prihlásenie je prijaté, ale schránka už nejaký čas nie je pripojená. Ak je v nastaveniach schránky vypnutý IMAP, zapnite ho. Inak to skúste znova neskôr.
+account-state-bar-imap-off-browser = Konto „{ $account }“ nemôže otvoriť svoju schránku. { $provider }: prihlásenie je prijaté, ale schránka je stále nedostupná. Ak je v nastaveniach schránky vypnutý IMAP, zapnite ho. Inak to skúste znova neskôr.
 
 account-state-bar-other-address = Konto „{ $account }“ nie je prihlásené: v prehliadači je prihlásená adresa { $email }, nie { $expected }. Skúste to znova a vyberte { $expected }.
 
 account-state-bar-cannot-connect = Konto „{ $account }“ sa nemôže pripojiť k svojmu poštovému serveru. Jeho pošta nemusí byť aktuálna.
 
-# review: new
 account-last-error = Posledná chyba ({ $time }): { $error }
 
 account-state-button-sign-in = Znova sa prihlásiť
@@ -1254,16 +1246,16 @@ account-state-admin-link-copied = Odkaz je skopírovaný. Pošlite ho správcovi
 
 account-state-app-password-hint = Ak poskytovateľ vyžaduje pre poštové programy heslo aplikácie, zadajte ho sem namiesto bežného hesla.
 
-account-status-sign-in = Konto „{ $account }“ vyžaduje prihlásenie
+account-status-sign-in = Konto „{ $account }“ vyžaduje pozornosť
 
 account-status-cannot-connect = Konto „{ $account }“ sa nemôže pripojiť
 
 account-status-failed = { $account }: { $reason }
 
 account-status-sign-in-many = { $count ->
-    [one] { $count } konto vyžaduje prihlásenie
-    [few] { $count } kontá vyžadujú prihlásenie
-   *[other] { $count } kont vyžaduje prihlásenie
+    [one] { $count } konto vyžaduje pozornosť
+    [few] { $count } kontá vyžadujú pozornosť
+   *[other] { $count } kont vyžaduje pozornosť
 }
 
 account-status-cannot-connect-many = { $count ->
@@ -1272,7 +1264,7 @@ account-status-cannot-connect-many = { $count ->
    *[other] { $count } kont sa nemôže pripojiť
 }
 
-account-notify-title-sign-in = Konto „{ $account }“ nie je prihlásené
+account-notify-title-sign-in = Konto „{ $account }“ vyžaduje pozornosť
 
 account-notify-text-refused-browser = { $provider }: prihlásenie nebolo prijaté. Ak chcete prijímať novú poštu, znova sa prihláste.
 
@@ -1280,7 +1272,7 @@ account-notify-text-refused-password = Poštový server neprijal heslo. Ak chcet
 
 account-notify-text-admin = Správca domény { $domain } musí najprv schváliť Inbox Classic.
 
-account-notify-text-imap-off = { $provider }: pre túto schránku je vypnutý IMAP.
+account-notify-text-imap-off = { $provider }: túto schránku sa nepodarilo otvoriť. IMAP môže byť vypnutý.
 
 account-notify-text-other-address = V prehliadači je prihlásená adresa { $email }. Skúste to znova a vyberte { $expected }.
 
@@ -1288,10 +1280,10 @@ account-notify-title-cannot-connect = Konto „{ $account }“ sa nemôže pripo
 
 account-notify-text-cannot-connect = Inbox Classic sa nemôže pripojiť k poštovému serveru. Bude to skúšať ďalej.
 
-account-state-compose-sign-in = Toto konto nie je prihlásené; správa počká v priečinku Pošta na odoslanie.
+account-state-compose-sign-in = Toto konto vyžaduje pozornosť; správa počká v priečinku Pošta na odoslanie.
 
 account-state-compose-cannot-connect = Toto konto má problém s pripojením. Ak odoslanie zlyhá, správa zostane v priečinku Pošta na odoslanie.
 
-account-state-outbox-sign-in = Čakanie: konto „{ $account }“ nie je prihlásené
+account-state-outbox-sign-in = Čakanie: konto „{ $account }“ vyžaduje pozornosť
 
 account-state-outbox-cannot-connect = Čakanie: konto „{ $account }“ sa nemôže pripojiť

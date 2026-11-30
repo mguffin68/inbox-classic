@@ -94,9 +94,7 @@ ui-conversation-hidden = { $count ->
 }
 ui-conversation-open-message = Išskleisti laišką
 ui-conversation-fold-message = Suskleisti laišką
-# review: new
 ui-conversation-show-details = Rodyti išsamią informaciją
-# review: new
 ui-conversation-hide-details = Slėpti išsamią informaciją
 ui-conversation-more = Daugiau
 ui-conversation-edit = Redaguoti

@@ -65,7 +65,6 @@ header-from = Від
 header-date = Дата
 header-to = Кому
 header-cc = Копія
-# review: new
 header-reply-to = Адреса для відповіді
 header-sent = Надіслано
 header-subject = Тема
@@ -76,15 +75,10 @@ fold-show-earlier = Показати попередні повідомлення
 
 ## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
 
-# review: new
 details-transit = Доставка
-# review: new
-details-transit-tls-version = Зашифровано під час передавання (TLS { $version })
-# review: new
-details-transit-tls = Зашифровано під час передавання (TLS)
-# review: new
-details-transit-plain = Не зашифровано під час передавання
-# review: new
+details-transit-tls-version = Зашифроване з’єднання (TLS { $version })
+details-transit-tls = Зашифроване з’єднання (TLS)
+details-transit-plain = Незашифроване з’єднання
 details-signed-by = Підписано
 
 ## Bounces: the card at the top of a notice that a message was not delivered
@@ -1262,7 +1256,7 @@ account-state-tooltip-refused = Вхід не виконано: спробу в�
 
 account-state-tooltip-admin = Вхід не виконано: спочатку адміністратор має схвалити Inbox Classic
 
-account-state-tooltip-imap-off = Вхід не виконано: IMAP вимкнено для цієї поштової скриньки
+account-state-tooltip-imap-off = Поштова скринька недоступна: можливо, IMAP вимкнено
 
 account-state-tooltip-other-address = Вхід не виконано: у браузері ввійшли з іншою адресою
 
@@ -1276,16 +1270,14 @@ account-state-bar-refused-password = Вхід до облікового запи
 
 account-state-bar-admin = Вхід до облікового запису «{ $account }» не виконано: адміністратор домену { $domain } має схвалити Inbox Classic, перш ніж вхід стане можливим. Пошта в цьому обліковому записі може бути неактуальною.
 
-account-state-bar-imap-off = Вхід до облікового запису «{ $account }» не виконано. { $provider }: IMAP вимкнено для цієї поштової скриньки. Увімкніть його в параметрах скриньки, а потім знову надішліть і отримайте пошту.
+account-state-bar-imap-off = Не вдається відкрити поштову скриньку облікового запису «{ $account }». { $provider }: можливо, IMAP вимкнено. Перевірте параметри скриньки, а потім знову надішліть і отримайте пошту.
 
-# review: new
-account-state-bar-imap-off-browser = Обліковий запис «{ $account }» не може відкрити свою поштову скриньку. { $provider }: вхід прийнято, але скринька вже деякий час не підключена. Якщо IMAP вимкнено в параметрах скриньки, увімкніть його. Інакше спробуйте знову пізніше.
+account-state-bar-imap-off-browser = Не вдається відкрити поштову скриньку облікового запису «{ $account }». { $provider }: вхід виконано, але скринька досі недоступна. Якщо IMAP вимкнено в параметрах скриньки, увімкніть його. Інакше спробуйте знову пізніше.
 
 account-state-bar-other-address = Вхід до облікового запису «{ $account }» не виконано: у браузері ввійшли з адресою { $email }, а не { $expected }. Спробуйте знову й виберіть { $expected }.
 
 account-state-bar-cannot-connect = Обліковий запис «{ $account }» не може з’єднатися зі своїм поштовим сервером. Пошта в ньому може бути неактуальною.
 
-# review: new
 account-last-error = Остання помилка ({ $time }): { $error }
 
 account-state-button-sign-in = Увійти знову
@@ -1302,17 +1294,17 @@ account-state-admin-link-copied = Посилання скопійовано. Н�
 
 account-state-app-password-hint = Якщо провайдер вимагає пароль застосунку для поштових програм, введіть його тут замість звичайного пароля.
 
-account-status-sign-in = Обліковий запис «{ $account }» потребує входу
+account-status-sign-in = Обліковий запис «{ $account }» потребує уваги
 
 account-status-cannot-connect = Обліковий запис «{ $account }» не може з’єднатися
 
 account-status-failed = { $account }: { $reason }
 
 account-status-sign-in-many = { $count ->
-    [one] { $count } обліковий запис потребує входу
-    [few] { $count } облікові записи потребують входу
-    [many] { $count } облікових записів потребують входу
-   *[other] { $count } облікового запису потребують входу
+    [one] { $count } обліковий запис потребує уваги
+    [few] { $count } облікові записи потребують уваги
+    [many] { $count } облікових записів потребують уваги
+   *[other] { $count } облікового запису потребують уваги
 }
 
 account-status-cannot-connect-many = { $count ->
@@ -1322,7 +1314,7 @@ account-status-cannot-connect-many = { $count ->
    *[other] { $count } облікового запису не можуть з’єднатися
 }
 
-account-notify-title-sign-in = Вхід до облікового запису «{ $account }» не виконано
+account-notify-title-sign-in = Обліковий запис «{ $account }» потребує уваги
 
 account-notify-text-refused-browser = { $provider }: вхід відхилено. Увійдіть знову, щоб отримувати нову пошту.
 
@@ -1330,7 +1322,7 @@ account-notify-text-refused-password = Поштовий сервер не при
 
 account-notify-text-admin = Адміністратор домену { $domain } має спочатку схвалити Inbox Classic.
 
-account-notify-text-imap-off = { $provider }: IMAP вимкнено для цієї поштової скриньки.
+account-notify-text-imap-off = { $provider }: не вдалося відкрити цю поштову скриньку. Можливо, IMAP вимкнено.
 
 account-notify-text-other-address = У браузері ввійшли з адресою { $email }. Спробуйте знову й виберіть { $expected }.
 
@@ -1338,10 +1330,10 @@ account-notify-title-cannot-connect = Обліковий запис «{ $account
 
 account-notify-text-cannot-connect = Inbox Classic не може з’єднатися з поштовим сервером. Програма продовжить спроби.
 
-account-state-compose-sign-in = Вхід до цього облікового запису не виконано; повідомлення чекатиме в папці «Вихідні».
+account-state-compose-sign-in = Цей обліковий запис потребує уваги; повідомлення чекатиме в папці «Вихідні».
 
 account-state-compose-cannot-connect = Цей обліковий запис має проблему зі з’єднанням. Якщо надсилання не вдасться, повідомлення залишиться в папці «Вихідні».
 
-account-state-outbox-sign-in = Очікування: вхід до облікового запису «{ $account }» не виконано
+account-state-outbox-sign-in = Очікування: обліковий запис «{ $account }» потребує уваги
 
 account-state-outbox-cannot-connect = Очікування: обліковий запис «{ $account }» не може з’єднатися

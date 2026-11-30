@@ -68,7 +68,6 @@ header-from = De
 header-date = Fecha
 header-to = Para
 header-cc = CC
-# review: new
 header-reply-to = Responder a
 header-sent = Enviado
 header-subject = Asunto
@@ -79,15 +78,10 @@ fold-show-earlier = Mostrar los mensajes anteriores
 
 ## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
 
-# review: new
 details-transit = Entrega
-# review: new
-details-transit-tls-version = Cifrado en tránsito (TLS { $version })
-# review: new
-details-transit-tls = Cifrado en tránsito (TLS)
-# review: new
-details-transit-plain = Sin cifrar en tránsito
-# review: new
+details-transit-tls-version = Conexión cifrada (TLS { $version })
+details-transit-tls = Conexión cifrada (TLS)
+details-transit-plain = Conexión sin cifrar
 details-signed-by = Firmado por
 
 ## Rebotes: la tarjeta sobre un aviso de que un mensaje no se entregó
@@ -1095,7 +1089,7 @@ account-state-tooltip-refused = Sesión no iniciada: se ha rechazado el inicio d
 
 account-state-tooltip-admin = Sesión no iniciada: un administrador debe autorizar Inbox Classic primero
 
-account-state-tooltip-imap-off = Sesión no iniciada: IMAP está desactivado para este buzón
+account-state-tooltip-imap-off = Buzón no disponible: IMAP puede estar desactivado
 
 account-state-tooltip-other-address = Sesión no iniciada: el navegador ha iniciado sesión con otra dirección
 
@@ -1109,16 +1103,14 @@ account-state-bar-refused-password = No se ha iniciado sesión en la cuenta { $a
 
 account-state-bar-admin = No se ha iniciado sesión en la cuenta { $account }: un administrador del dominio { $domain } debe autorizar Inbox Classic antes de iniciar sesión. El correo puede no estar actualizado.
 
-account-state-bar-imap-off = No se ha iniciado sesión en la cuenta { $account }: { $provider } indica que IMAP está desactivado para este buzón. Actívelo en la configuración del buzón y vuelva a enviar y recibir correo.
+account-state-bar-imap-off = La cuenta { $account } no puede abrir su buzón: { $provider } puede tener IMAP desactivado. Revise la configuración del buzón y vuelva a enviar y recibir correo.
 
-# review: new
-account-state-bar-imap-off-browser = La cuenta { $account } no puede abrir su buzón: { $provider } acepta el inicio de sesión, pero hace un rato que no conecta el buzón. Si IMAP está desactivado en la configuración del buzón, actívelo. Si no, vuelva a intentarlo más tarde.
+account-state-bar-imap-off-browser = La cuenta { $account } no puede abrir su buzón: { $provider } acepta el inicio de sesión, pero el buzón sigue sin estar disponible. Si IMAP está desactivado en la configuración del buzón, actívelo. Si no, vuelva a intentarlo más tarde.
 
 account-state-bar-other-address = No se ha iniciado sesión en la cuenta { $account }: el navegador ha iniciado sesión con { $email } en lugar de { $expected }. Vuelva a intentarlo y elija { $expected }.
 
 account-state-bar-cannot-connect = La cuenta { $account } no se puede conectar con su servidor de correo. El correo puede no estar actualizado.
 
-# review: new
 account-last-error = Último error ({ $time }): { $error }
 
 account-state-button-sign-in = Iniciar sesión de nuevo
@@ -1135,15 +1127,15 @@ account-state-admin-link-copied = Se ha copiado el enlace. Envíelo al administr
 
 account-state-app-password-hint = Si su proveedor exige una contraseña de aplicación para los programas de correo, introdúzcala aquí en lugar de su contraseña habitual.
 
-account-status-sign-in = Debe iniciar sesión en la cuenta { $account }
+account-status-sign-in = La cuenta { $account } requiere su atención
 
 account-status-cannot-connect = La cuenta { $account } no se puede conectar
 
 account-status-failed = { $account }: { $reason }
 
 account-status-sign-in-many = { $count ->
-    [one] Debe iniciar sesión en { $count } cuenta
-   *[other] Debe iniciar sesión en { $count } cuentas
+    [one] { $count } cuenta requiere su atención
+   *[other] { $count } cuentas requieren su atención
 }
 
 account-status-cannot-connect-many = { $count ->
@@ -1151,7 +1143,7 @@ account-status-cannot-connect-many = { $count ->
    *[other] { $count } cuentas no se pueden conectar
 }
 
-account-notify-title-sign-in = No se ha iniciado sesión en la cuenta { $account }
+account-notify-title-sign-in = La cuenta { $account } requiere su atención
 
 account-notify-text-refused-browser = { $provider }: se ha rechazado el inicio de sesión. Inicie sesión de nuevo para recibir correo nuevo.
 
@@ -1159,7 +1151,7 @@ account-notify-text-refused-password = El servidor de correo ha rechazado la con
 
 account-notify-text-admin = Un administrador del dominio { $domain } debe autorizar Inbox Classic primero.
 
-account-notify-text-imap-off = { $provider }: IMAP está desactivado para este buzón.
+account-notify-text-imap-off = { $provider } no ha podido abrir este buzón. IMAP puede estar desactivado.
 
 account-notify-text-other-address = El navegador ha iniciado sesión con { $email }. Vuelva a intentarlo y elija { $expected }.
 
@@ -1167,10 +1159,10 @@ account-notify-title-cannot-connect = La cuenta { $account } no se puede conecta
 
 account-notify-text-cannot-connect = No se puede conectar con el servidor de correo. Inbox Classic sigue intentándolo.
 
-account-state-compose-sign-in = No se ha iniciado sesión en esta cuenta; el mensaje esperará en la Bandeja de salida.
+account-state-compose-sign-in = Esta cuenta requiere su atención; el mensaje esperará en la Bandeja de salida.
 
 account-state-compose-cannot-connect = Esta cuenta tiene un problema de conexión. Si falla el envío, el mensaje permanecerá en la Bandeja de salida.
 
-account-state-outbox-sign-in = En espera: no se ha iniciado sesión en la cuenta { $account }
+account-state-outbox-sign-in = En espera: la cuenta { $account } requiere su atención
 
 account-state-outbox-cannot-connect = En espera: la cuenta { $account } no se puede conectar

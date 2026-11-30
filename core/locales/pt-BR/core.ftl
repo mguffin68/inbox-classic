@@ -66,7 +66,6 @@ header-from = De
 header-date = Data
 header-to = Para
 header-cc = Cc
-# review: new
 header-reply-to = Responder para
 header-sent = Enviada
 header-subject = Assunto
@@ -77,15 +76,10 @@ fold-show-earlier = Mostrar as mensagens anteriores
 
 ## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
 
-# review: new
 details-transit = Entrega
-# review: new
-details-transit-tls-version = Criptografada em trânsito (TLS { $version })
-# review: new
-details-transit-tls = Criptografada em trânsito (TLS)
-# review: new
-details-transit-plain = Não criptografada em trânsito
-# review: new
+details-transit-tls-version = Conexão criptografada (TLS { $version })
+details-transit-tls = Conexão criptografada (TLS)
+details-transit-plain = Conexão não criptografada
 details-signed-by = Assinada por
 
 ## Bounces: the card at the top of a notice that a message was not delivered
@@ -1145,7 +1139,7 @@ account-state-tooltip-refused = Login não realizado: o login não foi aceito
 
 account-state-tooltip-admin = Login não realizado: um administrador precisa autorizar o Inbox Classic primeiro
 
-account-state-tooltip-imap-off = Login não realizado: o IMAP está desativado para esta caixa de correio
+account-state-tooltip-imap-off = Caixa de correio indisponível: o IMAP pode estar desativado
 
 account-state-tooltip-other-address = Login não realizado: o navegador fez login com outro endereço
 
@@ -1159,16 +1153,14 @@ account-state-bar-refused-password = Não foi feito login na conta { $account }:
 
 account-state-bar-admin = Não foi feito login na conta { $account }: um administrador do domínio { $domain } precisa autorizar o Inbox Classic antes do login. Os e-mails podem estar desatualizados.
 
-account-state-bar-imap-off = Não foi feito login na conta { $account }: { $provider } informa que o IMAP está desativado para esta caixa de correio. Ative-o nas configurações da caixa de correio e tente enviar e receber novamente.
+account-state-bar-imap-off = A conta { $account } não consegue abrir a caixa de correio: { $provider } pode estar com o IMAP desativado. Verifique as configurações da caixa de correio e tente enviar e receber novamente.
 
-# review: new
-account-state-bar-imap-off-browser = A conta { $account } não consegue abrir a caixa de correio: { $provider } aceita o login, mas há algum tempo a caixa de correio não está conectada. Se o IMAP estiver desativado nas configurações da caixa de correio, ative-o. Caso contrário, tente novamente mais tarde.
+account-state-bar-imap-off-browser = A conta { $account } não consegue abrir a caixa de correio: { $provider } aceita o login, mas a caixa de correio continua indisponível. Se o IMAP estiver desativado nas configurações da caixa de correio, ative-o. Caso contrário, tente novamente mais tarde.
 
 account-state-bar-other-address = Não foi feito login na conta { $account }: o navegador fez login com { $email } em vez de { $expected }. Tente novamente e escolha { $expected }.
 
 account-state-bar-cannot-connect = A conta { $account } não consegue conectar ao servidor de e-mail. Os e-mails podem estar desatualizados.
 
-# review: new
 account-last-error = Último erro ({ $time }): { $error }
 
 account-state-button-sign-in = Fazer login novamente
@@ -1185,15 +1177,15 @@ account-state-admin-link-copied = O link foi copiado. Envie-o ao administrador d
 
 account-state-app-password-hint = Se o provedor exigir uma senha de app para programas de e-mail, digite-a aqui no lugar da sua senha habitual.
 
-account-status-sign-in = É preciso fazer login na conta { $account }
+account-status-sign-in = A conta { $account } precisa de atenção
 
 account-status-cannot-connect = A conta { $account } não consegue se conectar
 
 account-status-failed = { $account }: { $reason }
 
 account-status-sign-in-many = { $count ->
-    [one] É preciso fazer login em { $count } conta
-   *[other] É preciso fazer login em { $count } contas
+    [one] { $count } conta precisa de atenção
+   *[other] { $count } contas precisam de atenção
 }
 
 account-status-cannot-connect-many = { $count ->
@@ -1201,7 +1193,7 @@ account-status-cannot-connect-many = { $count ->
    *[other] { $count } contas não conseguem se conectar
 }
 
-account-notify-title-sign-in = Não foi feito login na conta { $account }
+account-notify-title-sign-in = A conta { $account } precisa de atenção
 
 account-notify-text-refused-browser = { $provider }: o login não foi aceito. Faça login novamente para receber novos e-mails.
 
@@ -1209,7 +1201,7 @@ account-notify-text-refused-password = O servidor de e-mail não aceitou a senha
 
 account-notify-text-admin = Um administrador do domínio { $domain } precisa autorizar o Inbox Classic primeiro.
 
-account-notify-text-imap-off = { $provider }: o IMAP está desativado para esta caixa de correio.
+account-notify-text-imap-off = { $provider } não conseguiu abrir esta caixa de correio. O IMAP pode estar desativado.
 
 account-notify-text-other-address = O navegador fez login com { $email }. Tente novamente e escolha { $expected }.
 
@@ -1217,10 +1209,10 @@ account-notify-title-cannot-connect = A conta { $account } não consegue se cone
 
 account-notify-text-cannot-connect = Não é possível conectar ao servidor de e-mail. O Inbox Classic continua tentando.
 
-account-state-compose-sign-in = Não foi feito login nesta conta; a mensagem ficará aguardando na Caixa de Saída.
+account-state-compose-sign-in = Esta conta precisa de atenção; a mensagem ficará aguardando na Caixa de Saída.
 
 account-state-compose-cannot-connect = Esta conta tem um problema de conexão. Se o envio falhar, a mensagem ficará na Caixa de Saída.
 
-account-state-outbox-sign-in = Aguardando: não foi feito login na conta { $account }
+account-state-outbox-sign-in = Aguardando: a conta { $account } precisa de atenção
 
 account-state-outbox-cannot-connect = Aguardando: a conta { $account } não consegue se conectar

@@ -55,7 +55,6 @@ header-from = Dari
 header-date = Tanggal
 header-to = Kepada
 header-cc = Cc
-# review: new
 header-reply-to = Balas ke
 header-sent = Terkirim
 header-subject = Subjek
@@ -66,15 +65,10 @@ fold-show-earlier = Tampilkan pesan sebelumnya
 
 ## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
 
-# review: new
 details-transit = Pengiriman
-# review: new
-details-transit-tls-version = Terenkripsi selama pengiriman (TLS { $version })
-# review: new
-details-transit-tls = Terenkripsi selama pengiriman (TLS)
-# review: new
-details-transit-plain = Tidak terenkripsi selama pengiriman
-# review: new
+details-transit-tls-version = Koneksi terenkripsi (TLS { $version })
+details-transit-tls = Koneksi terenkripsi (TLS)
+details-transit-plain = Koneksi tidak terenkripsi
 details-signed-by = Ditandatangani oleh
 
 ## Bounces: the card at the top of a notice that a message was not delivered
@@ -936,7 +930,7 @@ account-state-tooltip-refused = Belum masuk: permintaan masuk ditolak
 
 account-state-tooltip-admin = Belum masuk: administrator harus menyetujui Inbox Classic terlebih dahulu
 
-account-state-tooltip-imap-off = Belum masuk: IMAP dinonaktifkan untuk kotak surat ini
+account-state-tooltip-imap-off = Kotak surat tidak tersedia: IMAP mungkin dinonaktifkan
 
 account-state-tooltip-other-address = Belum masuk: browser masuk dengan alamat lain
 
@@ -950,16 +944,14 @@ account-state-bar-refused-password = Akun { $account } belum masuk: server email
 
 account-state-bar-admin = Akun { $account } belum masuk: administrator domain { $domain } harus menyetujui Inbox Classic sebelum akun dapat masuk. Email di akun ini mungkin belum diperbarui.
 
-account-state-bar-imap-off = Akun { $account } belum masuk: { $provider } menyatakan bahwa IMAP dinonaktifkan untuk kotak surat ini. Aktifkan IMAP di pengaturan kotak surat, lalu kirim dan terima email lagi.
+account-state-bar-imap-off = Kotak surat akun { $account } tidak dapat dibuka. { $provider }: IMAP mungkin dinonaktifkan. Periksa pengaturan kotak surat, lalu kirim dan terima email lagi.
 
-# review: new
-account-state-bar-imap-off-browser = Akun { $account } tidak dapat membuka kotak suratnya: { $provider } menerima proses masuk, tetapi kotak surat sudah beberapa saat tidak terhubung. Jika IMAP dinonaktifkan di pengaturan kotak surat, aktifkan IMAP. Jika tidak, coba lagi nanti.
+account-state-bar-imap-off-browser = Kotak surat akun { $account } tidak dapat dibuka: { $provider } menerima permintaan masuk, tetapi kotak surat masih tidak tersedia. Jika IMAP dinonaktifkan di pengaturan kotak surat, aktifkan IMAP. Jika tidak, coba lagi nanti.
 
 account-state-bar-other-address = Akun { $account } belum masuk: browser masuk dengan alamat { $email }, bukan { $expected }. Coba lagi dan pilih { $expected }.
 
 account-state-bar-cannot-connect = Akun { $account } tidak dapat terhubung ke server emailnya. Email di akun ini mungkin belum diperbarui.
 
-# review: new
 account-last-error = Kesalahan terakhir ({ $time }): { $error }
 
 account-state-button-sign-in = Masuk Lagi
@@ -976,17 +968,17 @@ account-state-admin-link-copied = Tautan telah disalin. Kirimkan kepada administ
 
 account-state-app-password-hint = Jika penyedia Anda mewajibkan kata sandi aplikasi untuk program email, masukkan kata sandi aplikasi di sini sebagai pengganti kata sandi biasa.
 
-account-status-sign-in = Perlu masuk ke akun { $account }
+account-status-sign-in = Akun { $account } memerlukan perhatian
 
 account-status-cannot-connect = Akun { $account } tidak dapat terhubung
 
 account-status-failed = { $account }: { $reason }
 
-account-status-sign-in-many = Perlu masuk ke { $count } akun
+account-status-sign-in-many = { $count } akun memerlukan perhatian
 
 account-status-cannot-connect-many = { $count } akun tidak dapat terhubung
 
-account-notify-title-sign-in = Akun { $account } belum masuk
+account-notify-title-sign-in = Akun { $account } memerlukan perhatian
 
 account-notify-text-refused-browser = { $provider } menolak permintaan masuk. Masuk lagi untuk menerima email baru.
 
@@ -994,7 +986,7 @@ account-notify-text-refused-password = Server email menolak kata sandi. Masukkan
 
 account-notify-text-admin = Administrator domain { $domain } harus menyetujui Inbox Classic terlebih dahulu.
 
-account-notify-text-imap-off = { $provider } menyatakan bahwa IMAP dinonaktifkan untuk kotak surat ini.
+account-notify-text-imap-off = { $provider } tidak dapat membuka kotak surat ini. IMAP mungkin dinonaktifkan.
 
 account-notify-text-other-address = Browser masuk dengan alamat { $email }. Coba lagi dan pilih { $expected }.
 
@@ -1002,10 +994,10 @@ account-notify-title-cannot-connect = Akun { $account } tidak dapat terhubung
 
 account-notify-text-cannot-connect = Inbox Classic tidak dapat terhubung ke server email dan akan terus mencoba.
 
-account-state-compose-sign-in = Akun ini belum masuk. Pesan akan menunggu di Kotak Keluar.
+account-state-compose-sign-in = Akun ini memerlukan perhatian. Pesan akan menunggu di Kotak Keluar.
 
 account-state-compose-cannot-connect = Akun ini mengalami masalah koneksi. Jika pengiriman gagal, pesan akan tetap berada di Kotak Keluar.
 
-account-state-outbox-sign-in = Menunggu: akun { $account } belum masuk
+account-state-outbox-sign-in = Menunggu: akun { $account } memerlukan perhatian
 
 account-state-outbox-cannot-connect = Menunggu: akun { $account } tidak dapat terhubung

@@ -60,7 +60,6 @@ header-from = De
 header-date = Data
 header-to = Per a
 header-cc = Cc
-# review: new
 header-reply-to = Respon a
 header-sent = Enviat
 header-subject = Assumpte
@@ -71,15 +70,10 @@ fold-show-earlier = Mostra els missatges anteriors
 
 ## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
 
-# review: new
 details-transit = Lliurament
-# review: new
-details-transit-tls-version = Xifrat en trànsit (TLS { $version })
-# review: new
-details-transit-tls = Xifrat en trànsit (TLS)
-# review: new
-details-transit-plain = Sense xifrar en trànsit
-# review: new
+details-transit-tls-version = Connexió xifrada (TLS { $version })
+details-transit-tls = Connexió xifrada (TLS)
+details-transit-plain = Connexió sense xifrar
 details-signed-by = Signat per
 
 ## Retorns: la targeta al capdamunt d’un avís que un missatge no s’ha lliurat
@@ -1112,7 +1106,7 @@ account-state-tooltip-refused = Sessió no iniciada: s’ha rebutjat l’inici d
 
 account-state-tooltip-admin = Sessió no iniciada: un administrador ha d’autoritzar Inbox Classic primer
 
-account-state-tooltip-imap-off = Sessió no iniciada: IMAP està desactivat per a aquesta bústia
+account-state-tooltip-imap-off = Bústia no disponible: IMAP pot estar desactivat
 
 account-state-tooltip-other-address = Sessió no iniciada: el navegador ha iniciat la sessió amb una altra adreça
 
@@ -1126,16 +1120,14 @@ account-state-bar-refused-password = El compte { $account } no té la sessió in
 
 account-state-bar-admin = El compte { $account } no té la sessió iniciada: cal que un administrador del domini { $domain } autoritzi Inbox Classic abans d’iniciar-la. El correu pot no estar actualitzat.
 
-account-state-bar-imap-off = El compte { $account } no té la sessió iniciada: { $provider } indica que IMAP està desactivat per a aquesta bústia. Activeu-lo a la configuració de la bústia i torneu a enviar i rebre correu.
+account-state-bar-imap-off = El compte { $account } no pot obrir la bústia: { $provider } pot tenir IMAP desactivat. Comproveu la configuració de la bústia i torneu a enviar i rebre correu.
 
-# review: new
-account-state-bar-imap-off-browser = El compte { $account } no pot obrir la bústia: { $provider } accepta l’inici de sessió però fa una estona que no connecta la bústia. Si IMAP està desactivat a la configuració de la bústia, activeu-lo. Si no, torneu-ho a provar més tard.
+account-state-bar-imap-off-browser = El compte { $account } no pot obrir la bústia: { $provider } accepta l’inici de sessió, però la bústia continua sense estar disponible. Si IMAP està desactivat a la configuració de la bústia, activeu-lo. Si no, torneu-ho a provar més tard.
 
 account-state-bar-other-address = El compte { $account } no té la sessió iniciada: el navegador ha iniciat la sessió amb { $email } en lloc de { $expected }. Torneu-ho a provar i trieu { $expected }.
 
 account-state-bar-cannot-connect = El compte { $account } no es pot connectar amb el servidor de correu. El correu pot no estar actualitzat.
 
-# review: new
 account-last-error = Darrer error ({ $time }): { $error }
 
 account-state-button-sign-in = Torna a iniciar la sessió
@@ -1152,15 +1144,15 @@ account-state-admin-link-copied = S’ha copiat l’enllaç. Envieu-lo a l’adm
 
 account-state-app-password-hint = Si el proveïdor demana una contrasenya d’aplicació per als programes de correu, introduïu-la aquí en lloc de la contrasenya habitual.
 
-account-status-sign-in = Cal iniciar la sessió al compte { $account }
+account-status-sign-in = El compte { $account } requereix la vostra atenció
 
 account-status-cannot-connect = El compte { $account } no es pot connectar
 
 account-status-failed = { $account }: { $reason }
 
 account-status-sign-in-many = { $count ->
-    [one] Cal iniciar la sessió en { $count } compte
-   *[other] Cal iniciar la sessió en { $count } comptes
+    [one] { $count } compte requereix la vostra atenció
+   *[other] { $count } comptes requereixen la vostra atenció
 }
 
 account-status-cannot-connect-many = { $count ->
@@ -1168,7 +1160,7 @@ account-status-cannot-connect-many = { $count ->
    *[other] { $count } comptes no es poden connectar
 }
 
-account-notify-title-sign-in = El compte { $account } no té la sessió iniciada
+account-notify-title-sign-in = El compte { $account } requereix la vostra atenció
 
 account-notify-text-refused-browser = { $provider }: s’ha rebutjat l’inici de sessió. Torneu a iniciar-la per rebre correu nou.
 
@@ -1176,7 +1168,7 @@ account-notify-text-refused-password = El servidor de correu ha rebutjat la cont
 
 account-notify-text-admin = Cal que un administrador del domini { $domain } autoritzi Inbox Classic primer.
 
-account-notify-text-imap-off = { $provider }: IMAP està desactivat per a aquesta bústia.
+account-notify-text-imap-off = { $provider } no ha pogut obrir aquesta bústia. IMAP pot estar desactivat.
 
 account-notify-text-other-address = El navegador ha iniciat la sessió amb { $email }. Torneu-ho a provar i trieu { $expected }.
 
@@ -1184,10 +1176,10 @@ account-notify-title-cannot-connect = El compte { $account } no es pot connectar
 
 account-notify-text-cannot-connect = No es pot connectar amb el servidor de correu. Inbox Classic ho continua provant.
 
-account-state-compose-sign-in = Aquest compte no té la sessió iniciada; el missatge esperarà a la Safata de sortida.
+account-state-compose-sign-in = Aquest compte requereix la vostra atenció; el missatge esperarà a la Safata de sortida.
 
 account-state-compose-cannot-connect = Aquest compte té un problema de connexió. Si l’enviament falla, el missatge es quedarà a la Safata de sortida.
 
-account-state-outbox-sign-in = En espera: el compte { $account } no té la sessió iniciada
+account-state-outbox-sign-in = En espera: el compte { $account } requereix la vostra atenció
 
 account-state-outbox-cannot-connect = En espera: el compte { $account } no es pot connectar

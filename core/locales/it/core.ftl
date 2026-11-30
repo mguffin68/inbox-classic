@@ -67,7 +67,6 @@ header-from = Da
 header-date = Data
 header-to = A
 header-cc = Cc
-# review: new
 header-reply-to = Rispondi a
 header-sent = Inviato
 header-subject = Oggetto
@@ -78,15 +77,10 @@ fold-show-earlier = Mostra i messaggi precedenti
 
 ## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
 
-# review: new
 details-transit = Consegna
-# review: new
-details-transit-tls-version = Crittografato in transito (TLS { $version })
-# review: new
-details-transit-tls = Crittografato in transito (TLS)
-# review: new
-details-transit-plain = Non crittografato in transito
-# review: new
+details-transit-tls-version = Connessione crittografata (TLS { $version })
+details-transit-tls = Connessione crittografata (TLS)
+details-transit-plain = Connessione non crittografata
 details-signed-by = Firmato da
 
 ## Bounces: the card at the top of a notice that a message was not delivered
@@ -1120,7 +1114,7 @@ account-state-tooltip-refused = Accesso non effettuato: l’accesso è stato rif
 
 account-state-tooltip-admin = Accesso non effettuato: un amministratore deve prima autorizzare Inbox Classic
 
-account-state-tooltip-imap-off = Accesso non effettuato: IMAP è disattivato per questa casella di posta
+account-state-tooltip-imap-off = Casella di posta non disponibile: IMAP potrebbe essere disattivato
 
 account-state-tooltip-other-address = Accesso non effettuato: il browser ha effettuato l’accesso con un altro indirizzo
 
@@ -1134,16 +1128,14 @@ account-state-bar-refused-password = Non è stato effettuato l’accesso all’a
 
 account-state-bar-admin = Non è stato effettuato l’accesso all’account { $account }: un amministratore del dominio { $domain } deve autorizzare Inbox Classic prima dell’accesso. La posta potrebbe non essere aggiornata.
 
-account-state-bar-imap-off = Non è stato effettuato l’accesso all’account { $account }: { $provider } indica che IMAP è disattivato per questa casella di posta. Attivalo nelle impostazioni della casella, poi invia e ricevi di nuovo.
+account-state-bar-imap-off = L’account { $account } non riesce ad aprire la casella di posta: { $provider } potrebbe avere IMAP disattivato. Controlla le impostazioni della casella, poi invia e ricevi di nuovo.
 
-# review: new
-account-state-bar-imap-off-browser = L’account { $account } non riesce ad aprire la casella di posta: { $provider } accetta l’accesso ma da un po’ non collega la casella. Se IMAP è disattivato nelle impostazioni della casella, attivalo. Altrimenti riprova più tardi.
+account-state-bar-imap-off-browser = L’account { $account } non riesce ad aprire la casella di posta: { $provider } accetta l’accesso, ma la casella resta non disponibile. Se IMAP è disattivato nelle impostazioni della casella, attivalo. Altrimenti riprova più tardi.
 
 account-state-bar-other-address = Non è stato effettuato l’accesso all’account { $account }: il browser ha effettuato l’accesso con { $email } invece di { $expected }. Riprova e scegli { $expected }.
 
 account-state-bar-cannot-connect = L’account { $account } non riesce a connettersi al server di posta. La posta potrebbe non essere aggiornata.
 
-# review: new
 account-last-error = Ultimo errore ({ $time }): { $error }
 
 account-state-button-sign-in = Accedi di nuovo
@@ -1160,15 +1152,15 @@ account-state-admin-link-copied = Il collegamento è stato copiato. Invialo all�
 
 account-state-app-password-hint = Se il provider richiede una password per le app nei programmi di posta, inseriscila qui al posto della password abituale.
 
-account-status-sign-in = Devi accedere all’account { $account }
+account-status-sign-in = L’account { $account } richiede attenzione
 
 account-status-cannot-connect = L’account { $account } non riesce a connettersi
 
 account-status-failed = { $account }: { $reason }
 
 account-status-sign-in-many = { $count ->
-    [one] Devi accedere a { $count } account
-   *[other] Devi accedere a { $count } account
+    [one] { $count } account richiede attenzione
+   *[other] { $count } account richiedono attenzione
 }
 
 account-status-cannot-connect-many = { $count ->
@@ -1176,7 +1168,7 @@ account-status-cannot-connect-many = { $count ->
    *[other] { $count } account non riescono a connettersi
 }
 
-account-notify-title-sign-in = Accesso non effettuato all’account { $account }
+account-notify-title-sign-in = L’account { $account } richiede attenzione
 
 account-notify-text-refused-browser = { $provider }: accesso rifiutato. Accedi di nuovo per ricevere nuovi messaggi.
 
@@ -1184,7 +1176,7 @@ account-notify-text-refused-password = Il server di posta ha rifiutato la passwo
 
 account-notify-text-admin = Un amministratore del dominio { $domain } deve prima autorizzare Inbox Classic.
 
-account-notify-text-imap-off = { $provider }: IMAP è disattivato per questa casella di posta.
+account-notify-text-imap-off = { $provider }: impossibile aprire questa casella di posta. IMAP potrebbe essere disattivato.
 
 account-notify-text-other-address = Il browser ha effettuato l’accesso con { $email }. Riprova e scegli { $expected }.
 
@@ -1192,10 +1184,10 @@ account-notify-title-cannot-connect = L’account { $account } non riesce a conn
 
 account-notify-text-cannot-connect = Impossibile connettersi al server di posta. Inbox Classic continua a riprovare.
 
-account-state-compose-sign-in = Non è stato effettuato l’accesso a questo account; il messaggio resterà in Posta in uscita.
+account-state-compose-sign-in = Questo account richiede attenzione; il messaggio resterà in Posta in uscita.
 
 account-state-compose-cannot-connect = Questo account ha un problema di connessione. Se l’invio non riesce, il messaggio resterà in Posta in uscita.
 
-account-state-outbox-sign-in = In attesa: accesso non effettuato all’account { $account }
+account-state-outbox-sign-in = In attesa: l’account { $account } richiede attenzione
 
 account-state-outbox-cannot-connect = In attesa: l’account { $account } non riesce a connettersi

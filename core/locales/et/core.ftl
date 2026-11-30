@@ -56,7 +56,6 @@ header-from = Saatja
 header-date = Kuupäev
 header-to = Saaja
 header-cc = Koopia
-# review: new
 header-reply-to = Vastus aadressile
 header-sent = Saadetud
 header-subject = Teema
@@ -67,15 +66,10 @@ fold-show-earlier = Näita varasemaid kirju
 
 ## A message's details, opened from its line of recipients: how it reached the reader's mail server and who signed it
 
-# review: new
 details-transit = Kohaletoimetamine
-# review: new
-details-transit-tls-version = Edastamisel krüpteeritud (TLS { $version })
-# review: new
-details-transit-tls = Edastamisel krüpteeritud (TLS)
-# review: new
-details-transit-plain = Edastamisel krüpteerimata
-# review: new
+details-transit-tls-version = Krüpteeritud ühendus (TLS { $version })
+details-transit-tls = Krüpteeritud ühendus (TLS)
+details-transit-plain = Krüpteerimata ühendus
 details-signed-by = Allkirjastaja
 
 ## Tagastatud kirjad: kaart kirja kohal, mis teatab, et kirja ei saanud kätte toimetada
@@ -1056,7 +1050,7 @@ account-state-tooltip-refused = Sisse logimata: sisselogimine lükati tagasi
 
 account-state-tooltip-admin = Sisse logimata: administraator peab esmalt Inbox Classicu heaks kiitma
 
-account-state-tooltip-imap-off = Sisse logimata: selle postkasti IMAP-juurdepääs on välja lülitatud
+account-state-tooltip-imap-off = Postkast pole kättesaadav: IMAP-juurdepääs võib olla välja lülitatud
 
 account-state-tooltip-other-address = Sisse logimata: brauseris logiti sisse teise aadressiga
 
@@ -1070,16 +1064,14 @@ account-state-bar-refused-password = Kontole { $account } pole sisse logitud: me
 
 account-state-bar-admin = Kontole { $account } pole sisse logitud: domeeni { $domain } administraator peab enne sisselogimist Inbox Classicu heaks kiitma. Kontol kuvatavad kirjad ei pruugi olla ajakohased.
 
-account-state-bar-imap-off = Kontole { $account } pole sisse logitud: { $provider } teatab, et selle postkasti IMAP-juurdepääs on välja lülitatud. Lülitage see postkasti seadetes sisse ning proovige uuesti kirju saata ja vastu võtta.
+account-state-bar-imap-off = Konto { $account } postkasti ei saa avada. { $provider }: IMAP-juurdepääs võib olla välja lülitatud. Kontrollige postkasti seadeid ning proovige uuesti kirju saata ja vastu võtta.
 
-# review: new
-account-state-bar-imap-off-browser = Konto { $account } ei saa oma postkasti avada: { $provider } võtab sisselogimise vastu, kuid pole postkasti juba mõnda aega ühendanud. Kui IMAP-juurdepääs on postkasti seadetes välja lülitatud, lülitage see sisse. Muul juhul proovige hiljem uuesti.
+account-state-bar-imap-off-browser = Konto { $account } postkasti ei saa avada: { $provider } lubab sisse logida, kuid postkast pole endiselt kättesaadav. Kui IMAP-juurdepääs on postkasti seadetes välja lülitatud, lülitage see sisse. Muul juhul proovige hiljem uuesti.
 
 account-state-bar-other-address = Kontole { $account } pole sisse logitud: brauseris logiti sisse aadressiga { $email }, mitte aadressiga { $expected }. Proovige uuesti ja valige { $expected }.
 
 account-state-bar-cannot-connect = Konto { $account } ei saa oma meiliserveriga ühendust. Kontol kuvatavad kirjad ei pruugi olla ajakohased.
 
-# review: new
 account-last-error = Viimane viga ({ $time }): { $error }
 
 account-state-button-sign-in = Logi uuesti sisse
@@ -1096,17 +1088,17 @@ account-state-admin-link-copied = Link on kopeeritud. Saatke see oma organisatsi
 
 account-state-app-password-hint = Kui teie teenusepakkuja nõuab meiliprogrammides rakenduse parooli, sisestage siia see oma tavapärase parooli asemel.
 
-account-status-sign-in = Kontole { $account } tuleb sisse logida
+account-status-sign-in = Konto { $account } vajab tähelepanu
 
 account-status-cannot-connect = Konto { $account } ei saa ühendust
 
 account-status-failed = { $account }: { $reason }
 
-account-status-sign-in-many = { $count } kontole tuleb sisse logida
+account-status-sign-in-many = { $count } kontot vajab tähelepanu
 
 account-status-cannot-connect-many = { $count } kontot ei saa ühendust
 
-account-notify-title-sign-in = Kontole { $account } pole sisse logitud
+account-notify-title-sign-in = Konto { $account } vajab tähelepanu
 
 account-notify-text-refused-browser = { $provider } ei lubanud sisse logida. Uute kirjade vastuvõtmiseks logige uuesti sisse.
 
@@ -1114,7 +1106,7 @@ account-notify-text-refused-password = Meiliserver ei võtnud parooli vastu. Uut
 
 account-notify-text-admin = Domeeni { $domain } administraator peab esmalt Inbox Classicu heaks kiitma.
 
-account-notify-text-imap-off = { $provider } teatab, et selle postkasti IMAP-juurdepääs on välja lülitatud.
+account-notify-text-imap-off = { $provider } ei saanud seda postkasti avada. IMAP-juurdepääs võib olla välja lülitatud.
 
 account-notify-text-other-address = Brauseris logiti sisse aadressiga { $email }. Proovige uuesti ja valige { $expected }.
 
@@ -1122,10 +1114,10 @@ account-notify-title-cannot-connect = Konto { $account } ei saa ühendust
 
 account-notify-text-cannot-connect = Meiliserveriga ei saa ühendust. Inbox Classic jätkab proovimist.
 
-account-state-compose-sign-in = Sellele kontole pole sisse logitud. Kiri jääb väljundkausta ootele.
+account-state-compose-sign-in = See konto vajab tähelepanu. Kiri jääb väljundkausta ootele.
 
 account-state-compose-cannot-connect = Sellel kontol on ühendusprobleem. Kui saatmine ebaõnnestub, jääb kiri väljundkausta.
 
-account-state-outbox-sign-in = Ootel: kontole { $account } pole sisse logitud
+account-state-outbox-sign-in = Ootel: konto { $account } vajab tähelepanu
 
 account-state-outbox-cannot-connect = Ootel: konto { $account } ei saa ühendust
