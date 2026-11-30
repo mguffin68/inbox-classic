@@ -25,9 +25,9 @@ int ButtonSize() {
 // a pushpin lying on its side, its point to the left, as Outlook Express's: drawn in the button text color
 void DrawPin(HDC dc, const RECT& box) {
     int cx = (box.left + box.right) / 2, cy = (box.top + box.bottom) / 2, unit = std::max(1, Scale(1));
-    HPEN pen = CreatePen(PS_SOLID, unit, GetSysColor(COLOR_BTNTEXT));
+    HPEN pen = CreatePen(PS_SOLID, unit, look::Color(look::Role::FaceText));
     HGDIOBJ oldPen = SelectObject(dc, pen);
-    HGDIOBJ oldBrush = SelectObject(dc, GetSysColorBrush(COLOR_BTNFACE));
+    HGDIOBJ oldBrush = SelectObject(dc, look::Brush(look::Role::Face));
     // the needle, the collar and the head
     MoveToEx(dc, cx - 6 * unit, cy, nullptr);
     LineTo(dc, cx - 1 * unit, cy);
@@ -44,16 +44,16 @@ void DrawPin(HDC dc, const RECT& box) {
 // the button flat on the caption, its edge raised while pressed shows sunk
 void DrawCaptionButton(const DRAWITEMSTRUCT& item, bool pin) {
     RECT box = item.rcItem;
-    FillRect(item.hDC, &box, GetSysColorBrush(COLOR_BTNFACE));
+    FillRect(item.hDC, &box, look::Brush(look::Role::Face));
     bool pressed = (item.itemState & ODS_SELECTED) != 0;
     if (pressed) {
-        DrawEdge(item.hDC, &box, BDR_SUNKENOUTER, BF_RECT);
+        look::Frame(item.hDC, box, look::Edge::Pressed);
         OffsetRect(&box, 1, 1);
     }
     if (pin) {
         DrawPin(item.hDC, box);
     } else {
-        DrawMarlettGlyph(item.hDC, box, L'r', box.bottom - box.top - Scale(4), GetSysColor(COLOR_BTNTEXT));
+        DrawMarlettGlyph(item.hDC, box, L'r', box.bottom - box.top - Scale(4), look::Color(look::Role::FaceText));
     }
     if (item.itemState & ODS_FOCUS) {
         RECT focus = item.rcItem;
@@ -67,15 +67,15 @@ void PaintCaption(HWND caption) {
     HDC dc = BeginPaint(caption, &paint);
     RECT area;
     GetClientRect(caption, &area);
-    FillRect(dc, &area, GetSysColorBrush(COLOR_BTNFACE));
-    DrawEdge(dc, &area, BDR_RAISEDINNER, BF_RECT);
+    FillRect(dc, &area, look::Brush(look::Role::Face));
+    look::Frame(dc, area, look::Edge::Raised);
     RECT words = area;
     words.left += Scale(6);
     words.right -= ButtonSize() + Scale(6);
     auto font = reinterpret_cast<HGDIOBJ>(SendMessageW(caption, WM_GETFONT, 0, 0));
     HGDIOBJ old = SelectObject(dc, font ? font : UiFont());
     SetBkMode(dc, TRANSPARENT);
-    SetTextColor(dc, GetSysColor(COLOR_BTNTEXT));
+    SetTextColor(dc, look::Color(look::Role::FaceText));
     // the words once: the language changes only with a restart
     static const std::wstring text = core::T(PE_TEXT_UI_FOLDERS);
     DrawTextW(dc, text.c_str(), static_cast<int>(text.size()), &words,
@@ -177,7 +177,7 @@ void Register() {
     caption.lpfnWndProc = CaptionProc;
     caption.hInstance = GetModuleHandleW(nullptr);
     caption.hCursor = LoadCursorW(nullptr, IDC_ARROW);
-    caption.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_BTNFACE + 1);
+    caption.hbrBackground = look::ClassBackground(look::Role::Face);
     caption.lpszClassName = kCaptionClass;
     caption.cbWndExtra = sizeof(LONG_PTR);
     RegisterClassExW(&caption);
@@ -185,7 +185,7 @@ void Register() {
     drop.lpfnWndProc = DropProc;
     drop.hInstance = GetModuleHandleW(nullptr);
     drop.hCursor = LoadCursorW(nullptr, IDC_ARROW);
-    drop.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_BTNFACE + 1);
+    drop.hbrBackground = look::ClassBackground(look::Role::Face);
     drop.lpszClassName = kDropClass;
     drop.style = CS_DROPSHADOW;
     RegisterClassExW(&drop);

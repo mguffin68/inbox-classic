@@ -4,6 +4,7 @@
 #include "editor.h"
 
 #include "core.h"
+#include "look.h"
 #include "webview.h"
 
 using Microsoft::WRL::Callback;
@@ -60,7 +61,7 @@ HWND Editor::Create(HWND parent, int id, const std::wstring& document, Handlers 
         windowClass.lpfnWndProc = HostProc;
         windowClass.hInstance = GetModuleHandleW(nullptr);
         windowClass.hCursor = LoadCursorW(nullptr, IDC_IBEAM);
-        windowClass.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_WINDOW + 1);
+        windowClass.hbrBackground = look::ClassBackground(look::Role::Window);
         windowClass.lpszClassName = kHostClass;
         RegisterClassExW(&windowClass);
         registered = true;

@@ -843,8 +843,8 @@ void ConversationStack::PaintPicture(HDC dc, const RECT& box, const Entry& entry
     if (framed) {
         RECT edge = box;
         InflateRect(&edge, 1, 1);
-        DrawEdge(dc, &edge, BDR_SUNKENOUTER, BF_RECT);
-        FillRect(dc, &box, GetSysColorBrush(COLOR_WINDOW));
+        look::Frame(dc, edge, look::Edge::Pressed);
+        FillRect(dc, &box, look::Brush(look::Role::Window));
     }
     if (entry.selected && selectedPicture_ && selectedPictureSize_ > 0) {
         if (!pictureDc_) {
@@ -858,7 +858,7 @@ void ConversationStack::PaintPicture(HDC dc, const RECT& box, const Entry& entry
     }
     // else its picture, or the initials, quiet, on a square a shade off the white, as the list draws them
     DrawSenderPicture(dc, box, pictures_->Get(entry.picture, size), pictureDc_, entry.initials, bold_,
-                      framed ? GetSysColor(COLOR_WINDOW) : GetSysColor(COLOR_BTNFACE), GetSysColor(COLOR_GRAYTEXT));
+                      look::Color(framed ? look::Role::Window : look::Role::Face), look::Color(look::Role::GrayText));
 }
 
 void ConversationStack::PaintRow(HDC dc, const Row& row, int offset) {
@@ -866,16 +866,16 @@ void ConversationStack::PaintRow(HDC dc, const Row& row, int offset) {
     OffsetRect(&box, 0, -offset);
     // a line between the rows of a box (Paint draws its sunken edge); the row under the mouse a shade of gray, no accent
     bool hot = hot_ >= 0 && static_cast<size_t>(hot_) < rows_.size() && &rows_[hot_] == &row;
-    SetDCBrushColor(dc, hot ? MixColors(GetSysColor(COLOR_WINDOW), GetSysColor(COLOR_BTNFACE), 128) : GetSysColor(COLOR_WINDOW));
+    SetDCBrushColor(dc, look::Color(hot ? look::Role::HotRow : look::Role::Well));
     FillRect(dc, &box, static_cast<HBRUSH>(GetStockObject(DC_BRUSH)));
     if (!row.first) {
         RECT line = {box.left, box.top, box.right, box.top + 1};
-        FillRect(dc, &line, GetSysColorBrush(COLOR_BTNFACE));
+        FillRect(dc, &line, look::Brush(look::Role::Divider));
     }
     const Entry& entry = row.entry;
     int x = box.left + Scale(4);
     // the arrow: folded
-    DrawMarlettGlyph(dc, {x, box.top, x + Scale(kArrow), box.bottom}, L'4', Scale(12), GetSysColor(COLOR_GRAYTEXT));
+    DrawMarlettGlyph(dc, {x, box.top, x + Scale(kArrow), box.bottom}, L'4', Scale(12), look::Color(look::Role::GrayText));
     x += Scale(kArrow + 2);
     int picture = Scale(kRowPicture);
     PaintPicture(dc, {x, box.top + (box.bottom - box.top - picture) / 2, x + picture, box.top + (box.bottom - box.top - picture) / 2 + picture},
@@ -886,7 +886,7 @@ void ConversationStack::PaintRow(HDC dc, const Row& row, int offset) {
     HGDIOBJ old = SelectObject(dc, UiFont());
     int dateWidth = LineWidth(dc, UiFont(), date);
     int right = box.right - Scale(8) - dateWidth;
-    SetTextColor(dc, GetSysColor(COLOR_GRAYTEXT));
+    SetTextColor(dc, look::Color(look::Role::GrayText));
     DrawLine(dc, date, {right, box.top, box.right - Scale(8), box.bottom}, DT_LEFT);
     right -= Scale(10);
     // the paper clip and the reactions before the date
@@ -904,12 +904,12 @@ void ConversationStack::PaintRow(HDC dc, const Row& row, int offset) {
     // the sender, bold while unread; where it is filed and its state; its first words
     HFONT nameFont = entry.unread ? bold_ : UiFont();
     SelectObject(dc, nameFont);
-    SetTextColor(dc, GetSysColor(COLOR_WINDOWTEXT));
+    SetTextColor(dc, look::Color(look::Role::Text));
     int nameWidth = std::min(LineWidth(dc, nameFont, entry.from), std::max(0, (right - x) / 2));
     DrawLine(dc, entry.from, {x, box.top, x + nameWidth, box.bottom}, DT_LEFT | DT_END_ELLIPSIS);
     x += nameWidth + Scale(10);
     SelectObject(dc, UiFont());
-    SetTextColor(dc, GetSysColor(COLOR_GRAYTEXT));
+    SetTextColor(dc, look::Color(look::Role::GrayText));
     for (const std::wstring& chip : {entry.inFolder, entry.note}) {
         if (chip.empty() || x >= right) {
             continue;
@@ -933,35 +933,35 @@ void ConversationStack::PaintFrame(HDC dc, const Frame& frame, int offset) {
     // its body under a line; a conversation's message its header on the gray and its body in a sunken white well, the
     // selected one in an etched frame, as a group box
     if (conversation_ && selected) {
-        DrawEdge(dc, &box, EDGE_ETCHED, BF_RECT);
+        look::Frame(dc, box, look::Edge::Etched);
     }
     RECT body = frame.bodyRect;
     OffsetRect(&body, 0, -offset);
     if (conversation_) {
         RECT well = body;
         InflateRect(&well, kEdge, kEdge);
-        DrawEdge(dc, &well, EDGE_SUNKEN, BF_RECT);
+        look::Frame(dc, well, look::Edge::Sunken);
         // white where no body window is yet (one let go far from what is seen draws nothing)
         if (!frame.host) {
-            FillRect(dc, &body, GetSysColorBrush(COLOR_WINDOW));
+            FillRect(dc, &body, look::Brush(look::Role::Well));
         }
     } else {
         RECT line = {box.left, body.top - 1, box.right, body.top};
-        FillRect(dc, &line, GetSysColorBrush(COLOR_BTNSHADOW));
+        FillRect(dc, &line, look::Brush(look::Role::Line));
     }
     const Entry& entry = frame.entry;
     int top = frame.headerTop - offset;
     HGDIOBJ old = SelectObject(dc, UiFont());
     SetBkMode(dc, TRANSPARENT);
     if (!entry.foundIn.empty()) {
-        SetTextColor(dc, GetSysColor(COLOR_GRAYTEXT));
+        SetTextColor(dc, look::Color(look::Role::GrayText));
         DrawLine(dc, entry.foundIn, {PictureLeft(box.left), top + Scale(2), HeaderRight(box.right), top + Scale(kFoundIn)},
                  DT_LEFT | DT_END_ELLIPSIS);
         top += Scale(kFoundIn);
     }
     int x = PictureLeft(box.left);
     if (conversation_) {
-        DrawMarlettGlyph(dc, {x - Scale(kArrow + 2), top, x - Scale(2), top + Scale(kHeader)}, L'6', Scale(12), GetSysColor(COLOR_BTNTEXT));
+        DrawMarlettGlyph(dc, {x - Scale(kArrow + 2), top, x - Scale(2), top + Scale(kHeader)}, L'6', Scale(12), look::Color(look::Role::FaceText));
     }
     int picture = Scale(kFramePicture);
     int pictureTop = top + (Scale(kHeader) - picture) / 2;
@@ -977,14 +977,14 @@ void ConversationStack::PaintFrame(HDC dc, const Frame& frame, int offset) {
     }
     int lineHeight = Scale(kHeader) / 2 - Scale(4);
     SelectObject(dc, bold_);
-    SetTextColor(dc, GetSysColor(COLOR_BTNTEXT));
+    SetTextColor(dc, look::Color(look::Role::FaceText));
     DrawLine(dc, entry.from, {x, top + Scale(4), right, top + Scale(4) + lineHeight}, DT_LEFT | DT_END_ELLIPSIS);
     // the line under the sender, underlined under the mouse as a link, a triangle after it saying it opens; its
     // details under the band while open, the labels gray in a column before the values
     bool hot = hotLine_ == Key{entry.folder, entry.uid};
     HFONT lineFont = hot ? underline_ : UiFont();
     SelectObject(dc, lineFont);
-    SetTextColor(dc, GetSysColor(COLOR_GRAYTEXT));
+    SetTextColor(dc, look::Color(look::Role::GrayText));
     RECT lineBox = frame.line;
     OffsetRect(&lineBox, 0, -offset);
     lineBox.right = std::min(static_cast<int>(lineBox.right), right);
@@ -993,7 +993,7 @@ void ConversationStack::PaintFrame(HDC dc, const Frame& frame, int offset) {
              DT_LEFT | DT_END_ELLIPSIS);
     if (glyph > 0) {
         DrawMarlettGlyph(dc, {lineBox.right - glyph, lineBox.top, lineBox.right, lineBox.bottom}, frame.expanded ? L'5' : L'6', Scale(9),
-                         GetSysColor(COLOR_GRAYTEXT));
+                         look::Color(look::Role::GrayText));
     }
     SelectObject(dc, UiFont());
     // the rows Layout placed: none while folded
@@ -1001,10 +1001,10 @@ void ConversationStack::PaintFrame(HDC dc, const Frame& frame, int offset) {
         RECT value = frame.detailRects[i];
         OffsetRect(&value, 0, -offset);
         RECT label = {lineBox.left, value.top, lineBox.left + frame.labelWidth, value.bottom};
-        SetTextColor(dc, GetSysColor(COLOR_GRAYTEXT));
+        SetTextColor(dc, look::Color(look::Role::GrayText));
         const std::wstring& name = frame.details[i].first;
         DrawTextW(dc, name.c_str(), static_cast<int>(name.size()), &label, DT_RIGHT | DT_TOP | DT_SINGLELINE | DT_NOPREFIX);
-        SetTextColor(dc, GetSysColor(COLOR_BTNTEXT));
+        SetTextColor(dc, look::Color(look::Role::FaceText));
         const std::wstring& words = frame.details[i].second;
         DrawTextW(dc, words.c_str(), static_cast<int>(words.size()), &value, DT_LEFT | DT_TOP | DT_WORDBREAK | DT_EDITCONTROL | DT_NOPREFIX);
     }
@@ -1024,24 +1024,24 @@ void ConversationStack::Paint(HDC target, const RECT& dirty) {
     HBITMAP bitmap = CreateCompatibleBitmap(target, client.right, client.bottom);
     HGDIOBJ oldBitmap = SelectObject(dc, bitmap);
     // the pane's gray; under a message alone its body's white to the bottom
-    FillRect(dc, &client, GetSysColorBrush(COLOR_BTNFACE));
+    FillRect(dc, &client, look::Brush(look::Role::Face));
     if (!conversation_ && !frames_.empty()) {
         const Frame& alone = frames_.begin()->second;
         RECT white = {0, alone.bodyRect.top - scroll_, client.right, client.bottom};
-        FillRect(dc, &white, GetSysColorBrush(COLOR_WINDOW));
+        FillRect(dc, &white, look::Brush(look::Role::Window));
     }
     SetBkMode(dc, TRANSPARENT);
     int left = Scale(kMargin), right = client.right - Scale(kMargin);
     int y = Scale(kMargin) - scroll_;
     HGDIOBJ old = SelectObject(dc, title_);
-    SetTextColor(dc, GetSysColor(COLOR_BTNTEXT));
+    SetTextColor(dc, look::Color(look::Role::FaceText));
     TEXTMETRICW metrics = {};
     GetTextMetricsW(dc, &metrics);
     DrawLine(dc, subject_, {left, y, right, y + metrics.tmHeight}, DT_LEFT | DT_END_ELLIPSIS);
     y += metrics.tmHeight + Scale(2);
     SelectObject(dc, UiFont());
     GetTextMetricsW(dc, &metrics);
-    SetTextColor(dc, GetSysColor(COLOR_GRAYTEXT));
+    SetTextColor(dc, look::Color(look::Role::GrayText));
     DrawLine(dc, summary_, {left, y, right, y + metrics.tmHeight}, DT_LEFT | DT_END_ELLIPSIS);
     for (size_t i = 0; i < items_.size(); i++) {
         const Item& item = items_[i];
@@ -1051,14 +1051,14 @@ void ConversationStack::Paint(HDC target, const RECT& dirty) {
             const Gap& gap = gaps_[item.place];
             RECT box = gap.rect;
             OffsetRect(&box, 0, -scroll_);
-            SetTextColor(dc, GetSysColor(COLOR_HOTLIGHT));
+            SetTextColor(dc, look::Color(look::Role::Accent));
             DrawLine(dc, gap.words, box, DT_CENTER);
             int words = LineWidth(dc, UiFont(), gap.words);
             int middle = (box.top + box.bottom) / 2;
             RECT before = {box.left, middle, (box.left + box.right - words) / 2 - Scale(8), middle + kEdge};
             RECT after = {(box.left + box.right + words) / 2 + Scale(8), middle, box.right, middle + kEdge};
-            DrawEdge(dc, &before, EDGE_ETCHED, BF_TOP);
-            DrawEdge(dc, &after, EDGE_ETCHED, BF_TOP);
+            look::Frame(dc, before, look::Edge::Rule);
+            look::Frame(dc, after, look::Edge::Rule);
             break;
         }
         case Item::RowItem: {
@@ -1066,7 +1066,7 @@ void ConversationStack::Paint(HDC target, const RECT& dirty) {
             const Row& row = rows_[item.place];
             if (row.last) {
                 RECT well = {row.rect.left - kEdge, row.boxTop - kEdge - scroll_, row.rect.right + kEdge, row.rect.bottom + kEdge - scroll_};
-                DrawEdge(dc, &well, EDGE_SUNKEN, BF_RECT);
+                look::Frame(dc, well, look::Edge::Sunken);
             }
             PaintRow(dc, row, scroll_);
             break;

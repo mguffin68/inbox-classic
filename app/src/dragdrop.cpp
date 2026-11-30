@@ -646,11 +646,11 @@ HBITMAP DragImage(HFONT font, const std::wstring& subject, size_t count, SIZE& s
     HGDIOBJ oldBitmap = SelectObject(dc, bitmap);
     // the row as the list shows it selected: the selection colour, its text
     RECT all = {0, 0, size.cx, size.cy};
-    HBRUSH back = CreateSolidBrush(GetSysColor(COLOR_HIGHLIGHT));
+    HBRUSH back = CreateSolidBrush(look::Color(look::Role::Selected));
     FillRect(dc, &all, back);
     DeleteObject(back);
     SetBkMode(dc, TRANSPARENT);
-    SetTextColor(dc, GetSysColor(COLOR_HIGHLIGHTTEXT));
+    SetTextColor(dc, look::Color(look::Role::SelectedText));
     RECT textBox = {pad, pad, pad + textWidth, size.cy - pad};
     DrawTextW(dc, text.c_str(), -1, &textBox, DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS | DT_VCENTER);
     if (badgeWidth) {

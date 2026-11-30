@@ -853,9 +853,9 @@ LRESULT CALLBACK ListProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
         auto control = reinterpret_cast<HWND>(lParam);
         if (control == state->empty || (state->none && control == state->none)) {
             auto dc = reinterpret_cast<HDC>(wParam);
-            SetBkColor(dc, GetSysColor(COLOR_WINDOW));
-            SetTextColor(dc, GetSysColor(COLOR_GRAYTEXT));
-            return reinterpret_cast<LRESULT>(GetSysColorBrush(COLOR_WINDOW));
+            SetBkColor(dc, look::Color(look::Role::Window));
+            SetTextColor(dc, look::Color(look::Role::GrayText));
+            return reinterpret_cast<LRESULT>(look::Brush(look::Role::Window));
         }
         return ButtonFaceColor(reinterpret_cast<HDC>(wParam));
     }

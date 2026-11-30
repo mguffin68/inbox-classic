@@ -552,8 +552,8 @@ LRESULT CALLBACK VerifyProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPara
     }
     // the fingerprint in its box white, as a document is
     if (state && message == WM_CTLCOLORSTATIC && reinterpret_cast<HWND>(lParam) == Item(hwnd, IDC_KEY_FINGERPRINT)) {
-        SetBkColor(reinterpret_cast<HDC>(wParam), GetSysColor(COLOR_WINDOW));
-        return reinterpret_cast<LRESULT>(GetSysColorBrush(COLOR_WINDOW));
+        SetBkColor(reinterpret_cast<HDC>(wParam), look::Color(look::Role::Window));
+        return reinterpret_cast<LRESULT>(look::Brush(look::Role::Window));
     }
     return SimpleProc<VerifyState>(hwnd, message, wParam, lParam);
 }
@@ -812,7 +812,7 @@ void DrawEmptyKeys(HWND list, HDC dc) {
     InflateRect(&area, -Scale(16), 0);
     std::wstring text = core::T(PE_TEXT_UI_KEYS_EMPTY);
     HGDIOBJ old = SelectObject(dc, reinterpret_cast<HFONT>(SendMessageW(list, WM_GETFONT, 0, 0)));
-    SetTextColor(dc, GetSysColor(COLOR_GRAYTEXT));
+    SetTextColor(dc, look::Color(look::Role::GrayText));
     SetBkMode(dc, TRANSPARENT);
     DrawTextW(dc, text.c_str(), -1, &area, DT_CENTER | DT_WORDBREAK | DT_NOPREFIX);
     SelectObject(dc, old);

@@ -146,7 +146,7 @@ void OutboxDialog(HWND owner, PeCore* core) {
         windowClass.lpfnWndProc = OutboxProc;
         windowClass.hInstance = GetModuleHandleW(nullptr);
         windowClass.hCursor = LoadCursorW(nullptr, IDC_ARROW);
-        windowClass.hbrBackground = reinterpret_cast<HBRUSH>(COLOR_BTNFACE + 1);
+        windowClass.hbrBackground = look::ClassBackground(look::Role::Face);
         windowClass.lpszClassName = kOutboxClass;
         RegisterClassExW(&windowClass);
         registered = true;
