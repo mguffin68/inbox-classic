@@ -1275,9 +1275,15 @@ account-state-bar-admin = Konto „{ $account }” nie jest zalogowane: administ
 
 account-state-bar-imap-off = Konto „{ $account }” nie jest zalogowane. { $provider }: IMAP jest wyłączony dla tej skrzynki. Włącz go w ustawieniach skrzynki, a potem ponownie wyślij i odbierz pocztę.
 
+# review: new
+account-state-bar-imap-off-browser = Konto „{ $account }” nie może otworzyć swojej skrzynki. { $provider }: logowanie zostało przyjęte, ale skrzynka od pewnego czasu nie jest połączona. Jeśli w ustawieniach skrzynki IMAP jest wyłączony, włącz go. W przeciwnym razie spróbuj ponownie później.
+
 account-state-bar-other-address = Konto „{ $account }” nie jest zalogowane: w przeglądarce zalogowano się na adres { $email }, a nie { $expected }. Spróbuj ponownie i wybierz { $expected }.
 
 account-state-bar-cannot-connect = Konto „{ $account }” nie może połączyć się ze swoim serwerem poczty. Poczta na tym koncie może być nieaktualna.
+
+# review: new
+account-last-error = Ostatni błąd ({ $time }): { $error }
 
 account-state-button-sign-in = Zaloguj się ponownie
 

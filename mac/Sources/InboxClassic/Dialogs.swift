@@ -143,8 +143,9 @@ struct FormField {
 /// the topic of the form's help button (help/topics.toml [context]), none without it.
 @MainActor
 func formDialog(title: String, intro: String, fields: [FormField], ok: String = Text.uiOk.text, focus: Int = 0,
-                help: String? = nil, validate: (([FormField]) -> String?)? = nil) -> [FormField]? {
-    let form = FormWindow(title: title, intro: intro, fields: fields, ok: ok, focus: focus, help: help, validate: validate)
+                help: String? = nil, note: String = "", validate: (([FormField]) -> String?)? = nil) -> [FormField]? {
+    let form = FormWindow(title: title, intro: intro, fields: fields, ok: ok, focus: focus, help: help, note: note,
+                          validate: validate)
     return form.run()
 }
 
@@ -156,7 +157,8 @@ final class FormWindow: NSObject, NSWindowDelegate {
     private let validate: (([FormField]) -> String?)?
     private var accepted = false
 
-    init(title: String, intro: String, fields: [FormField], ok: String, focus: Int, help: String?,
+    /// `note`: a quieter line under the fields (an account's last error), none when empty
+    init(title: String, intro: String, fields: [FormField], ok: String, focus: Int, help: String?, note: String = "",
          validate: (([FormField]) -> String?)?) {
         self.fields = fields
         self.validate = validate
@@ -195,12 +197,23 @@ final class FormWindow: NSObject, NSWindowDelegate {
         okButton.setAccessibilityIdentifier("form.ok")
         let buttons = buttonRow([cancelButton, okButton], help: help)
 
-        let stack = NSStackView(views: [introLabel, grid, buttons])
+        var views: [NSView] = [introLabel, grid]
+        // as written, not through secondaryLabel, whose kept hyphens would change an error copied for support
+        let noteLabel = note.isEmpty ? nil : wrappingLabel(note)
+        if let noteLabel {
+            noteLabel.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+            noteLabel.textColor = .secondaryLabelColor
+            noteLabel.isSelectable = true
+            noteLabel.setAccessibilityIdentifier("form.note")
+            views.append(noteLabel)
+        }
+        let stack = NSStackView(views: views + [buttons])
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = 16
         stack.edgeInsets = NSEdgeInsets(top: 20, left: 20, bottom: 20, right: 20)
-        stack.setCustomSpacing(20, after: grid)
+        stack.setCustomSpacing(20, after: noteLabel ?? grid)
+        noteLabel?.widthAnchor.constraint(equalToConstant: 420).isActive = true
         window.contentView = stack
         buttons.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -40).isActive = true
         introLabel.widthAnchor.constraint(equalToConstant: 420).isActive = true

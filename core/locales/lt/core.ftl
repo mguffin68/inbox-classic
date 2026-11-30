@@ -1203,9 +1203,15 @@ account-state-bar-admin = Prie paskyros „{ $account }“ neprisijungta: domeno
 
 account-state-bar-imap-off = Prie paskyros „{ $account }“ neprisijungta: { $provider } praneša, kad šiai pašto dėžutei išjungta IMAP prieiga. Įjunkite ją pašto dėžutės nustatymuose ir bandykite vėl siųsti bei gauti laiškus.
 
+# review: new
+account-state-bar-imap-off-browser = Paskyra „{ $account }“ negali atverti savo pašto dėžutės. { $provider }: prisijungimas priimtas, bet pašto dėžutė jau kurį laiką neprijungta. Jei pašto dėžutės nustatymuose išjungta IMAP prieiga, įjunkite ją. Kitu atveju bandykite dar kartą vėliau.
+
 account-state-bar-other-address = Prie paskyros „{ $account }“ neprisijungta: naršyklėje prisijungta adresu { $email }, o ne { $expected }. Bandykite dar kartą ir pasirinkite { $expected }.
 
 account-state-bar-cannot-connect = Paskyra „{ $account }“ negali užmegzti ryšio su pašto serveriu. Rodomi paskyros laiškai gali būti neatnaujinti.
+
+# review: new
+account-last-error = Paskutinė klaida ({ $time }): { $error }
 
 account-state-button-sign-in = Prisijungti iš naujo
 

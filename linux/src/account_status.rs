@@ -14,10 +14,12 @@ use pe_core::{AccountState, AccountStatus, Prompt, StatusAction};
 use crate::app::{shell, spawn};
 use crate::ui::{self, TITLE};
 
-/// The bar over the message list while the account of what is listed is not connected: its mark, the core's sentence
-/// and the button its state offers
+/// The bar over the message list while the account of what is listed is not connected: its mark, the core's sentence,
+/// the last error under it, quieter, and the button its state offers
 pub struct Bar {
     bar: ui::InfoBar,
+    /// The account's last error ("Last error (14:02): ..."), hidden without one
+    detail: gtk::Label,
     button: gtk::Button,
     /// The account it speaks for, 0 while hidden
     account: Cell<i64>,
@@ -26,12 +28,22 @@ pub struct Bar {
 impl Bar {
     pub fn new() -> Rc<Bar> {
         let bar = ui::InfoBar::new("account-bar");
+        // the sentence with the last error under it
+        let detail = ui::quiet_label("", "account-bar-detail");
+        let words = gtk::Box::new(gtk::Orientation::Vertical, 2);
+        words.set_hexpand(true);
+        words.set_valign(gtk::Align::Center);
+        bar.widget.remove(&bar.text);
+        words.append(&bar.text);
+        words.append(&detail);
+        bar.widget.append(&words);
         let button = gtk::Button::new();
         button.set_valign(gtk::Align::Center);
         button.set_widget_name("account-bar-button");
         bar.widget.append(&button);
         let bar = Rc::new(Bar {
             bar,
+            detail,
             button,
             account: Cell::new(0),
         });
@@ -60,6 +72,8 @@ impl Bar {
         };
         self.account.set(account);
         self.bar.text.set_text(&status.bar);
+        self.detail.set_text(&status.last_error);
+        self.detail.set_visible(!status.last_error.is_empty());
         self.button.set_label(&status.button);
         self.button.set_visible(!status.button.is_empty());
         crate::folders::show_mark_icon(&self.bar.icon, status.mark);
@@ -78,10 +92,20 @@ impl Bar {
             self.button.label().map(|l| l.to_string()).unwrap_or_default(),
         )
     }
+
+    /// The last error the bar shows under its words, empty when hidden, for the e2e driver
+    #[cfg(feature = "e2e")]
+    pub fn detail(&self) -> String {
+        if self.detail.is_visible() {
+            self.detail.text().into()
+        } else {
+            String::new()
+        }
+    }
 }
 
-/// Whether Sign In Again applies to `account` now (the menus, Tools, Properties): the cheap state first, the words
-/// only for an account that is not connected
+/// Whether Sign In Again applies to `account` now (the menus, Tools): the cheap state first, the words only for an
+/// account that is not connected
 pub fn can_sign_in_again(account: i64) -> bool {
     let core = &shell().core;
     account != 0
@@ -91,18 +115,29 @@ pub fn can_sign_in_again(account: i64) -> bool {
             .is_ok_and(|status| status.can_sign_in_again)
 }
 
+/// Sign In Again (Tools, the account's menu, Properties): what the core says it does, a new sign-in in the browser
+/// for an account that signs in there whatever its state, for a password account the password
+pub async fn sign_in_again(account: i64) {
+    if let Ok(status) = shell().core.account_status(account) {
+        act(account, &status, status.sign_in_action).await;
+    }
+}
+
 /// What the account's state offers, done: signing in again in the browser, the password asked for, the
 /// administrator's link copied, the help, or a sync
 pub async fn run(account: i64) {
+    if let Ok(status) = shell().core.account_status(account) {
+        act(account, &status, status.action).await;
+    }
+}
+
+async fn act(account: i64, status: &AccountStatus, action: StatusAction) {
     let shell = shell();
-    let Ok(status) = shell.core.account_status(account) else {
-        return;
-    };
-    match status.action {
+    match action {
         StatusAction::None => {}
         StatusAction::SignInAgain => crate::app::sign_in_again(account).await,
         StatusAction::EnterPassword => crate::app::enter_password(account, &status.password_hint).await,
-        StatusAction::CopyAdminLink => copy_admin_link(&status),
+        StatusAction::CopyAdminLink => copy_admin_link(status),
         StatusAction::Help => crate::help::show_topic(&status.help_topic),
         StatusAction::SyncNow => {
             shell.main().sync_asked();

@@ -928,8 +928,47 @@ void FillAccounts(AccountsState* state, int select = 0) {
 }
 
 
-// under the fields of an account that signs in through the browser: Sign In Again, for when the provider stopped
-// taking its sign-in (with what its state is then beside it), over the Security part
+// the account's last sign-in or connection error with when, wrapped over as many lines as it takes, over the part
+// under it (Security); nothing without one
+class LastErrorPart : public FormPart {
+public:
+    LastErrorPart(PeCore* core, int64_t account, FormPart& inner)
+        : text_(Text(core::AccountStatus(core, account)->last_error)), inner_(inner) {}
+
+    int Height(int width) const override { return Own(width) + inner_.Height(width); }
+
+    void Create(HWND form, const RECT& area) override {
+        int own = Own(area.right - area.left);
+        if (own > 0) {
+            // selectable to copy for a report is the edit's: a read-only one without a border reads as a line of text
+            HWND text = CreateChild(form, L"EDIT", text_.c_str(), ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL, IDC_ACCOUNT_LAST_ERROR,
+                                    {area.left, area.top, area.right, area.top + own - Scale(6)});
+            SendMessageW(text, EM_SETMARGINS, EC_LEFTMARGIN | EC_RIGHTMARGIN, 0);
+        }
+        inner_.Create(form, {area.left, area.top + own, area.right, area.bottom});
+    }
+
+    void Command(HWND form, int id, int code) override { inner_.Command(form, id, code); }
+
+    void Accept(HWND form) override { inner_.Accept(form); }
+
+private:
+    // the height of its own line(s) and the gap under them at `width`, 0 without an error; three lines at most
+    int Own(int width) const {
+        if (text_.empty()) {
+            return 0;
+        }
+        int line = MeasureText(L"Ag").cy;
+        return std::min<int>(MeasureText(text_, width, DT_EDITCONTROL | DT_NOPREFIX).cy, line * 3) + Scale(6);
+    }
+
+    std::wstring text_;
+    FormPart& inner_;
+};
+
+// under the fields of an account that signs in through the browser: Sign In Again, always on, so a sign-in the
+// provider stopped taking (or a mailbox that will not connect) is never a dead end, with what its state is beside it,
+// over the last error and the Security part
 class SignInAgainPart : public FormPart {
 public:
     SignInAgainPart(PeCore* core, int64_t account, std::wstring email, FormPart& inner)
@@ -957,7 +996,6 @@ public:
             // signed in: nothing more to say, while the sync that follows confirms it
             if (SignInAgainInBrowser(form, core_, account_, email_)) {
                 SetWindowTextW(GetDlgItem(form, IDC_ACCOUNT_SIGN_IN_STATE), L"");
-                EnableWindow(GetDlgItem(form, IDC_ACCOUNT_SIGN_IN_AGAIN), FALSE);
             } else {
                 ShowState(form);
             }
@@ -967,11 +1005,11 @@ public:
     void Accept(HWND form) override { inner_.Accept(form); }
 
 private:
-    // the tooltip of its mark in the folder list while it is not connected, else nothing; the button on while it
-    // needs a sign-in the user can give
+    // its state in a few words while it is not connected, else nothing; the button on as the core says (always for
+    // an account that signs in through the browser)
     void ShowState(HWND form) const {
         core::AccountStatus status(core_, account_);
-        SetWindowTextW(GetDlgItem(form, IDC_ACCOUNT_SIGN_IN_STATE), Text(status->tooltip).c_str());
+        SetWindowTextW(GetDlgItem(form, IDC_ACCOUNT_SIGN_IN_STATE), Text(status->summary).c_str());
         EnableWindow(GetDlgItem(form, IDC_ACCOUNT_SIGN_IN_AGAIN), status->can_sign_in_again);
     }
 
@@ -1022,14 +1060,16 @@ bool AccountProperties(HWND owner, PeCore* core, int64_t account) {
     fields.push_back({core::T(PE_TEXT_UI_FIELD_OTHER_ADDRESSES), others ? Text(others.get()) : L""});
     core::String verifiers(pe_account_verifiers(core, account));
     fields.push_back({core::T(PE_TEXT_UI_FIELD_VERIFIERS), verifiers ? Text(verifiers.get()) : L""});
-    // Security under the fields: the key of the account's addresses, applied once the account is saved
+    // Security under the fields: the key of the account's addresses, applied once the account is saved; the last
+    // error over it
     std::unique_ptr<FormPart> keyPart = AccountSecurityPart(core, account);
+    LastErrorPart errorPart(core, account, *keyPart);
     if (!signsInWith.empty()) {
         // a browser sign-in account: the names, the other addresses and the sender checks only, the rest is the
         // provider's
         std::vector<FormField> names = {fields[ACCOUNT_NAME], fields[NAME], fields[OTHER_ADDRESSES], fields[VERIFIERS]};
         std::wstring intro = core::T(PE_TEXT_UI_SIGNS_IN_WITH, {{"app", signsInWith}});
-        SignInAgainPart part(core, account, Text(stored->email), *keyPart);
+        SignInAgainPart part(core, account, Text(stored->email), errorPart);
         while (FormDialog(owner, title, intro, names, nullptr, nullptr, 0, &part)) {
             if (!SaveField(owner, core, account, names[2].value, pe_set_account_addresses) ||
                 !SaveField(owner, core, account, names[3].value, pe_set_account_verifiers)) {
@@ -1053,7 +1093,7 @@ bool AccountProperties(HWND owner, PeCore* core, int64_t account) {
     PeSecurity imapSecurity = stored->imap_security;
     PeSecurity smtpSecurity = stored->smtp_security;
     bool saved = false;
-    while (FormDialog(owner, title, intro, fields, Validate, nullptr, 0, keyPart.get())) {
+    while (FormDialog(owner, title, intro, fields, Validate, nullptr, 0, &errorPart)) {
         // warned for a side without encryption, unless it was so already to the same server: not each time such an
         // account is saved, but when the password would go readable somewhere new
         auto newlyPlain = [&](Field security, Field host, PeSecurity was, const std::wstring& wasHost) {

@@ -285,6 +285,7 @@ final class Core {
     /// the state of `account` alone, without its words: for the menus
     func accountState(_ account: Int64) -> PeAccountState { pe_account_state(handle, account) }
 
+
     /// the status bar's words for every account in place of "Done" (nil while all are connected), and how many
     /// accounts need a sign-in (the Dock's "!")
     var accountsSummary: (text: String?, needing: UInt32) {
@@ -930,10 +931,15 @@ struct AccountStatus {
     let action: PeStatusAction
     /// the one dialog of the state, when `AccountStateChanged` comes with a count of 1
     let prompt: PePrompt
-    /// Sign In Again applies: a sign-in the user can give
+    /// Sign In Again applies (always for an account that signs in through the browser), doing `signInAction`
     let canSignInAgain: Bool
+    let signInAction: PeStatusAction
     let mark: PeAccountMark
+    /// the mark's tooltip: the state, and `lastError` on a line of its own
     let tooltip: String
+    /// the last sign-in or connection error with when, empty without one, whatever the state: under the bar's
+    /// words, quieter, and in Properties
+    let lastError: String
     /// the bar over the list of its folders, and its button (empty: none)
     let bar: String
     let button: String
@@ -951,8 +957,10 @@ struct AccountStatus {
         action = status.action
         prompt = status.prompt
         canSignInAgain = status.can_sign_in_again
+        signInAction = status.sign_in_action
         mark = status.mark
         tooltip = text(status.tooltip)
+        lastError = text(status.last_error)
         bar = text(status.bar)
         button = text(status.button)
         notificationTitle = text(status.notification_title)

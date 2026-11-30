@@ -8,6 +8,9 @@
 //!   the other value is kept in the history (and the other computer, reading this batch, does the same the other way)
 //! - a removal loses to an edit of the same item made meanwhile: the item stays and is written whole again
 //! - the same thing added on two computers (the same natural key) is one item, named by the smaller of its two ids
+//! - an OAuth account's refresh token goes only with a new sign-in (its `signed-in` field changed), never one the
+//!   provider rotated: each computer keeps rotating its own, and a token is never written over with an older one
+//!   (apply.rs `update_secret`)
 
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 
@@ -15,7 +18,7 @@ use pe_store::sync::{DELETED, LostEdit};
 use serde_json::Value;
 
 use super::backend::{PlaceError, PlaceResult};
-use super::items::{Choice, Item, KINDS, TRUSTED};
+use super::items::{Choice, Item, KINDS, SIGNED_IN, TRUSTED};
 use super::stamp::{Clock, Stamp, now_millis};
 use super::vault::{About, Batch, Record, Snapshot, Vault};
 use crate::Core;
@@ -127,6 +130,17 @@ fn later(a: &str, b: &str) -> bool {
         (Some(a), Some(b)) => a > b,
         _ => a > b,
     }
+}
+
+/// Whether `item` is an OAuth account's secret whose sign-in (its [`SIGNED_IN`] field) is the one synced already: a
+/// new value is then a token the provider rotated, not a new sign-in
+fn signed_in_unchanged(item: &Item, id: &str, known: &HashMap<FieldKey, (String, String)>) -> bool {
+    let Some(signed_in) = item.fields.get(SIGNED_IN).filter(|_| item.kind == "secret") else {
+        return false;
+    };
+    known
+        .get(&(item.kind.into(), id.into(), SIGNED_IN.into()))
+        .is_some_and(|(_, synced)| *synced == hash(&Some(signed_in.clone())))
 }
 
 /// The kinds whose values are secrets: they travel only sealed in the vault and are never kept anywhere else
@@ -374,9 +388,14 @@ impl Core {
         }
         for item in items {
             let id = &ids[&(item.kind.to_string(), item.natural.clone())];
+            let rotated_only = signed_in_unchanged(item, id, known);
             for (field, value) in &item.fields {
                 let value = Some(value.clone());
                 let synced = known.get(&(item.kind.into(), id.clone(), field.clone()));
+                // a refresh token the provider rotated, with no new sign-in: kept here
+                if rotated_only && field == "value" && synced.is_some() {
+                    continue;
+                }
                 if synced.is_none_or(|(_, h)| *h != hash(&value)) {
                     changes.add(item, id, field, value);
                 }

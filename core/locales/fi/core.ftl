@@ -1109,9 +1109,15 @@ account-state-bar-admin = Tilille { $account } ei ole kirjauduttu: verkkotunnuks
 
 account-state-bar-imap-off = Tilille { $account } ei ole kirjauduttu: { $provider } ilmoittaa, että tämän postilaatikon IMAP-käyttö on poissa käytöstä. Ota se käyttöön postilaatikon asetuksissa ja lähetä ja vastaanota uudelleen.
 
+# review: new
+account-state-bar-imap-off-browser = Tili { $account } ei voi avata postilaatikkoaan: { $provider } hyväksyy kirjautumisen, mutta postilaatikkoa ei ole yhdistetty vähään aikaan. Jos IMAP-käyttö on poissa käytöstä postilaatikon asetuksissa, ota se käyttöön. Muussa tapauksessa yritä myöhemmin uudelleen.
+
 account-state-bar-other-address = Tilille { $account } ei ole kirjauduttu: selaimessa kirjauduttiin osoitteella { $email }, ei osoitteella { $expected }. Yritä uudelleen ja valitse { $expected }.
 
 account-state-bar-cannot-connect = Tili { $account } ei saa yhteyttä postipalvelimeensa. Tilin viestit eivät ehkä ole ajan tasalla.
+
+# review: new
+account-last-error = Viimeisin virhe ({ $time }): { $error }
 
 account-state-button-sign-in = Kirjaudu uudelleen
 

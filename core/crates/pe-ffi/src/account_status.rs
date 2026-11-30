@@ -108,8 +108,21 @@ impl From<TreeMark> for PeAccountMark {
     }
 }
 
+impl From<StatusAction> for PeStatusAction {
+    fn from(action: StatusAction) -> Self {
+        match action {
+            StatusAction::None => PeStatusAction::None,
+            StatusAction::SignInAgain => PeStatusAction::SignInAgain,
+            StatusAction::EnterPassword => PeStatusAction::EnterPassword,
+            StatusAction::CopyAdminLink => PeStatusAction::CopyAdminLink,
+            StatusAction::Help => PeStatusAction::Help,
+            StatusAction::SyncNow => PeStatusAction::SyncNow,
+        }
+    }
+}
+
 /// An account's state and what the apps show for it, in the language in use (`pe_account_status`). Every string is
-/// owned by it, never NULL (empty where the state has nothing to show, all of them while connected); free it with
+/// owned by it, never NULL (empty where the state has nothing to show, all but `last_error` while connected); free it with
 /// `pe_account_status_free`.
 #[repr(C)]
 pub struct PeAccountStatus {
@@ -118,12 +131,21 @@ pub struct PeAccountStatus {
     pub action: PeStatusAction,
     /// The dialog to show when `AccountStateChanged` comes with `count` 1
     pub prompt: PePrompt,
-    /// Sign In Again applies (the Tools and account menus' `IDM_SIGN_IN_AGAIN`, Properties): it needs a sign-in the
-    /// user can give. It does `action`.
+    /// Sign In Again applies, doing `sign_in_action`: always for an account that signs in through the browser (the
+    /// menus offer it while the account is not connected, Properties always), for a password account while its
+    /// password was refused
     pub can_sign_in_again: bool,
-    /// The mark of its rows in the folder tree (as `PeTreeRow` has it) and its tooltip
+    /// What Sign In Again does: SIGN_IN_AGAIN (the browser) for an account that signs in there, else `action`
+    pub sign_in_action: PeStatusAction,
+    /// The mark of its rows in the folder tree (as `PeTreeRow` has it) and its tooltip: `summary`, and `last_error` on
+    /// a line of its own when there is one
     pub mark: PeAccountMark,
     pub tooltip: *mut c_char,
+    /// The state in a few words, the tooltip's first line
+    pub summary: *mut c_char,
+    /// The last sign-in or connection failure with when ("Last error (14:02): ..."), empty when none, whatever the
+    /// state: shown second to the bar, quieter, and in Properties
+    pub last_error: *mut c_char,
     /// The bar over the message list (`pe_status_account_for`), and the bar's button (empty: no button); `bar` is the
     /// text of the BROWSER_SIGN_IN and INFORM dialogs too
     pub bar: *mut c_char,
@@ -141,8 +163,8 @@ pub struct PeAccountStatus {
     pub password_hint: *mut c_char,
 }
 
-/// The state of `account` and what to show for it; while it is connected (or for an unknown account, or a closed
-/// core) every value is the empty default, made without reading the store. Free with `pe_account_status_free`.
+/// The state of `account` and what to show for it; while it is connected only `last_error`, `can_sign_in_again` and
+/// `sign_in_action` (for an unknown account, or a closed core, every value is the empty default). Free with `pe_account_status_free`.
 ///
 /// # Safety
 /// `core` must be a live handle.
@@ -160,14 +182,8 @@ pub unsafe extern "C" fn pe_account_status(core: *const PeCore, account: i64) ->
     PeAccountStatus {
         state: (&status.state).into(),
         reason,
-        action: match status.action {
-            StatusAction::None => PeStatusAction::None,
-            StatusAction::SignInAgain => PeStatusAction::SignInAgain,
-            StatusAction::EnterPassword => PeStatusAction::EnterPassword,
-            StatusAction::CopyAdminLink => PeStatusAction::CopyAdminLink,
-            StatusAction::Help => PeStatusAction::Help,
-            StatusAction::SyncNow => PeStatusAction::SyncNow,
-        },
+        action: status.action.into(),
+        sign_in_action: status.sign_in_action.into(),
         prompt: match status.prompt {
             Prompt::None => PePrompt::None,
             Prompt::Password => PePrompt::Password,
@@ -177,6 +193,8 @@ pub unsafe extern "C" fn pe_account_status(core: *const PeCore, account: i64) ->
         can_sign_in_again: status.can_sign_in_again,
         mark: status.mark.into(),
         tooltip: into_c_string(status.tooltip),
+        summary: into_c_string(status.summary),
+        last_error: into_c_string(status.last_error),
         bar: into_c_string(status.bar),
         button: into_c_string(status.button),
         notification_title: into_c_string(status.notification_title),
@@ -198,6 +216,8 @@ pub unsafe extern "C" fn pe_account_status_free(status: PeAccountStatus) {
     unsafe {
         free_strings(&[
             status.tooltip,
+            status.summary,
+            status.last_error,
             status.bar,
             status.button,
             status.notification_title,

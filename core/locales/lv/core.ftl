@@ -1211,9 +1211,15 @@ account-state-bar-admin = Kontā „{ $account }” nav veikta pierakstīšanās
 
 account-state-bar-imap-off = Kontā „{ $account }” nav veikta pierakstīšanās: { $provider } ziņo, ka šai pastkastei ir izslēgta IMAP piekļuve. Ieslēdziet to pastkastes iestatījumos un vēlreiz mēģiniet sūtīt un saņemt pastu.
 
+# review: new
+account-state-bar-imap-off-browser = Konts „{ $account }” nevar atvērt savu pastkasti: { $provider } pieņem pierakstīšanos, taču pastkaste jau kādu laiku nav savienota. Ja pastkastes iestatījumos ir izslēgta IMAP piekļuve, ieslēdziet to. Pretējā gadījumā mēģiniet vēlreiz vēlāk.
+
 account-state-bar-other-address = Kontā „{ $account }” nav veikta pierakstīšanās: pārlūkprogrammā izmantota adrese { $email }, nevis { $expected }. Mēģiniet vēlreiz un izvēlieties { $expected }.
 
 account-state-bar-cannot-connect = Konts „{ $account }” nevar izveidot savienojumu ar savu pasta serveri. Kontā redzamie ziņojumi var nebūt atjaunināti.
+
+# review: new
+account-last-error = Pēdējā kļūda ({ $time }): { $error }
 
 account-state-button-sign-in = Pierakstīties vēlreiz
 

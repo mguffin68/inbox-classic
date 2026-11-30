@@ -1123,9 +1123,15 @@ account-state-bar-admin = Kontoen { $account } er ikke logget ind: en administra
 
 account-state-bar-imap-off = Kontoen { $account } er ikke logget ind: { $provider } oplyser, at IMAP er slået fra for denne postkasse. Slå det til i postkassens indstillinger, og prøv at sende og modtage igen.
 
+# review: new
+account-state-bar-imap-off-browser = Kontoen { $account } kan ikke åbne postkassen: { $provider } accepterer login, men har i et stykke tid ikke forbundet postkassen. Hvis IMAP er slået fra i postkassens indstillinger, skal du slå det til. Ellers kan du prøve igen senere.
+
 account-state-bar-other-address = Kontoen { $account } er ikke logget ind: browseren loggede ind med { $email } i stedet for { $expected }. Prøv igen, og vælg { $expected }.
 
 account-state-bar-cannot-connect = Kontoen { $account } kan ikke oprette forbindelse til mailserveren. Meddelelserne er muligvis ikke ajour.
+
+# review: new
+account-last-error = Seneste fejl ({ $time }): { $error }
 
 account-state-button-sign-in = Log ind igen
 

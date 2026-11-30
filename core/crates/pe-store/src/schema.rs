@@ -912,6 +912,11 @@ CREATE TABLE reaction_looked (
     PRIMARY KEY (folder_id, uid)
 ) WITHOUT ROWID;
 "#,
+    // when the user last signed an OAuth account in on any computer (Unix milliseconds, 0 for never or not known):
+    // settings sync carries a refresh token only with a newer sign-in, never a token a provider rotated
+    r#"
+ALTER TABLE accounts ADD COLUMN signed_in_at INTEGER NOT NULL DEFAULT 0;
+"#,
 ];
 
 pub(crate) fn migrate(db: &mut Connection) -> rusqlite::Result<()> {

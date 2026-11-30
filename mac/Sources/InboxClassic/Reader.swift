@@ -1364,6 +1364,8 @@ final class InfoBar: NSView {
     var heightConstraint: NSLayoutConstraint?
     private let titleLabel = NSTextField(labelWithString: "")
     private let textLabel = NSTextField(labelWithString: "")
+    /// a quieter line under the text (the account's last error), hidden while empty
+    private let detailLabel = NSTextField(labelWithString: "")
     private let action: NSButton?
     private var row: NSStackView?
 
@@ -1378,6 +1380,15 @@ final class InfoBar: NSView {
     var text: String {
         get { textLabel.stringValue }
         set { textLabel.stringValue = newValue }
+    }
+
+    /// the quieter line under the text; empty hides it
+    var detail: String {
+        get { detailLabel.isHidden ? "" : detailLabel.stringValue }
+        set {
+            detailLabel.stringValue = newValue
+            detailLabel.isHidden = newValue.isEmpty
+        }
     }
 
     /// `button`: a push button at the trailing edge (`clicked`); `close`: a cross there, named so for a screen reader,
@@ -1405,7 +1416,14 @@ final class InfoBar: NSView {
         textLabel.textColor = .labelColor
         titleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         textLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        let words = NSStackView(views: [titleLabel, textLabel])
+        detailLabel.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+        detailLabel.textColor = .secondaryLabelColor
+        detailLabel.isSelectable = true
+        detailLabel.isHidden = true
+        detailLabel.lineBreakMode = .byTruncatingTail
+        detailLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        detailLabel.setAccessibilityIdentifier("infobar.detail")
+        let words = NSStackView(views: [titleLabel, textLabel, detailLabel])
         words.orientation = .vertical
         words.alignment = .leading
         words.spacing = 1
@@ -1498,6 +1516,12 @@ final class InfoBar: NSView {
         textLabel.cell?.truncatesLastVisibleLine = true
         textLabel.maximumNumberOfLines = 4
         textLabel.setContentCompressionResistancePriority(.required, for: .vertical)
+        detailLabel.lineBreakMode = .byWordWrapping
+        detailLabel.usesSingleLineMode = false
+        detailLabel.cell?.wraps = true
+        detailLabel.cell?.truncatesLastVisibleLine = true
+        detailLabel.maximumNumberOfLines = 2
+        detailLabel.setContentCompressionResistancePriority(.required, for: .vertical)
         row?.alignment = .centerY
         row?.edgeInsets = NSEdgeInsets(top: 6, left: 8, bottom: 6, right: 8)
     }
@@ -1511,7 +1535,11 @@ final class InfoBar: NSView {
         }
         room = max(room.rounded(.down), 120)
         textLabel.preferredMaxLayoutWidth = room
-        let text = textLabel.cell?.cellSize(forBounds: NSRect(x: 0, y: 0, width: room, height: 10_000)).height ?? 16
+        var text = textLabel.cell?.cellSize(forBounds: NSRect(x: 0, y: 0, width: room, height: 10_000)).height ?? 16
+        if !detailLabel.isHidden {
+            detailLabel.preferredMaxLayoutWidth = room
+            text += 1 + (detailLabel.cell?.cellSize(forBounds: NSRect(x: 0, y: 0, width: room, height: 10_000)).height ?? 14)
+        }
         let button = action.map { $0.isHidden ? 0 : $0.fittingSize.height } ?? 0
         return ceil(max(text, button, 16)) + 12
     }

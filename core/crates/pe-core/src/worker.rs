@@ -203,9 +203,15 @@ impl From<pe_imap::Error> for Failure {
             ErrorKind::Authentication => (FailureKind::Authentication, Some(SignInReason::Refused)),
             _ => (FailureKind::Other, None),
         };
+        // a sign-in the server refused for its own temporary reasons ("User is authenticated but not connected") is a
+        // connection that failed, in the server's words
+        let detail = match &error {
+            pe_imap::Error::AuthenticationFailed { text, .. } if kind == FailureKind::Network => text.clone(),
+            _ => error.to_string(),
+        };
         Failure {
             sign_in,
-            ..Failure::said(kind, error.to_string())
+            ..Failure::said(kind, detail)
         }
     }
 }
@@ -379,6 +385,14 @@ mod failure_tests {
         // a busy server refuses no sign-in: a connection that failed, the account's token kept
         let busy = login(Some("UNAVAILABLE"), "Try later");
         assert_eq!((busy.kind, busy.sign_in), (FailureKind::Network, None));
+        // nor does Exchange's back end that can not be reached, said as a connection that failed, in its words
+        pe_i18n::set_language("en");
+        let away = login(None, "User is authenticated but not connected.");
+        assert_eq!((away.kind, away.sign_in), (FailureKind::Network, None));
+        assert_eq!(
+            away.message,
+            "the connection to the server failed (User is authenticated but not connected.)"
+        );
     }
 }
 
@@ -550,6 +564,8 @@ pub(crate) struct Worker {
     wake_seen: u64,
     /// How many connections this worker made, which tells whether one was made just now
     connections_made: u64,
+    /// The last sign-in was made with a password or an access token made just now ([`Worker::signed_in`])
+    fresh_sign_in: bool,
     /// The server's host, for the timing of opens
     host: String,
     /// The messages opened whose search text is being read on the blocking pool, oldest first: their index rows are
@@ -601,6 +617,7 @@ impl Worker {
             last_used: Instant::now(),
             wake_seen: 0,
             connections_made: 0,
+            fresh_sign_in: false,
             reactions_walk: i64::MAX,
             host: String::new(),
             parsing: std::collections::VecDeque::new(),
@@ -1121,6 +1138,10 @@ impl Worker {
     fn reset_after(&mut self, failure: &Failure) -> bool {
         if failure.kind != FailureKind::Other {
             self.connection = None;
+        }
+        // the account's last error, for its tooltip, its bar, its properties and the log
+        if !failure.told && failure.kind != FailureKind::Other && !failure.message.is_empty() {
+            self.ctx.status.error(self.account, &failure.message);
         }
         if failure.kind == FailureKind::Authentication {
             self.forget_token();
@@ -1744,16 +1765,24 @@ impl Worker {
     where
         F: std::future::Future<Output = Result<T, E>>,
     {
-        let mut retried = false;
+        let oauth = matches!(account.settings.auth, pe_store::Auth::OAuth2(_));
+        let (mut retried, mut waited) = (false, false);
         loop {
             let (credentials, fresh) = self
                 .credentials(store, account)
                 .await
                 .map_err(SignInError::Credentials)?;
+            self.fresh_sign_in = fresh;
             match connect(credentials).await {
                 Err(error) if !fresh && !retried && refused(&error) => {
                     *self.access_token.lock().await = None;
                     retried = true;
+                }
+                // an access token made just now and refused ("AUTHENTICATE failed."): the provider may not know it
+                // everywhere yet. Once more after a while, with the same token, before the account needs a sign-in
+                Err(error) if fresh && oauth && !waited && refused(&error) => {
+                    (retried, waited) = (true, true);
+                    tokio::time::sleep(self.ctx.status.sign_in_retry).await;
                 }
                 connected => return connected.map_err(SignInError::Server),
             }
@@ -2224,8 +2253,26 @@ impl Worker {
                 self.limited = self.connect_failed;
             }
         }
+        let unreachable = error.is_mailbox_unreachable();
         let failure = Failure::from(error);
+        if unreachable {
+            return self.mailbox_unreachable(failure);
+        }
         scope_hint(failure, account)
+    }
+
+    /// Exchange's "authenticated but not connected": a connection that failed, the next one made with a fresh token
+    /// (the access token is let go); IMAP turned off only once it lasted ([`Status::mailbox_unreachable`])
+    fn mailbox_unreachable(&mut self, failure: Failure) -> Failure {
+        self.forget_token();
+        if !self.ctx.status.mailbox_unreachable(self.account, self.fresh_sign_in) {
+            return failure;
+        }
+        Failure {
+            kind: FailureKind::Authentication,
+            sign_in: Some(SignInReason::ImapOff),
+            ..failure
+        }
     }
 
     /// A new IMAP connection, signed in ([`Worker::signed_in`])

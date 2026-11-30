@@ -204,6 +204,10 @@ impl SecretMap {
 #[derive(Clone)]
 pub(crate) struct Secrets {
     map: Arc<Mutex<SecretMap>>,
+    /// One write of a key's secret at a time, from its change in memory to the end of its save: two saves (a worker
+    /// keeping a rotated token, settings sync keeping another computer's sign-in) never interleave the parts of a long
+    /// secret in the Credential Manager, and what is saved last is what memory holds
+    writing: Arc<Mutex<HashMap<Key, Arc<Mutex<()>>>>>,
     backend: Option<Arc<dyn Backend>>,
     /// Why passwords are not kept between runs when they should be
     unavailable: Option<String>,
@@ -230,6 +234,7 @@ impl Secrets {
         };
         Secrets {
             map: Arc::default(),
+            writing: Arc::default(),
             backend,
             unavailable,
         }
@@ -264,15 +269,28 @@ impl Secrets {
     pub(crate) fn with_backend(backend: Arc<dyn Backend>) -> Secrets {
         Secrets {
             map: Arc::default(),
+            writing: Arc::default(),
             backend: Some(backend),
             unavailable: None,
         }
+    }
+
+    /// The lock of the writes of `key`'s secret
+    fn writing(&self, key: Key) -> Arc<Mutex<()>> {
+        self.writing
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .entry(key)
+            .or_default()
+            .clone()
     }
 
     /// Keeps the password for this run, and between runs where the system has a place for it; the error says
     /// why it could not be kept between runs
     pub(crate) fn set(&self, key: impl Into<Key>, password: &str) -> Result<(), String> {
         let key = key.into();
+        let writing = self.writing(key);
+        let _writing = writing.lock().unwrap_or_else(|p| p.into_inner());
         {
             let mut map = self.map();
             map.passwords.insert(key, password.to_string());
@@ -304,6 +322,8 @@ impl Secrets {
         password: &str,
         generation: u64,
     ) -> Result<bool, String> {
+        let writing = self.writing(Key::Account(account));
+        let _writing = writing.lock().unwrap_or_else(|p| p.into_inner());
         {
             let mut map = self.map();
             if map.generations.get(&account).copied().unwrap_or(0) != generation {
@@ -316,6 +336,8 @@ impl Secrets {
 
     pub(crate) fn remove(&self, key: impl Into<Key>) {
         let key = key.into();
+        let writing = self.writing(key);
+        let _writing = writing.lock().unwrap_or_else(|p| p.into_inner());
         {
             let mut map = self.map();
             map.passwords.remove(&key);

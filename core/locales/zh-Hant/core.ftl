@@ -937,9 +937,15 @@ account-state-bar-admin = 帳戶{ $account }未登入：網域{ $domain }的管�
 
 account-state-bar-imap-off = 帳戶{ $account }未登入：{ $provider }表示這個信箱未啟用 IMAP。請在信箱設定中啟用，然後再次傳送及接收郵件。
 
+# review: new
+account-state-bar-imap-off-browser = 帳戶{ $account }無法開啟其信箱：{ $provider }已接受登入，但信箱已有一段時間未連線。如果信箱設定中未啟用 IMAP，請加以啟用。否則，請稍後再試。
+
 account-state-bar-other-address = 帳戶{ $account }未登入：瀏覽器登入的是{ $email }，而不是{ $expected }。請再試一次，並選取{ $expected }。
 
 account-state-bar-cannot-connect = 帳戶{ $account }無法連線到其郵件伺服器。此帳戶的郵件可能尚未更新。
+
+# review: new
+account-last-error = 上次錯誤（{ $time }）：{ $error }
 
 account-state-button-sign-in = 重新登入
 

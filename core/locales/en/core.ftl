@@ -1116,9 +1116,16 @@ account-state-bar-refused-password = { $account } is not signed in: the mail ser
 # { $domain } is the domain of the account's address, whose organization has to approve the app
 account-state-bar-admin = { $account } is not signed in: an administrator of { $domain } must approve Inbox Classic before it can sign in. Its mail may be out of date.
 account-state-bar-imap-off = { $account } is not signed in: { $provider } says IMAP is turned off for this mailbox. Turn it on in the mailbox’s settings, then send and receive again.
+# an account that signs in through the browser whose provider keeps saying the mailbox is not available
+# (Microsoft's "User is authenticated but not connected"): its bar offers Try Again and Sign In Again
+account-state-bar-imap-off-browser = { $account } cannot open its mailbox: { $provider } accepts the sign-in but has not connected the mailbox for a while. If IMAP is turned off in the mailbox’s settings, turn it on. Otherwise try again later.
 # { $email } is the address the browser signed in to, { $expected } the account's own
 account-state-bar-other-address = { $account } is not signed in: the browser signed in to { $email }, not to { $expected }. Try again and choose { $expected }.
 account-state-bar-cannot-connect = { $account } cannot connect to its mail server. Its mail may be out of date.
+# the last sign-in or connection failure of an account, under the mark's tooltip, beside the bar and in the account's
+# properties; { $time } is when ("14:02", or a day and a time), { $error } the server's or the provider's own words,
+# often in English
+account-last-error = Last error ({ $time }): { $error }
 # the bar's button (and the account menu's item for it)
 account-state-button-sign-in = Sign In Again
 account-state-button-password = Enter Password

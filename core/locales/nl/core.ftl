@@ -1097,9 +1097,15 @@ account-state-bar-admin = Het account { $account } is niet aangemeld: een beheer
 
 account-state-bar-imap-off = Het account { $account } is niet aangemeld: volgens { $provider } is IMAP uitgeschakeld voor deze mailbox. Schakel het in bij de instellingen van de mailbox en probeer opnieuw te verzenden en ontvangen.
 
+# review: new
+account-state-bar-imap-off-browser = Het account { $account } kan de mailbox niet openen: volgens { $provider } is de aanmelding geaccepteerd, maar is de mailbox al een tijdje niet verbonden. Als IMAP is uitgeschakeld in de instellingen van de mailbox, schakel het dan in. Probeer het anders later opnieuw.
+
 account-state-bar-other-address = Het account { $account } is niet aangemeld: de browser is aangemeld met { $email } in plaats van { $expected }. Probeer het opnieuw en kies { $expected }.
 
 account-state-bar-cannot-connect = Het account { $account } kan geen verbinding maken met de mailserver. De mail is mogelijk niet bijgewerkt.
+
+# review: new
+account-last-error = Laatste fout ({ $time }): { $error }
 
 account-state-button-sign-in = Opnieuw aanmelden
 

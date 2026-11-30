@@ -946,9 +946,15 @@ account-state-bar-admin = Akun { $account } belum masuk: administrator domain { 
 
 account-state-bar-imap-off = Akun { $account } belum masuk: { $provider } menyatakan bahwa IMAP dinonaktifkan untuk kotak surat ini. Aktifkan IMAP di pengaturan kotak surat, lalu kirim dan terima email lagi.
 
+# review: new
+account-state-bar-imap-off-browser = Akun { $account } tidak dapat membuka kotak suratnya: { $provider } menerima proses masuk, tetapi kotak surat sudah beberapa saat tidak terhubung. Jika IMAP dinonaktifkan di pengaturan kotak surat, aktifkan IMAP. Jika tidak, coba lagi nanti.
+
 account-state-bar-other-address = Akun { $account } belum masuk: browser masuk dengan alamat { $email }, bukan { $expected }. Coba lagi dan pilih { $expected }.
 
 account-state-bar-cannot-connect = Akun { $account } tidak dapat terhubung ke server emailnya. Email di akun ini mungkin belum diperbarui.
+
+# review: new
+account-last-error = Kesalahan terakhir ({ $time }): { $error }
 
 account-state-button-sign-in = Masuk Lagi
 

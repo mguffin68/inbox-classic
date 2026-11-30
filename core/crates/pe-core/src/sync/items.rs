@@ -11,7 +11,7 @@
 //! Applying an item that is new here goes through the setup import, which checks it as it checks a file; an item that
 //! is here is changed in place (an account keeps its downloaded mail, a card its place in groups).
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashMap};
 
 use base64::Engine;
 use serde_json::{Map, Value, json};
@@ -38,6 +38,10 @@ pub const KINDS: [&str; 12] = [
 
 /// The kind of trusted senders, applied after the rest
 pub const TRUSTED: &str = "trusted";
+
+/// The field of an OAuth account's secret that says when the user signed it in (Unix milliseconds, 0 when not
+/// known): its refresh token is carried only with a newer one
+pub const SIGNED_IN: &str = "signed-in";
 
 /// One synced thing as it is here now
 #[derive(Debug, Clone, PartialEq)]
@@ -262,6 +266,20 @@ impl Core {
                 }
             }
         }
+        // when each OAuth account was signed in, read only when sign-ins are carried
+        let signed_in_at: HashMap<String, i64> = if !choice.sign_ins {
+            HashMap::new()
+        } else {
+            let store = self.store();
+            store
+                .accounts()?
+                .iter()
+                .map(|a| {
+                    let natural = account_natural(&a.settings.email, &a.settings.imap_host);
+                    Ok((natural, store.account_signed_in_at(a.id)?))
+                })
+                .collect::<Result<_>>()?
+        };
         for (position, account) in document.accounts.iter().flatten().enumerate() {
             let natural = account_natural(&account.email, &account.imap.host);
             let label = if account.account_name.is_empty() {
@@ -280,11 +298,19 @@ impl Core {
             let password = matches!(account.sign_in, crate::setup::file::SignInEntry::Password);
             let allowed = if password { choice.passwords } else { choice.sign_ins };
             if let Some(secret) = account.secret.as_ref().filter(|_| allowed) {
+                let mut fields = BTreeMap::from([("value".to_string(), json!(secret))]);
+                // a refresh token goes with when the user signed in: only a new sign-in is carried (engine.rs)
+                if !password {
+                    fields.insert(
+                        SIGNED_IN.into(),
+                        json!(signed_in_at.get(&natural).copied().unwrap_or(0)),
+                    );
+                }
                 items.push(Item {
                     kind: "secret",
                     natural,
                     label,
-                    fields: BTreeMap::from([("value".to_string(), json!(secret))]),
+                    fields,
                 });
             }
         }

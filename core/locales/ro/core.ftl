@@ -1195,9 +1195,15 @@ account-state-bar-admin = Contul „{ $account }” nu este autentificat: un adm
 
 account-state-bar-imap-off = Contul „{ $account }” nu este autentificat: { $provider } indică faptul că IMAP este dezactivat pentru această căsuță poștală. Activați-l în setările căsuței, apoi trimiteți și primiți din nou poșta.
 
+# review: new
+account-state-bar-imap-off-browser = Contul „{ $account }” nu își poate deschide căsuța poștală: { $provider } acceptă autentificarea, dar de o vreme căsuța nu este conectată. Dacă IMAP este dezactivat în setările căsuței, activați-l. Altfel, încercați din nou mai târziu.
+
 account-state-bar-other-address = Contul „{ $account }” nu este autentificat: autentificarea din browser s-a făcut cu { $email }, nu cu { $expected }. Încercați din nou și alegeți { $expected }.
 
 account-state-bar-cannot-connect = Contul „{ $account }” nu se poate conecta la serverul său de e-mail. Poșta din acest cont poate să nu fie actualizată.
+
+# review: new
+account-last-error = Ultima eroare ({ $time }): { $error }
 
 account-state-button-sign-in = Autentificare din nou
 

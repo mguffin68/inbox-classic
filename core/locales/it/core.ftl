@@ -1130,9 +1130,15 @@ account-state-bar-admin = Non è stato effettuato l’accesso all’account { $a
 
 account-state-bar-imap-off = Non è stato effettuato l’accesso all’account { $account }: { $provider } indica che IMAP è disattivato per questa casella di posta. Attivalo nelle impostazioni della casella, poi invia e ricevi di nuovo.
 
+# review: new
+account-state-bar-imap-off-browser = L’account { $account } non riesce ad aprire la casella di posta: { $provider } accetta l’accesso ma da un po’ non collega la casella. Se IMAP è disattivato nelle impostazioni della casella, attivalo. Altrimenti riprova più tardi.
+
 account-state-bar-other-address = Non è stato effettuato l’accesso all’account { $account }: il browser ha effettuato l’accesso con { $email } invece di { $expected }. Riprova e scegli { $expected }.
 
 account-state-bar-cannot-connect = L’account { $account } non riesce a connettersi al server di posta. La posta potrebbe non essere aggiornata.
+
+# review: new
+account-last-error = Ultimo errore ({ $time }): { $error }
 
 account-state-button-sign-in = Accedi di nuovo
 

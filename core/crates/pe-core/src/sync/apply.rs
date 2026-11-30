@@ -387,7 +387,10 @@ impl Core {
         self.set_account_verifiers_text(id, wanted.verifiers.as_deref().unwrap_or(""))
     }
 
-    /// An account's password or refresh token, kept as signing in keeps it; its connections are made again with it
+    /// An account's password, kept as typing it keeps it, its connections made again with it. An OAuth account's
+    /// refresh token is taken only from a newer sign-in than the one here (its [`items::SIGNED_IN`] field), or when the
+    /// account has none or is stuck (needs a sign-in, can not connect), where it can only help; never over a newer
+    /// one. Its connections go on with their access token unless it was stuck, which then syncs at once.
     fn update_secret(&self, natural: &str, fields: &BTreeMap<String, Value>) -> Result<bool> {
         let Some((account, _)) = self.account_here(natural)? else {
             return Ok(false);
@@ -395,9 +398,34 @@ impl Core {
         let Some(secret) = secret_of(fields) else {
             return Ok(true);
         };
-        if self.secrets.get(account.id).as_deref() != Some(secret.as_str()) {
+        let here = self.secrets.get(account.id);
+        if here.as_deref() == Some(secret.as_str()) {
+            return Ok(true);
+        }
+        if account.settings.auth == pe_store::Auth::Password {
             self.keep_password(account.id, &secret);
             self.stop_worker(account.id);
+            return Ok(true);
+        }
+        let signed_in = fields.get(items::SIGNED_IN).and_then(Value::as_i64).unwrap_or(0);
+        let signed_in_here = self.store().account_signed_in_at(account.id)?;
+        // needs a sign-in or can not connect: what a sign-in from another computer may mend
+        let stuck = self.status.state(account.id) != crate::AccountState::Connected;
+        let newer = signed_in > signed_in_here;
+        if !(newer || here.is_none() || (stuck && signed_in == signed_in_here)) {
+            self.status.log(
+                account.id,
+                "a sign-in from another computer was not taken: the one here is newer",
+            );
+            return Ok(true);
+        }
+        self.keep_password(account.id, &secret);
+        self.store()
+            .set_account_signed_in_at(account.id, signed_in.max(signed_in_here))?;
+        self.status.log(account.id, "signed in from another computer");
+        if stuck {
+            self.stop_worker(account.id);
+            let _ = self.sync(account.id);
         }
         Ok(true)
     }

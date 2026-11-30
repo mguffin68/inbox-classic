@@ -1147,9 +1147,15 @@ account-state-bar-admin = A conta { $account } não tem sessão iniciada: um adm
 
 account-state-bar-imap-off = A conta { $account } não tem sessão iniciada: { $provider } indica que o IMAP está desativado para esta caixa de correio. Ative-o nas definições da caixa de correio e volte a enviar e receber.
 
+# review: new
+account-state-bar-imap-off-browser = A conta { $account } não consegue abrir a caixa de correio: { $provider } aceita o início de sessão, mas há algum tempo que a caixa de correio não está ligada. Se o IMAP estiver desativado nas definições da caixa de correio, ative-o. Caso contrário, tente novamente mais tarde.
+
 account-state-bar-other-address = A conta { $account } não tem sessão iniciada: o browser iniciou sessão com { $email } em vez de { $expected }. Tente novamente e escolha { $expected }.
 
 account-state-bar-cannot-connect = A conta { $account } não consegue ligar ao servidor de correio. O correio pode estar desatualizado.
+
+# review: new
+account-last-error = Último erro ({ $time }): { $error }
 
 account-state-button-sign-in = Iniciar sessão novamente
 

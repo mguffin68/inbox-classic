@@ -1209,9 +1209,15 @@ account-state-bar-admin = Nalog „{ $account }“ nije prijavljen: administrato
 
 account-state-bar-imap-off = Nalog „{ $account }“ nije prijavljen. { $provider }: IMAP je isključen za ovo poštansko sanduče. Uključite ga u podešavanjima sandučeta, pa ponovo pošaljite i primite poštu.
 
+# review: new
+account-state-bar-imap-off-browser = Nalog „{ $account }“ ne može da otvori svoje poštansko sanduče. { $provider }: prijava je prihvaćena, ali sanduče već neko vreme nije povezano. Ako je IMAP isključen u podešavanjima sandučeta, uključite ga. U suprotnom, pokušajte ponovo kasnije.
+
 account-state-bar-other-address = Nalog „{ $account }“ nije prijavljen: u pregledaču je prijavljena adresa { $email }, a ne { $expected }. Pokušajte ponovo i izaberite { $expected }.
 
 account-state-bar-cannot-connect = Nalog „{ $account }“ ne može da se poveže sa svojim serverom e-pošte. Njegova pošta možda nije ažurna.
+
+# review: new
+account-last-error = Poslednja greška ({ $time }): { $error }
 
 account-state-button-sign-in = Ponovo se prijavi
 

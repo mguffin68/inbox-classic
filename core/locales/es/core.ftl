@@ -1105,9 +1105,15 @@ account-state-bar-admin = No se ha iniciado sesión en la cuenta { $account }: u
 
 account-state-bar-imap-off = No se ha iniciado sesión en la cuenta { $account }: { $provider } indica que IMAP está desactivado para este buzón. Actívelo en la configuración del buzón y vuelva a enviar y recibir correo.
 
+# review: new
+account-state-bar-imap-off-browser = La cuenta { $account } no puede abrir su buzón: { $provider } acepta el inicio de sesión, pero hace un rato que no conecta el buzón. Si IMAP está desactivado en la configuración del buzón, actívelo. Si no, vuelva a intentarlo más tarde.
+
 account-state-bar-other-address = No se ha iniciado sesión en la cuenta { $account }: el navegador ha iniciado sesión con { $email } en lugar de { $expected }. Vuelva a intentarlo y elija { $expected }.
 
 account-state-bar-cannot-connect = La cuenta { $account } no se puede conectar con su servidor de correo. El correo puede no estar actualizado.
+
+# review: new
+account-last-error = Último error ({ $time }): { $error }
 
 account-state-button-sign-in = Iniciar sesión de nuevo
 

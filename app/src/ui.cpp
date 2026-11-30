@@ -999,7 +999,9 @@ HIMAGELIST IconList(IconSet set) {
 }
 
 bool CanSignInAgain(const PeCore* core, int64_t account) {
-    return account && core::AccountStatus(core, account)->can_sign_in_again;
+    // the menus offer it while the account is not connected (Properties always, for a browser sign-in)
+    return account && pe_account_state(core, account) != PE_ACCOUNT_STATE_CONNECTED &&
+           core::AccountStatus(core, account)->can_sign_in_again;
 }
 
 HICON WarningIcon(int size) {

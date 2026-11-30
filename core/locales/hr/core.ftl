@@ -1194,9 +1194,15 @@ account-state-bar-admin = Račun „{ $account }“ nije prijavljen: administrat
 
 account-state-bar-imap-off = Račun „{ $account }“ nije prijavljen. { $provider }: IMAP je isključen za ovaj poštanski sandučić. Uključite ga u postavkama sandučića pa ponovno pošaljite i primite poštu.
 
+# review: new
+account-state-bar-imap-off-browser = Račun „{ $account }“ ne može otvoriti svoj poštanski sandučić. { $provider }: prijava je prihvaćena, ali sandučić već neko vrijeme nije povezan. Ako je IMAP isključen u postavkama sandučića, uključite ga. U suprotnom pokušajte ponovno kasnije.
+
 account-state-bar-other-address = Račun „{ $account }“ nije prijavljen: u pregledniku je prijavljena adresa { $email }, a ne { $expected }. Pokušajte ponovno i odaberite { $expected }.
 
 account-state-bar-cannot-connect = Račun „{ $account }“ ne može se povezati sa svojim poslužiteljem e-pošte. Njegova pošta možda nije ažurna.
+
+# review: new
+account-last-error = Posljednja pogreška ({ $time }): { $error }
 
 account-state-button-sign-in = Ponovno se prijavi
 
