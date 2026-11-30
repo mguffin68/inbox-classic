@@ -1042,9 +1042,9 @@ const sections = [
             {
                 shot: 'keys-11-contact',
                 name: 'A contact\'s key',
-                what: 'A contact\'s Properties show the key used for each of their addresses with its fingerprint and status. Another key found for an address waits there until the user chooses it.',
+                what: 'A contact\'s Properties show the key used for each of their addresses on a row of its own: verified or not, the last groups of its fingerprint and where it came from. Another key found for an address waits on its row until the user chooses it.',
                 how: 'A contact\'s Properties in the Address Book.',
-                checked: ['The fingerprint and Valid, verified']
+                checked: ['Key verified, the fingerprint\'s last groups and its source']
             },
             {
                 shot: 'keys-12-publish',
@@ -1070,9 +1070,16 @@ const sections = [
             {
                 shot: 'keys-15-contact-find',
                 name: 'Find Key for a contact',
-                what: 'Find Key in a contact\'s properties looks up the keys of their addresses: each address\'s own mail provider first (its Web Key Directory), then keys.openpgp.org unless Settings turns it off.',
-                how: 'Find Key in a contact\'s Properties in the Address Book.',
-                checked: ['Found in her provider\'s directory', 'The key shown in her properties']
+                what: 'Find Key on an address\'s row in a contact\'s properties looks up that address\'s key: its own mail provider first (its Web Key Directory), then keys.openpgp.org unless Settings turns it off.',
+                how: 'Find Key on an address\'s row in a contact\'s Properties in the Address Book.',
+                checked: ['Found in her provider\'s directory', 'The key shown on her row']
+            },
+            {
+                shot: 'keys-20-contact-addresses',
+                name: 'A key row for each address',
+                what: 'Each address of a contact has its own key row, which follows the addresses as they are added or removed in the window. Mail to an address is encrypted to its one key; a key that holds several of the contact\'s addresses shows on each of their rows. A domain without a key directory and a key server without the key say plainly that no key was found; only when neither can be reached does it say to try later, never with the network\'s error.',
+                how: 'A contact\'s Properties in the Address Book: add an address, then Find Key on its row.',
+                checked: ['A second address gets its own row with Find Key', 'Its lookup says plainly that no key was found']
             },
             {
                 shot: 'keys-16-attached-key',
@@ -1982,6 +1989,13 @@ const sections = [
                     'A file of two contacts, one in the book already, adds 1 and skips 1',
                     'The export holds every contact'
                 ]
+            },
+            {
+                shot: 'contacts-7-sender-added',
+                name: 'The sender\'s contact opens',
+                what: 'Add Sender to Address Book opens the contact it saved, so the user sees what was added and can fill in more: the name as the message gave it, whole, and the address. Cancel keeps it, as it is saved already. A sender already in the book opens their contact.',
+                how: 'Tools > Add Sender to Address Book, or the message\'s right-click menu.',
+                checked: ['The new contact opens with the sender\'s name and address', 'Again, the same contact opens']
             }
         ]
     },
