@@ -516,8 +516,8 @@ async fn contact_find(d: &Driver, grace: pe_store::CardId) {
     );
     let said = description(&c);
     d.check(
-        said == tr_args(Text::PgpFoundKeys, &[("addresses", "grace@example.net".into())]),
-        &format!("the section says what was found ({said})"),
+        said.is_empty(),
+        &format!("the row says what was found, nothing is said again under the section's title ({said})"),
     );
     let asked = lookups_after(d, before);
     d.check(
@@ -609,6 +609,7 @@ async fn contact_addresses(d: &Driver, c: &gtk::Widget, contact: &adw::Dialog, t
     );
     in_sight(c, "contact-key-1").await;
     d.shot(contact, "keys-20-contact-addresses").await;
+    super::compose_keys::in_dark(d, contact, "keys-20-contact-addresses-dark").await;
 }
 
 /// The form scrolled until the widget `name` is in sight: the rows just made are laid out a moment later
