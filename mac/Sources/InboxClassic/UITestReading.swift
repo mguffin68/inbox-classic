@@ -59,7 +59,7 @@ extension UITest {
 
         selectFolder(named: "Sent Items")
         let empty: NSStackView? = find("list.empty", in: main.window)
-        let emptyTitle = { (empty?.arrangedSubviews.first as? NSTextField)?.stringValue ?? "" }
+        let emptyTitle = { (empty?.arrangedSubviews.first { $0 is NSTextField } as? NSTextField)?.stringValue ?? "" }
         check(await waitUntil(10) { list.numberOfRows == 0 && emptyTitle() == Text.uiNoUnread.text },
               "a folder without unread messages says so (\(emptyTitle()))")
         selectFolder(named: "Inbox")

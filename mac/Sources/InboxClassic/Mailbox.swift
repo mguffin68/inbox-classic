@@ -232,6 +232,12 @@ public final class Mailbox: NSObject {
     private let accountBar = InfoBar(icon: "warning", button: "")
     /// the account the bar speaks of, 0 while it is hidden
     private(set) var accountBarAccount: Int64 = 0
+    /// the bar over the list while its folders are downloaded the first time
+    let downloadBar = DownloadBar()
+    /// that download as the core said it last for the list shown, nil once it is done
+    private(set) var firstDownload: FirstDownload?
+    /// spins over the words of an empty list while its download runs
+    private let emptySpinner = NSProgressIndicator()
 
     init(core: Core) {
         self.core = core
@@ -297,6 +303,11 @@ public final class Mailbox: NSObject {
         NotificationCenter.default.addObserver(forName: NSView.frameDidChangeNotification, object: listArea, queue: nil) { [weak self] _ in
             MainActor.assumeIsolated { self?.fitAccountBar() }
         }
+        // under it: the first download of the list's folders, while it lasts
+        listArea.addSubview(downloadBar)
+        downloadBar.translatesAutoresizingMaskIntoConstraints = false
+        downloadBar.isHidden = true
+        downloadBar.heightConstraint = downloadBar.heightAnchor.constraint(equalToConstant: 0)
         // over the search bar: what the server refused and was taken back, until it is closed
         listArea.addSubview(undoneBar)
         undoneBar.translatesAutoresizingMaskIntoConstraints = false
@@ -310,7 +321,11 @@ public final class Mailbox: NSObject {
             accountBar.leadingAnchor.constraint(equalTo: listArea.leadingAnchor),
             accountBar.trailingAnchor.constraint(equalTo: listArea.trailingAnchor),
             accountBar.heightConstraint!,
-            undoneBar.topAnchor.constraint(equalTo: accountBar.bottomAnchor),
+            downloadBar.topAnchor.constraint(equalTo: accountBar.bottomAnchor),
+            downloadBar.leadingAnchor.constraint(equalTo: listArea.leadingAnchor),
+            downloadBar.trailingAnchor.constraint(equalTo: listArea.trailingAnchor),
+            downloadBar.heightConstraint!,
+            undoneBar.topAnchor.constraint(equalTo: downloadBar.bottomAnchor),
             undoneBar.leadingAnchor.constraint(equalTo: listArea.leadingAnchor),
             undoneBar.trailingAnchor.constraint(equalTo: listArea.trailingAnchor),
             undoneBar.heightConstraint!,
@@ -740,6 +755,23 @@ public final class Mailbox: NSObject {
         fitAccountBar()
     }
 
+    // ---- the first download of the list's folders ----
+
+    /// how far the first download of the list shown is, read again from the core: the bar over the list and the words
+    /// of an empty one follow it
+    func updateDownload() {
+        let download = shownList == PE_TREE_LIST_NONE ? nil : core.listDownload(list: shownList, folder: folder)
+        guard download != firstDownload else { return }
+        firstDownload = download
+        updateDownloadBar()
+        updateEmptyText()
+    }
+
+    /// the bar while the list has rows and is no search; an empty list says it in its middle instead
+    private func updateDownloadBar() {
+        downloadBar.show(total > 0 && !searching ? firstDownload : nil)
+    }
+
     /// the bar as tall as its sentence is on the lines the list's width gives it, none while hidden
     func fitAccountBar() {
         let height = accountBar.isHidden ? 0 : accountBar.fittingHeight(width: listArea.bounds.width)
@@ -789,6 +821,7 @@ public final class Mailbox: NSObject {
         folder = id
         shownList = list
         updateAccountBar()
+        updateDownload()
         listView.setList(list, folder: id)
         resetFind()
         clearReader()
@@ -1091,6 +1124,7 @@ public final class Mailbox: NSObject {
         list.reloadData()
         reloading = false
         updateEmptyText()
+        updateDownloadBar()
         updateSearchBar()
         reselect(after: load)
     }
@@ -1371,7 +1405,11 @@ public final class Mailbox: NSObject {
         // the lines as long as one another, set in updateEmptyText; the scroll's width still wins when narrower
         emptyMoreWidth.priority = .defaultHigh
         emptyMoreWidth.isActive = true
-        let stack = NSStackView(views: [emptyTitle, emptyMore])
+        emptySpinner.style = .spinning
+        emptySpinner.controlSize = .small
+        emptySpinner.isDisplayedWhenStopped = false
+        emptySpinner.isHidden = true
+        let stack = NSStackView(views: [emptySpinner, emptyTitle, emptyMore])
         stack.orientation = .vertical
         stack.spacing = 8
         stack.translatesAutoresizingMaskIntoConstraints = false
@@ -1398,9 +1436,20 @@ public final class Mailbox: NSObject {
                 if left > 0 {
                     more += "\n\n" + Text.macStillIndexingMore.text(["count": left])
                 }
+            } else if let download = firstDownload {
+                // still downloading: not empty, only not here yet
+                title = download.title
+                more = download.note
             } else if shownList != PE_TREE_LIST_NONE {
                 title = AppDelegate.shared?.hideRead == true ? Text.uiNoUnread.text : Text.uiNoItems.text
             }
+        }
+        let spins = total == 0 && !searching && firstDownload?.running == true
+        emptySpinner.isHidden = !spins
+        if spins {
+            emptySpinner.startAnimation(nil)
+        } else {
+            emptySpinner.stopAnimation(nil)
         }
         emptyTitle.stringValue = title
         emptyMore.stringValue = more
@@ -2761,6 +2810,10 @@ public final class Mailbox: NSObject {
             pictures.ready(event.uid)
         case PE_EVENT_KIND_FOLDERS_CHANGED:
             reload()
+        case PE_EVENT_KIND_DOWNLOAD_PROGRESS:
+            // the spinners of the tree's rows, and the bar or the middle of the list shown
+            scheduleCounts()
+            updateDownload()
         case PE_EVENT_KIND_FOLDER_CHANGED:
             scheduleCounts()
             // a list of several folders has messages of any of them. The changes of a sync are gathered for a moment
@@ -2850,6 +2903,10 @@ extension Mailbox: NSOutlineViewDataSource, NSOutlineViewDelegate {
             let heading = (outlineView.makeView(withIdentifier: HeadingCell.identifier, owner: nil) as? HeadingCell) ?? HeadingCell()
             heading.show(name: row.label, count: row.count(collapsed: collapsed))
             heading.mark.show(row.mark, tip: row.markTooltip, clicked: markClicked)
+            // the sign-in mark wins: it asks something of the user
+            heading.spinner.show(row, mark: row.mark)
+            heading.toolTip = waitingTip(row)
+            heading.setAccessibilityHelp(waitingTip(row))
             heading.setAccessibilityIdentifier("tree.account.\(row.account)")
             return heading
         }
@@ -2857,8 +2914,17 @@ extension Mailbox: NSOutlineViewDataSource, NSOutlineViewDelegate {
         cell.show(name: row.label, count: row.count(collapsed: collapsed), icon: Icons.folder(Icons.treeIcon(row.icon)),
                   bold: row.bold(collapsed: collapsed), spoken: row.title)
         cell.mark.show(row.mark, tip: row.markTooltip, clicked: markClicked)
+        cell.spinner.show(row, mark: row.mark)
+        cell.toolTip = waitingTip(row)
+        cell.setAccessibilityHelp(waitingTip(row))
         cell.setAccessibilityIdentifier(treeIdentifier(row))
         return cell
+    }
+
+    /// the words of a folder waiting for its first download ("Waiting to download messages…"), its row's tooltip and
+    /// a screen reader's help in place of a spinner; nil for any other row
+    private func waitingTip(_ row: TreeRow) -> String? {
+        row.downloading && !row.downloadRunning ? row.downloadTooltip : nil
     }
 
     private func treeIdentifier(_ row: TreeRow) -> String {
@@ -3165,6 +3231,8 @@ final class HeadingCell: NSTableCellView {
     private let count = NSTextField(labelWithString: "")
     /// the account's sign-in mark, in the count's place
     let mark = AccountMark()
+    /// spins while the account's folders are downloaded the first time
+    let spinner = DownloadSpinner()
 
     init() {
         super.init(frame: .zero)
@@ -3176,7 +3244,7 @@ final class HeadingCell: NSTableCellView {
         count.font = .systemFont(ofSize: NSFont.systemFontSize)
         count.textColor = .secondaryLabelColor
         count.alignment = .right
-        let stack = NSStackView(views: [name, count, mark])
+        let stack = NSStackView(views: [name, count, spinner, mark])
         stack.spacing = 5
         stack.distribution = .fill
         stack.detachesHiddenViews = true
@@ -3238,6 +3306,8 @@ final class FolderCell: NSTableCellView {
     private let count = NSTextField(labelWithString: "")
     /// the sign-in mark of the account the row stands for, in the count's place
     let mark = AccountMark()
+    /// spins while the folder's messages are downloaded the first time
+    let spinner = DownloadSpinner()
 
     init() {
         super.init(frame: .zero)
@@ -3245,7 +3315,7 @@ final class FolderCell: NSTableCellView {
         name.lineBreakMode = .byTruncatingTail
         count.textColor = .secondaryLabelColor
         count.alignment = .right
-        let stack = NSStackView(views: [icon, name, count, mark])
+        let stack = NSStackView(views: [icon, name, count, spinner, mark])
         stack.spacing = 5
         stack.distribution = .fill
         stack.detachesHiddenViews = true
@@ -3293,6 +3363,48 @@ final class FolderCell: NSTableCellView {
         icon.image = image
         setAccessibilityLabel(unread > 0 ? Text.macFolderUnread.text(["folder": spoken, "count": unread]) : spoken)
     }
+}
+
+/// The quiet mark of the folder whose messages are being downloaded the first time now (and of its account's
+/// heading): a small spinner at the trailing edge of its row, as Mail shows the mailbox it is fetching. Its tooltip,
+/// which a screen reader reads as its name, says how far it is, in the core's words. A folder waiting its turn spins
+/// not; the row's own tooltip says it waits
+final class DownloadSpinner: NSProgressIndicator {
+    init() {
+        super.init(frame: .zero)
+        style = .spinning
+        controlSize = .small
+        isIndeterminate = true
+        isDisplayedWhenStopped = false
+        setContentHuggingPriority(.required, for: .horizontal)
+        setContentCompressionResistancePriority(.required, for: .horizontal)
+        widthAnchor.constraint(equalToConstant: 14).isActive = true
+        heightAnchor.constraint(equalToConstant: 14).isActive = true
+        setAccessibilityElement(true)
+        setAccessibilityRole(.progressIndicator)
+        setAccessibilityIdentifier("tree.downloading")
+        isHidden = true
+    }
+
+    required init?(coder: NSCoder) { fatalError() }
+
+    /// spins for `row` while its download runs now and no sign-in mark (`mark`, which wins) is shown; a row still
+    /// waiting has the words as the cell's tooltip alone
+    func show(_ row: TreeRow, mark: PeAccountMark) {
+        let downloading = row.downloading && row.downloadRunning && mark == PE_ACCOUNT_MARK_NONE
+        let tip = row.downloadTooltip
+        toolTip = downloading ? tip : nil
+        setAccessibilityLabel(downloading ? tip : "")
+        isHidden = !downloading
+        if downloading {
+            startAnimation(nil)
+        } else {
+            stopAnimation(nil)
+        }
+    }
+
+    /// whether it is shown, for the UI test
+    var shown: Bool { !isHidden }
 }
 
 /// The mark of an account that is not connected, at the trailing edge of its rows in the folder list where the count

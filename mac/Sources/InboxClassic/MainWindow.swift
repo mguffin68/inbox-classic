@@ -285,7 +285,13 @@ public final class MainWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NS
         }
         switch event.kind {
         case PE_EVENT_KIND_SYNC_STARTED:
-            setSyncStatus(Text.macChecking.text(["account": mailbox.accountName(event.account)]))
+            // a new account's first download says how far it is in place of Checking
+            setSyncStatus(core.downloadStatusText ?? Text.macChecking.text(["account": mailbox.accountName(event.account)]))
+        case PE_EVENT_KIND_DOWNLOAD_PROGRESS:
+            // how far the first downloads are; once they end, the SyncFinished that follows says Done
+            if let said = core.downloadStatusText {
+                setSyncStatus(said)
+            }
         case PE_EVENT_KIND_SYNC_FINISHED:
             syncsFinished[event.account, default: 0] += 1
             // what the rules did; else the accounts that need a sign-in or can not connect, else Done. A failure the
