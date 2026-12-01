@@ -623,6 +623,10 @@ void Reader::Layout() {
         stack_.Move({reader.left, top, reader.right, std::max(top, static_cast<int>(reader.bottom))});
         return;
     }
+    // the header only while it has words: with no message shown (none selected, several) it would be an empty band
+    // over the page that says so
+    bool header = GetWindowTextLengthW(header_) > 0;
+    ShowWindow(header_, header ? SW_SHOWNA : SW_HIDE);
     int headerHeight = kHeaderLines * Scale(15) + Scale(8);
     // a line more for the reactions, as tall as the header's own lines
     int line = HeaderLine(header_);
@@ -662,7 +666,7 @@ void Reader::Layout() {
         MoveWindow(attachments_, reader.right - clipWidth, reader.top + std::max(0, (headerHeight - buttonHeight) / 2), clipWidth, buttonHeight,
                    TRUE);
     }
-    int top = reader.top + headerHeight + Scale(2);
+    int top = reader.top + (header ? headerHeight + Scale(2) : 0);
     if (int barHeight = SecurityHeight(width); barHeight > 0) {
         MoveWindow(security_, reader.left, top, width, barHeight, TRUE);
         int buttonWidth = ButtonWidth({GetWindowString(securityDetails_)});
@@ -687,6 +691,15 @@ void Reader::Layout() {
     RECT inner;
     GetClientRect(previewHost_, &inner);
     preview_.Resize(inner);
+}
+
+void Reader::SetHeader(const std::wstring& text) {
+    bool had = GetWindowTextLengthW(header_) > 0;
+    SetWindowTextW(header_, text.c_str());
+    // shown or hidden with its words: the pane laid out again (with the stack shown it stays hidden)
+    if (had != !text.empty() && !stack_.Visible()) {
+        Layout();
+    }
 }
 
 void Reader::Clear(bool loading) {
@@ -719,7 +732,7 @@ void Reader::Clear(bool loading) {
     if (!loading) {
         ShowBars(false, false);
     }
-    SetWindowTextW(header_, L"");
+    SetHeader(L"");
     LoadReactions();
     unsubscribeKind_ = PE_UNSUBSCRIBE_NONE;
     ShowListBar(L"", L"");
@@ -750,7 +763,10 @@ void Reader::ShowStack(bool shown) {
     }
     stack_.SetVisible(shown);
     ShowWindow(previewHost_, shown ? SW_HIDE : SW_SHOW);
-    ShowWindow(header_, shown ? SW_HIDE : SW_SHOW);
+    // the header back with the pane as Layout says (only while it has words)
+    if (shown) {
+        ShowWindow(header_, SW_HIDE);
+    }
     if (shown) {
         ShowWindow(logo_, SW_HIDE);
     }
@@ -830,7 +846,7 @@ void Reader::Open(int64_t folder, uint64_t uid, int64_t account, const PeMessage
     // the header from the list at once; the pane says the message is being downloaded a moment later, should it not
     // be here yet
     if (row) {
-        SetWindowTextW(header_, HeaderText(row->from, row->has_date, row->date, row->recipients, nullptr, row->subject).c_str());
+        SetHeader(HeaderText(row->from, row->has_date, row->date, row->recipients, nullptr, row->subject));
     }
     SetTimer(parent_, TIMER_DOWNLOADING, 250, nullptr);
     // MessageReady follows, right away when the message is cached, or MessageFailed
@@ -871,7 +887,7 @@ void Reader::StartView() {
     if (!file_.empty()) {
         std::wstring error;
         if (!OpenFile(file_, error)) {
-            SetWindowTextW(header_, (L" " + core::T(PE_TEXT_UI_NOT_SHOWN)).c_str());
+            SetHeader(L" " + core::T(PE_TEXT_UI_NOT_SHOWN));
         }
         return;
     }
@@ -882,7 +898,7 @@ void Reader::StartView() {
     viewRequest_ = conversation_ ? pe_conversation_view_start(core_, folder_, uid_, remoteImages_, ConversationNewestFirst())
                                  : pe_message_view_start(core_, folder_, uid_, remoteImages_);
     if (!viewRequest_) {
-        SetWindowTextW(header_, (L" " + core::T(PE_TEXT_UI_NOT_SHOWN)).c_str());
+        SetHeader(L" " + core::T(PE_TEXT_UI_NOT_SHOWN));
     }
 }
 
@@ -903,7 +919,7 @@ void Reader::ShowInfo() {
     const PeMessageInfo* info = pe_message_view_info(view_.get());
     bool file = !file_.empty();
     if (!info) {
-        SetWindowTextW(header_, (L" " + core::T(PE_TEXT_UI_NOT_SHOWN)).c_str());
+        SetHeader(L" " + core::T(PE_TEXT_UI_NOT_SHOWN));
         ShowBars(false, false);
         return;
     }
@@ -943,7 +959,7 @@ void Reader::ShowInfo() {
 }
 
 void Reader::ShowHeader(const PeMessageInfo* info) {
-    SetWindowTextW(header_, HeaderText(info->from, info->has_date, info->date, info->to, info->cc, info->subject).c_str());
+    SetHeader(HeaderText(info->from, info->has_date, info->date, info->to, info->cc, info->subject));
     if (info->attachment_count > 0) {
         // the paper clip says how many files there are
         std::wstring label = core::T(PE_TEXT_WIN_FILES, {{"count", std::to_wstring(info->attachment_count)}});

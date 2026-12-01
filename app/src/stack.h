@@ -190,6 +190,8 @@ private:
     // the line under the sender of the frame `key` (none for nullopt) drawn again, as the mouse comes or goes
     void InvalidateLine(const std::optional<Key>& key);
     Frame* SelectedFrame();
+    // for the UI test's points: whether client row `y` is in sight; when not, the stack scrolled to bring it to the middle
+    bool ScrolledInSight(int y);
     // what is at `point` of the client area: the frame or row, and whether it is its arrow; NULL for none
     const Entry* Hit(POINT point, bool* arrow, bool* gap = nullptr);
     // the frame whose line under its sender (with details to open) is at `point` of the client area; NULL for none

@@ -1192,7 +1192,7 @@ void BuildOptions(OptionsState& state) {
     int pad = Scale(8), width = Scale(kOptionsWidth);
     state.comboHeight = ComboHeight(dialog);
     RECT tabBounds = {pad, pad, width - pad, pad + Scale(400)};
-    // under the pages' controls, which are its siblings; first in the Tab order, as a property sheet's tabs are
+    // the pages' controls are its siblings, laid over its pane: it goes under them below
     state.tabs = CreateChild(dialog, WC_TABCONTROLW, nullptr, WS_CLIPSIBLINGS | WS_TABSTOP, IDC_OPTIONS_TABS, tabBounds);
     for (const PeSettingsPageInfo& page : kSettingsPages) {
         std::wstring label = core::Plain(page.label);
@@ -1207,9 +1207,13 @@ void BuildOptions(OptionsState& state) {
     for (const PeSettingsPageInfo& page : kSettingsPages) {
         bottom = std::max(bottom, BuildPage(state, page.page, display.left + inset, display.right - inset, display.top + inset));
     }
-    // the tab strip's frame under the tallest page
+    // the tab strip's frame under the tallest page, and under the pages' controls in the Z order too: made first, it was
+    // over them, so its WS_CLIPSIBLINGS left them out of nothing and every time it drew again (a tab under the mouse) it
+    // painted its pane over the whole page. It keeps the focus first (RunModal), and Tab still reaches it between Apply
+    // and the page
     tabBounds.bottom = bottom + inset + (tabBounds.bottom - display.bottom);
-    MoveWindow(state.tabs, tabBounds.left, tabBounds.top, tabBounds.right - tabBounds.left, tabBounds.bottom - tabBounds.top, FALSE);
+    SetWindowPos(state.tabs, HWND_BOTTOM, tabBounds.left, tabBounds.top, tabBounds.right - tabBounds.left, tabBounds.bottom - tabBounds.top,
+                 SWP_NOACTIVATE | SWP_NOREDRAW);
     std::wstring ok = core::T(PE_TEXT_UI_OK), cancel = core::T(PE_TEXT_UI_CANCEL), apply = core::T(PE_TEXT_UI_APPLY);
     int buttonWidth = ButtonWidth({ok, cancel, apply}), top = tabBounds.bottom + Scale(8);
     int x = width - pad - 3 * buttonWidth - 2 * Scale(kGap);
