@@ -200,6 +200,10 @@ pub enum PeEventKind {
     /// from (a `Failed` with AUTHENTICATION is for the status bar alone). It comes before the `Failed` of the same
     /// refusal.
     AccountStateChanged = 43,
+    /// The first download of `folder` of `account` went on, began or ended (`folder` 0: of the account, as its sync
+    /// began or ended): read `pe_list_download` for the list shown, `pe_download_status_text` for the status bar and
+    /// the folder tree's `downloading` marks again. A batch stored comes with a `FolderChanged` too.
+    DownloadProgress = 44,
 }
 
 #[repr(C)]
@@ -279,6 +283,7 @@ impl Callback {
             Event::SyncFinished { account, .. } => (PeEventKind::SyncFinished, *account, 0, 0),
             Event::FoldersChanged { account } => (PeEventKind::FoldersChanged, *account, 0, 0),
             Event::FolderChanged { account, folder } => (PeEventKind::FolderChanged, *account, *folder, 0),
+            Event::DownloadProgress { account, folder } => (PeEventKind::DownloadProgress, *account, *folder, 0),
             Event::MessageReady { folder, uid } => (PeEventKind::MessageReady, 0, *folder, *uid),
             Event::Failed { account, .. } => (PeEventKind::Failed, *account, 0, 0),
             Event::MessageSent { account, .. } => (PeEventKind::MessageSent, *account, 0, 0),
@@ -1428,6 +1433,12 @@ pub struct PeTreeRow {
     pub mark: crate::PeAccountMark,
     /// The mark's tooltip (and what a screen reader says of it); empty without a mark
     pub mark_tooltip: *const c_char,
+    /// Its messages are still being downloaded for the first time: a folder's own, or any of its account's on a
+    /// heading. A quiet mark of activity, read again on `DownloadProgress`
+    pub downloading: bool,
+    /// The download's words for the mark's tooltip and a screen reader ("Downloading messages: 1,240 of 35,227");
+    /// empty when not downloading
+    pub download_tooltip: *const c_char,
 }
 
 /// The rows of the folder list; free with `pe_tree_free`
@@ -1489,6 +1500,8 @@ pub unsafe extern "C" fn pe_folder_tree(core: *const PeCore) -> *mut PeTree {
                     icon: strings.add(row.icon),
                     mark: row.mark.into(),
                     mark_tooltip: strings.add(&row.mark_tooltip),
+                    downloading: row.downloading,
+                    download_tooltip: strings.add(&row.download_tooltip),
                 }),
                 rows,
             ))

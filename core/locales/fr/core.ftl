@@ -7,6 +7,8 @@ messages = { $count ->
    *[other] { $count } messages
 }
 decimal-separator = ,
+# review: new
+group-separator = { "\u202F" }
 list-separator = { ", " }
 size-bytes = { $count ->
     [one] { $count } octet
@@ -325,6 +327,19 @@ transfer-not-copied = { $count ->
 }
 transfer-none-moved = Aucun message n'a pu être déplacé
 transfer-none-copied = Aucun message n'a pu être copié
+
+# review: new
+first-download-progress = Téléchargement des messages : { $done } sur { $total }
+# review: new
+first-download-starting = Téléchargement des messages…
+# review: new
+first-download-waiting = En attente du téléchargement des messages…
+# review: new
+first-download-note = Les messages apparaissent ici au fur et à mesure de leur téléchargement, les plus récents d'abord.
+# review: new
+first-download-account = Téléchargement des messages de { $account } : { $done } sur { $total }
+# review: new
+first-download-account-starting = Téléchargement des messages de { $account }…
 
 ## Messages as files
 

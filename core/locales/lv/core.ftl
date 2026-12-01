@@ -12,6 +12,8 @@ messages = { $count ->
 }
 # the separator of decimals in sizes: 2,4 MB
 decimal-separator = ,
+# review: new
+group-separator = { "\u00A0" }
 list-separator = { ", " }
 size-bytes = { $count ->
     [zero] { $count } baitu
@@ -338,6 +340,19 @@ transfer-not-copied = { $count ->
 }
 transfer-none-moved = Nevienu ziņojumu nevarēja pārvietot
 transfer-none-copied = Nevienu ziņojumu nevarēja nokopēt
+
+# review: new
+first-download-progress = Lejupielādē ziņojumus: { $done } no { $total }
+# review: new
+first-download-starting = Lejupielādē ziņojumus…
+# review: new
+first-download-waiting = Gaida ziņojumu lejupielādi…
+# review: new
+first-download-note = Ziņojumi šeit parādās, tiklīdz tie ir lejupielādēti, jaunākie vispirms.
+# review: new
+first-download-account = Lejupielādē konta { $account } ziņojumus: { $done } no { $total }
+# review: new
+first-download-account-starting = Lejupielādē konta { $account } ziņojumus…
 
 ## Messages as files
 

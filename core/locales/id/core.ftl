@@ -8,6 +8,8 @@
 messages = { $count } pesan
 # the separator of decimals in sizes: 2.4 MB
 decimal-separator = ,
+# review: new
+group-separator = .
 # what goes between the items of a list of words (Read, organize and draft; Monday, Wednesday): a comma and a space
 # here, 、 in Chinese and Japanese; the quotes keep the space, which a message would otherwise lose
 list-separator = { ", " }
@@ -289,6 +291,19 @@ transfer-not-copied = { $count ->
 }
 transfer-none-moved = Tidak ada pesan yang dapat dipindahkan
 transfer-none-copied = Tidak ada pesan yang dapat disalin
+
+# review: new
+first-download-progress = Mengunduh pesan: { $done } dari { $total }
+# review: new
+first-download-starting = Mengunduh pesan…
+# review: new
+first-download-waiting = Menunggu untuk mengunduh pesan…
+# review: new
+first-download-note = Pesan muncul di sini saat diunduh, yang terbaru lebih dulu.
+# review: new
+first-download-account = Mengunduh pesan untuk { $account }: { $done } dari { $total }
+# review: new
+first-download-account-starting = Mengunduh pesan untuk { $account }…
 
 ## Messages as files
 

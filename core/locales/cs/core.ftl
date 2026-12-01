@@ -8,6 +8,8 @@ messages = { $count ->
    *[other] { $count } zpráv
 }
 decimal-separator = ,
+# review: new
+group-separator = { "\u00A0" }
 list-separator = { ", " }
 size-bytes = { $count ->
     [one] 1 bajt
@@ -322,6 +324,19 @@ transfer-not-copied = { $count ->
 }
 transfer-none-moved = Žádnou zprávu se nepodařilo přesunout
 transfer-none-copied = Žádnou zprávu se nepodařilo zkopírovat
+
+# review: new
+first-download-progress = Stahování zpráv: { $done } z { $total }
+# review: new
+first-download-starting = Stahování zpráv…
+# review: new
+first-download-waiting = Čeká se na stažení zpráv…
+# review: new
+first-download-note = Zprávy se zde zobrazují postupně, jak se stahují, nejnovější jako první.
+# review: new
+first-download-account = Stahování zpráv účtu { $account }: { $done } z { $total }
+# review: new
+first-download-account-starting = Stahování zpráv účtu { $account }…
 
 ## Messages as files
 

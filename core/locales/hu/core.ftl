@@ -10,6 +10,8 @@ messages = { $count ->
 }
 # a tizedesjel a méretekben: 2,4 MB
 decimal-separator = ,
+# review: new
+group-separator = { "\u00A0" }
 list-separator = { ", " }
 size-bytes = { $count ->
     [one] 1 bájt
@@ -290,6 +292,19 @@ transfer-not-copied = { $count ->
 }
 transfer-none-moved = Egy üzenetet sem sikerült áthelyezni
 transfer-none-copied = Egy üzenetet sem sikerült átmásolni
+
+# review: new
+first-download-progress = Üzenetek letöltése: { $done } / { $total }
+# review: new
+first-download-starting = Üzenetek letöltése…
+# review: new
+first-download-waiting = Várakozás az üzenetek letöltésére…
+# review: new
+first-download-note = Az üzenetek letöltés közben jelennek meg itt, a legújabbak elsőként.
+# review: new
+first-download-account = { $account }: üzenetek letöltése, { $done } / { $total }
+# review: new
+first-download-account-starting = { $account }: üzenetek letöltése…
 
 ## Messages as files
 

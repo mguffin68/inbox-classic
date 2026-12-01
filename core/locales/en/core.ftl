@@ -10,6 +10,8 @@ messages = { $count ->
 }
 # the separator of decimals in sizes: 2.4 MB
 decimal-separator = .
+# the separator of thousands in counts: 35,227 messages (a space is written as { "\u00A0" }, which keeps it)
+group-separator = ,
 # what goes between the items of a list of words (Read, organize and draft; Monday, Wednesday): a comma and a space
 # here, 、 in Chinese and Japanese; the quotes keep the space, which a message would otherwise lose
 list-separator = { ", " }
@@ -309,6 +311,21 @@ transfer-not-copied = { $count ->
 }
 transfer-none-moved = No message could be moved
 transfer-none-copied = No message could be copied
+
+## The first download of a new account: the folder list, the bar over the message list and the status bar
+## while its messages are downloaded for the first time, which can take a while for a large mailbox
+
+# the bar over the list and the folder tree's tooltip: "Downloading messages: 1,240 of 35,227"
+first-download-progress = Downloading messages: { $done } of { $total }
+# before the server said how many there are
+first-download-starting = Downloading messages…
+# a folder whose turn has not come yet (the account's other folders are downloaded first, or it is offline)
+first-download-waiting = Waiting to download messages…
+# under the words above in the middle of a message list that is still empty
+first-download-note = Messages appear here as they are downloaded, newest first.
+# the status bar: "Downloading messages for Work: 1,240 of 52,310"
+first-download-account = Downloading messages for { $account }: { $done } of { $total }
+first-download-account-starting = Downloading messages for { $account }…
 
 ## Messages as files
 

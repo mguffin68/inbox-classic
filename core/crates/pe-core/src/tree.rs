@@ -8,6 +8,7 @@
 use pe_imap::SpecialUse;
 use pe_store::{AccountId, Folder, FolderId};
 
+use crate::first_download::TreeDownloads;
 use crate::{Core, Result, TreeMark, account_titles, all_inboxes_shown, emptiable, text};
 
 /// What a row of the folder list is
@@ -134,6 +135,11 @@ pub struct TreeRow {
     pub mark: TreeMark,
     /// What the mark means, for its tooltip and a screen reader; empty without a mark
     pub mark_tooltip: String,
+    /// Its messages are still being downloaded for the first time (first_download.rs): a folder's own, or any of the
+    /// account's on its heading. A quiet mark of activity, with `download_tooltip` ("Downloading messages: 1,240 of
+    /// 35,227", "Waiting to download messages…") for its tooltip and a screen reader; empty when not downloading
+    pub downloading: bool,
+    pub download_tooltip: String,
 }
 
 impl TreeRow {
@@ -183,6 +189,8 @@ impl TreeRow {
             icon,
             mark: TreeMark::None,
             mark_tooltip: String::new(),
+            downloading: false,
+            download_tooltip: String::new(),
         }
     }
 }
@@ -286,6 +294,8 @@ fn folder_row(folder: &Folder, depth: usize) -> TreeRow {
         icon: icon(folder),
         mark: TreeMark::None,
         mark_tooltip: String::new(),
+        downloading: false,
+        download_tooltip: String::new(),
     }
 }
 
@@ -438,8 +448,14 @@ fn several_accounts(
 pub(crate) type Marks = std::collections::HashMap<AccountId, (TreeMark, String)>;
 
 /// The rows of the folder list of `accounts` (each with its folders, in the accounts' order) and the number of
-/// flagged messages, the accounts' rows marked as `marks` says
-pub(crate) fn rows(accounts: Vec<(pe_store::Account, Vec<Folder>)>, flagged: u64, marks: &Marks) -> Vec<TreeRow> {
+/// flagged messages, the accounts' rows marked as `marks` says, the folders and headings still downloading as
+/// `downloads` says
+pub(crate) fn rows(
+    accounts: Vec<(pe_store::Account, Vec<Folder>)>,
+    flagged: u64,
+    marks: &Marks,
+    downloads: &TreeDownloads,
+) -> Vec<TreeRow> {
     if accounts.is_empty() {
         return Vec::new();
     }
@@ -481,6 +497,16 @@ pub(crate) fn rows(accounts: Vec<(pe_store::Account, Vec<Folder>)>, flagged: u64
             row.mark = *mark;
             row.mark_tooltip = tooltip.clone();
         }
+        // a folder by its own download, a heading by its account's
+        let downloading = match row.kind {
+            TreeRowKind::Account => downloads.accounts.get(&row.account),
+            _ if row.folder != 0 => downloads.folders.get(&row.folder),
+            _ => None,
+        };
+        if let Some(tooltip) = downloading {
+            row.downloading = true;
+            row.download_tooltip = tooltip.clone();
+        }
     }
     rows
 }
@@ -520,7 +546,13 @@ impl Core {
     pub fn folder_tree(&self) -> Result<Vec<TreeRow>> {
         let accounts = self.accounts_with_folders()?;
         let ids: Vec<AccountId> = accounts.iter().map(|(account, _)| account.id).collect();
-        Ok(rows(accounts, self.flagged_count()?, &self.tree_marks(&ids)))
+        let downloads = self.tree_downloads(&accounts);
+        Ok(rows(
+            accounts,
+            self.flagged_count()?,
+            &self.tree_marks(&ids),
+            &downloads,
+        ))
     }
 
     /// Every folder in the order the folder list shows them, each with its counts: the order Next Unread goes in
@@ -531,7 +563,7 @@ impl Core {
             .flat_map(|(_, folders)| folders.iter().map(|folder| (folder.id, folder.clone())))
             .collect();
         // the rows' order, without counting the flagged messages it does not need
-        Ok(rows(accounts, 0, &Marks::new())
+        Ok(rows(accounts, 0, &Marks::new(), &TreeDownloads::default())
             .into_iter()
             .filter_map(|row| folders.remove(&row.folder))
             .collect())
@@ -593,7 +625,12 @@ mod tests {
     #[test]
     fn one_account_starts_with_its_inbox_and_has_no_heading() {
         pe_i18n::set_language("en");
-        let rows = rows(vec![(account(1, "ann@example.org"), folders(1, 0))], 4, &Marks::new());
+        let rows = rows(
+            vec![(account(1, "ann@example.org"), folders(1, 0))],
+            4,
+            &Marks::new(),
+            &TreeDownloads::default(),
+        );
         assert_eq!(
             shape(&rows),
             [
@@ -626,7 +663,12 @@ mod tests {
         let mut deep = folders(1, 0);
         deep.push(folder(7, 1, "Projects/Alpha/Beta", None, 2));
         deep.push(folder(8, 1, "Projects/Gamma", None, 1));
-        let rows = rows(vec![(account(1, "ann@example.org"), deep)], 0, &Marks::new());
+        let rows = rows(
+            vec![(account(1, "ann@example.org"), deep)],
+            0,
+            &Marks::new(),
+            &TreeDownloads::default(),
+        );
         let at = |label: &str| rows.iter().find(|row| row.label == label).unwrap();
         assert_eq!(
             (at("Projects").hidden, at("Alpha").hidden, at("Beta").hidden),
@@ -638,7 +680,12 @@ mod tests {
     #[test]
     fn a_selection_survives_an_account_coming_and_going() {
         pe_i18n::set_language("en");
-        let one = rows(vec![(account(1, "ann@example.org"), folders(1, 0))], 0, &Marks::new());
+        let one = rows(
+            vec![(account(1, "ann@example.org"), folders(1, 0))],
+            0,
+            &Marks::new(),
+            &TreeDownloads::default(),
+        );
         let two = rows(
             vec![
                 (account(1, "ann@example.org"), folders(1, 0)),
@@ -646,6 +693,7 @@ mod tests {
             ],
             0,
             &Marks::new(),
+            &TreeDownloads::default(),
         );
         let at = |rows: &[TreeRow], key: &str| rows.iter().position(|row| row.key == key);
         // a folder keeps its key under All Inboxes or All Sent and as one account's own
@@ -691,6 +739,7 @@ mod tests {
             ],
             0,
             &Marks::new(),
+            &TreeDownloads::default(),
         );
         assert_eq!(
             shape(&rows),
@@ -740,7 +789,12 @@ mod tests {
     #[test]
     fn the_only_accounts_inbox_offers_its_properties() {
         pe_i18n::set_language("en");
-        let one = rows(vec![(account(1, "ann@example.org"), folders(1, 0))], 0, &Marks::new());
+        let one = rows(
+            vec![(account(1, "ann@example.org"), folders(1, 0))],
+            0,
+            &Marks::new(),
+            &TreeDownloads::default(),
+        );
         let offering: Vec<&str> = one
             .iter()
             .filter(|row| row.account_properties)
@@ -754,9 +808,14 @@ mod tests {
     fn an_account_without_an_inbox_yet() {
         pe_i18n::set_language("en");
         let only = vec![folder(1, 1, "Archive", Some("\\Archive"), 0)];
-        let rows = rows(vec![(account(1, "a@example.org"), only)], 0, &Marks::new());
+        let rows = rows(
+            vec![(account(1, "a@example.org"), only)],
+            0,
+            &Marks::new(),
+            &TreeDownloads::default(),
+        );
         assert_eq!(shape(&rows), ["Flagged Flagged", "Folder Archive"]);
-        assert!(super::rows(Vec::new(), 0, &Marks::new()).is_empty());
+        assert!(super::rows(Vec::new(), 0, &Marks::new(), &TreeDownloads::default()).is_empty());
     }
 
     #[test]
@@ -777,6 +836,7 @@ mod tests {
             ],
             0,
             &marks,
+            &TreeDownloads::default(),
         );
         assert_eq!(
             marked(&two),
@@ -786,14 +846,67 @@ mod tests {
             ]
         );
         // one account: its Inbox, which stands for it
-        let one = rows(vec![(account(2, "ann@work.example"), folders(2, 10))], 0, &marks);
+        let one = rows(
+            vec![(account(2, "ann@work.example"), folders(2, 10))],
+            0,
+            &marks,
+            &TreeDownloads::default(),
+        );
         assert_eq!(marked(&one), ["Folder Inbox SignIn not signed in"]);
         let cannot: Marks = [(2, (TreeMark::CannotConnect, "cannot connect".to_string()))].into();
-        let one = rows(vec![(account(2, "ann@work.example"), folders(2, 10))], 0, &cannot);
+        let one = rows(
+            vec![(account(2, "ann@work.example"), folders(2, 10))],
+            0,
+            &cannot,
+            &TreeDownloads::default(),
+        );
         assert_eq!(marked(&one), ["Folder Inbox CannotConnect cannot connect"]);
         // an account without a mark has none
-        let fine = rows(vec![(account(1, "ann@example.org"), folders(1, 0))], 0, &marks);
+        let fine = rows(
+            vec![(account(1, "ann@example.org"), folders(1, 0))],
+            0,
+            &marks,
+            &TreeDownloads::default(),
+        );
         assert!(marked(&fine).is_empty());
         assert!(fine.iter().all(|row| row.mark_tooltip.is_empty()));
+    }
+
+    #[test]
+    fn folders_still_downloading_are_marked_with_their_account() {
+        pe_i18n::set_language("en");
+        // the second account's Inbox and Projects wait for their first download
+        let downloads = TreeDownloads {
+            folders: [(11, "inbox".to_string()), (15, "projects".to_string())].into(),
+            accounts: [(2, "account".to_string())].into(),
+        };
+        let marked = |rows: &[TreeRow]| -> Vec<String> {
+            rows.iter()
+                .filter(|row| row.downloading)
+                .map(|row| format!("{:?} {} {}", row.kind, row.label, row.download_tooltip))
+                .collect()
+        };
+        let two = rows(
+            vec![
+                (account(1, "ann@example.org"), folders(1, 0)),
+                (account(2, "ann@work.example"), folders(2, 10)),
+            ],
+            0,
+            &Marks::new(),
+            &downloads,
+        );
+        assert_eq!(
+            marked(&two),
+            [
+                "AccountInbox work.example inbox",
+                "Account work.example account",
+                "Folder Projects projects"
+            ]
+        );
+        assert!(
+            two.iter()
+                .filter(|row| !row.downloading)
+                .all(|row| row.download_tooltip.is_empty())
+        );
     }
 }

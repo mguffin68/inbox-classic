@@ -14,7 +14,7 @@ use pe_net::Trust;
 use pe_store::{AccountId, FolderId, Store};
 use pe_sync::{
     Change, apply_event, copy_messages, expunge_messages, fetch_source, imap_config, move_message, set_flag,
-    smtp_config, sync_folder, sync_folders,
+    smtp_config, sync_folders,
 };
 use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, error::TryRecvError};
 
@@ -536,6 +536,8 @@ pub(crate) struct Context {
     pub(crate) pgp_certs: Arc<crate::keys::CertCache>,
     /// Whether each account is signed in and can connect (status.rs)
     pub(crate) status: Arc<Status>,
+    /// How far the first downloads of new folders are (first_download.rs)
+    pub(crate) first_downloads: Arc<crate::first_download::FirstDownloads>,
 }
 
 pub(crate) struct Worker {
@@ -1952,28 +1954,76 @@ impl Worker {
     async fn sync_folders_and(&mut self, store: &mut Store, which: impl Fn(&pe_store::Folder) -> bool) -> Outcome {
         let account = self.account;
         let before: Vec<_> = store.folders(account)?.into_iter().map(|f| f.info).collect();
+        // the folder tree first, before any message: a new account shows its folders (and its Inbox in All Inboxes)
+        // at once
         let folders = sync_folders(self.client(store).await?, store, account).await?;
         if folders.iter().map(|f| &f.info).ne(before.iter()) {
             self.emit(Event::FoldersChanged { account });
         }
+        let first = self.first_downloads_start(store, &folders).await;
+        let outcome = self.sync_each(store, &folders, which).await;
+        if first && self.ctx.first_downloads.account_ended(account) {
+            self.emit(Event::DownloadProgress { account, folder: 0 });
+        }
+        outcome
+    }
+
+    /// Syncs the selectable `folders` `which` picks, in their order. One folder the server refuses does not stop the
+    /// others.
+    async fn sync_each(
+        &mut self,
+        store: &mut Store,
+        folders: &[pe_store::Folder],
+        which: impl Fn(&pe_store::Folder) -> bool,
+    ) -> Outcome {
+        let account = self.account;
         for folder in folders.iter().filter(|f| f.info.selectable && which(f)) {
             match self.sync_one(store, folder.id).await {
-                // one folder the server refuses does not stop the others
-                Err(failure) if failure.kind == FailureKind::Other => self.emit(Event::Failed {
-                    account,
-                    kind: failure.kind,
-                    message: tr_args(
-                        Text::ErrorInFolder,
-                        &[
-                            ("folder", (&folder.info.path).into()),
-                            ("reason", (&failure.message).into()),
-                        ],
-                    ),
-                }),
+                Err(failure) if failure.kind == FailureKind::Other => {
+                    self.ctx.first_downloads.refused(folder.id);
+                    self.emit(Event::Failed {
+                        account,
+                        kind: failure.kind,
+                        message: tr_args(
+                            Text::ErrorInFolder,
+                            &[
+                                ("folder", (&folder.info.path).into()),
+                                ("reason", (&failure.message).into()),
+                            ],
+                        ),
+                    })
+                }
                 result => result?,
             }
         }
         Ok(())
+    }
+
+    /// Before the folders of a sync: when some of them have not been downloaded the first time, how many messages
+    /// each has (STATUS), for the account's progress in the status bar ([`Event::DownloadProgress`]). Returns whether
+    /// there were any. A STATUS the server refuses leaves that folder's total unknown.
+    async fn first_downloads_start(&mut self, store: &mut Store, folders: &[pe_store::Folder]) -> bool {
+        let waiting: Vec<&pe_store::Folder> = folders.iter().filter(|f| !pe_sync::first_download_done(f)).collect();
+        if waiting.is_empty() {
+            return false;
+        }
+        let mut totals = Vec::with_capacity(waiting.len());
+        if let Ok(client) = self.client(store).await {
+            for folder in waiting {
+                match client.status(&folder.info.path).await {
+                    Ok(status) => totals.extend(status.messages.map(|count| (folder.id, count))),
+                    Err(pe_imap::Error::Refused { .. }) => {}
+                    // the connection is gone: the sync of the folders says so
+                    Err(_) => break,
+                }
+            }
+        }
+        self.ctx.first_downloads.account_started(self.account, totals);
+        self.emit(Event::DownloadProgress {
+            account: self.account,
+            folder: 0,
+        });
+        true
     }
 
     /// The folder tree from the server, after a folder was made, renamed or deleted: the new folders synced too
@@ -1982,10 +2032,35 @@ impl Worker {
             .await
     }
 
+    /// [`pe_sync::sync_folder`] of `folder`, its first download told to the windows as it goes: each batch stored as a
+    /// `FolderChanged`, so the list fills, and how far it is as a [`Event::DownloadProgress`], also once it ended
+    async fn sync_told(&mut self, store: &mut Store, folder: FolderId) -> Result<pe_sync::Report, Failure> {
+        let (account, events, downloads) = (self.account, self.ctx.events.clone(), self.ctx.first_downloads.clone());
+        let mut stored = None;
+        let mut told = |progress: pe_sync::Progress| {
+            downloads.progress(account, folder, progress);
+            if stored.is_some_and(|done| progress.done > done) {
+                events(Event::FolderChanged { account, folder });
+            }
+            stored = Some(progress.done);
+            events(Event::DownloadProgress { account, folder });
+        };
+        let synced = match self.client(store).await {
+            Ok(client) => pe_sync::sync_folder_with(client, store, folder, &mut told)
+                .await
+                .map_err(Failure::from),
+            Err(failure) => Err(failure),
+        };
+        if self.ctx.first_downloads.folder_ended(folder) {
+            self.emit(Event::DownloadProgress { account, folder });
+        }
+        synced
+    }
+
     async fn sync_one(&mut self, store: &mut Store, folder: FolderId) -> Outcome {
         self.pay_owed(store, folder).await?;
         let before = store.folder(folder)?;
-        let report = sync_folder(self.client(store).await?, store, folder).await?;
+        let report = self.sync_told(store, folder).await?;
         if report != pe_sync::Report::default() {
             self.emit(Event::FolderChanged {
                 account: self.account,
