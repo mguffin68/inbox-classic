@@ -122,6 +122,11 @@ impl FirstDownloads {
         any.then_some(sum)
     }
 
+    /// Whether the server refused `folder` this run
+    pub(crate) fn was_refused(&self, folder: FolderId) -> bool {
+        self.state().refused.contains(&folder)
+    }
+
     /// Whether the sync of `account` downloads folders for the first time now
     fn account_running(&self, account: AccountId) -> bool {
         self.state().accounts.contains(&account)
@@ -169,19 +174,12 @@ impl Core {
     pub fn list_download(&self, list: TreeList, folder: FolderId) -> Result<Option<FirstDownload>> {
         let folders: Vec<Folder> = match list.scope(folder) {
             Some(Scope::Folder(id)) => vec![self.store().folder(id)?],
-            Some(scope @ (Scope::AllInboxes | Scope::AllSent | Scope::AllDrafts)) => {
-                let store = self.store();
-                let mut all = Vec::new();
-                for account in store.accounts()? {
-                    all.extend(
-                        store
-                            .folders(account.id)?
-                            .into_iter()
-                            .filter(|f| scope.includes(&f.info)),
-                    );
-                }
-                all
-            }
+            Some(scope @ (Scope::AllInboxes | Scope::AllSent | Scope::AllDrafts)) => self
+                .accounts_with_folders()?
+                .into_iter()
+                .flat_map(|(_, folders)| folders)
+                .filter(|f| scope.includes(&f.info))
+                .collect(),
             _ => return Ok(None),
         };
         Ok(self.first_downloads.sum(&folders).map(words))
@@ -191,6 +189,10 @@ impl Core {
     /// messages for Work: 1,240 of 52,310" (every folder of it the server counted), of several accounts the sum
     /// without a name. None when no first download runs.
     pub fn download_status_text(&self) -> Result<Option<String>> {
+        // asked on every sync of every account: nothing read while no first download runs
+        if self.first_downloads.state().accounts.is_empty() {
+            return Ok(None);
+        }
         let mut running: Vec<(String, FirstDownload)> = Vec::new();
         for (account, title) in self.titles()? {
             if !self.first_downloads.account_running(account.id) {

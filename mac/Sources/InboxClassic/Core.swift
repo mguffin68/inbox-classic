@@ -1105,10 +1105,9 @@ struct FirstDownload: Equatable {
     let running: Bool
 
     init(_ download: PeFirstDownload) {
-        let words = { (pointer: UnsafeMutablePointer<CChar>?) in pointer.map { String(cString: $0) } ?? "" }
-        text = words(download.text)
-        title = words(download.title)
-        note = words(download.note)
+        text = InboxClassicKit.text(download.text)
+        title = InboxClassicKit.text(download.title)
+        note = InboxClassicKit.text(download.note)
         done = download.done
         total = download.total
         running = download.running

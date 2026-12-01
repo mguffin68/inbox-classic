@@ -508,7 +508,8 @@ pub(crate) fn rows(
             _ if row.folder != 0 => downloads.folders.get(&row.folder),
             _ => None,
         };
-        if let Some((tooltip, running)) = downloading {
+        // a sign-in mark wins: the account's state matters more than how far its download is
+        if let Some((tooltip, running)) = downloading.filter(|_| row.mark == TreeMark::None) {
             row.downloading = true;
             row.download_tooltip = tooltip.clone();
             row.download_running = *running;
@@ -536,7 +537,7 @@ pub fn reselect(rows: &[TreeRow], key: &str) -> Option<usize> {
 
 impl Core {
     /// Each account with its folders, in the accounts' order
-    fn accounts_with_folders(&self) -> Result<Vec<(pe_store::Account, Vec<Folder>)>> {
+    pub(crate) fn accounts_with_folders(&self) -> Result<Vec<(pe_store::Account, Vec<Folder>)>> {
         let store = self.store();
         store
             .accounts()?

@@ -237,7 +237,7 @@ public final class Mailbox: NSObject {
     /// that download as the core said it last for the list shown, nil once it is done
     private(set) var firstDownload: FirstDownload?
     /// spins over the words of an empty list while its download runs
-    private let emptySpinner = NSProgressIndicator()
+    private let emptySpinner = busySpinner()
 
     init(core: Core) {
         self.core = core
@@ -1405,9 +1405,6 @@ public final class Mailbox: NSObject {
         // the lines as long as one another, set in updateEmptyText; the scroll's width still wins when narrower
         emptyMoreWidth.priority = .defaultHigh
         emptyMoreWidth.isActive = true
-        emptySpinner.style = .spinning
-        emptySpinner.controlSize = .small
-        emptySpinner.isDisplayedWhenStopped = false
         emptySpinner.isHidden = true
         let stack = NSStackView(views: [emptySpinner, emptyTitle, emptyMore])
         stack.orientation = .vertical

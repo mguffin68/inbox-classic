@@ -299,6 +299,9 @@ public final class MainWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NS
             let accounts = readAccountsStatus()
             if let said = rulesSaid ?? accounts {
                 setSyncStatus(said, over: true)
+            } else if let said = core.downloadStatusText {
+                // another account still downloads for the first time: its progress, not Done
+                setSyncStatus(said)
             } else if event.failure == PE_FAILURE_KIND_NONE {
                 setSyncStatus(Text.uiDone.text)
             }

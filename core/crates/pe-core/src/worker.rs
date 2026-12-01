@@ -1960,9 +1960,9 @@ impl Worker {
         if folders.iter().map(|f| &f.info).ne(before.iter()) {
             self.emit(Event::FoldersChanged { account });
         }
-        let first = self.first_downloads_start(store, &folders).await;
+        self.first_downloads_start(store, &folders).await;
         let outcome = self.sync_each(store, &folders, which).await;
-        if first && self.ctx.first_downloads.account_ended(account) {
+        if self.ctx.first_downloads.account_ended(account) {
             self.emit(Event::DownloadProgress { account, folder: 0 });
         }
         outcome
@@ -2000,12 +2000,16 @@ impl Worker {
     }
 
     /// Before the folders of a sync: when some of them have not been downloaded the first time, how many messages
-    /// each has (STATUS), for the account's progress in the status bar ([`Event::DownloadProgress`]). Returns whether
-    /// there were any. A STATUS the server refuses leaves that folder's total unknown.
-    async fn first_downloads_start(&mut self, store: &mut Store, folders: &[pe_store::Folder]) -> bool {
-        let waiting: Vec<&pe_store::Folder> = folders.iter().filter(|f| !pe_sync::first_download_done(f)).collect();
+    /// each has (STATUS), for the account's progress in the status bar ([`Event::DownloadProgress`]). A STATUS the
+    /// server refuses leaves that folder's total unknown; a folder it refused this run is not asked again.
+    async fn first_downloads_start(&mut self, store: &mut Store, folders: &[pe_store::Folder]) {
+        let downloads = self.ctx.first_downloads.clone();
+        let waiting: Vec<&pe_store::Folder> = folders
+            .iter()
+            .filter(|f| !pe_sync::first_download_done(f) && !downloads.was_refused(f.id))
+            .collect();
         if waiting.is_empty() {
-            return false;
+            return;
         }
         let mut totals = Vec::with_capacity(waiting.len());
         if let Ok(client) = self.client(store).await {
@@ -2018,12 +2022,11 @@ impl Worker {
                 }
             }
         }
-        self.ctx.first_downloads.account_started(self.account, totals);
+        downloads.account_started(self.account, totals);
         self.emit(Event::DownloadProgress {
             account: self.account,
             folder: 0,
         });
-        true
     }
 
     /// The folder tree from the server, after a folder was made, renamed or deleted: the new folders synced too
