@@ -13,7 +13,10 @@ param(
     [string]$Exe = (Join-Path $PSScriptRoot '..\build\InboxClassic.exe'),
     [string]$Out = (Join-Path $PSScriptRoot '..\build\ui-e2e'),
     # only the account, the first sync and the dark pass: for working on dark mode, not for CI
-    [switch]$DarkOnly
+    [switch]$DarkOnly,
+    # only the account, the first sync and the painting checks (a conversation's last card's details, Options under the
+    # mouse, light and dark): for working on how windows draw, not for CI
+    [switch]$PaintOnly
 )
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
@@ -1266,7 +1269,8 @@ try {
     # ---- reading ----
 
     Step 'syncing'
-    $main = [Native.Win]::FindWindow('InboxClassicMain', [NullString]::Value)
+    # this run's main window, not another Inbox Classic's on the same desktop
+    $main = WaitFor { [Native.Win]::TopWindowsOf([uint32[]]@($app.Id), 'InboxClassicMain') | Select-Object -First 1 } 10
     $tree = [Native.Win]::GetDlgItem($main, $IDC_TREE)
     $list = [Native.Win]::GetDlgItem($main, $IDC_LIST)
     # the message list's columns (Column in mailbox.cpp)
@@ -1696,6 +1700,9 @@ try {
             Check $false 'dark: Options opens'
         }
 
+        # the windows with the mouse over them, their controls still drawn
+        DialogsUnderMouse 'dark'
+
         # Add Mail Account
         Command $script:main $IDM_NEW_ACCOUNT
         $form = WaitShown 'InboxClassicAccountStart' 10
@@ -1796,6 +1803,249 @@ try {
         Remove-ItemProperty -Path $preferencesKey -Name GroupByConversation -ErrorAction SilentlyContinue
     }
 
+    # ---- painting: what a window draws stays drawn (look.cpp, stack.cpp) ----
+
+    $paintOnlyStop = 'paint checks only'
+    $IDM_OPTIONS = 137; $IDM_ADDRESS_BOOK = 147; $IDM_ENCRYPTION_KEYS = 172; $IDC_OPTIONS_TABS = 680; $IDC_BOOK_NEW_CONTACT = 710
+    $kTestStack = 0x5354434B; $kTestPreviews = 0x50565753
+    # the screen where window $hwnd is, as it shows now: nothing brought to the front or drawn again first, so what a
+    # window painted over its controls stays to be seen
+    function ScreenOf([IntPtr]$hwnd) {
+        $box = New-Object Native.Win+RECT
+        [void][Native.Win]::GetWindowRect($hwnd, [ref]$box)
+        $bitmap = New-Object System.Drawing.Bitmap ([Math]::Max(1, $box.Right - $box.Left)), ([Math]::Max(1, $box.Bottom - $box.Top))
+        CopyScreen $bitmap $box.Left $box.Top
+        @{ Bitmap = $bitmap; Left = $box.Left; Top = $box.Top }
+    }
+    # how far apart the brightest and darkest pixel of control $control are in a ScreenOf picture (its top $height
+    # pixels only, when given), every second pixel: drawn words, a check box or a field's frame differ from the surface
+    # they lie on by far more than a surface painted over them
+    function Contrast($shot, [IntPtr]$control, [int]$height = 0) {
+        $box = New-Object Native.Win+RECT
+        [void][Native.Win]::GetWindowRect($control, [ref]$box)
+        if ($height -gt 0) { $box.Bottom = [Math]::Min($box.Bottom, $box.Top + $height) }
+        $left = [Math]::Max(0, $box.Left - $shot.Left); $right = [Math]::Min($shot.Bitmap.Width, $box.Right - $shot.Left)
+        $top = [Math]::Max(0, $box.Top - $shot.Top); $bottom = [Math]::Min($shot.Bitmap.Height, $box.Bottom - $shot.Top)
+        $least = 255.0; $most = 0.0
+        for ($x = $left; $x -lt $right; $x += 2) {
+            for ($y = $top; $y -lt $bottom; $y += 2) {
+                $l = Luma $shot.Bitmap.GetPixel($x, $y)
+                if ($l -lt $least) { $least = $l }
+                if ($l -gt $most) { $most = $l }
+            }
+        }
+        [int]($most - $least)
+    }
+    # how far apart the brightest and darkest pixel are, every fourth, of what a group box ($group) shows between its
+    # controls under its heading in a ScreenOf picture: one plain surface (near 0) unless something was left there,
+    # unpainted or of a page shown before
+    function GroupGaps($shot, [IntPtr]$window, [IntPtr]$group) {
+        $rect = { param($w) $r = New-Object Native.Win+RECT; [void][Native.Win]::GetWindowRect($w, [ref]$r); $r }
+        $box = & $rect $group
+        $covers = @()
+        for ($c = [Native.Win]::GetWindow($window, 5); $c -ne [IntPtr]::Zero; $c = [Native.Win]::GetWindow($c, 2)) {
+            if ($c -eq $group -or -not [Native.Win]::IsWindowVisible($c)) { continue }
+            $r = & $rect $c
+            # not the tab strip under the whole box; a control's focus mark or theme may reach a pixel past it
+            if ($r.Left -le $box.Left -and $r.Top -le $box.Top -and $r.Right -ge $box.Right -and $r.Bottom -ge $box.Bottom) { continue }
+            $covers += @{ Left = $r.Left - 2; Top = $r.Top - 2; Right = $r.Right + 2; Bottom = $r.Bottom + 2 }
+        }
+        $least = 255.0; $most = 0.0
+        for ($x = $box.Left + 1; $x -lt $box.Right - 1; $x += 4) {
+            for ($y = $box.Top + 20; $y -lt $box.Bottom - 1; $y += 4) {
+                $covered = $false
+                foreach ($c in $covers) { if ($x -ge $c.Left -and $x -lt $c.Right -and $y -ge $c.Top -and $y -lt $c.Bottom) { $covered = $true; break } }
+                if ($covered) { continue }
+                $px = $x - $shot.Left; $py = $y - $shot.Top
+                if ($px -lt 0 -or $py -lt 0 -or $px -ge $shot.Bitmap.Width -or $py -ge $shot.Bitmap.Height) { continue }
+                $l = Luma $shot.Bitmap.GetPixel($px, $py)
+                if ($l -lt $least) { $least = $l }
+                if ($l -gt $most) { $most = $l }
+            }
+        }
+        [int][Math]::Max(0, $most - $least)
+    }
+    # the controls of a window that draw something to see: check boxes, buttons, drop-down lists, fields and labels
+    # with words, a group box by its heading (Height); not a tab strip, a rule, a picture's well or an empty label
+    function DrawnControls([IntPtr]$window) {
+        $found = @()
+        # the window's own controls, in their order (GW_CHILD, then GW_HWNDNEXT)
+        for ($c = [Native.Win]::GetWindow($window, 5); $c -ne [IntPtr]::Zero; $c = [Native.Win]::GetWindow($c, 2)) {
+            if (-not [Native.Win]::IsWindowVisible($c)) { continue }
+            $name = New-Object System.Text.StringBuilder 64
+            [void][Native.Win]::GetClassName($c, $name, 64)
+            $class = $name.ToString()
+            $style = [Native.Win]::GetWindowLong($c, -16)
+            $words = (WindowText $c).Trim()
+            if (($class -eq 'Button' -and $words) -or $class -eq 'ComboBox' -or ($class -eq 'Edit' -and $words) -or
+                ($class -eq 'Static' -and $words -and ($style -band 0x1F) -notin 0x0D, 0x10)) {
+                $group = $class -eq 'Button' -and ($style -band 0xF) -eq 7
+                $found += @{ Hwnd = $c; Height = $(if ($group) { 18 } else { 0 }) }
+            }
+        }
+        $found
+    }
+    # the real mouse moved over a window as a user's would: from outside it, along the band under its title (a tab
+    # strip's tabs there, $band), then down its left margin and along its bottom, where no control is, so none of them is
+    # drawn again for being under it. Then every control of the window that draws something still drawn
+    function UnderMouse([IntPtr]$window, [string]$what, $band = $null) {
+        [void][Native.Win]::SetForegroundWindow($window)
+        Start-Sleep -Milliseconds 300
+        $box = New-Object Native.Win+RECT
+        [void][Native.Win]::GetWindowRect($window, [ref]$box)
+        $origin = New-Object Native.Win+POINT
+        [void][Native.Win]::ClientToScreen($window, [ref]$origin)
+        $bandY = if ($band) { [int](($band.Top + $band.Bottom) / 2) } else { $origin.Y + 3 }
+        $left = [Math]::Max($origin.X, $box.Left) + 3
+        [Native.Win]::Mouse($box.Left - 40, $bandY, 0)
+        for ($x = $left; $x -lt $box.Right - 4; $x += 25) { [Native.Win]::Mouse($x, $bandY, 0) }
+        for ($y = $bandY; $y -lt $box.Bottom - 4; $y += 25) { [Native.Win]::Mouse($left, $y, 0) }
+        for ($x = $left; $x -lt $box.Right - 4; $x += 25) { [Native.Win]::Mouse($x, $box.Bottom - 4, 0) }
+        Start-Sleep -Milliseconds 500
+        $shot = ScreenOf $window
+        $controls = @(DrawnControls $window)
+        $missing = @($controls | Where-Object { (Contrast $shot $_.Hwnd $_.Height) -lt 50 } | ForEach-Object { Describe $_.Hwnd })
+        # between a group's controls the surface it lies on, nothing left of another page or unpainted
+        $stale = @($controls | Where-Object { $_.Height -gt 0 -and (GroupGaps $shot $window $_.Hwnd) -gt 12 } | ForEach-Object { Describe $_.Hwnd })
+        $name = ($what -replace '[^A-Za-z0-9]+', '-').Trim('-').ToLower()
+        $shot.Bitmap.Save((Join-Path $Out "paint-$name.png"), [System.Drawing.Imaging.ImageFormat]::Png)
+        $shot.Bitmap.Dispose()
+        Check ($controls.Count -gt 0 -and $missing.Count -eq 0) "${what}: with the mouse over it, its $($controls.Count) controls stay drawn$(if ($missing) { " (gone: $($missing -join ', '))" })"
+        Check ($stale.Count -eq 0) "${what}: its groups show nothing but their controls on a plain surface$(if ($stale) { " (not plain: $($stale -join ', '))" })"
+        # off the window again
+        [Native.Win]::Mouse($box.Left - 40, $box.Bottom + 100, 0)
+    }
+    # a window without Cancel closed as its close box closes it
+    function CloseWindow([IntPtr]$window) {
+        [void][Native.Win]::PostMessage($window, $WM_CLOSE, [IntPtr]::Zero, [IntPtr]::Zero)
+        [void](WaitFor { -not [Native.Win]::IsWindow($window) } 10)
+    }
+    # the window `$open` brings up, of class $class, under the mouse, then closed with Cancel (with -Window as a window
+    # without one)
+    function OpenUnderMouse([string]$class, [string]$what, [scriptblock]$open, [switch]$Window) {
+        & $open
+        $shown = WaitShown $class 10
+        if (-not $shown) { Check $false "$what opens"; return }
+        UnderMouse $shown $what
+        if ($Window) { CloseWindow $shown } else { [void](CloseDialog $shown) }
+    }
+    # Options' pages, Add Mail Account, the Address Book and Contact Properties, Encryption Keys and an account's
+    # Properties, each under the mouse, in the mode of the moment ($mode names it)
+    function DialogsUnderMouse([string]$mode) {
+        Command $script:main $IDM_OPTIONS
+        $options = WaitShown 'InboxClassicOptions' 10
+        if ($options) {
+            $tabs = [Native.Win]::GetDlgItem($options, $IDC_OPTIONS_TABS)
+            $pages = [int][Native.Win]::SendMessage($tabs, 0x1304, [IntPtr]::Zero, [IntPtr]::Zero)
+            for ($page = 0; $page -lt $pages; $page++) {
+                OptionsPage $options $page
+                UnderMouse $options "$mode Options page $page" ([Native.Win]::RemoteRect($tabs, 0x130A, [IntPtr]0, 0))
+            }
+            [void](CloseDialog $options)
+        } else {
+            Check $false "${mode}: Options opens"
+        }
+        OpenUnderMouse 'InboxClassicAccountStart' "$mode Add Mail Account" { Command $script:main $IDM_NEW_ACCOUNT }
+        Command $script:main $IDM_ADDRESS_BOOK
+        $book = WaitShown 'InboxClassicAddressBook' 10
+        if ($book) {
+            OpenUnderMouse 'InboxClassicContact' "$mode Contact Properties" { Click $book $IDC_BOOK_NEW_CONTACT }
+            UnderMouse $book "$mode Address Book"
+            CloseWindow $book
+        } else {
+            Check $false "${mode}: the Address Book opens"
+        }
+        OpenUnderMouse 'InboxClassicKeys' "$mode Encryption Keys" { Command $script:main $IDM_ENCRYPTION_KEYS } -Window
+        Command $script:main $IDM_ACCOUNTS
+        $accounts = WaitWindow 'InboxClassicAccounts' 'Accounts' 10
+        if ($accounts) {
+            Click $accounts 402
+            $properties = WaitFor { $f = PropertiesForm; if ($f -ne [IntPtr]::Zero -and [Native.Win]::IsWindowVisible($f)) { $f } } 10
+            if ($properties) {
+                UnderMouse $properties "$mode account Properties"
+                [void](CloseDialog $properties)
+            } else {
+                Check $false "${mode}: an account's Properties opens"
+            }
+            CloseWindow $accounts
+        } else {
+            Check $false "${mode}: Accounts opens"
+        }
+    }
+    # a conversation of three, the first and last messages the user's own in Sent Items, as one with a friend: the last
+    # card's details opened with a real click on the line under its sender keep the conversation shown and drawn
+    function LastCardDetails {
+        $ask = { param($what) [Native.Win]::SendText($script:main, $kTestStack, $what) }
+        $topic = 'Training tomorrow at one'
+        # each arrived when it was written, as a real conversation's did: the stack orders them by arrival
+        $now = [DateTime]::UtcNow
+        $me = 'Alex Morgan <testuser@inboxclassic.test>'
+        AddMessage ("From: $me`r`nTo: Martin Hill <martin@example.com>`r`nSubject: $topic`r`nMessage-ID: <train1@inboxclassic.test>`r`n" +
+            "Date: $($now.AddMinutes(-30).ToString('r'))`r`n`r`nI can not make it at one tomorrow, could we train later?`r`nAlex`r`n") @('\Seen') 'Sent' $rest ($now.AddMinutes(-30))
+        AddMessage ("From: Martin Hill <martin@example.com>`r`nTo: $me`r`nSubject: Re: $topic`r`nMessage-ID: <train2@example.com>`r`n" +
+            "In-Reply-To: <train1@inboxclassic.test>`r`nReferences: <train1@inboxclassic.test>`r`nDate: $($now.AddMinutes(-20).ToString('r'))`r`n`r`n" +
+            "Nine would work.`r`n`r`n`r`nMartin Hill`r`nwww.example.com`r`n5550123`r`n") @() 'INBOX' $rest ($now.AddMinutes(-20))
+        AddMessage ("From: $me`r`nTo: Martin Hill <martin@example.com>`r`nSubject: Re: $topic`r`nMessage-ID: <train3@inboxclassic.test>`r`n" +
+            "In-Reply-To: <train2@example.com>`r`nReferences: <train1@inboxclassic.test> <train2@example.com>`r`n" +
+            "Date: $($now.AddMinutes(-10).ToString('r'))`r`n`r`nGood, nine in the morning then.`r`n`r`nBest,`r`nAlex`r`n") @('\Seen') 'Sent' $rest ($now.AddMinutes(-10))
+        Command $script:main $IDM_SYNC
+        if (-not (SelectSubject "Re: $topic")) { Check $false 'the conversation with messages in Sent Items is shown'; return }
+        # the three: the user's first a folded row, the friend's open, and the user's reply opened with a click on its
+        # row's arrow, as cards
+        Check ([bool](WaitFor { (& $ask 'shown') -eq 1121 } 20)) "the conversation's three messages are in the reading pane, the friend's open ($(& $ask 'shown'))"
+        Check ((& $ask 'toggle 2') -eq 1 -and [bool](WaitFor { (& $ask 'frames') -eq 2 -and (& $ask 'rows') -eq 1 } 20)) "the last one opens as a card too ($(& $ask 'shown'))"
+        # the friend's selected again, as the user had it: the last card open below it, not selected
+        Check ((& $ask 'select 1') -eq 1 -and [bool](WaitFor { (& $ask 'shown') -eq 1211 } 20)) "the friend's message is selected again ($(& $ask 'shown'))"
+        Shot $script:main 'paint-1-conversation'
+        $point = WaitFor { $p = & $ask 'linepoint 2'; if ($p -gt 0) { $p } } 20
+        if (-not $point) { Check $false "the last card has a line under its sender ($point)"; return }
+        [void][Native.Win]::SetForegroundWindow($script:main)
+        Start-Sleep -Milliseconds 300
+        [Native.Win]::MouseClick([int][Math]::Floor($point / 100000), [int]($point % 100000))
+        $details = WaitFor { $d = & $ask 'detailstate 2'; if ($d -ge 110) { $d } } 10
+        # the selected message read after a moment on screen: the list is read again, and the pane must keep it
+        Start-Sleep -Seconds 2
+        $stack = FirstOf $script:main 'InboxClassicStack'
+        Check ($null -ne $stack) 'clicked, the conversation stays in the reading pane'
+        Check ([bool]$details -and (& $ask 'detailstate 2') -ge 110) "the last card shows its details ($(& $ask 'detailstate 2'))"
+        Check ((& $ask 'frames') -ge 2 -and (& $ask 'live') -ge 2) "its cards and their bodies are still there ($(& $ask 'frames') cards, $(& $ask 'live') bodies)"
+        Check ([bool](WaitFor { [Native.Win]::SendText($script:main, $kTestPreviews, 'placed') -eq 1 } 10)) "the bodies and buttons stand where their cards are drawn ($([Native.Win]::SendText($script:main, $kTestPreviews, 'placed')))"
+        if ($stack) {
+            $shot = ScreenOf $stack
+            $drawn = Contrast $shot $stack
+            $shot.Bitmap.Dispose()
+            Check ($drawn -gt 100) "and the cards are drawn ($drawn)"
+        }
+        Check ([bool](WaitFor { Shown } 10)) 'the message clicked is the one shown, for Reply to answer'
+        Shot $script:main 'paint-2-last-details'
+        # gone again, so the steps after count Sent Items and the Inbox as before
+        foreach ($box in 'INBOX', 'Sent') {
+            foreach ($m in @(Messages $box)) {
+                if ((RawText $m) -match 'Message-ID: <train\d@') { [void](Invoke-RestMethod -Method Delete "$rest/$box/messages/$($m.uid)") }
+            }
+        }
+        Command $script:main $IDM_SYNC
+        [void](WaitFor { @(SubjectRows "Re: $topic").Count -eq 0 } 20)
+
+        # an empty folder, nothing selected: the pane says so from its top, with no empty header band over it (the
+        # sunken header, which shows a message's sender and subject while it loads)
+        $empty = $null
+        foreach ($index in 2..5) {
+            SelectFolder $index
+            if ((Rows) -eq 0) { $empty = $FOLDER_NAMES[$index]; break }
+        }
+        if ($empty) {
+            # the page's web view right under the list, not under a band of 60 pixels and more
+            $gap = { $page = FirstOf $script:main 'Chrome_WidgetWin_0'; if ($page) { (Part $page).Top - (Part $list).Bottom } else { 999 } }
+            $band = WaitFor { (& $gap) -lt 20 } 5
+            Check ([bool]$band) "with no message selected ($empty), the page saying so starts right under the list, with no empty band over it ($(& $gap) px)"
+            Shot $script:main 'paint-3-nothing-selected'
+        } else {
+            Check $false 'an empty folder to show no message selected'
+        }
+        SelectFolder 0
+    }
+
     SelectFolder 0
     $rows = WaitFor { if ((Rows) -ge 4) { Rows } }
     Check ($rows -eq 4) 'the messages are in the list'
@@ -1804,6 +2054,28 @@ try {
         Step 'dark mode'
         DarkPass
         throw $darkOnlyStop
+    }
+    if ($PaintOnly) {
+        Step 'painting'
+        # Group messages by conversation on, as the conversations step turns it on
+        $IDC_OPTIONS_THREADS = 663; $BM_SETCHECK = 0x00F1
+        Command $main $IDM_OPTIONS
+        $o = WaitShown 'InboxClassicOptions' 10
+        if ($o) {
+            OptionsPage $o 1
+            [void][Native.Win]::SendMessage((Control $o $IDC_OPTIONS_THREADS), $BM_SETCHECK, [IntPtr]1, [IntPtr]::Zero)
+            Click $o $IDC_OPTIONS_THREADS
+            Click $o 1
+            [void](WaitFor { -not [Native.Win]::IsWindow($o) } 10)
+        }
+        LastCardDetails
+        DialogsUnderMouse 'light'
+        SetAppMode 0
+        Check (LookIsDark -Refresh) 'dark: the app follows Windows into dark mode'
+        DialogsUnderMouse 'dark'
+        RestoreAppMode
+        [void](LookIsDark -Refresh)
+        throw $paintOnlyStop
     }
 
     Step 'reading an HTML message'
@@ -6744,6 +7016,9 @@ public static class Dragger {
     }
     Command $main $IDM_SYNC
     [void](WaitFor { (@(SubjectRows $shop).Count + @(SubjectRows "Re: $shop").Count) -eq 0 } 20)
+
+    Step "the details of a conversation's last message, filed in Sent Items"
+    LastCardDetails
     # ---- watch and ignore conversation ----
 
     Step 'watch and ignore conversation'
@@ -9384,6 +9659,9 @@ public static class Dragger {
 
     # ---- Options and the language ----
 
+    Step 'windows under the mouse'
+    DialogsUnderMouse 'light'
+
     Step 'Options and the language'
     $IDM_OPTIONS = 137; $IDC_OPTIONS_LANGUAGE = 660; $IDC_OPTIONS_NOTIFY = 661; $IDC_OPTIONS_THREADS = 663; $IDC_OPTIONS_LAYOUT = 675
     $IDC_OPTIONS_TABS = 680; $IDC_OPTIONS_APPLY = 681; $IDC_OPTIONS_DEFAULT_APP = 682; $IDC_OPTIONS_EML = 668; $TCM_GETCURSEL = 0x130B
@@ -10272,7 +10550,7 @@ public static bool HasIcon(IntPtr window) {
     Step 'dark mode'
     DarkPass
 } catch {
-    if ("$_" -ne $darkOnlyStop) { Harness "unexpected error: $_ at line $($_.InvocationInfo.ScriptLineNumber)" }
+    if ("$_" -ne $darkOnlyStop -and "$_" -ne $paintOnlyStop) { Harness "unexpected error: $_ at line $($_.InvocationInfo.ScriptLineNumber)" }
 } finally {
     # this run's app, and any earlier one of it that did not close (a dialog left open by a failed step)
     foreach ($process in @($app) + $started) {
