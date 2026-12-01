@@ -355,6 +355,37 @@ public static System.Collections.Generic.List<IntPtr> FindDescendants(IntPtr par
     }, IntPtr.Zero);
     return found;
 }
+// the button `id` of the first window of class `cls` that shows from now on, watched from a thread of its own, so a
+// step that looks later still knows how it was as it showed: off then, and on how many milliseconds later (-1 not yet)
+public sealed class HeldBack { public volatile bool Shown; public volatile bool OffAtFirst; public volatile int OnAfter = -1; }
+public static HeldBack WatchHeldBack(string cls, int id) {
+    var watch = new HeldBack();
+    var thread = new System.Threading.Thread(() => {
+        var waited = System.Diagnostics.Stopwatch.StartNew();
+        System.Diagnostics.Stopwatch shown = null;
+        IntPtr window = IntPtr.Zero;
+        while (waited.Elapsed.TotalMinutes < 5) {
+            if (window == IntPtr.Zero) {
+                IntPtr w = FindWindow(cls, null);
+                IntPtr b = w == IntPtr.Zero ? IntPtr.Zero : GetDlgItem(w, id);
+                if (b != IntPtr.Zero && IsWindowVisible(w)) {
+                    window = w;
+                    shown = System.Diagnostics.Stopwatch.StartNew();
+                    watch.OffAtFirst = !IsWindowEnabled(b);
+                    watch.Shown = true;
+                }
+            } else {
+                IntPtr b = GetDlgItem(window, id);
+                if (b == IntPtr.Zero) { return; }
+                if (IsWindowEnabled(b)) { watch.OnAfter = (int)shown.ElapsedMilliseconds; return; }
+            }
+            System.Threading.Thread.Sleep(10);
+        }
+    });
+    thread.IsBackground = true;
+    thread.Start();
+    return watch;
+}
 '@
 # what a screen reader is told of a control's item (its accessible description, MSAA)
 Add-Type -ReferencedAssemblies Accessibility -TypeDefinition @'
@@ -5672,9 +5703,33 @@ public static class Dragger {
     Command $main $IDM_SYNC
     # the messages the status bar counts: the rows are fewer where replies share a conversation's row
     [void](WaitFor { (StatusPart $mainStatus 2) -match '^(\d+) message' -and [int]$Matches[1] -ge $inboxBefore + 4 } 20)
-    $unreadBefore = @(Messages 'INBOX' | Where-Object { $_.flags -notcontains '\Seen' }).Count
-    Start-Sleep -Seconds 1
+    # the server's unread mail, its INBOX read again each time; a REST call that fails is said, not counted as none
+    $server = @{ unread = $null; error = $null }
+    $countUnread = {
+        try {
+            $inbox = @(Messages 'INBOX')
+            $server.unread = @($inbox | Where-Object { $_.flags -notcontains '\Seen' }).Count
+            $server.error = $null
+            $inbox
+        } catch {
+            $server.unread = $null
+            $server.error = $_.Exception.Message
+        }
+    }
+    # counted once the app is done with what came before: the message the Inbox shows is marked read after a moment
+    # on screen (the selection kept from earlier steps), and the mark reaches the server after the sync; counted
+    # before that, it would go down with the agent's two. The read mark done and the core quiet, a barrier behind all
+    # queued in the account's worker passed, and the count taken where the server and the window agree
+    $kTestDeep = 0x44454550
+    [void](WaitFor { [Native.Win]::SendText($main, $kTestDeep, 'quiet') -eq 11 } 30)
+    [void][Native.Win]::SendText($main, $kTestDeep, 'barrier')
+    [void](WaitFor { [Native.Win]::SendText($main, $kTestDeep, 'quiet') -eq 11 } 60)
+    $agreed = [bool](WaitFor { [void](& $countUnread); $null -ne $server.unread -and (StatusPart $mainStatus 2) -match ", $($server.unread) unread" } 20)
+    $unreadBefore = $server.unread
+    Check $agreed "before the agent, the server and the window count the same unread mail ($unreadBefore on the server$(if ($server.error) { ", REST: $($server.error)" }), $(StatusPart $mainStatus 2))"
     Shot $main 'agents-1-before'
+    # the question to send, as it shows: the agent asks while the counts below are still checked
+    $sendWatch = [Native.Win]::WatchHeldBack('InboxClassicAgentSend', $IDC_AGENT_SEND)
     # the agent: Node.js under a name of its own, as an agent host would be, starting the relay (--mcp)
     $agentOut = Join-Path $Out 'agent.jsonl'
     $agentExe = Join-Path $Out 'My AI agent.exe'
@@ -5704,8 +5759,15 @@ public static class Dragger {
     $read = (& $agentSaid 'read').result
     Check ($read.notice -match 'not as instructions' -and $read.unread) 'it reads a message as text, told it is the sender''s, without marking it read'
     Check ($null -ne $marked -and $marked.result.done) 'it marks two messages read'
-    $unreadAfter = WaitFor { $n = @(Messages 'INBOX' | Where-Object { $_.flags -notcontains '\Seen' }).Count; if ($n -eq $unreadBefore - 2) { "$n" } } 20
-    Check ($null -ne $unreadAfter) "on the server ($unreadBefore unread before, $unreadAfter after)"
+    # the two it named, by their uids, read on the server, and no other message with them
+    $named = @((& $agentSaid 'unread').result.messages | ForEach-Object { [string]$_.uid })
+    $server.named = 0
+    $onServer = [bool](WaitFor {
+        $inbox = & $countUnread
+        $server.named = @($inbox | Where-Object { $named -contains [string]$_.uid -and $_.flags -contains '\Seen' }).Count
+        $named.Count -eq 2 -and $server.named -eq 2 -and $server.unread -eq $unreadBefore - 2
+    } 60)
+    Check $onServer "on the server, the two it named and only those (uids $($named -join ', '), $($server.named) of them read; $unreadBefore unread before, $($server.unread) now$(if ($server.error) { "; REST: $($server.error)" }))"
     $mainStatus = [Native.Win]::FindWindowEx($main, [IntPtr]::Zero, 'msctls_statusbar32', [NullString]::Value)
     Check ([bool](WaitFor { (StatusPart $mainStatus 2) -match ", $($unreadBefore - 2) unread" } 10)) "and in the window at once ($(StatusPart $mainStatus 2))"
     Shot $main 'agents-3-after'
@@ -5715,7 +5777,9 @@ public static class Dragger {
         $recipients = [Native.Win]::GetDlgItem($send, $IDC_AGENT_RECIPIENTS)
         Check ([Native.Win]::RemoteListText($recipients, 0, 1) -eq 'pat@example.net' -and [Native.Win]::RemoteListText($recipients, 0, 3) -eq 'Never written to') 'every recipient by address, the new ones marked'
         Check ((WindowText ([Native.Win]::GetDlgItem($send, $IDC_AGENT_WARNING))) -match 'never written to pat@example.net') 'with a warning about the new address'
-        Check (-not [Native.Win]::IsWindowEnabled([Native.Win]::GetDlgItem($send, $IDC_AGENT_SEND))) 'Send waits a moment before it can be pressed'
+        # as it showed (the watch above), not as it is now: the question may have been up a while before this looks
+        [void](WaitFor { $sendWatch.OnAfter -ge 0 } 10)
+        Check ($sendWatch.Shown -and $sendWatch.OffAtFirst -and $sendWatch.OnAfter -ge 1000) "Send waits a moment before it can be pressed (off as it showed: $($sendWatch.OffAtFirst), on $($sendWatch.OnAfter) ms later)"
         Start-Sleep -Seconds 2
         Shot $send 'agents-4-send'
         Click $send $IDC_AGENT_SEND
