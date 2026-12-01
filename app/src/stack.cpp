@@ -137,6 +137,8 @@ void ConversationStack::Destroy() {
     DeleteObject(title_);
     DeleteObject(underline_);
     bold_ = title_ = underline_ = nullptr;
+    // the tooltip goes with the stack's window, its owner
+    tips_ = nullptr;
 }
 
 void ConversationStack::Show(PeMessageView* view, bool pictures, bool start) {
@@ -152,10 +154,7 @@ void ConversationStack::Show(PeMessageView* view, bool pictures, bool start) {
     // the frames of messages no longer open let go (after the new ones are in); their buttons made again for each one
     std::map<Key, Frame> kept;
     for (auto& [key, frame] : frames_) {
-        for (auto& [button, command] : frame.buttons) {
-            DestroyWindow(button);
-        }
-        frame.buttons.clear();
+        DropButtons(frame);
     }
     std::vector<Row> rows;
     std::vector<Gap> gaps;
@@ -235,7 +234,7 @@ void ConversationStack::Show(PeMessageView* view, bool pictures, bool start) {
             HWND button = CreateChild(hwnd_, L"BUTTON", label.c_str(), WS_TABSTOP | BS_OWNERDRAW, nextId_, {});
             SetPropW(button, kButtonIcon, reinterpret_cast<HANDLE>(static_cast<INT_PTR>(icon + 1)));
             look::TrackHover(button);
-            AddTip(hwnd_, button, label);
+            tips_ = AddTip(tips_, hwnd_, button, label);
             frame.buttons.push_back({button, command});
             nextId_ = nextId_ >= 30000 ? 100 : nextId_ + 1;
         }
@@ -279,9 +278,7 @@ void ConversationStack::Clear() {
     KillTimer(hwnd_, kMeasureTimer);
     for (auto& [key, frame] : frames_) {
         LetGo(frame);
-        for (auto& [button, command] : frame.buttons) {
-            DestroyWindow(button);
-        }
+        DropButtons(frame);
     }
     frames_.clear();
     rows_.clear();
@@ -697,6 +694,16 @@ void ConversationStack::Unsettle(Frame& frame) {
     frame.steady = 0;
     frame.settled = false;
     SetTimer(hwnd_, kMeasureTimer, 400, nullptr);
+}
+
+void ConversationStack::DropButtons(Frame& frame) {
+    // out of the stack's one tooltip too: a tooltip of each button's own would stay until the stack goes, four windows
+    // for every message shown
+    for (auto& [button, command] : frame.buttons) {
+        RemoveTip(tips_, hwnd_, button);
+        DestroyWindow(button);
+    }
+    frame.buttons.clear();
 }
 
 void ConversationStack::LetGo(Frame& frame) {

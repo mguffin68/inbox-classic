@@ -56,6 +56,8 @@ pub struct Run<'a> {
     pub journeys: Vec<JourneyResult>,
     /// Steps not done for good: the run stops at this step (a replay)
     pub until: Option<u64>,
+    /// The walk's seed, which a replay names (the world's seed is the same in every run)
+    pub seed: u64,
     began: Instant,
     shots: u32,
     /// The folders of the messages shown in the last steps (checks.rs `always`)
@@ -88,6 +90,7 @@ impl<'a> Run<'a> {
             samples: Vec::new(),
             journeys: Vec::new(),
             until: None,
+            seed: 0,
             began: Instant::now(),
             shots: 0,
             reading: Vec::new(),

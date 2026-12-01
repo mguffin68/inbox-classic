@@ -6,6 +6,10 @@
 #   powershell -File scripts/deep-driver.ps1 <InboxClassic.exe> [the conductor's options...]
 param([Parameter(Mandatory = $true)][string]$Exe, [Parameter(ValueFromRemainingArguments = $true)][string[]]$Rest)
 $ErrorActionPreference = 'Stop'
+# the conductor's lines are UTF-8 both ways: a console code page of another language (Estonian's 775, say) would turn
+# a folder's name in other scripts into bytes the conductor can not read, and its requests into other names
+[Console]::InputEncoding = New-Object System.Text.UTF8Encoding $false
+[Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
 
 # Add-Type's helpers compiled where ESET leaves them alone (add-type-here.ps1)
 . (Join-Path $PSScriptRoot 'add-type-here.ps1')

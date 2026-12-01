@@ -225,9 +225,11 @@ void DrawPremultiplied(HDC dc, int x, int y, HBITMAP bitmap, int size, HDC memor
     }
 }
 
-void AddTip(HWND owner, HWND tool, const std::wstring& text) {
-    HWND tip = CreateWindowExW(0, TOOLTIPS_CLASSW, nullptr, WS_POPUP | TTS_ALWAYSTIP, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT,
-                               CW_USEDEFAULT, owner, nullptr, GetModuleHandleW(nullptr), nullptr);
+HWND AddTip(HWND tip, HWND owner, HWND tool, const std::wstring& text) {
+    if (!tip) {
+        tip = CreateWindowExW(0, TOOLTIPS_CLASSW, nullptr, WS_POPUP | TTS_ALWAYSTIP, CW_USEDEFAULT, CW_USEDEFAULT, CW_USEDEFAULT,
+                              CW_USEDEFAULT, owner, nullptr, GetModuleHandleW(nullptr), nullptr);
+    }
     // the classic tooltips take the size of their first version
     TOOLINFOW info = {};
     info.cbSize = TTTOOLINFOW_V2_SIZE;
@@ -237,6 +239,18 @@ void AddTip(HWND owner, HWND tool, const std::wstring& text) {
     std::wstring words = text;
     info.lpszText = words.data();
     SendMessageW(tip, TTM_ADDTOOLW, 0, reinterpret_cast<LPARAM>(&info));
+    return tip;
+}
+
+void RemoveTip(HWND tip, HWND owner, HWND tool) {
+    if (!tip) {
+        return;
+    }
+    TOOLINFOW info = {};
+    info.cbSize = TTTOOLINFOW_V2_SIZE;
+    info.hwnd = owner;
+    info.uId = reinterpret_cast<UINT_PTR>(tool);
+    SendMessageW(tip, TTM_DELTOOLW, 0, reinterpret_cast<LPARAM>(&info));
 }
 
 int TextWidth(HWND control, HFONT font) {

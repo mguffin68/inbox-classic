@@ -168,8 +168,12 @@ void DrawPremultiplied(HDC dc, int x, int y, HBITMAP bitmap, int size, HDC memor
 // initials in `font` and `ink` on a square of `back`
 void DrawSenderPicture(HDC dc, const RECT& box, HBITMAP picture, HDC& memory, const std::wstring& initials, HFONT font, COLORREF back,
                        COLORREF ink);
-// a tooltip of `text` over the child `tool` of `owner`
-void AddTip(HWND owner, HWND tool, const std::wstring& text);
+// a tooltip of `text` over the child `tool` of `owner`, a tool of `tip` (made, owned by `owner`, when NULL): the tooltip,
+// which `owner` keeps for its other tools. A tooltip window lives as long as its owner, so a window that makes and
+// destroys its tools again and again keeps one for all of them and takes each tool out with RemoveTip
+HWND AddTip(HWND tip, HWND owner, HWND tool, const std::wstring& text);
+// the tool `tool` of `owner` taken out of `tip`, before `tool` is destroyed
+void RemoveTip(HWND tip, HWND owner, HWND tool);
 // how big `text` is in `dc` in `font` (the dialog font when NULL), its & left out unless `flags` has DT_NOPREFIX: one
 // line, or wrapped at `wrapWidth` when it is not 0; `flags` are DrawText's more
 SIZE Measure(HDC dc, HFONT font, const std::wstring& text, int wrapWidth = 0, UINT flags = 0);
