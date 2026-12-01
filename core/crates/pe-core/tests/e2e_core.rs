@@ -388,6 +388,48 @@ fn a_new_large_account_shows_its_folders_first_and_how_far_its_download_is() {
     assert!(!s.core.folder_tree().unwrap().iter().any(|r| r.downloading));
 }
 
+/// Removing an account while its first download runs (the wrong large account added): it goes at once, without
+/// waiting for the batch the server holds back, and nothing of it comes back
+#[test]
+fn an_account_removed_during_its_first_download_goes_at_once() {
+    let Some(s) = setup() else { return };
+    let messages: Vec<serde_json::Value> = (1..=3000)
+        .map(|n| json!({ "raw": rfc822(&format!("Message {n}"), "x"), "flags": [] }))
+        .collect();
+    let Some(big) = ImapKit::start(json!({ "storage": { "INBOX": { "messages": messages } } })) else {
+        return;
+    };
+    // the first batch at once, the next held 30 seconds at the server
+    big.request(
+        "POST",
+        "/v1/script/rules",
+        Some(json!({ "on": "command", "command": "UID FETCH", "match": "ENVELOPE", "nth": 2, "delay": 30000 })),
+    );
+    let account = s.core.add_account(&settings(&big), PASSWORD).unwrap();
+    s.core.sync(account).unwrap();
+    let inbox = || {
+        s.core
+            .folders(account)
+            .ok()
+            .and_then(|f| f.into_iter().find(|f| f.info.path == "INBOX"))
+    };
+    s.wait_until(
+        || inbox().is_some_and(|f| f.total == 500),
+        "the first batch stored, the next held at the server",
+    );
+
+    let started = std::time::Instant::now();
+    s.core.remove_account(account).unwrap();
+    let took = started.elapsed();
+    // a measured time, as removing is the feature here: far below the 30 seconds the server holds the batch
+    assert!(took < Duration::from_secs(3), "removing took {took:?}");
+    assert!(s.core.accounts().unwrap().is_empty());
+    assert!(!s.core.folder_tree().unwrap().iter().any(|r| r.account == account));
+    assert_eq!(s.core.download_status_text().unwrap(), None);
+    assert!(s.core.folders(account).unwrap().is_empty());
+    eprintln!("removed during its first download in {took:?}");
+}
+
 #[test]
 fn opens_on_the_newest_message_of_the_first_inbox() {
     let Some(s) = setup() else { return };

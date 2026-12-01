@@ -1930,15 +1930,17 @@ try {
                     Key $accountList $VK_DELETE
                     $sure = WaitWindow '#32770' 'Remove Account' 15
                     Check ($null -ne $sure) "the new account's row is chosen and Remove asks (row $at)"
+                    $removing = [Diagnostics.Stopwatch]::StartNew()
                     if ($sure) { Click $sure 6 }
                     # an account that was syncing a moment ago is let go of first
                     [void](WaitFor { (ListCount $accountList) -eq $before - 1 } 30)
+                    $script:removedIn = $removing.ElapsedMilliseconds
                 }
                 Click $accountsWindow 404
                 [void](WaitFor { -not [Native.Win]::IsWindow($accountsWindow) })
             }
             $treeAfter = WaitFor { $t = @(TreeTexts $tree | ForEach-Object { ($_.TrimEnd()) -replace ' \(\d+\)$', '' }) -join '|'; if ($t -eq $treeBefore) { $t } } 30
-            Check ($null -ne $treeAfter) "the account is removed again: the tree is as it was before the step ($(@(TreeTexts $tree) -join ', '))"
+            Check ($null -ne $treeAfter) "the account is removed again: the tree is as it was before the step (gone from the list in $($script:removedIn) ms; $(@(TreeTexts $tree) -join ', '))"
             $big.StandardInput.Close()
             if (-not $big.WaitForExit(5000)) { $big.Kill() }
         }
