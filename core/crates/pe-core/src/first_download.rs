@@ -21,11 +21,13 @@ use crate::{Core, Result};
 /// The first download of the folders of a list, as the windows show it
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct FirstDownload {
-    /// Its words, for the bar over the list and the title of an empty one: "Downloading messages: 1,240 of 35,227",
+    /// Its words for the bar over the list and the folder tree's tooltip: "Downloading messages: 1,240 of 35,227",
     /// "Downloading messages…" before the total is known, "Waiting to download messages…" while the account's sync
     /// is on other folders or not running
     pub text: String,
-    /// Under the title of an empty list: that the messages come in as they are downloaded, the newest first
+    /// The title in the middle of a list still empty: "Downloading messages…", or "Waiting to download messages…"
+    pub title: String,
+    /// Under that title: that the messages come in as they are downloaded, the newest first
     pub note: String,
     /// The messages in the store and on the server, for a progress bar; `total` 0 when it is not known (a bar that
     /// shows activity without an amount)
@@ -143,6 +145,11 @@ fn words(mut download: FirstDownload) -> FirstDownload {
         (true, 0) => tr(Text::FirstDownloadStarting),
         (true, total) => progress_words(Text::FirstDownloadProgress, download.done, total, None),
     };
+    download.title = tr(if download.running {
+        Text::FirstDownloadStarting
+    } else {
+        Text::FirstDownloadWaiting
+    });
     download.note = tr(Text::FirstDownloadNote);
     download.done = download.done.min(download.total);
     download

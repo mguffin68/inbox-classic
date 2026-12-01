@@ -69,6 +69,35 @@ const sections = [
                 checked: ['The note appears for a Gmail address']
             },
             {
+                shot: 'new-account-1-folders',
+                name: 'A new account: its folders first',
+                what: "A new account shows its folders within seconds, before any message, and its Inbox is in All Inboxes at once. Folders whose messages are still being downloaded the first time carry a quiet mark (a sync glyph on Windows, a small spinner on the Mac and Linux), and an empty list says it is downloading, newest first, rather than looking empty.",
+                how: 'Add an account with many messages.',
+                checked: [
+                    "The account's folders and its Inbox under All Inboxes come before its messages",
+                    'Its heading and the folders not downloaded yet are marked, with the words as their tooltip',
+                    'Its Inbox, still empty, says Downloading messages… with the note'
+                ]
+            },
+            {
+                shot: 'new-account-2-downloading',
+                name: 'A new account: how far its download is',
+                what: 'The first download of a folder fetches the newest messages first, in batches that appear in the list as they come, so the list is of use at once. A bar over the list says how far it is (Downloading messages: 500 of 1,500) with a progress bar, and the status bar the progress of the whole account, every folder the server counted. A download cut short by quitting goes on where it stopped.',
+                how: 'Shown while a new account downloads.',
+                checked: [
+                    'The newest messages are listed first',
+                    'The bar says how many of how many, with its progress',
+                    "The status bar says the account's progress"
+                ]
+            },
+            {
+                shot: 'new-account-3-done',
+                name: 'A new account: done',
+                what: 'Once every folder is downloaded, the bar, the marks and the progress in the status bar go away by themselves.',
+                how: 'Automatic.',
+                checked: ['The bar, the marks and the status bar progress are gone', 'The list has every message']
+            },
+            {
                 shot: 'account-4-warning',
                 name: 'Warning before an unencrypted connection',
                 what: 'Choosing "None (unencrypted)" for either server asks for confirmation first, since the password would travel readable. STARTTLS is required to really encrypt; a server that does not offer it is refused.',

@@ -15,10 +15,12 @@ use crate::{free_strings, into_c_string};
 pub struct PeFirstDownload {
     /// False when every folder of the list is downloaded (nothing to show); every other field is then empty
     pub shown: bool,
-    /// Its words, for the bar over the list and the title in the middle of an empty one: "Downloading messages: 1,240
-    /// of 35,227", "Downloading messages…" before the total is known, "Waiting to download messages…"
+    /// Its words for the bar over the list: "Downloading messages: 1,240 of 35,227", "Downloading messages…" before
+    /// the total is known, "Waiting to download messages…"
     pub text: *mut c_char,
-    /// Under the title of an empty list: that messages appear as they are downloaded, the newest first
+    /// The title in the middle of a list still empty: "Downloading messages…" or "Waiting to download messages…"
+    pub title: *mut c_char,
+    /// Under that title: that messages appear as they are downloaded, the newest first
     pub note: *mut c_char,
     /// For a progress bar: `done` of `total` messages; `total` 0 when it is not known yet (a bar showing activity
     /// without an amount)
@@ -46,6 +48,7 @@ pub unsafe extern "C" fn pe_list_download(core: *const PeCore, list: PeTreeList,
         Some(download) => PeFirstDownload {
             shown: true,
             text: into_c_string(download.text),
+            title: into_c_string(download.title),
             note: into_c_string(download.note),
             done: download.done,
             total: download.total,
@@ -54,6 +57,7 @@ pub unsafe extern "C" fn pe_list_download(core: *const PeCore, list: PeTreeList,
         None => PeFirstDownload {
             shown: false,
             text: null_mut(),
+            title: null_mut(),
             note: null_mut(),
             done: 0,
             total: 0,
@@ -69,7 +73,7 @@ pub unsafe extern "C" fn pe_list_download(core: *const PeCore, list: PeTreeList,
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pe_first_download_free(download: PeFirstDownload) {
     // SAFETY: as the caller guarantees
-    unsafe { free_strings(&[download.text, download.note]) }
+    unsafe { free_strings(&[download.text, download.title, download.note]) }
 }
 
 /// The status bar's words while an account's folders are downloaded for the first time ("Downloading messages for

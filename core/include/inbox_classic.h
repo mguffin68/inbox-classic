@@ -1939,10 +1939,12 @@ typedef struct PeTrustedSender {
 typedef struct PeFirstDownload {
   // False when every folder of the list is downloaded (nothing to show); every other field is then empty
   bool shown;
-  // Its words, for the bar over the list and the title in the middle of an empty one: "Downloading messages: 1,240
-  // of 35,227", "Downloading messages…" before the total is known, "Waiting to download messages…"
+  // Its words for the bar over the list: "Downloading messages: 1,240 of 35,227", "Downloading messages…" before
+  // the total is known, "Waiting to download messages…"
   char *text;
-  // Under the title of an empty list: that messages appear as they are downloaded, the newest first
+  // The title in the middle of a list still empty: "Downloading messages…" or "Waiting to download messages…"
+  char *title;
+  // Under that title: that messages appear as they are downloaded, the newest first
   char *note;
   // For a progress bar: `done` of `total` messages; `total` 0 when it is not known yet (a bar showing activity
   // without an amount)

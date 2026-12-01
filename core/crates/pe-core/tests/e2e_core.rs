@@ -339,6 +339,7 @@ fn a_new_large_account_shows_its_folders_first_and_how_far_its_download_is() {
     let download = shown().unwrap();
     assert_eq!((download.done, download.total), (500, COUNT));
     assert_eq!(download.text, progress(500, COUNT));
+    assert_eq!(download.title, tr(Text::FirstDownloadStarting));
     assert_eq!(download.note, tr(Text::FirstDownloadNote));
     let listed = s.core.messages(inbox, Sort::default(), 0, 1000).unwrap();
     assert_eq!(listed.len(), 500);
@@ -351,7 +352,7 @@ fn a_new_large_account_shows_its_folders_first_and_how_far_its_download_is() {
     );
     let waiting = s.core.list_download(TreeList::Folder, projects).unwrap().unwrap();
     assert!(
-        !waiting.running && waiting.text == tr(Text::FirstDownloadWaiting),
+        !waiting.running && waiting.text == tr(Text::FirstDownloadWaiting) && waiting.title == waiting.text,
         "{waiting:?}"
     );
     // the status bar: the account's progress, every folder the server counted
