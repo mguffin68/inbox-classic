@@ -463,14 +463,26 @@ async fn collapsed_account(d: &Driver, account: i64) {
         return;
     };
     // an unread message in a folder under the heading (the Inbox is under All Inboxes)
+    let before = core.folder(archive).map_or(0, |f| f.total);
     let raw = format!(
         "From: Lena Fox <lena@example.org>\r\nTo: testuser@inboxclassic.test\r\nSubject: Hotel booking\r\n\
          Date: {}\r\nMessage-ID: <hotel-booking@example.org>\r\n\r\nThe booking is confirmed.\r\n",
         date_now(5)
     );
     let _ = d.add_message_in(d.ports.rest, "Archive", &raw, &[]);
+    // and a newer one, read: a folder opened for the first time shows its newest message, which then is read
+    let receipt = format!(
+        "From: Lena Fox <lena@example.org>\r\nTo: testuser@inboxclassic.test\r\nSubject: Hotel receipt\r\n\
+         Date: {}\r\nMessage-ID: <hotel-receipt@example.org>\r\n\r\nThank you for staying.\r\n",
+        date_now(6)
+    );
+    let _ = d.add_message_in(d.ports.rest, "Archive", &receipt, &["\\Seen"]);
     command(Command::Sync);
-    wait_until(20, || core.folder(archive).is_ok_and(|f| f.unread >= 1)).await;
+    wait_until(20, || {
+        core.folder(archive)
+            .is_ok_and(|f| f.unread >= 1 && f.total >= before + 2)
+    })
+    .await;
     let unread = core.folder(archive).map_or(0, |f| f.unread);
     let label = |id: i64| main.folders.markup_of(id).unwrap_or_default();
     main.folders.select(archive, false);
@@ -505,7 +517,12 @@ async fn collapsed_account(d: &Driver, account: i64) {
             counted(&label(-account)) == 0 && counted(&label(archive)) == unread && main.folders.selected() == archive
         })
         .await,
-        "expanded again, the count goes back to the folders, the folder selected again",
+        &format!(
+            "expanded again, the count goes back to the folders, the folder selected again ({} / {} / {})",
+            label(-account),
+            label(archive),
+            main.folders.selected()
+        ),
     );
     let _ = core.mark_account_read(account);
 }
@@ -3483,18 +3500,20 @@ async fn clicked_list_paints_first(d: &Driver, inbox: i64) {
         "then the list shows, no longer dimmed",
     );
     waiting_shots(d, inbox, "list-wait").await;
-    // a list waiting is read first by a command on the list, not by another
+    // a list waiting is read first by a command on the list, not by another: from All Inboxes to the first account's
+    // Inbox, which has mail however the run began
+    main.folders.select(crate::folders::ALL_INBOXES, false);
+    wait_list_settled().await;
     main.list_load.hold(true);
-    main.folders.select(folder_id("Sent Items").unwrap_or(inbox), true);
+    main.folders.select(inbox, true);
     run_command(Command::Sync);
     let kept = main.list_load.waiting();
     run_command(Command::SelectAll);
     let reading = !main.list_load.waiting();
     main.list_load.hold(false);
     // the list is read off the window thread: Select All selects its rows once it is drawn
-    let sent = folder_id("Sent Items").unwrap_or(inbox);
     let read = wait_until(10, || {
-        main.list_view().scope() == Some(pe_core::Scope::Folder(sent))
+        main.list_view().scope() == Some(pe_core::Scope::Folder(inbox))
             && main.list.rows() > 0
             && main.list.selected_count() == u64::from(main.list.rows())
     })
@@ -3863,6 +3882,21 @@ pub async fn all_inboxes_by_account(d: &Driver) {
         "/v1/mailboxes/INBOX/messages",
         Some(&body.to_string()),
     );
+    // Mark All Read is there while a folder under the heading has unread mail (the Inbox is under All Inboxes): one
+    // in Archive, whatever the steps before left
+    let archive = folder_id("Archive").unwrap_or(0);
+    let tickets = format!(
+        "From: Lena Fox <lena@example.org>\r\nTo: testuser@inboxclassic.test\r\nSubject: Train tickets\r\n\
+         Date: {}\r\nMessage-ID: <train-tickets@example.org>\r\n\r\nThe tickets are attached.\r\n",
+        date_now(4)
+    );
+    let _ = d.add_message_in(d.ports.rest, "Archive", &tickets, &[]);
+    command(Command::Sync);
+    wait_until(20, || core.folder(archive).is_ok_and(|f| f.unread >= 1)).await;
+    main.account_menu(&tree, x, y, first_account);
+    if let Some(popover) = main.folder_popover.borrow().as_ref() {
+        popover.popdown();
+    }
     let _ = tree.activate_action("account.mark-all-read", None);
     d.check(
         wait_until(20, || d.unread_at(d.ports.rest) == 0).await && d.unread_at(d.ports.second_rest) >= 1,

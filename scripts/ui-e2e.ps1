@@ -12,12 +12,70 @@
 param(
     [string]$Exe = (Join-Path $PSScriptRoot '..\build\InboxClassic.exe'),
     [string]$Out = (Join-Path $PSScriptRoot '..\build\ui-e2e'),
-    # only the account, the first sync and the dark pass: for working on dark mode, not for CI
+    # only these steps after the account and the first sync, comma separated, to rerun a step that failed without the
+    # whole run: each step's name as `Step` writes it, in lower case with a hyphen for every run of other characters
+    # ('a brand logo (BIMI)' is a-brand-logo-bimi). The functions, Add-Type definitions and constants of the steps left
+    # out are still defined; what a step left out would have put on the server or in the app is not. A name that is no
+    # step fails the run. `painting` (the checks of how windows draw: a conversation's last card's details, Options under
+    # the mouse, light and dark) runs only when named
+    [string[]]$Only = @(),
+    # the same as -Only dark-mode and -Only painting
     [switch]$DarkOnly,
-    # only the account, the first sync and the painting checks (a conversation's last card's details, Options under the
-    # mouse, light and dark): for working on how windows draw, not for CI
     [switch]$PaintOnly
 )
+$scripts = $PSScriptRoot
+$Only = @($Only | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+if ($DarkOnly) { $Only += 'dark-mode' }
+if ($PaintOnly) { $Only += 'painting' }
+
+# -Only: the statements of the run's try block (below) that run, as text. The ones before the first step after the
+# account (the start, the account, the first sync and the helpers they define) always run; after them a statement runs
+# when its step is named, or when it defines something (a function, an Add-Type, a constant) a named step may use. A
+# name that is no step fails the run here, before anything is started or changed
+function StepId([string]$text) { ($text.ToLowerInvariant() -replace '[^a-z0-9]+', '-').Trim('-') }
+function OnlyPlan([string[]]$names) {
+    $tokens = $null; $errors = $null
+    $ast = [System.Management.Automation.Language.Parser]::ParseFile($PSCommandPath, [ref]$tokens, [ref]$errors)
+    $try = @($ast.EndBlock.Statements | Where-Object { $_ -is [System.Management.Automation.Language.TryStatementAst] })[0]
+    $statements = @($try.Body.Statements)
+    $known = @('painting'); $plan = @(); $step = $null; $prelude = $true
+    # the first statement is the one that runs this plan
+    foreach ($statement in ($statements | Select-Object -Skip 1)) {
+        $command = if ($statement -is [System.Management.Automation.Language.PipelineAst]) { $statement.PipelineElements[0] }
+        if ($command -is [System.Management.Automation.Language.CommandAst] -and $command.GetCommandName() -eq 'Step' -and
+            $command.CommandElements[1] -is [System.Management.Automation.Language.StringConstantExpressionAst]) {
+            $text = $command.CommandElements[1].Value
+            if ($text -eq 'reading an HTML message') { $prelude = $false }
+            $step = StepId $text
+            $known += $step
+        }
+        $defines = $statement -is [System.Management.Automation.Language.FunctionDefinitionAst] -or
+            ($command -is [System.Management.Automation.Language.CommandAst] -and $command.GetCommandName() -eq 'Add-Type') -or
+            ($statement -is [System.Management.Automation.Language.AssignmentStatementAst] -and
+                $statement.Right -is [System.Management.Automation.Language.CommandExpressionAst] -and
+                $statement.Right.Expression -is [System.Management.Automation.Language.ConstantExpressionAst])
+        if ($prelude -or $defines -or $names -contains $step) { $plan += $statement.Extent.Text }
+    }
+    if ($prelude) { throw "-Only finds no step 'reading an HTML message', where the steps after the account begin" }
+    $unknown = @($names | Where-Object { $known -notcontains $_ })
+    if ($unknown.Count) { throw "-Only names no step: $($unknown -join ', ')" }
+    , $plan
+}
+$onlyPlan = @()
+$onlyDone = 'only the steps named'
+if ($Only.Count) {
+    try {
+        $onlyPlan = OnlyPlan $Only
+    } catch {
+        # before anything of the run, or of whoever runs it, is touched
+        $result = "FAILED: $_"
+        Write-Host $result
+        New-Item -ItemType Directory -Force -Path $Out | Out-Null
+        Set-Content -Path (Join-Path $Out 'result.txt') -Value $result
+        exit 1
+    }
+}
+
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 # Add-Type's helpers compiled where ESET leaves them alone (add-type-here.ps1)
@@ -1163,6 +1221,11 @@ AddMessage ("From: Trail Notes <news@example.com>`r`nTo: testuser@inboxclassic.t
 
 $app = $null
 try {
+    # -Only: the statements of the steps named, and what every step needs, run here in this scope (OnlyPlan)
+    if ($Only.Count) {
+        foreach ($statement in $onlyPlan) { . ([scriptblock]::Create($statement)) }
+        throw $onlyDone
+    }
     # ---- adding the account ----
 
     Step 'starting Inbox Classic with a store of its own'
@@ -1569,7 +1632,6 @@ try {
         $box = Part $window
         @{ Left = [int]($box.Right - ($box.Right - $box.Left) / 4); Top = $origin.Y - 14; Right = $box.Right - 12; Bottom = $origin.Y - 4 }
     }
-    $darkOnlyStop = 'dark pass only'
 
     # the dark pass: the app started again in dark mode, then main window, a conversation, a message alone, writing,
     # Options, Add Mail Account, a menu, Encryption Keys, the switch back to light while it runs and Options' dark
@@ -1836,7 +1898,6 @@ try {
 
     # ---- painting: what a window draws stays drawn (look.cpp, stack.cpp) ----
 
-    $paintOnlyStop = 'paint checks only'
     $IDM_OPTIONS = 137; $IDM_ADDRESS_BOOK = 147; $IDM_ENCRYPTION_KEYS = 172; $IDC_OPTIONS_TABS = 680; $IDC_BOOK_NEW_CONTACT = 710
     $kTestStack = 0x5354434B; $kTestPreviews = 0x50565753
     # the screen where window $hwnd is, as it shows now: nothing brought to the front or drawn again first, so what a
@@ -2081,12 +2142,7 @@ try {
     $rows = WaitFor { if ((Rows) -ge 4) { Rows } }
     Check ($rows -eq 4) 'the messages are in the list'
     Shot $main 'main-1-inbox'
-    if ($DarkOnly) {
-        Step 'dark mode'
-        DarkPass
-        throw $darkOnlyStop
-    }
-    if ($PaintOnly) {
+    if ($Only -contains 'painting') {
         Step 'painting'
         # Group messages by conversation on, as the conversations step turns it on
         $IDC_OPTIONS_THREADS = 663; $BM_SETCHECK = 0x00F1
@@ -2106,7 +2162,6 @@ try {
         DialogsUnderMouse 'dark'
         RestoreAppMode
         [void](LookIsDark -Refresh)
-        throw $paintOnlyStop
     }
 
     Step 'reading an HTML message'
@@ -3096,7 +3151,7 @@ public static class Dragger {
     $IDC_KEY_NAMES = 885; $IDC_KEY_FINGERPRINT = 886; $IDC_KEY_STATUS = 887; $IDC_KEY_CREATED = 888; $IDC_KEY_EXPIRES = 889
     $IDC_KEY_ALGORITHM = 890; $IDC_KEY_SOURCE = 891; $IDC_KEY_ADDRESSES = 892; $IDC_VERIFY_MATCH = 894; $IDC_VERIFY_DIFFER = 895
     $IDC_ACCOUNT_KEY = 897; $IDC_ACCOUNT_KEY_NEW = 898; $IDC_ACCOUNT_AUTOCRYPT = 899
-    $keyFiles = Resolve-Path (Join-Path $PSScriptRoot 'ui-e2e\keys')
+    $keyFiles = Resolve-Path (Join-Path $scripts 'ui-e2e\keys')
     $keysOut = Resolve-Path $Out
     function OpenKeys {
         Command $main $IDM_ENCRYPTION_KEYS
@@ -3398,7 +3453,7 @@ public static class Dragger {
     # reading pane: its parts' frames, and its requests to the internet (main.cpp)
     $IDC_SECURITY_BAR = 240; $IDC_SECURITY_DETAILS = 241; $IDC_PICTURES_MENU = 234; $IDM_FIND_IN_MESSAGE = 144
     $kTestFrames = 0x46524D53; $kTestRemote = 0x4E455452
-    $pgpFiles = Resolve-Path (Join-Path $PSScriptRoot 'ui-e2e\pgp')
+    $pgpFiles = Resolve-Path (Join-Path $scripts 'ui-e2e\pgp')
     $secureStatus = [Native.Win]::FindWindowEx($main, [IntPtr]::Zero, 'msctls_statusbar32', [NullString]::Value)
     $securityBar = [Native.Win]::GetDlgItem($main, $IDC_SECURITY_BAR)
     $detailsButton = [Native.Win]::GetDlgItem($securityBar, $IDC_SECURITY_DETAILS)
@@ -4755,7 +4810,7 @@ public static class Dragger {
     $kTestPreviews = 0x50565753; $kTestPdfCrashed = 0x50444643
     $IDM_OPTIONS = 137; $IDC_OPTIONS_APPLY = 681; $IDC_OPTIONS_PREVIEWS = 687; $IDC_OPTIONS_PREVIEWS_NOTE = 688; $IDC_OPTIONS_PDF_PREVIEWS = 689
     $BM_GETCHECK = 0x00F0; $BM_SETCHECK = 0x00F1
-    $previewFiles = Resolve-Path (Join-Path $PSScriptRoot 'ui-e2e\previews')
+    $previewFiles = Resolve-Path (Join-Path $scripts 'ui-e2e\previews')
     $photoSubject = 'Photos and the invoice'; $manualSubject = "The kettle's manual"
     # a look of the pane, once it answered one (each look answers the one before); -1 for none
     function PreviewsLook([string]$query) {
@@ -5735,7 +5790,7 @@ public static class Dragger {
     $agentExe = Join-Path $Out 'My AI agent.exe'
     Copy-Item -Force (Get-Command node).Source $agentExe
     $env:APP = (Resolve-Path $Exe).Path; $env:STORE = $store; $env:OUT = $agentOut
-    $agent = Start-Process -FilePath $agentExe -ArgumentList "`"$(Join-Path $PSScriptRoot 'ui-e2e\agent.mjs')`"" -PassThru -WindowStyle Hidden
+    $agent = Start-Process -FilePath $agentExe -ArgumentList "`"$(Join-Path $scripts 'ui-e2e\agent.mjs')`"" -PassThru -WindowStyle Hidden
     $agentSaid = { param($step) if (Test-Path $agentOut) { @(Get-Content $agentOut | ForEach-Object { $_ | ConvertFrom-Json } | Where-Object { $_.step -eq $step })[0] } }
     $ask = WaitShown 'InboxClassicAgentAccess' 30
     Check ($null -ne $ask) 'a program whose agent connects for the first time is asked about'
@@ -6102,7 +6157,7 @@ public static class Dragger {
         $relayErrors = Join-Path $Out "$terminal-relay.txt"
         Copy-Item -Force (Get-Command node).Source $terminalExe
         $start = New-Object System.Diagnostics.ProcessStartInfo $terminalExe
-        $start.Arguments = "`"$(Join-Path $PSScriptRoot 'ui-e2e\terminal.mjs')`""
+        $start.Arguments = "`"$(Join-Path $scripts 'ui-e2e\terminal.mjs')`""
         $start.EnvironmentVariables['APP'] = (Resolve-Path $Exe).Path
         $start.EnvironmentVariables['STORE'] = $store
         $start.EnvironmentVariables['ERR'] = $relayErrors
@@ -9830,7 +9885,7 @@ public static class Dragger {
         })
         # the names in themselves, from pe_i18n::LANGUAGES as core/include/languages.tsv lists them (read as UTF-8: the
         # script stays ASCII for Windows PowerShell, which reads it as ANSI)
-        $names = @(foreach ($line in Get-Content -Encoding UTF8 (Join-Path $PSScriptRoot '..\core\include\languages.tsv')) {
+        $names = @(foreach ($line in Get-Content -Encoding UTF8 (Join-Path $scripts '..\core\include\languages.tsv')) {
             if ($line -and -not $line.StartsWith('#')) { ($line -split "`t")[1] }
         })
         Check ($items.Count -eq $names.Count + 1 -and $items[0] -like 'System default (*)') "Language starts with System default and the language it is now ($($items[0]))"
@@ -10614,7 +10669,7 @@ public static bool HasIcon(IntPtr window) {
     Step 'dark mode'
     DarkPass
 } catch {
-    if ("$_" -ne $darkOnlyStop -and "$_" -ne $paintOnlyStop) { Harness "unexpected error: $_ at line $($_.InvocationInfo.ScriptLineNumber)" }
+    if ("$_" -ne $onlyDone) { Harness "unexpected error: $_ at line $($_.InvocationInfo.ScriptLineNumber)" }
 } finally {
     # this run's app, and any earlier one of it that did not close (a dialog left open by a failed step)
     foreach ($process in @($app) + $started) {

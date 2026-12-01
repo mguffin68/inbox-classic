@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds the Arch Linux package inside an Arch Linux system, as root (a container): the PKGBUILD's dependencies,
 # makepkg as an unprivileged user, .SRCINFO, and namcap on the recipe and the package. scripts/arch-package.sh runs it
-# in Docker, CI's arch job in its own container, as linux-ui-e2e.sh and CI share linux-ui-e2e-run.sh.
+# in Docker, CI's arch-package job in its own container, as linux-ui-e2e.sh and CI share linux-ui-e2e-run.sh.
 #
 #   scripts/arch-makepkg.sh <folder> [--install]
 #

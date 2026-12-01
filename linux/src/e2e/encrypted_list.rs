@@ -83,6 +83,11 @@ pub async fn in_the_list_and_the_search(d: &Driver) {
     d.step("encrypted and signed mail in the list and the search");
     let core = &shell().core;
     let main = shell().main();
+    // the account's key, Alice's and Mallory's, when no step before imported them (a part that begins later)
+    let first = core.accounts().ok().and_then(|a| a.first().map(|a| a.id));
+    if first.is_some_and(|account| core.pgp_account_key(account).ok().flatten().is_none()) {
+        super::secure::import_keys(d).await;
+    }
     let _ = core.set_pgp_index_encrypted(false);
     let _ = core.set_download_ahead(pe_core::Ahead::Recent);
     select_folder("Inbox");

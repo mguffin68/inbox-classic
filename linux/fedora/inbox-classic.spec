@@ -1,7 +1,8 @@
 # The recipe of the Fedora package, kept in https://github.com/postalsys/inbox-classic as linux/fedora/inbox-classic.spec.
 # scripts/fedora-package.sh builds it on Fedora 44 (the oldest Fedora with the GTK and libadwaita it needs, so one
-# package installs on 44 and newer) with scripts/fedora-rpmbuild.sh, which CI's fedora job runs too. The crates are
-# fetched in the prep step, as the Arch recipe does: this is built in our own containers, not in Koji or COPR.
+# package installs on 44 and newer) with scripts/fedora-rpmbuild.sh, which CI's fedora-package job runs too. The
+# crates are fetched in the prep step, as the Arch recipe does: this is built in our own containers, not in Koji or
+# COPR.
 
 Name:           inbox-classic
 # x-release-please-start-version

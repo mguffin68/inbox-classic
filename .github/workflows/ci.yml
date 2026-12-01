@@ -5,11 +5,18 @@ on:
         branches:
             - master
     pull_request:
-        # labelled too, so the shells check sees a "shells: partial" label added after the push
+        # labelled too, so the shells check sees a "shells: partial" label added after the push, and full-ci runs all
         types: [opened, synchronize, reopened, labeled, unlabeled]
+    # all of it every night, Arch and Fedora in full too
+    schedule:
+        - cron: '23 2 * * *'
+    workflow_dispatch:
 
+# actions: write for the last step of every job, which cancels a pull request's run when the job failed. No checkout
+# keeps the token (persist-credentials: false), so what a pull request builds and runs can not use it
 permissions:
     contents: read
+    actions: write
 
 concurrency:
     group: ${{ github.workflow }}-${{ github.ref }}
@@ -18,7 +25,48 @@ concurrency:
 env:
     CARGO_TERM_COLOR: always
 
+# A pull request's run fails fast: the last step of every job cancels the whole run when the job failed, and a matrix
+# stops at its first failure. A push to master, the nightly run and a run started by hand go on to the end, so every
+# failure there shows. A pull request runs only the jobs of what it touches (the changes job); everything else runs all
+# of them.
 jobs:
+    changes:
+        name: What the change touches
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        outputs:
+            core: ${{ steps.areas.outputs.core }}
+            windows: ${{ steps.areas.outputs.windows }}
+            mac: ${{ steps.areas.outputs.mac }}
+            linux: ${{ steps.areas.outputs.linux }}
+            linux_ui: ${{ steps.areas.outputs.linux_ui }}
+            distros: ${{ steps.areas.outputs.distros }}
+            features: ${{ steps.areas.outputs.features }}
+        steps:
+            # a pull request is checked out merged into its base, which is the merge's first parent
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  fetch-depth: 2
+                  persist-credentials: false
+            - id: areas
+              env:
+                  EVENT: ${{ github.event_name }}
+                  FULL_CI: ${{ contains(github.event.pull_request.labels.*.name, 'full-ci') }}
+              run: |
+                  if [ "$EVENT" = pull_request ]; then
+                      git diff --name-only HEAD^1 HEAD | scripts/ci-changes.sh >>"$GITHUB_OUTPUT"
+                  else
+                      scripts/ci-changes.sh --all >>"$GITHUB_OUTPUT"
+                  fi
+                  cat "$GITHUB_OUTPUT"
+            # the last step of every job (the same step, *cancel, in the others): fail fast on a pull request
+            - &cancel
+              name: Cancel the run
+              if: failure() && github.event_name == 'pull_request'
+              uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+              with:
+                  script: 'await github.rest.actions.cancelWorkflowRun({ ...context.repo, run_id: context.runId })'
+
     lint:
         name: Rust formatting and lints
         runs-on: ubuntu-24.04
@@ -28,6 +76,8 @@ jobs:
                 working-directory: core
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
             - uses: dtolnay/rust-toolchain@stable
               with:
                   components: clippy, rustfmt
@@ -41,6 +91,7 @@ jobs:
             # here
             - name: Generated files are up to date
               run: git diff --exit-code -- include ../mac/Sources/InboxClassic/Generated ../linux/src/generated ../installer/languages.nsh ../app/res/sign-in-buttons.rc ../linux/data
+            - *cancel
 
     translations:
         name: Translations waiting for a review (warnings)
@@ -50,10 +101,12 @@ jobs:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   fetch-depth: 0
+                  persist-credentials: false
             # a translated message or help passage that is new or changed since core/locales/REVIEWED carries a review
             # mark, so the drafts can be found and reviewed later. Warnings only: translations never block a pull
             # request; scripts/release.sh builds no release while any wait or lack a mark
             - run: node scripts/i18n-review.mjs --check --warn
+            - *cancel
 
     shells:
         name: Every app changed with what they share
@@ -64,12 +117,20 @@ jobs:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   fetch-depth: 0
-            - run: scripts/check-shells.sh "origin/${{ github.base_ref }}" "${{ join(github.event.pull_request.labels.*.name, ',') }}"
+                  persist-credentials: false
+            # the labels and the branch through the environment, never written into the script
+            - run: scripts/check-shells.sh "origin/$BASE_REF" "$LABELS"
+              env:
+                  BASE_REF: ${{ github.base_ref }}
+                  LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+            - *cancel
 
     test:
         name: Rust tests (${{ matrix.os }})
+        needs: changes
+        if: needs.changes.outputs.core == 'true'
         strategy:
-            fail-fast: false
+            fail-fast: ${{ github.event_name == 'pull_request' }}
             matrix:
                 os: [ubuntu-24.04, windows-latest, macos-latest]
         runs-on: ${{ matrix.os }}
@@ -82,6 +143,8 @@ jobs:
             PE_E2E_REQUIRED: '1'
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
             - uses: dtolnay/rust-toolchain@stable
             - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
               with:
@@ -98,9 +161,12 @@ jobs:
               env:
                   # the autoconfig lookups against the real ISPDB and providers, once is enough
                   PE_NETWORK_TESTS: ${{ matrix.os == 'ubuntu-24.04' && '1' || '' }}
+            - *cancel
 
     list-speed:
         name: Message list speed (229,000 messages)
+        needs: changes
+        if: needs.changes.outputs.core == 'true'
         runs-on: ubuntu-24.04
         timeout-minutes: 30
         defaults:
@@ -108,6 +174,8 @@ jobs:
                 working-directory: core
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
             - uses: dtolnay/rust-toolchain@stable
             - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
               with:
@@ -118,33 +186,43 @@ jobs:
               env:
                   CARGO_PROFILE_RELEASE_LTO: 'false'
                   CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '16'
+            - *cancel
 
     pgp-interop:
         name: OpenPGP against Sequoia and GnuPG
+        needs: changes
+        if: needs.changes.outputs.core == 'true'
         runs-on: ubuntu-latest
         container: debian:trixie
         timeout-minutes: 20
         steps:
-            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
             # sqop is Sequoia's Stateless OpenPGP command line, a code base that shares nothing with rPGP
             - name: Sequoia, GnuPG and a compiler
               run: |
-                  apt-get update -qq
-                  apt-get install -y -qq sqop gnupg curl ca-certificates gcc git
+                  apt-get -o Acquire::Retries=5 update -qq
+                  apt-get -o Acquire::Retries=5 install -y -qq sqop gnupg curl ca-certificates gcc git
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
             - uses: dtolnay/rust-toolchain@stable
             - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
               with:
                   workspaces: core
             # what each makes, the other opens and verifies, both ways
             - run: scripts/pgp-interop.sh --inside
+            - *cancel
 
     windows:
         name: Build and test the Windows app
+        needs: changes
+        if: needs.changes.outputs.windows == 'true'
         runs-on: windows-latest
         # the build and the whole UI test; the test grows with each feature (about 32 minutes in November 2026)
         timeout-minutes: 50
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
             - uses: dtolnay/rust-toolchain@stable
             - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
               with:
@@ -189,13 +267,18 @@ jobs:
                       build/ui-e2e/*.png
                       build/ui-e2e/log.txt
                   if-no-files-found: ignore
+            - *cancel
 
     mac:
         name: Build and test the Mac app
+        needs: changes
+        if: needs.changes.outputs.mac == 'true'
         runs-on: macos-26
         timeout-minutes: 45
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
             - uses: dtolnay/rust-toolchain@stable
               with:
                   targets: aarch64-apple-darwin
@@ -249,14 +332,17 @@ jobs:
                   name: crash-reports-mac
                   path: ~/Library/Logs/DiagnosticReports/*Inbox*
                   if-no-files-found: ignore
+            - *cancel
 
+    # the Linux app's lints, tests and .deb; its UI test is the linux-ui jobs
     linux:
         name: Build and test the Linux app
+        needs: changes
+        if: needs.changes.outputs.linux == 'true'
         runs-on: ubuntu-latest
         # the base of linux/Dockerfile, so CI and scripts/linux-*.sh build in the same system
         container: ubuntu:26.04
-        # the build and the UI test take about 45 minutes; the Arch job has the same room
-        timeout-minutes: 60
+        timeout-minutes: 30
         defaults:
             run:
                 working-directory: linux
@@ -266,14 +352,16 @@ jobs:
               env:
                   DEBIAN_FRONTEND: noninteractive
               run: |
-                  apt-get update
-                  apt-get install -y --no-install-recommends \
+                  apt-get -o Acquire::Retries=5 update
+                  apt-get -o Acquire::Retries=5 install -y --no-install-recommends \
                       build-essential pkg-config ca-certificates curl xz-utils git dpkg-dev \
                       libgtk-4-dev libadwaita-1-dev libwebkitgtk-6.0-dev libdbus-1-dev \
                       xvfb xauth dbus dbus-x11 at-spi2-core gnome-keyring libsecret-tools \
                       fonts-dejavu-core fonts-cantarell fonts-noto-cjk fonts-noto-color-emoji adwaita-icon-theme locales gdb
                   locale-gen en_GB.UTF-8
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
             - uses: dtolnay/rust-toolchain@stable
               with:
                   components: clippy, rustfmt
@@ -303,83 +391,189 @@ jobs:
                   name: InboxClassic-linux-amd64
                   path: dist/InboxClassic-amd64.deb
                   if-no-files-found: error
-            - name: ImapKit for the UI test
-              run: npm ci --no-audit --no-fund
-              working-directory: core/e2e
-            # the app driven through its widgets against ImapKit under Xvfb, screenshots of each step
-            - name: UI end-to-end test
-              run: |
-                  cargo build --locked --features e2e
-                  ../scripts/linux-ui-e2e-run.sh target/debug/inbox-classic ../build/ui-e2e-linux
-            - name: Every feature shown
-              working-directory: .
-              run: node scripts/feature-map.mjs build/ui-e2e-linux --check linux
-            - name: The page of the screenshots
-              if: always()
-              working-directory: .
-              run: node scripts/feature-map.mjs build/ui-e2e-linux build/feature-map-linux.html
-            # what to look at, not what is tested: an outage of the artifact storage does not fail the run
-            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-              if: always()
-              continue-on-error: true
-              with:
-                  name: ui-e2e-linux
-                  path: |
-                      build/ui-e2e-linux/*.png
-                      build/ui-e2e-linux/log.txt
-                      build/feature-map-linux.html
-                  if-no-files-found: ignore
+            - *cancel
 
-    # the Linux app on Arch, whose GTK, libadwaita and WebKitGTK run ahead of Ubuntu's: the UI end-to-end test, and
-    # the package of linux/arch/PKGBUILD, which Omarchy's package repository builds from each release
-    arch:
-        name: Build and test on Arch Linux
+    # The Linux app driven through its widgets against ImapKit under Xvfb, screenshots of each step: on Ubuntu, and on
+    # Arch and Fedora, whose GTK, libadwaita and WebKitGTK run ahead of Ubuntu's (Fedora 44 is the oldest Fedora the
+    # package is for). The whole test is three parts in parallel (PE_E2E_PART in linux/src/e2e.rs), each from a fresh
+    # start; a pull request that touches neither linux/, the packaging nor the web documents runs only the smoke pass
+    # on Arch and Fedora (PE_E2E_SMOKE). The linux-features jobs check the parts' screenshots together.
+    linux-ui:
+        name: Linux UI test (${{ matrix.distro }}, ${{ matrix.part }})
+        needs: changes
+        if: needs.changes.outputs.linux == 'true'
+        strategy:
+            fail-fast: ${{ github.event_name == 'pull_request' }}
+            matrix:
+                include: ${{ fromJSON(needs.changes.outputs.linux_ui) }}
         runs-on: ubuntu-latest
-        container: archlinux:latest
-        timeout-minutes: 60
-        # a rolling distribution can break this on its own schedule; not required until it has proven steady
-        continue-on-error: true
+        container: ${{ matrix.container }}
+        timeout-minutes: 30
+        # a rolling distribution can break Arch on its own schedule; Arch and Fedora are not required until they have
+        # proven steady
+        continue-on-error: ${{ matrix.distro != 'ubuntu' }}
         defaults:
             run:
                 working-directory: linux
         steps:
+            - name: Packages (as linux/Dockerfile installs them)
+              if: matrix.distro == 'ubuntu'
+              working-directory: /
+              env:
+                  DEBIAN_FRONTEND: noninteractive
+              run: |
+                  apt-get -o Acquire::Retries=5 update
+                  apt-get -o Acquire::Retries=5 install -y --no-install-recommends \
+                      build-essential pkg-config ca-certificates curl xz-utils git \
+                      libgtk-4-dev libadwaita-1-dev libwebkitgtk-6.0-dev libdbus-1-dev \
+                      xvfb xauth dbus dbus-x11 at-spi2-core gnome-keyring libsecret-tools \
+                      fonts-dejavu-core fonts-cantarell fonts-noto-cjk fonts-noto-color-emoji adwaita-icon-theme locales gdb
+                  locale-gen en_GB.UTF-8
             - name: Packages
+              if: matrix.distro == 'arch'
               working-directory: /
               run: |
-                  pacman -Syu --noconfirm --needed \
-                      base-devel git rust nodejs npm namcap pkgconf \
-                      gtk4 libadwaita webkitgtk-6.0 glib2-devel \
-                      xorg-server-xvfb xorg-xauth dbus at-spi2-core gnome-keyring libsecret \
-                      ttf-dejavu cantarell-fonts noto-fonts-cjk noto-fonts-emoji adwaita-icon-theme gdb
+                  # a mirror that does not answer is tried again, a few times
+                  for attempt in 1 2 3 4 5; do
+                      pacman -Syu --noconfirm --needed \
+                          base-devel git rust nodejs npm pkgconf \
+                          gtk4 libadwaita webkitgtk-6.0 glib2-devel \
+                          xorg-server-xvfb xorg-xauth dbus at-spi2-core gnome-keyring libsecret \
+                          ttf-dejavu cantarell-fonts noto-fonts-cjk noto-fonts-emoji adwaita-icon-theme gdb && break
+                      [ "$attempt" -lt 5 ] || exit 1
+                      sleep 20
+                  done
+            - name: Packages
+              if: matrix.distro == 'fedora'
+              working-directory: /
+              run: |
+                  # a mirror that does not answer is tried again, here and by the scripts' dnf after
+                  echo retries=10 >>/etc/dnf/dnf.conf
+                  dnf -y -q install \
+                      git gcc rust cargo nodejs npm pkgconf-pkg-config tar gzip which procps-ng \
+                      gtk4-devel libadwaita-devel webkitgtk6.0-devel \
+                      xorg-x11-server-Xvfb xorg-x11-xauth dbus-daemon dbus-tools at-spi2-core gnome-keyring libsecret \
+                      dejavu-sans-fonts abattis-cantarell-fonts google-noto-sans-cjk-fonts adwaita-icon-theme gdb \
+                      glibc-langpack-en
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            # Arch and Fedora build with their own Rust
+            - uses: dtolnay/rust-toolchain@stable
+              if: matrix.distro == 'ubuntu'
             - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
               with:
                   workspaces: linux
-                  key: arch
+                  key: ${{ matrix.distro }}
+            - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              if: matrix.distro == 'ubuntu'
+              with:
+                  node-version: 24
             - name: ImapKit for the UI test
               run: npm ci --no-audit --no-fund
               working-directory: core/e2e
             - name: UI end-to-end test
+              env:
+                  PE_E2E_PART: ${{ matrix.part != 'smoke' && matrix.part || '' }}
+                  PE_E2E_SMOKE: ${{ matrix.part == 'smoke' && '1' || '' }}
+                  OUT: ../build/ui-e2e-${{ matrix.distro }}
               run: |
                   cargo build --locked --features e2e
-                  ../scripts/linux-ui-e2e-run.sh target/debug/inbox-classic ../build/ui-e2e-arch
+                  ../scripts/linux-ui-e2e-run.sh target/debug/inbox-classic "$OUT"
+            # the screenshots of every part, checked together by linux-features; an outage of the artifact storage
+            # fails that check, not this test
+            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+              if: always()
+              continue-on-error: true
+              with:
+                  name: ui-e2e-${{ matrix.distro }}-${{ matrix.part }}
+                  path: |
+                      build/ui-e2e-${{ matrix.distro }}/*.png
+                      build/ui-e2e-${{ matrix.distro }}/log.txt
+                  if-no-files-found: ignore
+            - *cancel
+
+    # every feature has its screenshot in one of the parts of the Linux UI test, or is listed as not there yet on Linux
+    linux-features:
+        name: Every feature shown on Linux (${{ matrix.distro }})
+        needs: [changes, linux-ui]
+        if: ${{ !cancelled() && needs.changes.outputs.linux == 'true' }}
+        strategy:
+            fail-fast: ${{ github.event_name == 'pull_request' }}
+            matrix:
+                distro: ${{ fromJSON(needs.changes.outputs.features) }}
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        continue-on-error: ${{ matrix.distro != 'ubuntu' }}
+        env:
+            SHOTS: build/ui-e2e-${{ matrix.distro }}
+        steps:
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+              with:
+                  node-version: 24
+            - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+              with:
+                  pattern: ui-e2e-${{ matrix.distro }}-*
+                  path: build/parts
+            # the screenshots of the parts together, and each part's log by its name
+            - name: The parts together
+              run: |
+                  mkdir -p "$SHOTS"
+                  for part in build/parts/*/; do
+                      cp "$part"*.png "$SHOTS/" 2>/dev/null || true
+                      [ ! -f "${part}log.txt" ] || cp "${part}log.txt" "$SHOTS/log-$(basename "$part").txt"
+                  done
             - name: Every feature shown
-              working-directory: .
-              run: node scripts/feature-map.mjs build/ui-e2e-arch --check linux
+              run: node scripts/feature-map.mjs "$SHOTS" --check linux
+            - name: The page of the screenshots
+              if: always()
+              run: node scripts/feature-map.mjs "$SHOTS" "build/feature-map-${{ matrix.distro }}.html"
             # what to look at, not what is tested: an outage of the artifact storage does not fail the run
             - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
               if: always()
               continue-on-error: true
               with:
-                  name: ui-e2e-arch
+                  name: ui-e2e-${{ matrix.distro == 'ubuntu' && 'linux' || matrix.distro }}
                   path: |
-                      build/ui-e2e-arch/*.png
-                      build/ui-e2e-arch/log.txt
+                      ${{ env.SHOTS }}/*.png
+                      ${{ env.SHOTS }}/log-*.txt
+                      build/feature-map-${{ matrix.distro }}.html
                   if-no-files-found: ignore
-            # makepkg from a tarball of the checkout under the release tarball's name, so it downloads nothing, with the
-            # crates rust-cache restored (scripts/arch-makepkg.sh, which scripts/arch-package.sh runs too)
+            - *cancel
+
+    # the package of linux/arch/PKGBUILD, which Omarchy's package repository builds from each release: makepkg from a
+    # tarball of the checkout under the release tarball's name, so it downloads nothing, with the crates rust-cache
+    # restored (scripts/arch-makepkg.sh, which scripts/arch-package.sh runs too)
+    arch-package:
+        name: The Arch Linux package
+        needs: changes
+        if: needs.changes.outputs.distros == 'true'
+        runs-on: ubuntu-latest
+        container: archlinux:latest
+        timeout-minutes: 30
+        # as the Arch UI test: not required until it has proven steady
+        continue-on-error: true
+        steps:
+            - name: Packages
+              run: |
+                  # a mirror that does not answer is tried again, a few times
+                  for attempt in 1 2 3 4 5; do
+                      pacman -Syu --noconfirm --needed base-devel git rust namcap pkgconf \
+                          gtk4 libadwaita webkitgtk-6.0 glib2-devel && break
+                      [ "$attempt" -lt 5 ] || exit 1
+                      sleep 20
+                  done
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+            - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+              with:
+                  workspaces: linux
+                  key: arch-package
             - name: The package
-              working-directory: .
               run: |
                   git config --global --add safe.directory "$PWD"
                   version=$(sed -n 's/^pkgver=\([0-9.]*\).*/\1/p' linux/arch/PKGBUILD)
@@ -387,58 +581,37 @@ jobs:
                   cp linux/arch/PKGBUILD /tmp/pkg/
                   git archive --prefix "inbox-classic-$version/" -o "/tmp/pkg/inbox-classic-$version.tar.gz" HEAD
                   CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}" scripts/arch-makepkg.sh /tmp/pkg --install
+            - *cancel
 
-    # the Linux app on Fedora 44, the oldest Fedora the package is for: the UI end-to-end test, and the package of
-    # linux/fedora/inbox-classic.spec, built and installed as scripts/fedora-package.sh does it
-    fedora:
-        name: Build and test on Fedora
+    # the package of linux/fedora/inbox-classic.spec for Fedora 44 and newer: rpmbuild from a tarball of the checkout
+    # under the release tarball's name (scripts/fedora-rpmbuild.sh, which scripts/fedora-package.sh runs too),
+    # installed here and started
+    fedora-package:
+        name: The Fedora package
+        needs: changes
+        if: needs.changes.outputs.distros == 'true'
         runs-on: ubuntu-latest
         container: fedora:44
-        timeout-minutes: 60
-        # not required until it has proven steady, as Arch's
+        timeout-minutes: 30
+        # as the Fedora UI test: not required until it has proven steady
         continue-on-error: true
-        defaults:
-            run:
-                working-directory: linux
         steps:
             - name: Packages
-              working-directory: /
               run: |
+                  # a mirror that does not answer is tried again, here and by the scripts' dnf after
+                  echo retries=10 >>/etc/dnf/dnf.conf
                   dnf -y -q install \
                       git gcc rust cargo nodejs npm pkgconf-pkg-config tar gzip which procps-ng \
                       gtk4-devel libadwaita-devel webkitgtk6.0-devel \
-                      xorg-x11-server-Xvfb xorg-x11-xauth dbus-daemon dbus-tools at-spi2-core gnome-keyring libsecret \
-                      dejavu-sans-fonts abattis-cantarell-fonts google-noto-sans-cjk-fonts adwaita-icon-theme gdb \
-                      glibc-langpack-en rpm-build rpmlint desktop-file-utils libappstream-glib
+                      rpm-build rpmlint desktop-file-utils libappstream-glib
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
             - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
               with:
                   workspaces: linux
-                  key: fedora
-            - name: ImapKit for the UI test
-              run: npm ci --no-audit --no-fund
-              working-directory: core/e2e
-            - name: UI end-to-end test
-              run: |
-                  cargo build --locked --features e2e
-                  ../scripts/linux-ui-e2e-run.sh target/debug/inbox-classic ../build/ui-e2e-fedora
-            - name: Every feature shown
-              working-directory: .
-              run: node scripts/feature-map.mjs build/ui-e2e-fedora --check linux
-            # what to look at, not what is tested: an outage of the artifact storage does not fail the run
-            - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-              if: always()
-              continue-on-error: true
-              with:
-                  name: ui-e2e-fedora
-                  path: |
-                      build/ui-e2e-fedora/*.png
-                      build/ui-e2e-fedora/log.txt
-                  if-no-files-found: ignore
-            # rpmbuild from a tarball of the checkout under the release tarball's name (scripts/fedora-rpmbuild.sh,
-            # which scripts/fedora-package.sh runs too), installed here and started
+                  key: fedora-package
             - name: The package
-              working-directory: .
               run: |
                   git config --global --add safe.directory "$PWD"
                   version=$(sed -n 's/^Version: *\([0-9.]*\).*/\1/p' linux/fedora/inbox-classic.spec)
@@ -452,9 +625,12 @@ jobs:
                   name: InboxClassic-fedora-x86_64
                   path: /tmp/pkg/RPMS/x86_64/*.rpm
                   if-no-files-found: ignore
+            - *cancel
 
     fuzz:
         name: Fuzz the parsers
+        needs: changes
+        if: needs.changes.outputs.core == 'true'
         runs-on: ubuntu-24.04
         # the build and a minute a target, thirteen of them, with their corpora read first
         timeout-minutes: 35
@@ -463,6 +639,8 @@ jobs:
                 working-directory: core/fuzz
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
             - uses: dtolnay/rust-toolchain@nightly
             - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
               with:
@@ -491,3 +669,4 @@ jobs:
               with:
                   name: fuzz-artifacts
                   path: core/fuzz/artifacts
+            - *cancel

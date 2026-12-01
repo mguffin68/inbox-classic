@@ -152,13 +152,14 @@ pub async fn columns(d: &Driver) {
             row(COLUMNS_SUBJECT)
         ),
     );
-    // one row unread for the screenshot, its dot and bold subject; read again after
+    // one row unread for the screenshot, its dot and bold subject: the one above (below the first row), marked unread
+    // when it is read, and read again after
     let listed = main.list_view().rows(&shell().core, 0, 500).unwrap_or_default();
     let unread = at
-        .and_then(|at| at.checked_sub(1))
-        .and_then(|above| listed.get(above).cloned())
-        .filter(|m| m.info.seen());
-    if let Some(m) = &unread {
+        .map(|at| at.checked_sub(1).unwrap_or(at + 1))
+        .and_then(|next| listed.get(next).cloned());
+    let marked = unread.clone().filter(|m| m.info.seen());
+    if let Some(m) = &marked {
         let _ = shell().core.set_seen(inbox, m.info.uid, false);
     }
     // its row on screen with its subject in bold
@@ -176,7 +177,7 @@ pub async fn columns(d: &Driver) {
     );
     pause(1500).await;
     d.shot(main.window(), "layout-1-columns").await;
-    if let Some(m) = &unread {
+    if let Some(m) = &marked {
         let _ = shell().core.set_seen(inbox, m.info.uid, true);
     }
     sorting(d).await;

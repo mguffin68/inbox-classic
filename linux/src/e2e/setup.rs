@@ -55,9 +55,54 @@ pub(super) async fn first_run(d: &Driver, form: &gtk::Widget) {
     );
 }
 
+/// Something in every part of the file, which the steps before make in the whole run, made here when a part of the run
+/// begins later: contacts (two, one to delete and get back and one the import finds already here), a contact's key, a
+/// message rule and a trusted sender, none of which a later step meets
+fn seed_parts(d: &Driver) {
+    let core = &shell().core;
+    for (first, last) in [("Nils", "Berg"), ("Ines", "Moro")]
+        .into_iter()
+        .skip(core.cards("").unwrap_or_default().len())
+    {
+        let card = pe_store::Card {
+            name: format!("{first} {last}"),
+            first: first.into(),
+            last: last.into(),
+            addresses: vec![format!("{}@contacts.example", first.to_lowercase())],
+            ..Default::default()
+        };
+        d.check(core.save_card(&card).is_ok(), "a contact to take along");
+    }
+    if core.pgp_keys().unwrap_or_default().is_empty() {
+        let key = super::secure::read_fixture("alice.asc");
+        d.check(
+            core.pgp_import(key.as_bytes(), None, pe_core::keys::KeySource::File)
+                .is_ok(),
+            "a contact's key to take along",
+        );
+    }
+    if core.rules().unwrap_or_default().is_empty() {
+        let rule = pe_store::Rule {
+            enabled: true,
+            name: "Nothing comes from here".into(),
+            query: "from:nobody@rules.example".into(),
+            mark_read: true,
+            ..Default::default()
+        };
+        d.check(core.save_rule(&rule).is_ok(), "a message rule to take along");
+    }
+    if core.trusted_senders().unwrap_or_default().is_empty() {
+        d.check(
+            core.trust_sender("trusted.example", true).is_ok(),
+            "a trusted sender to take along",
+        );
+    }
+}
+
 pub(super) async fn settings_and_accounts(d: &Driver) {
     d.step("settings and accounts to another computer");
     let core = &shell().core;
+    seed_parts(d);
     command(Command::ExportSetup);
     let Some(export) = wait_dialog(10, "setup-export-dialog").await else {
         d.check(false, "File > Export Settings and Accounts opens");
