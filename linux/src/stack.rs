@@ -286,29 +286,51 @@ impl Stack {
             list.append(&row);
             self.rows.borrow_mut().push((entry, row));
         }
-        if start && let Some(frame) = self.selected_frame() {
-            // once laid out: the selected frame's top at the top
-            let widget = self.widget.clone();
-            let column = self.items.parent();
-            glib::idle_add_local_once(move || {
-                if let Some(bounds) = column.and_then(|column| frame.widget.compute_bounds(&column)) {
-                    let adjustment = widget.vadjustment();
-                    // the title kept in view when the frame starts on the first screen
-                    let place = f64::from(bounds.y());
-                    let top = if place < adjustment.page_size() {
-                        0.0
-                    } else {
-                        place - 8.0
-                    };
-                    adjustment.set_value(top.clamp(0.0, (adjustment.upper() - adjustment.page_size()).max(0.0)));
-                }
-            });
-        }
+        // the frames put back in the stack have no place until it is laid out again
+        let selected = if start { self.selected_frame() } else { None };
+        let (widget, column) = (self.widget.clone(), self.items.parent());
+        self.after_layout(move || {
+            let adjustment = widget.vadjustment();
+            // a conversation shown anew: the selected frame's top at the top
+            if let Some(bounds) = selected
+                .zip(column)
+                .and_then(|(frame, column)| frame.widget.compute_bounds(&column))
+            {
+                // the title kept in view when the frame starts on the first screen
+                let place = f64::from(bounds.y());
+                let top = if place < adjustment.page_size() {
+                    0.0
+                } else {
+                    place - 8.0
+                };
+                adjustment.set_value(top.clamp(0.0, (adjustment.upper() - adjustment.page_size()).max(0.0)));
+            }
+            // the bodies near what is seen made: the stack's height may not have changed, so nothing else asks
+            adjustment.emit_by_name::<()>("value-changed", &[]);
+        });
         self.scrolled();
-        // and again once laid out (after the layout, at the idle priority), for frames that had no place yet: the
-        // stack's height may not change, so nothing else asks
-        let adjustment = self.widget.vadjustment();
-        glib::idle_add_local_once(move || adjustment.emit_by_name::<()>("value-changed", &[]));
+    }
+
+    /// `then` once the stack is laid out and drawn (its frame clock's next after-paint, which follows the layout):
+    /// not at the idle priority, which can come before the layout while the frame clock waits for the next frame
+    fn after_layout(&self, then: impl FnOnce() + 'static) {
+        let Some(clock) = self.widget.frame_clock() else {
+            // not on screen: its first layout changes the adjustment's page size, which asks again
+            glib::idle_add_local_once(then);
+            return;
+        };
+        let then = Cell::new(Some(then));
+        let handler: Rc<Cell<Option<glib::SignalHandlerId>>> = Rc::default();
+        let once = handler.clone();
+        handler.set(Some(clock.connect_after_paint(move |clock| {
+            let then = then.take();
+            if let Some(id) = once.take() {
+                clock.disconnect(id);
+            }
+            if let Some(then) = then {
+                then();
+            }
+        })));
     }
 
     /// Nothing shown: the frames and their web views let go
@@ -352,7 +374,7 @@ impl Stack {
         );
         let frames: Vec<Rc<Frame>> = self.frames.borrow().values().cloned().collect();
         for frame in frames {
-            // a frame not laid out yet waits for the layout (the stack's height changes then, and this runs again)
+            // a frame not laid out yet waits for the layout (after which `show` asks again)
             let near = frame.selected()
                 || frame.widget.compute_bounds(&self.items).is_some_and(|b| {
                     b.height() > 0.0 && f64::from(b.y() + b.height()) >= top && f64::from(b.y()) <= bottom
