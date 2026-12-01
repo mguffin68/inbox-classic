@@ -98,6 +98,14 @@ pub struct Mailbox {
     empty: gtk::Box,
     empty_title: gtk::Label,
     empty_more: gtk::Label,
+    /// Over the words of an empty list while its first download runs
+    empty_spinner: adw::Spinner,
+    /// The bar over the list while the first download of its folders runs or waits: the core's words and how far
+    download_bar: gtk::Box,
+    download_text: gtk::Label,
+    download_progress: gtk::ProgressBar,
+    /// The first download of what is listed, as the core said it last (none once it is done)
+    download: RefCell<Option<pe_core::FirstDownload>>,
     status: gtk::Label,
     /// Whether the status bar holds a sync's words ("Checking", "Done", a failure) rather than the answer to something
     /// the user did ("Copied the code", "3 contacts saved to ...", "not in this message"): a sync in the background
@@ -246,7 +254,8 @@ impl Mailbox {
         search_bar.append(&clear);
         search_bar.set_visible(false);
         let (undone_bar, undone_text) = undone_bar();
-        let (empty, empty_title, empty_more) = empty_list();
+        let (empty, empty_title, empty_more, empty_spinner) = empty_list();
+        let (download_bar, download_text, download_progress) = download_bar();
         let overlay = gtk::Overlay::new();
         overlay.set_child(Some(&list.widget));
         overlay.add_overlay(&empty);
@@ -255,6 +264,7 @@ impl Mailbox {
         let account_bar = crate::account_status::Bar::new();
         let list_pane = gtk::Box::new(gtk::Orientation::Vertical, 0);
         list_pane.append(account_bar.widget());
+        list_pane.append(&download_bar);
         list_pane.append(&search_bar);
         list_pane.append(&undone_bar);
         list_pane.append(&overlay);
@@ -348,6 +358,11 @@ impl Mailbox {
             empty,
             empty_title,
             empty_more,
+            empty_spinner,
+            download_bar,
+            download_text,
+            download_progress,
+            download: RefCell::default(),
             status,
             status_is_sync: Cell::new(true),
             outgoing,
@@ -1208,7 +1223,7 @@ impl Mailbox {
         self.reloading.set(false);
         // no longer dimmed: the selection drawn is the new list's
         self.list_load.loaded();
-        self.show_empty_list();
+        self.show_download();
         self.show_counts();
         self.reselected(reselected);
         for then in pending.then {
@@ -1360,6 +1375,55 @@ impl Mailbox {
         self.chosen.set(None);
     }
 
+    /// The first download of what is listed, as the core says it now: the bar over the list while it has rows, the
+    /// words in its middle while it has none (not while searching, whose list is of every folder)
+    pub fn show_download(&self) {
+        let download = if self.searching() {
+            None
+        } else {
+            shell()
+                .core
+                .list_download(self.listed.get(), self.folder.get())
+                .ok()
+                .flatten()
+        };
+        let shown = download.as_ref().filter(|_| self.total.get() > 0);
+        if let Some(download) = shown {
+            self.download_text.set_text(&download.text);
+            self.download_bar
+                .update_property(&[gtk::accessible::Property::Label(&download.text)]);
+            if download.total > 0 {
+                self.download_progress
+                    .set_fraction(download.done as f64 / download.total as f64);
+            } else {
+                self.download_progress.pulse();
+            }
+        }
+        self.download_bar.set_visible(shown.is_some());
+        *self.download.borrow_mut() = download;
+        self.show_empty_list();
+    }
+
+    /// The bar over the list, for the UI test: its words and the fraction of its progress bar, None while hidden
+    #[cfg(feature = "e2e")]
+    pub fn download_bar(&self) -> Option<(String, f64)> {
+        self.download_bar
+            .is_visible()
+            .then(|| (self.download_text.text().to_string(), self.download_progress.fraction()))
+    }
+
+    /// The words in the middle of the list and whether its spinner turns, for the UI test
+    #[cfg(feature = "e2e")]
+    pub fn empty_words(&self) -> Option<(String, String, bool)> {
+        self.empty.is_visible().then(|| {
+            (
+                self.empty_title.text().to_string(),
+                self.empty_more.text().to_string(),
+                self.empty_spinner.is_visible(),
+            )
+        })
+    }
+
     /// In the middle of an empty list: why there is nothing, and what to do about it
     fn show_empty_list(&self) {
         let (title, more) = if self.searching() {
@@ -1375,6 +1439,9 @@ impl Mailbox {
                 more.push_str(&t!(GtkSearchStillIndexing, count = left));
             }
             (t!(UiNoMatch, words = &*self.find_text()), more)
+        } else if let Some(download) = self.download.borrow().as_ref() {
+            // still being downloaded the first time: not an empty folder
+            (download.title.clone(), download.note.clone())
         } else if self.listed.get() != TreeList::None {
             let none = if hide_read() { t!(UiNoUnread) } else { t!(UiNoItems) };
             (none, String::new())
@@ -1383,6 +1450,8 @@ impl Mailbox {
         } else {
             (String::new(), String::new())
         };
+        let running = !self.searching() && self.download.borrow().as_ref().is_some_and(|d| d.running);
+        self.empty_spinner.set_visible(running);
         self.empty_title.set_text(&title);
         self.empty_more.set_text(&more);
         self.empty_more.set_visible(!more.is_empty());
@@ -2112,6 +2181,11 @@ impl Mailbox {
                 }
             }
             Event::SyncFinished { .. } => self.show_folder_name(),
+            // a first download went on, began or ended: the tree's spinners, and the bar or the words of the list
+            Event::DownloadProgress { .. } => {
+                self.update_counts_soon();
+                self.show_download();
+            }
             // the marks of the account's rows, the bar and Sign In Again
             Event::AccountStateChanged { .. } => {
                 self.update_counts();
@@ -4198,7 +4272,7 @@ fn undone_bar() -> (gtk::Box, gtk::Label) {
     (bar.widget, bar.text)
 }
 
-fn empty_list() -> (gtk::Box, gtk::Label, gtk::Label) {
+fn empty_list() -> (gtk::Box, gtk::Label, gtk::Label, adw::Spinner) {
     let title = gtk::Label::new(None);
     title.add_css_class("title");
     title.set_wrap(true);
@@ -4215,10 +4289,40 @@ fn empty_list() -> (gtk::Box, gtk::Label, gtk::Label) {
     empty.set_valign(gtk::Align::Start);
     empty.set_margin_top(56);
     empty.set_can_target(false);
+    // a first download under way: the status page's spinner over its words
+    let spinner = adw::Spinner::new();
+    spinner.set_size_request(32, 32);
+    spinner.set_halign(gtk::Align::Center);
+    spinner.add_css_class("dim-label");
+    spinner.set_visible(false);
+    empty.append(&spinner);
     empty.append(&title);
     empty.append(&more);
     empty.set_visible(false);
-    (empty, title, more)
+    (empty, title, more, spinner)
+}
+
+/// The bar over the list while its folders are downloaded the first time: the core's words ("Downloading messages:
+/// 500 of 1,500") and a slim progress bar, quieter than the bars that ask for something
+fn download_bar() -> (gtk::Box, gtk::Label, gtk::ProgressBar) {
+    let text = gtk::Label::new(None);
+    text.set_xalign(0.0);
+    text.set_hexpand(true);
+    text.set_ellipsize(gtk::pango::EllipsizeMode::End);
+    text.set_widget_name("download-text");
+    let progress = gtk::ProgressBar::new();
+    progress.set_valign(gtk::Align::Center);
+    progress.set_size_request(160, -1);
+    progress.set_pulse_step(0.1);
+    let bar = gtk::Box::new(gtk::Orientation::Horizontal, 12);
+    bar.add_css_class("info-bar");
+    bar.add_css_class("download");
+    bar.set_widget_name("download-bar");
+    bar.set_accessible_role(gtk::AccessibleRole::Status);
+    bar.append(&text);
+    bar.append(&progress);
+    bar.set_visible(false);
+    (bar, text, progress)
 }
 
 /// The status bar: what the app is doing, the outgoing mail, the counts of the folder

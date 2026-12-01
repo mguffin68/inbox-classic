@@ -66,6 +66,7 @@ flowboxchild.attachment-file:hover { background-color: alpha(currentColor, 0.07)
 button.tree-mark { min-height: 0; min-width: 0; padding: 1px 4px; margin: -3px -4px -3px 0; }
 .info-bar.sign-in { background-color: alpha(@warning_bg_color, 0.14); }
 .info-bar.cannot-connect { background-color: alpha(currentColor, 0.05); }
+.info-bar.download { background-color: alpha(currentColor, 0.05); }
 .compose-account-note { font-size: 0.9em; }
 .account-heading { margin-top: 6px; }
 .account-heading label { font-size: 0.85em; font-weight: bold; color: alpha(@view_fg_color, 0.6); }
