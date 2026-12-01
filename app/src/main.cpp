@@ -97,6 +97,13 @@ std::wstring DoneText() {
     return text ? Text(text.get()) : L"";
 }
 
+// the status bar's words while an account's folders are downloaded the first time ("Downloading messages for Work:
+// 1,240 of 52,310"), empty when none is: in place of "Checking for new messages" and the idle words
+std::wstring DownloadText() {
+    core::String text(g_core ? pe_download_status_text(g_core.get()) : nullptr);
+    return text ? Text(text.get()) : L"";
+}
+
 // the answer to something the user did; one that is over (a search found, a download done) leaves the idle words
 // (DoneText), which a sync may replace
 void SetStatus(const std::wstring& text) {
@@ -674,12 +681,28 @@ void OnEvent(const UiEvent& event) {
         // the documents say so themselves; Options, should it be open, shows the setting off
         OptionsPdfPreviewsOff();
         break;
-    case PE_EVENT_KIND_SYNC_STARTED:
-        SetSyncStatus(core::T(PE_TEXT_UI_CHECKING, {{"account", g_mailbox.AccountName(event.account)}}));
+    case PE_EVENT_KIND_SYNC_STARTED: {
+        // a first download under way says how far it is rather than that mail is checked
+        std::wstring downloading = DownloadText();
+        SetSyncStatus(downloading.empty() ? core::T(PE_TEXT_UI_CHECKING, {{"account", g_mailbox.AccountName(event.account)}})
+                                          : downloading);
+        break;
+    }
+    case PE_EVENT_KIND_DOWNLOAD_PROGRESS:
+        // how far the first download of an account is; once it ended, SyncFinished says the rest
+        if (std::wstring downloading = DownloadText(); !downloading.empty()) {
+            SetSyncStatus(downloading);
+        }
         break;
     case PE_EVENT_KIND_SYNC_FINISHED:
-        // what the rules did, else "Done" or the core's words for the accounts (a failure stays until it syncs without)
-        SetSyncStatus(g_rulesSaid.empty() ? DoneText() : g_rulesSaid, !g_rulesSaid.empty());
+        // what the rules did, else another account's first download still under way, else "Done" or the core's words
+        // for the accounts (a failure stays until it syncs without)
+        if (g_rulesSaid.empty()) {
+            std::wstring downloading = DownloadText();
+            SetSyncStatus(downloading.empty() ? DoneText() : downloading);
+        } else {
+            SetSyncStatus(g_rulesSaid, true);
+        }
         g_rulesSaid.clear();
         // how much text the search still has to read
         ShowFolderName();
@@ -1737,6 +1760,10 @@ constexpr ULONG_PTR kTestBadgeSheet = 0x42534854;
 // with --test-hooks only: the mark of a row of the folder tree (Mailbox::TestTreeMark), and whether the tray icon
 // carries the warning sign of an account that needs a sign-in (11) or not (10)
 constexpr ULONG_PTR kTestTreeMark = 0x4D41524B;
+// with --test-hooks only: what the middle of an empty message list says (Mailbox::TestEmptyList)
+constexpr ULONG_PTR kTestEmptyList = 0x454D5054;
+// with --test-hooks only: the bar of a first download over the list (Mailbox::TestDownloadBar)
+constexpr ULONG_PTR kTestDownloadBar = 0x444C4241;
 constexpr ULONG_PTR kTestTrayAttention = 0x41545454;
 // with --test-hooks only: 11 when the last message opened came from the store (downloaded ahead), 10 when not
 constexpr ULONG_PTR kTestFromStore = 0x53544F52;
@@ -2300,6 +2327,12 @@ LRESULT CALLBACK MainProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
         }
         if (g_arguments.testHooks && data->dwData == kTestBadgeSheet && data->cbData % sizeof(wchar_t) == 0) {
             return TrayBadgeSheet(std::wstring(static_cast<const wchar_t*>(data->lpData), data->cbData / sizeof(wchar_t))) ? 11 : 10;
+        }
+        if (g_arguments.testHooks && data->dwData == kTestDownloadBar) {
+            return g_mailbox.TestDownloadBar();
+        }
+        if (g_arguments.testHooks && data->dwData == kTestEmptyList && data->cbData % sizeof(wchar_t) == 0) {
+            return g_mailbox.TestEmptyList(std::wstring(static_cast<const wchar_t*>(data->lpData), data->cbData / sizeof(wchar_t)));
         }
         if (g_arguments.testHooks && data->dwData == kTestTreeMark && data->cbData % sizeof(wchar_t) == 0) {
             return g_mailbox.TestTreeMark(std::wstring(static_cast<const wchar_t*>(data->lpData), data->cbData / sizeof(wchar_t)));

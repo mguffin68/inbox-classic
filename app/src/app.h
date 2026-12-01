@@ -1039,10 +1039,22 @@ public:
     // the bar over the list, shown for the account the core says the chosen row's list speaks for
     // (pe_status_account_for), or hidden
     void UpdateAccountBar();
+    // DownloadProgress, or another list shown: the first download of the list's folders read again, for the bar over
+    // the list and the words of an empty one
+    void UpdateDownload();
+    void DrawDownloadBar(const DRAWITEMSTRUCT& item) const;
+    // how far the first download shown is, in thousandths; -1 when its bar draws no progress (waiting, not counted)
+    int DownloadPermille() const;
+    // the UI test's look at the bar of a first download: 0 hidden, 1 shown without progress, 10 plus its thousandths
+    int TestDownloadBar() const;
     // the UI test's look at the mark of the first tree row labelled as the text (its unread count left out): 10 plus
     // its PeAccountMark, 0 when there is no such row; with a line break and a tooltip after the label, 1 when the row's
-    // tooltip is another
-    int TestTreeMark(const std::wstring& text) const;
+    // tooltip is another. "Account<Tab>Folder" is a folder of that account, "Account<Tab>" its heading. With
+    // "download:" first, its first download's: 10 none, 20 its mark (running now), 21 waiting (no mark, a tooltip)
+    int TestTreeMark(const std::wstring& asked) const;
+    // the UI test's look at the middle of an empty list: 11 when it says the text (its title, or its title and the
+    // words under it on a line of their own), 12 when it says other words, 10 when the list has rows or says nothing
+    int TestEmptyList(const std::wstring& text) const;
     // File > Folder > New Folder applies to the row selected in the tree
     bool CanNewFolder() const;
     // the selected account row, or the selected Inbox under All Inboxes, moved `step` places in the accounts' order (-1
@@ -1162,7 +1174,18 @@ private:
         // count, and its tooltip
         PeAccountMark mark = PE_ACCOUNT_MARK_NONE;
         std::wstring markTip;
+        // its messages are still being downloaded the first time (PeTreeRow downloading): a quiet sync mark after its
+        // count, where no account's mark is, and the core's words as its tooltip
+        bool downloading = false;
+        std::wstring downloadTip;
+        // of `downloading`: it downloads now (PeTreeRow download_running), so its mark is drawn; one waiting its turn
+        // has the tooltip alone
+        bool downloadRunning = false;
     };
+    // whether a row has a mark drawn after its name: its account's, or the quiet one of a first download running now
+    static bool HasMark(const TreeRow& row) {
+        return row.mark != PE_ACCOUNT_MARK_NONE || (row.downloading && row.downloadRunning);
+    }
     static TreeRow RowFrom(const PeTreeRow& row);
     // the rows of a reading of the folder list, in their order
     static std::vector<TreeRow> RowsOf(const PeTree* tree);
@@ -1289,6 +1312,8 @@ private:
     bool markReadPending_ = false;
     // in the middle of the list while it has no rows: why, and what to do about it
     void DrawEmptyList(HDC dc) const;
+    // the words of DrawEmptyList: false when it says nothing
+    bool EmptyWords(std::wstring& title, std::wstring& more) const;
     // the selection taken from the list again (a message, or the positions of several), its summary, and with several
     // the reading pane saying how many
     void TakeSelection(bool rebuild);
@@ -1557,6 +1582,16 @@ private:
     std::wstring barText_;
     // the account's last error under the words, in gray: empty for none
     std::wstring barDetail_;
+    // the bar over the list while the first download of its folders runs (pe_list_download): its words, its progress
+    // bar, and what the core said of it last (also the words in the middle of the list while it is still empty)
+    HWND downloadBar_ = nullptr;
+    struct Download {
+        bool shown = false;
+        std::wstring text, title, note;
+        uint64_t done = 0, total = 0;
+        bool running = false;
+        bool operator==(const Download&) const = default;
+    } download_;
     // the bar over the list when the server did not do an action: its words and its close button
     HWND undoneBar_ = nullptr;
     HWND undoneClose_ = nullptr;
@@ -1721,6 +1756,8 @@ enum ControlId : WORD {
     // button that does what helps (Sign In Again, Enter Password, Try Again...)
     IDC_ACCOUNT_BAR = 247,
     IDC_ACCOUNT_BAR_BUTTON,
+    // over the list while the first download of its folders runs: how far it is, with its progress drawn in it
+    IDC_DOWNLOAD_BAR,
 };
 
 // the items of the Flag submenu: IDM_FLAG_COLOR + 1 (red) to + 7 (gray), and Clear Flag
