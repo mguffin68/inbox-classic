@@ -32,12 +32,10 @@ fn secret_of(fields: &BTreeMap<String, Value>) -> Option<zeroize::Zeroizing<Stri
     file::secret(&value, true)
 }
 
-/// A `position` field as an index
-fn position_of(fields: &BTreeMap<String, Value>) -> Option<usize> {
-    fields
-        .get("position")
-        .and_then(Value::as_u64)
-        .and_then(|at| usize::try_from(at).ok())
+/// The [`items::RANK`] field: an account's or a rule's place in their order. Two of one rank are ordered by what
+/// they are (an account's address, what a rule matches), the same on every computer.
+fn rank_of(fields: &BTreeMap<String, Value>) -> Option<i64> {
+    fields.get(items::RANK).and_then(Value::as_i64)
 }
 
 /// `wanted` when it is set and not what is here
@@ -145,7 +143,7 @@ impl Core {
                 Ok(())
             }
             "account" => match self.account_here(natural)? {
-                Some((account, _)) => self.remove_account(account.id),
+                Some(account) => self.remove_account(account.id),
                 None => Ok(()),
             },
             "key" | "own-key" => {
@@ -165,7 +163,7 @@ impl Core {
                 None => Ok(()),
             },
             "rule" => match self.rule_here(natural)? {
-                Some((rule, _)) => self.delete_rule(rule.id),
+                Some(rule) => self.delete_rule(rule.id),
                 None => Ok(()),
             },
             TRUSTED => {
@@ -181,16 +179,11 @@ impl Core {
 
     // ---- finding what is here by its natural key ----
 
-    /// The account here and its place in the accounts' order
-    fn account_here(&self, natural: &str) -> Result<Option<(Account, usize)>> {
+    fn account_here(&self, natural: &str) -> Result<Option<Account>> {
         let accounts = self.store().accounts()?;
         Ok(accounts
             .into_iter()
-            .enumerate()
-            .find(|(_, account)| {
-                items::account_natural(&account.settings.email, &account.settings.imap_host) == natural
-            })
-            .map(|(at, account)| (account, at)))
+            .find(|account| items::account_natural(&account.settings.email, &account.settings.imap_host) == natural))
     }
 
     fn app_here(&self, natural: &str) -> Result<Option<pe_store::StoredSignInApp>> {
@@ -210,8 +203,7 @@ impl Core {
         Ok(groups.into_iter().find(|group| name_natural(&group.name) == natural))
     }
 
-    /// The rule here and its place in the rules' order
-    fn rule_here(&self, natural: &str) -> Result<Option<(Rule, usize)>> {
+    fn rule_here(&self, natural: &str) -> Result<Option<Rule>> {
         let (document, _) = self.setup_document(Parts::RULES, false, &[])?;
         let rules = self.store().rules()?;
         Ok(document
@@ -219,9 +211,8 @@ impl Core {
             .unwrap_or_default()
             .iter()
             .zip(rules)
-            .enumerate()
-            .find(|(_, (entry, _))| items::rule_natural(entry) == natural)
-            .map(|(at, (_, rule))| (rule, at)))
+            .find(|(entry, _)| items::rule_natural(entry) == natural)
+            .map(|(_, rule)| rule))
     }
 
     // ---- each kind ----
@@ -331,7 +322,7 @@ impl Core {
     /// An account's names, signature, other addresses, servers, user name, verifiers and place; never which account it
     /// is (its address and IMAP server) nor how it signs in
     fn update_account_item(&self, natural: &str, fields: &BTreeMap<String, Value>) -> Result<bool> {
-        let Some((account, at)) = self.account_here(natural)? else {
+        let Some(account) = self.account_here(natural)? else {
             return Ok(false);
         };
         let id = account.id;
@@ -363,12 +354,29 @@ impl Core {
             }
             self.update_account_extras(id, &wanted)?;
         }
-        if let Some(position) = position_of(fields)
-            && position != at
-        {
-            self.move_account(id, position)?;
+        if let Some(rank) = rank_of(fields) {
+            self.store().set_account_rank(id, rank)?;
         }
         Ok(true)
+    }
+
+    /// An item added through the setup import put in its place, which the import does not know: an account or a
+    /// rule at its rank (it was added last)
+    pub(crate) fn sync_place(&self, kind: &str, natural: &str, fields: &BTreeMap<String, Value>) -> Result<()> {
+        let Some(rank) = rank_of(fields) else {
+            return Ok(());
+        };
+        match kind {
+            "account" => match self.account_here(natural)? {
+                Some(account) => Ok(self.store().set_account_rank(account.id, rank)?),
+                None => Ok(()),
+            },
+            "rule" => match self.rule_here(natural)? {
+                Some(rule) => Ok(self.store().set_rule_rank(rule.id, rank)?),
+                None => Ok(()),
+            },
+            _ => Ok(()),
+        }
     }
 
     /// An account's signature, other addresses and verifiers
@@ -392,7 +400,7 @@ impl Core {
     /// account has none or is stuck (needs a sign-in, can not connect), where it can only help; never over a newer
     /// one. Its connections go on with their access token unless it was stuck, which then syncs at once.
     fn update_secret(&self, natural: &str, fields: &BTreeMap<String, Value>) -> Result<bool> {
-        let Some((account, _)) = self.account_here(natural)? else {
+        let Some(account) = self.account_here(natural)? else {
             return Ok(false);
         };
         let Some(secret) = secret_of(fields) else {
@@ -597,7 +605,7 @@ impl Core {
 
     /// A rule's name, switch and place; what it does is its natural key
     fn update_rule(&self, natural: &str, fields: &BTreeMap<String, Value>) -> Result<bool> {
-        let Some((here, at)) = self.rule_here(natural)? else {
+        let Some(here) = self.rule_here(natural)? else {
             return Ok(false);
         };
         if let Some(wanted) = checked("rule", fields).and_then(|mut file| file.data.rules.pop())
@@ -610,15 +618,8 @@ impl Core {
             };
             self.store().save_rule(&rule)?;
         }
-        if let Some(position) = position_of(fields) {
-            let mut at = at;
-            while at != position {
-                let up = position < at;
-                if !self.move_rule(here.id, up)? {
-                    break;
-                }
-                at = if up { at - 1 } else { at + 1 };
-            }
+        if let Some(rank) = rank_of(fields) {
+            self.store().set_rule_rank(here.id, rank)?;
         }
         Ok(true)
     }

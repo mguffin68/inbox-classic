@@ -116,6 +116,10 @@ pub struct Account {
 
 const COLUMNS: &str = "id, name, email, username, imap_host, imap_port, imap_security, smtp_host, smtp_port, smtp_security, auth, account_name";
 
+/// The accounts' order: by rank, then by which account it is (its address and IMAP server, as settings sync names
+/// it), so two accounts of one rank are in the same order on every computer
+const ORDER: &str = "ORDER BY position, lower(email), lower(imap_host), id";
+
 fn from_row(row: &Row) -> rusqlite::Result<Account> {
     Ok(Account {
         id: row.get(0)?,
@@ -154,10 +158,14 @@ fn settings_params<'a>(a: &'a AccountSettings, auth: &'a String) -> [&'a dyn rus
 }
 
 impl Store {
+    /// Adds an account, last in the accounts' order
     pub fn add_account(&self, account: &AccountSettings) -> Result<AccountId> {
         self.db.execute(
-            "INSERT INTO accounts (name, email, username, imap_host, imap_port, imap_security, smtp_host, smtp_port, smtp_security, auth, position) \
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, (SELECT COALESCE(MAX(position), 0) + 1 FROM accounts))",
+            &format!(
+                "INSERT INTO accounts (name, email, username, imap_host, imap_port, imap_security, smtp_host, smtp_port, smtp_security, auth, position) \
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, (SELECT COALESCE(MAX(position), 0) + {} FROM accounts))",
+                crate::rank::RANK_GAP
+            ),
             settings_params(account, &account.auth.to_sql()).as_slice(),
         )?;
         Ok(self.db.last_insert_rowid())
@@ -249,28 +257,36 @@ impl Store {
     }
 
     /// Puts the account `id` at `index` in the accounts' order (0 first; past the end, last), the others keeping
-    /// theirs around it
+    /// theirs around it. Only its rank changes, to one between its new neighbours' (the ranks are spread out again
+    /// when there is no room between them).
     pub fn move_account(&mut self, id: AccountId, index: usize) -> Result<()> {
         self.transaction(|store| {
-            let mut order: Vec<AccountId> = store
-                .db
-                .prepare("SELECT id FROM accounts ORDER BY position, id")?
-                .query_map([], |row| row.get(0))?
-                .collect::<Result<_>>()?;
-            let at = order
-                .iter()
-                .position(|&account| account == id)
-                .ok_or(rusqlite::Error::QueryReturnedNoRows)?;
-            order.remove(at);
-            order.insert(index.min(order.len()), id);
-            for (position, account) in order.iter().enumerate() {
-                store.db.execute(
-                    "UPDATE accounts SET position = ?2 WHERE id = ?1",
-                    params![account, position + 1],
-                )?;
+            let ranks =
+                crate::rank::moved(&store.account_ranks()?, id, index).ok_or(rusqlite::Error::QueryReturnedNoRows)?;
+            for (account, rank) in ranks {
+                store.set_account_rank(account, rank)?;
             }
             Ok(())
         })
+    }
+
+    /// Each account's rank, in the accounts' order: what settings sync carries as their order
+    pub fn account_ranks(&self) -> Result<Vec<(AccountId, i64)>> {
+        self.db
+            .prepare(&format!("SELECT id, position FROM accounts {ORDER}"))?
+            .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
+            .collect()
+    }
+
+    /// Sets an account's rank: its place among the others (settings sync, from another computer)
+    pub fn set_account_rank(&self, id: AccountId, rank: i64) -> Result<()> {
+        let changed = self
+            .db
+            .execute("UPDATE accounts SET position = ?2 WHERE id = ?1", params![id, rank])?;
+        if changed == 0 {
+            return Err(rusqlite::Error::QueryReturnedNoRows);
+        }
+        Ok(())
     }
 
     pub fn remove_account(&self, id: AccountId) -> Result<()> {
@@ -279,9 +295,7 @@ impl Store {
     }
 
     pub fn accounts(&self) -> Result<Vec<Account>> {
-        let mut statement = self
-            .db
-            .prepare(&format!("SELECT {COLUMNS} FROM accounts ORDER BY position, id"))?;
+        let mut statement = self.db.prepare(&format!("SELECT {COLUMNS} FROM accounts {ORDER}"))?;
         statement.query_map([], from_row)?.collect()
     }
 
@@ -335,18 +349,27 @@ mod tests {
         assert!(store.account_addresses(account).unwrap().is_empty());
     }
 
-    #[test]
-    fn accounts_keep_the_order_they_are_moved_to() {
-        let mut store = Store::open_in_memory().unwrap();
-        let ids: Vec<AccountId> = ["a", "b", "c"]
+    /// Accounts `name@example.com` added in turn
+    fn add_named(store: &Store, names: &[&str]) -> Vec<AccountId> {
+        names
             .iter()
             .map(|name| {
                 store
                     .add_account(&AccountSettings::example(&format!("{name}@example.com")))
                     .unwrap()
             })
-            .collect();
-        let order = |store: &Store| store.accounts().unwrap().iter().map(|a| a.id).collect::<Vec<_>>();
+            .collect()
+    }
+
+    /// The accounts' ids in their order
+    fn order(store: &Store) -> Vec<AccountId> {
+        store.accounts().unwrap().iter().map(|a| a.id).collect()
+    }
+
+    #[test]
+    fn accounts_keep_the_order_they_are_moved_to() {
+        let mut store = Store::open_in_memory().unwrap();
+        let ids = add_named(&store, &["a", "b", "c"]);
         assert_eq!(order(&store), ids);
         store.move_account(ids[2], 0).unwrap();
         assert_eq!(order(&store), vec![ids[2], ids[0], ids[1]]);
@@ -357,6 +380,42 @@ mod tests {
         store.move_account(ids[0], 1).unwrap();
         assert_eq!(order(&store), vec![ids[1], ids[0], ids[2], d]);
         assert!(store.move_account(999, 0).is_err());
+    }
+
+    #[test]
+    fn a_move_changes_only_the_rank_of_the_account_moved() {
+        let mut store = Store::open_in_memory().unwrap();
+        let ids = add_named(&store, &["a", "b", "c", "d"]);
+        let before = store.account_ranks().unwrap();
+        store.move_account(ids[3], 1).unwrap();
+        let after = store.account_ranks().unwrap();
+        let ids_after: Vec<AccountId> = after.iter().map(|(id, _)| *id).collect();
+        assert_eq!(ids_after, [ids[0], ids[3], ids[1], ids[2]]);
+        let changed: Vec<_> = after.iter().filter(|rank| !before.contains(rank)).collect();
+        assert_eq!(changed.len(), 1, "{before:?} {after:?}");
+        assert_eq!(changed[0].0, ids[3]);
+        // the same place again changes nothing
+        store.move_account(ids[3], 1).unwrap();
+        assert_eq!(store.account_ranks().unwrap(), after);
+
+        // no room between two ranks: all spread out again, the order as asked
+        store.set_account_rank(ids[0], 1).unwrap();
+        store.set_account_rank(ids[3], 2).unwrap();
+        store.move_account(ids[2], 1).unwrap();
+        assert_eq!(order(&store), [ids[0], ids[2], ids[3], ids[1]]);
+        let ranks: Vec<i64> = store.account_ranks().unwrap().iter().map(|(_, r)| *r).collect();
+        assert!(ranks.windows(2).all(|w| w[1] - w[0] >= 2), "{ranks:?}");
+        assert!(store.set_account_rank(999, 1).is_err());
+    }
+
+    #[test]
+    fn accounts_of_one_rank_are_in_the_order_of_their_addresses() {
+        let store = Store::open_in_memory().unwrap();
+        let b = store.add_account(&AccountSettings::example("B@example.com")).unwrap();
+        let a = store.add_account(&AccountSettings::example("a@example.com")).unwrap();
+        store.set_account_rank(a, 5).unwrap();
+        store.set_account_rank(b, 5).unwrap();
+        assert_eq!(order(&store), [a, b], "the same on every computer, whatever their ids");
     }
 
     #[test]

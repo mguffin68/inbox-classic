@@ -39,6 +39,11 @@ pub const KINDS: [&str; 12] = [
 /// The kind of trusted senders, applied after the rest
 pub const TRUSTED: &str = "trusted";
 
+/// The field of an account or a rule that says its place in their order: its rank there (pe-store rank.rs), carried
+/// apart from the others' so two computers moving different ones both keep their moves, and one added or removed
+/// leaves the others where they are. (Versions before it carried a `position`, an index, which no longer counts.)
+pub const RANK: &str = "rank";
+
 /// The field of an OAuth account's secret that says when the user signed it in (Unix milliseconds, 0 when not
 /// known): its refresh token is carried only with a newer one
 pub const SIGNED_IN: &str = "signed-in";
@@ -266,21 +271,8 @@ impl Core {
                 }
             }
         }
-        // when each OAuth account was signed in, read only when sign-ins are carried
-        let signed_in_at: HashMap<String, i64> = if !choice.sign_ins {
-            HashMap::new()
-        } else {
-            let store = self.store();
-            store
-                .accounts()?
-                .iter()
-                .map(|a| {
-                    let natural = account_natural(&a.settings.email, &a.settings.imap_host);
-                    Ok((natural, store.account_signed_in_at(a.id)?))
-                })
-                .collect::<Result<_>>()?
-        };
-        for (position, account) in document.accounts.iter().flatten().enumerate() {
+        let (ranks, signed_in_at) = self.account_ranks_and_sign_ins(choice.sign_ins)?;
+        for account in document.accounts.iter().flatten() {
             let natural = account_natural(&account.email, &account.imap.host);
             let label = if account.account_name.is_empty() {
                 account.email.clone()
@@ -288,7 +280,10 @@ impl Core {
                 account.account_name.clone()
             };
             let mut fields = fields_of(&json!(account), &[("addresses", "email")], &["secret"]);
-            fields.insert("position".into(), json!(position));
+            // its place in the order on its own: moving one account changes only its rank, on every computer
+            if let Some(rank) = ranks.get(&natural) {
+                fields.insert(RANK.into(), json!(rank));
+            }
             items.push(Item {
                 kind: "account",
                 natural: natural.clone(),
@@ -393,10 +388,15 @@ impl Core {
                 });
             }
         }
-        for (position, rule) in document.rules.iter().flatten().enumerate() {
+        // the setup document lists the rules in their order, as the store does
+        let rule_ranks = match document.rules {
+            Some(_) => self.store().rule_ranks()?,
+            None => Vec::new(),
+        };
+        for (rule, (_, rank)) in document.rules.iter().flatten().zip(rule_ranks) {
             let mut fields = fields_of(&json!(rule), &[], &[]);
             let natural = rule_natural(rule);
-            fields.insert("position".into(), json!(position));
+            fields.insert(RANK.into(), json!(rank));
             items.push(Item {
                 kind: "rule",
                 natural,
@@ -416,6 +416,25 @@ impl Core {
             });
         }
         Ok(items)
+    }
+
+    /// Each account's rank in the accounts' order and, when sign-ins are carried, when each OAuth account was signed
+    /// in, both by the account's natural key
+    fn account_ranks_and_sign_ins(&self, sign_ins: bool) -> Result<(HashMap<String, i64>, HashMap<String, i64>)> {
+        let store = self.store();
+        let ranks: HashMap<pe_store::AccountId, i64> = store.account_ranks()?.into_iter().collect();
+        let mut by_rank = HashMap::new();
+        let mut signed_in_at = HashMap::new();
+        for account in store.accounts()? {
+            let natural = account_natural(&account.settings.email, &account.settings.imap_host);
+            if sign_ins {
+                signed_in_at.insert(natural.clone(), store.account_signed_in_at(account.id)?);
+            }
+            if let Some(rank) = ranks.get(&account.id) {
+                by_rank.insert(natural, *rank);
+            }
+        }
+        Ok((by_rank, signed_in_at))
     }
 
     /// An item new here added from its fields, through the setup import (which checks it as it checks a file).

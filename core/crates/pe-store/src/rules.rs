@@ -43,6 +43,10 @@ impl Rule {
 
 const COLUMNS: &str = "id, enabled, name, account_id, query, move_to, mark_read, flag, archive, junk, remove, quiet";
 
+/// The rules' order: by rank, then by what they match and their name, so two rules of one rank are in the same order
+/// on every computer
+const ORDER: &str = "ORDER BY position, query, name, id";
+
 fn from_row(row: &rusqlite::Row) -> rusqlite::Result<Rule> {
     Ok(Rule {
         id: row.get(0)?,
@@ -65,7 +69,7 @@ impl Store {
     pub fn rules(&self) -> Result<Vec<Rule>> {
         let mut statement = self
             .db
-            .prepare_cached(&format!("SELECT {COLUMNS} FROM rules ORDER BY position, id"))?;
+            .prepare_cached(&format!("SELECT {COLUMNS} FROM rules {ORDER}"))?;
         statement.query_map([], from_row)?.collect()
     }
 
@@ -100,9 +104,12 @@ impl Store {
             return Ok(rule.id);
         }
         self.db.execute(
-            "INSERT INTO rules (enabled, name, account_id, query, move_to, mark_read, flag, archive, junk, remove, \
-             quiet, position) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, \
-             (SELECT COALESCE(MAX(position), 0) + 1 FROM rules) + 0 * ?12)",
+            &format!(
+                "INSERT INTO rules (enabled, name, account_id, query, move_to, mark_read, flag, archive, junk, remove, \
+                 quiet, position) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, \
+                 (SELECT COALESCE(MAX(position), 0) + {} FROM rules) + 0 * ?12)",
+                crate::rank::RANK_GAP
+            ),
             values,
         )?;
         Ok(self.db.last_insert_rowid())
@@ -146,29 +153,39 @@ impl Store {
         Ok(())
     }
 
-    /// Moves a rule one place up (earlier) or down; false when it is first or last already
+    /// Moves a rule one place up (earlier) or down; false when it is first or last already. Only its rank changes,
+    /// as an account's does ([`crate::rank`]).
     pub fn move_rule(&self, id: RuleId, up: bool) -> Result<bool> {
-        let ids: Vec<RuleId> = self.rules()?.iter().map(|r| r.id).collect();
-        let Some(at) = ids.iter().position(|&r| r == id) else {
+        let order = self.rule_ranks()?;
+        let Some(at) = order.iter().position(|&(rule, _)| rule == id) else {
             return Ok(false);
         };
-        let other = if up {
-            at.checked_sub(1)
-        } else {
-            Some(at + 1).filter(|&o| o < ids.len())
+        let index = match up {
+            true => at.checked_sub(1),
+            false => Some(at + 1).filter(|&to| to < order.len()),
         };
-        let Some(other) = other else {
+        let Some(index) = index else {
             return Ok(false);
         };
-        let mut order = ids;
-        order.swap(at, other);
-        for (position, rule) in order.iter().enumerate() {
-            self.db.execute(
-                "UPDATE rules SET position = ?2 WHERE id = ?1",
-                params![rule, position as i64],
-            )?;
+        for (rule, rank) in crate::rank::moved(&order, id, index).unwrap_or_default() {
+            self.set_rule_rank(rule, rank)?;
         }
         Ok(true)
+    }
+
+    /// Each rule's rank, in the rules' order: what settings sync carries as their order
+    pub fn rule_ranks(&self) -> Result<Vec<(RuleId, i64)>> {
+        self.db
+            .prepare_cached(&format!("SELECT id, position FROM rules {ORDER}"))?
+            .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
+            .collect()
+    }
+
+    /// Sets a rule's rank: its place among the others (settings sync, from another computer)
+    pub fn set_rule_rank(&self, id: RuleId, rank: i64) -> Result<()> {
+        self.db
+            .execute("UPDATE rules SET position = ?2 WHERE id = ?1", params![id, rank])?;
+        Ok(())
     }
 }
 
@@ -200,6 +217,7 @@ mod tests {
         assert!(store.move_rule(second, true).unwrap());
         assert_eq!(names(&store), ["two", "one"]);
         assert!(!store.move_rule(second, true).unwrap());
+        assert!(!store.move_rule(first, false).unwrap());
         let mut changed = store.rule(first).unwrap().unwrap();
         changed.enabled = false;
         changed.query = "list:news".into();
@@ -216,6 +234,40 @@ mod tests {
             .unwrap();
         store.remove_account(account).unwrap();
         assert_eq!(names(&store), ["one"]);
+    }
+
+    #[test]
+    fn a_rule_moved_changes_only_its_own_rank_and_ties_go_by_what_rules_match() {
+        let store = Store::open_in_memory().unwrap();
+        let ids: Vec<RuleId> = ["c", "b", "a"]
+            .iter()
+            .map(|name| {
+                store
+                    .save_rule(&Rule {
+                        enabled: true,
+                        name: (*name).into(),
+                        query: format!("from:{name}"),
+                        mark_read: true,
+                        ..Default::default()
+                    })
+                    .unwrap()
+            })
+            .collect();
+        let before = store.rule_ranks().unwrap();
+        assert!(store.move_rule(ids[2], true).unwrap());
+        let after = store.rule_ranks().unwrap();
+        assert_eq!(
+            after.iter().map(|(id, _)| *id).collect::<Vec<_>>(),
+            [ids[0], ids[2], ids[1]]
+        );
+        let changed: Vec<_> = after.iter().filter(|rank| !before.contains(rank)).collect();
+        assert_eq!(changed.len(), 1, "{before:?} {after:?}");
+        // one rank for all: the order by what they match, the same on every computer
+        for id in &ids {
+            store.set_rule_rank(*id, 7).unwrap();
+        }
+        let names: Vec<String> = store.rules().unwrap().into_iter().map(|r| r.name).collect();
+        assert_eq!(names, ["a", "b", "c"]);
     }
 
     #[test]
