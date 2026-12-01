@@ -706,10 +706,14 @@ pgp-error-protect = Pesan tidak dapat ditandatangani atau dienkripsi: { $reason 
 pgp-found-keys = Kunci ditemukan untuk: { $addresses }.
 pgp-found-none = Tidak ditemukan kunci untuk { $addresses }. Minta mereka mengirimkan kunci publiknya kepada Anda.
 pgp-found-no-key = Tidak ditemukan kunci.
-pgp-find-unavailable = Kunci tidak dapat dicari sekarang: { $error }
+# review: changed
+pgp-find-unavailable = Kunci tidak dapat dicari sekarang. Periksa koneksi internet dan coba lagi nanti.
 pgp-publish-pending = keys.openpgp.org mengirim tautan konfirmasi ke alamat berikut: { $addresses }. Konfirmasikan setiap alamat agar kunci Anda dapat ditemukan menggunakan alamat tersebut.
 pgp-publish-done = Kunci Anda telah dipublikasikan di keys.openpgp.org untuk { $addresses }.
-pgp-publish-failed = Kunci tidak dapat dipublikasikan: { $error }
+# review: changed
+pgp-publish-failed = keys.openpgp.org tidak menerima kunci Anda.
+# review: new
+pgp-publish-unavailable = Kunci Anda tidak dapat dipublikasikan sekarang. Periksa koneksi internet dan coba lagi nanti.
 pgp-keyserver-off = Pencarian kunci di keys.openpgp.org dinonaktifkan di { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->
@@ -738,6 +742,8 @@ pgp-recipient-own = Kunci Anda sendiri
 pgp-recipient-looking = Mencari kunci...
 pgp-recipient-missing = Tidak ada kunci
 pgp-recipient-not-found = Tidak ada kunci: tidak ditemukan pada { $date }
+# review: new
+pgp-contact-not-found = Tidak ada kunci: tidak ditemukan pada { $date }. Minta mereka mengirimkan kunci publiknya kepada Anda.
 pgp-recipient-unusable = Kunci tidak dapat digunakan: { $state }
 pgp-recipients-intro = Pesan dienkripsi dengan kunci setiap penerima, dan dengan kunci Anda.
 pgp-recipients-intro-missing = { $count ->

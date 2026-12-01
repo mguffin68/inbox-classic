@@ -648,6 +648,9 @@ bool ChooseLanguage(HWND owner, const std::wstring& code);
 void OpenAddressBook(PeCore* core);
 // the book changed outside the window (Add Sender, an import): an open Address Book shows it again
 void AddressBookChanged();
+// Contact Properties of card `card` (Add Sender's, saved already): OK saves it and an open Address Book shows it
+// again, Cancel leaves it as it is
+void OpenContact(HWND owner, PeCore* core, int64_t card);
 // keys were found, imported or decided: an open Address Book shows its people's key marks again, the selection kept
 void AddressBookKeysChanged();
 // a lookup of keys ended (the KeysFound event, `request` its uid, the core learned what it found): an open Contact
@@ -1877,18 +1880,13 @@ enum BookControlId : WORD {
     IDC_PICK_TO_LIST = 780,
     IDC_PICK_CC_LIST,
     IDC_PICK_BCC_LIST,
-    // Contact Properties: the key of each of the card's addresses that has one (three at most), each row at
-    // IDC_CONTACT_KEY + 5 * row: its words and Verify, and a newer key waiting for the user's decision, its words and
-    // the two answers; with no key, the words that say so at IDC_CONTACT_KEY
-    IDC_CONTACT_KEY = 785,
-    IDC_CONTACT_KEY_VERIFY,
-    IDC_CONTACT_KEY_PENDING,
-    IDC_CONTACT_KEY_USE_NEW,
-    IDC_CONTACT_KEY_KEEP,
-    // Contact Properties: Find Key beside the keys' label, and what the lookup it started says under the keys (free
-    // numbers after the card's picture, as the key rows take every number up to 800)
-    IDC_CONTACT_FIND_KEY = 745,
-    IDC_CONTACT_KEY_SAID,
+    // Contact Properties: what the last lookup of a key row's Find Key says under the rows (a free number after the
+    // card's picture)
+    IDC_CONTACT_KEY_SAID = 746,
+    // Contact Properties: the key of each of the card's addresses, a row each (ten at most), its controls at
+    // IDC_CONTACT_KEY_ROW + 10 * row + the part (addressbook.cpp KeyPart): 0 the address, 1 its key's words, 2 Verify,
+    // 3 Find Key, 4 the words of a newer key waiting for the user's decision, 5 Use the New Key, 6 Keep the Current One
+    IDC_CONTACT_KEY_ROW = 4100,
 };
 
 // the controls of the help window (help.cpp), which the UI test finds by them

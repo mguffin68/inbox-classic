@@ -87,6 +87,47 @@ extension UITest {
         return await waitWindow("contact", 10)
     }
 
+    /// the last four groups of a grouped fingerprint, as a contact's key row shows it
+    func shortForm(_ grouped: String?) -> String {
+        guard let grouped else { return "-" }
+        return grouped.split(separator: " ").suffix(4).joined(separator: " ")
+    }
+
+    /// keys-20: a row for each address of Grace's card, a second address added and not saved; its own Find Key finds
+    /// nothing and says so in plain words
+    func contactAddresses(_ book: AddressBookWindow, _ graceCard: Int64) async throws {
+        guard let person = await openContact(book) else {
+            check(false, "Grace's Properties open again")
+            return
+        }
+        type("grace@home.example", into: find("contact.address", in: person))
+        press(find("contact.add", in: person))
+        let state = { (i: Int) in (self.find("contact.key.state.\(i)", in: person) as NSTextField?)?.stringValue ?? "" }
+        let second: NSTextField? = await waitUntil(5) { (self.find("contact.key.1", in: person) as NSTextField?) != nil }
+            ? find("contact.key.1", in: person) : nil
+        let findButton: NSButton? = find("contact.key.find.1", in: person)
+        check(second?.stringValue == "grace@home.example" && state(1) == Text.pgpRecipientMissing.text
+              && findButton?.isEnabled == true && state(0) == Text.pgpRecipientFound.text,
+              "a second address adds a second row, No key with Find Key, her first row keeps her key (\(state(0)), \(state(1)))")
+        let asked = await keyLookups().count
+        press(findButton)
+        let notFound = Text.pgpContactNotFound.text(["date": ""])
+        let prefix = String(notFound.prefix(while: { $0 != "\u{2068}" && $0 != "." }))
+        check(await waitUntil(60) { state(1) != Text.pgpRecipientMissing.text && state(1) != Text.pgpRecipientLooking.text },
+              "that row's Find Key ends (\(state(1)))")
+        let found = await keyLookups().dropFirst(asked).map { "\($0.kind) \($0.value) \($0.found)" }
+        check(found == ["wkd grace@home.example false", "email grace@home.example false"],
+              "its directory, then the key server were asked, both had none (\(found))")
+        let again: NSButton? = find("contact.key.find.1", in: person)
+        check(state(1).hasPrefix(prefix) && state(1).hasSuffix(Text.pgpContactNotFound.text(["date": "X"]).components(separatedBy: "X").last ?? "")
+              && again?.isEnabled == false,
+              "the row says plainly that none was found today and to ask for the key, its Find Key greyed for a minute (\(state(1)))")
+        check((find("contact.key.found", in: person) as NSTextField?) == nil, "with no other line about it under the rows")
+        await shot(person, "keys-20-contact-addresses")
+        await closeContact(person)
+        check(main.core.bookCard(graceCard)?.addresses == ["grace@example.net"], "Cancel leaves her card with its one address")
+    }
+
     func closeContact(_ person: NSWindow) async {
         press(find("contact.cancel", in: person))
         _ = await waitUntil(5) { !person.isVisible }
@@ -218,30 +259,35 @@ extension UITest {
         var cards = [graceCard]
         guard let (bookWindow, book) = await openBook(selecting: graceCard) else { throw Failed(description: "the Address Book did not open") }
         if let person = await openContact(book) {
-            let noKey: NSTextField? = find("contact.key.none", in: person)
-            let findButton: NSButton? = find("contact.key.find", in: person)
-            check(noKey?.stringValue == Text.uiContactKeyNone.text && findButton?.title == Text.uiContactFindKey.text
-                  && findButton?.isEnabled == true, "Grace's Properties: \"No key\" and Find Key")
+            let entry: NSTextField? = find("contact.key.0", in: person)
+            let state = { (self.find("contact.key.state.0", in: person) as NSTextField?)?.stringValue ?? "" }
+            let findButton: NSButton? = find("contact.key.find.0", in: person)
+            check(entry?.stringValue == "grace@example.net" && state() == Text.pgpRecipientMissing.text
+                  && findButton?.title == Text.uiContactFindKey.text && findButton?.isEnabled == true,
+                  "Grace's Properties: her address, \"No key\" and a Find Key of its own (\(state()))")
             await shot(person, "keys-15-contact-find-before")
             asked = await keyLookups().count
             press(findButton)
-            let entry = { (self.find("contact.key.0", in: person) as NSTextField?)?.stringValue ?? "" }
-            let shown = { "grace@example.net: \(core.pgpKey(grace)?.grouped ?? "-") (\(Text.pgpKeyValid.text))" }
-            check(await waitUntil(60) { entry() == shown() },
-                  "Find Key shows her key's fingerprint and Valid (\(entry()))")
+            check(await waitUntil(60) { state() == Text.pgpRecipientFound.text },
+                  "Find Key shows her key, not verified (\(state()))")
+            let short = (core.pgpKey(grace)?.grouped ?? "-").split(separator: " ").suffix(4).joined(separator: " ")
+            let detail: NSTextField? = find("contact.key.detail.0", in: person)
+            check(detail?.stringValue == "\(short) \u{b7} \(Text.pgpSourceWkd.text)",
+                  "with her key in short and where it came from (\(detail?.stringValue ?? ""))")
             let found = await keyLookups().dropFirst(asked)
             check(found.count == 1 && found.first?.kind == "wkd" && found.first?.value == "grace@example.net" && found.first?.found == true,
                   "her provider's directory answered first, the key server was not asked (\(found))")
             check((find("contact.key.verify.0", in: person) as NSButton?) != nil, "with Verify")
             let said: NSTextField? = find("contact.key.found", in: person)
-            check(said?.stringValue.isEmpty == false, "and the words of what was found (\(said?.stringValue ?? ""))")
-            check((find("contact.key.find", in: person) as NSButton?) == nil, "Find Key goes once her address has a key")
+            check(said == nil, "with no other line under the rows saying it again (\(said?.stringValue ?? ""))")
+            check((find("contact.key.find.0", in: person) as NSButton?) == nil, "Find Key goes once her address has a key")
             await shot(person, "keys-15-contact-find")
             await darkShot(person, "keys-15-contact-find-dark")
             await closeContact(person)
         } else {
             check(false, "Grace's Properties open")
         }
+        try await contactAddresses(book, graceCard)
         let graceKey = core.pgpKey(grace)
         check(graceKey?.name == "Grace Example" && graceKey?.own == false && graceKey?.state == PE_KEY_STATE_VALID
               && graceKey?.source == Text.pgpSourceWkd.text,
@@ -318,9 +364,10 @@ extension UITest {
         }
         bringToFront(bookWindow)
         if let person = await openContact(book) {
-            let entry: NSTextField? = find("contact.key.0", in: person)
-            check(entry?.stringValue == "frank@example.org: \(learned?.grouped ?? "-") (\(Text.pgpKeyValid.text))",
-                  "his Properties show the key's fingerprint and Valid (\(entry?.stringValue ?? ""))")
+            let detail: NSTextField? = find("contact.key.detail.0", in: person)
+            let state: NSTextField? = find("contact.key.state.0", in: person)
+            check(detail?.stringValue.hasPrefix(shortForm(learned?.grouped)) == true && state?.stringValue == Text.pgpRecipientFound.text,
+                  "his Properties show the key in short, not verified (\(detail?.stringValue ?? ""))")
             await shot(person, "keys-18-learned")
             await closeContact(person)
         } else {
@@ -333,9 +380,9 @@ extension UITest {
         check(await waitUntil(30) { core.pgpPeer("frank@example.org").pending != nil }, "his second message's key waits")
         check(window("alert") == nil && Modal.windows.isEmpty, "nothing is asked in the reading pane")
         if let person = await openContact(book) {
-            let entry: NSTextField? = find("contact.key.0", in: person)
+            let entry: NSTextField? = find("contact.key.detail.0", in: person)
             let waiting: NSTextField? = find("contact.key.pending.0", in: person)
-            check(entry?.stringValue.contains(learned?.grouped ?? "-") == true, "the key noted is still in use (\(entry?.stringValue ?? ""))")
+            check(entry?.stringValue.hasPrefix(shortForm(learned?.grouped)) == true, "the key noted is still in use (\(entry?.stringValue ?? ""))")
             let words = "A different key for frank@example.org was found on"
             check(waiting?.stringValue.hasPrefix(words) == true && waiting?.stringValue == core.pgpPeer("frank@example.org").pendingText,
                   "under it \"\(words) ...\" (\(waiting?.stringValue ?? ""))")
@@ -353,8 +400,8 @@ extension UITest {
         }
         check(core.pgpPeer("frank@example.org").inUse == noted, "his key is still the one noted")
         if let person = await openContact(book) {
-            let entry: NSTextField? = find("contact.key.0", in: person)
-            check(entry?.stringValue.contains(learned?.grouped ?? "-") == true
+            let entry: NSTextField? = find("contact.key.detail.0", in: person)
+            check(entry?.stringValue.hasPrefix(shortForm(learned?.grouped)) == true
                   && (find("contact.key.pending.0", in: person) as NSTextField?) == nil,
                   "opened again, his Properties show the same (\(entry?.stringValue ?? ""))")
             await closeContact(person)

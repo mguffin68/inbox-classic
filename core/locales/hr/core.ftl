@@ -821,10 +821,14 @@ pgp-error-protect = Poruku nije moguće digitalno potpisati ili šifrirati: { $r
 pgp-found-keys = Adrese za koje je pronađen ključ: { $addresses }.
 pgp-found-none = Za sljedeće adrese nije pronađen nijedan ključ: { $addresses }. Zatražite javni ključ od primatelja.
 pgp-found-no-key = Nije pronađen nijedan ključ.
-pgp-find-unavailable = Ključeve sada nije moguće potražiti: { $error }
+# review: changed
+pgp-find-unavailable = Ključeve sada nije moguće potražiti. Provjerite internetsku vezu i pokušajte ponovno kasnije.
 pgp-publish-pending = Ključ je poslan na keys.openpgp.org i zatražene su poveznice za potvrdu ovih adresa: { $addresses }. Otvorite poveznicu za svaku još nepotvrđenu adresu kako bi drugi po njoj mogli pronaći ključ.
 pgp-publish-done = Ključ je poslan na keys.openpgp.org za adrese: { $addresses }.
-pgp-publish-failed = Ključ nije moguće objaviti: { $error }
+# review: changed
+pgp-publish-failed = keys.openpgp.org nije prihvatio vaš ključ.
+# review: new
+pgp-publish-unavailable = Vaš ključ sada nije moguće objaviti. Provjerite internetsku vezu i pokušajte ponovno kasnije.
 pgp-keyserver-off = Traženje ključeva na keys.openpgp.org isključeno je u postavkama { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->
@@ -860,6 +864,8 @@ pgp-recipient-own = Vaš ključ
 pgp-recipient-looking = Traži se ključ...
 pgp-recipient-missing = Nema ključa
 pgp-recipient-not-found = Ključ nije pronađen. Posljednja pretraga: { $date }
+# review: new
+pgp-contact-not-found = Ključ nije pronađen. Posljednja pretraga: { $date }. Zatražite javni ključ od vlasnika adrese.
 pgp-recipient-unusable = Ključ se ne može koristiti: { $state }
 pgp-recipients-intro = Poruka se šifrira ključem svakog primatelja i vašim.
 pgp-recipients-intro-missing = { $count ->

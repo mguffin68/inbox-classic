@@ -31,6 +31,19 @@ pub enum PeRecipientKey {
     Unusable = 5,
 }
 
+impl From<RecipientKey> for PeRecipientKey {
+    fn from(key: RecipientKey) -> Self {
+        match key {
+            RecipientKey::Verified => PeRecipientKey::Verified,
+            RecipientKey::Found => PeRecipientKey::Found,
+            RecipientKey::Own => PeRecipientKey::Own,
+            RecipientKey::Looking => PeRecipientKey::Looking,
+            RecipientKey::Missing => PeRecipientKey::Missing,
+            RecipientKey::Unusable => PeRecipientKey::Unusable,
+        }
+    }
+}
+
 /// The field a recipient is in
 #[repr(C)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -158,14 +171,7 @@ fn security_handle(security: &ComposeSecurity) -> *mut PeComposeSecurity {
             RecipientField::Cc => PeRecipientField::Cc,
             RecipientField::Bcc => PeRecipientField::Bcc,
         },
-        key: match r.key {
-            RecipientKey::Verified => PeRecipientKey::Verified,
-            RecipientKey::Found => PeRecipientKey::Found,
-            RecipientKey::Own => PeRecipientKey::Own,
-            RecipientKey::Looking => PeRecipientKey::Looking,
-            RecipientKey::Missing => PeRecipientKey::Missing,
-            RecipientKey::Unusable => PeRecipientKey::Unusable,
-        },
+        key: r.key.into(),
         has_key: r.has_key,
         tone: r.tone.into(),
         text: strings.add(&r.text),
@@ -411,7 +417,7 @@ pub unsafe extern "C" fn pe_compose_find_key(core: *const PeCore, address: *cons
     }
 }
 
-/// What a lookup (`pe_compose_find_keys`, `pe_compose_find_key`, `pe_pgp_find_handle`, `pe_contact_find_keys`)
+/// What a lookup (`pe_compose_find_keys`, `pe_compose_find_key`, `pe_pgp_find_handle`, `pe_contact_find_key`)
 /// found, after its `KeysFound`, for the window that started it, once: what to tell the user (the status bar, or the
 /// window's own line). The keys are in the key book already, whether a window takes this or not. NULL for another
 /// window's request or one still running. Free with `pe_string_free`.

@@ -838,14 +838,19 @@ final class AddressBookWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NS
 
 // ---- Add Sender, import and export ----
 
-/// Adds the sender of message `uid` of `folder` to the book: what the status bar says
+/// Adds the sender of message `uid` of `folder` to the book, says what was done with `status` (the status bar), and
+/// opens the sender's card on `window`: the new one, saved already (Cancel keeps it), or the one they had
 @MainActor
-func addSenderToAddressBook(core: Core, folder: Int64, uid: UInt64) -> String {
-    var status: UnsafeMutablePointer<CChar>?
-    if pe_book_add_sender(core.handle, folder, uid, nil, &status) != 0 {
+func addSenderToAddressBook(core: Core, folder: Int64, uid: UInt64, on window: NSWindow?, status: (String) -> Void) {
+    var words: UnsafeMutablePointer<CChar>?
+    let id = pe_book_add_sender(core.handle, folder, uid, nil, &words)
+    status(taken(words) ?? "")
+    guard id != 0 else { return }
+    AddressBookWindow.refresh()
+    guard let card = core.bookCard(id) else { return }
+    if ContactSheet(core: core, card: card).run(on: window) != 0 {
         AddressBookWindow.refresh()
     }
-    return taken(status) ?? ""
 }
 
 @MainActor
@@ -924,6 +929,8 @@ final class ContactSheet: NSObject, NSTableViewDataSource, NSTableViewDelegate, 
     private var saved: Int64 = 0
     /// the encryption key of each of its addresses
     private let keys: ContactKeys
+    /// the keys' row of the form, hidden while the card has no address
+    private var keysRow: NSGridRow?
 
     private static let kinds: [(PePhoneKind, Text)] = [(PE_PHONE_KIND_MOBILE, .uiPhoneMobile), (PE_PHONE_KIND_HOME, .uiPhoneHome),
                                                        (PE_PHONE_KIND_WORK, .uiPhoneWork), (PE_PHONE_KIND_OTHER, .uiPhoneOther)]
@@ -959,9 +966,13 @@ final class ContactSheet: NSObject, NSTableViewDataSource, NSTableViewDelegate, 
         phoneKind.setAccessibilityIdentifier("contact.phone.kind")
         window.contentView = layout()
         window.initialFirstResponder = first
-        keys.card = editing.id
         keys.show(self.card.addresses)
-        keys.resized = { [weak self] in self?.fitContent() }
+        keysRow?.isHidden = keys.isEmpty
+        keys.resized = { [weak self] in
+            guard let self else { return }
+            keysRow?.isHidden = keys.isEmpty
+            fitContent()
+        }
         showStoredPicture()
         updateButtons()
     }
@@ -1143,6 +1154,7 @@ final class ContactSheet: NSObject, NSTableViewDataSource, NSTableViewDelegate, 
         // the keys' words level with their label, the buttons under them
         more.row(at: 5).rowAlignment = .none
         more.row(at: 5).yPlacement = .top
+        keysRow = more.row(at: 5)
         let line = NSBox()
         line.boxType = .separator
 

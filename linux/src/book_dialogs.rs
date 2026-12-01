@@ -99,10 +99,15 @@ struct Addresses {
     rows: RefCell<Vec<adw::ActionRow>>,
     new: adw::EntryRow,
     list: RefCell<Vec<String>>,
+    /// The keys section, which follows the addresses as they are added, removed or made the default
+    keys: RefCell<Option<Rc<crate::keys::ContactKeys>>>,
 }
 
 impl Addresses {
     fn fill(self: &Rc<Self>) {
+        if let Some(keys) = &*self.keys.borrow() {
+            keys.show(&self.list.borrow());
+        }
         for row in self.rows.borrow_mut().drain(..) {
             self.group.remove(&row);
         }
@@ -337,6 +342,7 @@ fn addresses_section(card: &Card, dialog: &glib::WeakRef<adw::Dialog>) -> Rc<Add
         rows: RefCell::default(),
         new: new.clone(),
         list: RefCell::new(card.addresses.clone()),
+        keys: RefCell::default(),
     });
     addresses.fill();
     let typed = {
@@ -635,11 +641,17 @@ pub async fn contact(parent: &impl IsA<gtk::Widget>, id: CardId) -> Option<CardI
     let addresses = addresses_section(&card, &dialog_ref);
     let phones = phones_section(&card);
     let (notes_group, notes) = notes_section(&card);
-    // the keys of the addresses saved, after them
-    let keys = crate::keys::contact_keys(id, &card.addresses);
-    let mut groups = vec![&picture.group, &names.group, &addresses.group];
-    groups.extend(keys.as_ref());
-    groups.extend([&phones.group, &notes_group]);
+    // the key of each address, after them, following them as they change
+    let (keys_group, keys) = crate::keys::contact_keys(&card.addresses);
+    *addresses.keys.borrow_mut() = Some(keys);
+    let groups = [
+        &picture.group,
+        &names.group,
+        &addresses.group,
+        &keys_group,
+        &phones.group,
+        &notes_group,
+    ];
     let content = page(&groups);
     let (dialog, clicks) = present(parent, &title, &content, "contact-dialog", 680);
     dialog_ref.set(Some(&dialog));

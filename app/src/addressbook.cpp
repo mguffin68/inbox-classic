@@ -450,19 +450,20 @@ struct ContactState {
     std::shared_ptr<struct PictureJobs> jobs;
     // the bold font of the well's initials, made once
     HFONT wellFont = nullptr;
-    // the key in use for each of the card's addresses that has one, three at most (IDC_CONTACT_KEY), and whether a
-    // newer one waits for the user's decision
+    // the key of each of the card's addresses as the window has them now, a row each (kMostKeyRows at most), as the
+    // core gives them (pe_contact_address_keys)
     struct Key {
         std::string address;
+        // the key in use, for Verify; empty without one
         std::string fingerprint;
-        // what its row says, and the words of a newer key waiting for a decision (empty when none waits)
-        std::wstring line;
-        std::wstring pending;
+        std::wstring shown, words, pending;
+        bool offersFind = false, canFind = false, canVerify = false;
     };
     std::vector<Key> keys;
-    // Find Key: the lookup it started (0 for none) and what the last one said; the keys' part of the window (its
-    // label, Find Key, the rows and those words), made again once a lookup found keys, and its top
-    uint64_t lookup = 0;
+    // the lookups the rows' Find Key started and not done yet, and what the last one said; the keys' part of the
+    // window (its label, the rows and those words), made again when the addresses change or a lookup found keys, and
+    // its top
+    std::vector<uint64_t> lookups;
     std::wstring said;
     std::vector<HWND> keyControls;
     int keysTop = 0;
@@ -473,9 +474,11 @@ struct ContactState {
 // Contact Properties while it is open (it is modal: one at a time)
 HWND g_contact = nullptr;
 
-// the most addresses whose keys Contact Properties shows, and the ids of each one's controls
-constexpr size_t kMostKeyRows = 3;
-constexpr int kKeyRowIds = IDC_CONTACT_KEY_KEEP - IDC_CONTACT_KEY + 1;
+// the most addresses whose keys Contact Properties shows, and the ids of each one's controls (IDC_CONTACT_KEY_ROW
+// and on: kKeyRowIds a row, KeyPart its controls)
+constexpr size_t kMostKeyRows = 10;
+constexpr int kKeyRowIds = 10;
+enum KeyPart { kKeyAddress, kKeyWords, kKeyVerify, kKeyFind, kKeyPending, kKeyUseNew, kKeyKeep };
 
 // the display name made of `first` and `last` (the core's)
 std::wstring DisplayName(const std::wstring& first, const std::wstring& last) {
@@ -483,35 +486,35 @@ std::wstring DisplayName(const std::wstring& first, const std::wstring& last) {
     return name ? Text(name.get()) : L"";
 }
 
-// what a key row says, the address on a line of its own so the fingerprint and its status stay together beside
-// Verify: "bob@example.net:" and "8A3F 21C0 ... (Valid, verified)"; the address alone without the key (`row`)
-std::wstring KeyLine(const std::string& address, const PeKey* row) {
-    std::wstring wide = core::Widen(address);
-    return row ? wide + L":\r\n" + Text(row->grouped) + L" (" + Text(row->status) + L")" : wide;
-}
-
-// a key row's words as the core has its key now
-std::wstring KeyLine(PeCore* core, const ContactState::Key& key) {
-    core::KeyList found(pe_pgp_key(core, key.fingerprint.c_str()));
-    return KeyLine(key.address, pe_pgp_key_list_get(found.get(), 0));
-}
-
-// the key in use for each of the card's addresses as the core has them now (three at most)
+// the key of each of the card's addresses as the window has them now, as the core has the keys now (kMostKeyRows at
+// most)
 void LoadKeys(ContactState& state) {
     state.keys.clear();
+    std::vector<std::string> narrow;
     for (const std::wstring& address : state.addresses) {
-        if (state.keys.size() == kMostKeyRows) {
+        if (narrow.size() == kMostKeyRows) {
             break;
         }
-        std::string utf8 = core::Narrow(address);
-        core::PeerKeys peer(pe_pgp_peer(state.core, utf8.c_str()));
-        if (!peer || !peer->in_use) {
-            continue;
-        }
-        core::KeyList found(pe_pgp_key(state.core, peer->in_use));
-        ContactState::Key key{utf8, peer->in_use};
-        key.pending = peer->pending_text ? Text(peer->pending_text) : L"";
-        key.line = KeyLine(utf8, pe_pgp_key_list_get(found.get(), 0));
+        narrow.push_back(core::Narrow(address));
+    }
+    std::vector<const char*> pointers;
+    for (const std::string& address : narrow) {
+        pointers.push_back(address.c_str());
+    }
+    core::ContactKeyList rows(pe_contact_address_keys(state.core, pointers.data(), pointers.size()));
+    for (size_t i = 0; i < pe_contact_key_list_count(rows.get()); i++) {
+        const PeContactKey* row = pe_contact_key_list_get(rows.get(), i);
+        ContactState::Key key;
+        key.address = narrow[i];
+        key.fingerprint = row->fingerprint ? row->fingerprint : "";
+        key.shown = Text(row->address);
+        // its state, and under it the key in short with where it came from
+        std::wstring detail = Text(row->detail);
+        key.words = detail.empty() ? Text(row->text) : Text(row->text) + L"\r\n" + detail;
+        key.pending = row->pending ? Text(row->pending) : L"";
+        key.offersFind = row->offers_find;
+        key.canFind = row->can_find;
+        key.canVerify = row->can_verify;
         state.keys.push_back(std::move(key));
     }
 }
@@ -561,6 +564,9 @@ void ShowAddresses(HWND dialog, const ContactState& state, int select) {
     FillListBox(GetDlgItem(dialog, IDC_CONTACT_ADDRESSES), lines, select);
 }
 
+// the addresses shown again, and the keys' rows with them (made with the rows under the notes)
+void AddressesChanged(HWND dialog, ContactState& state, int select);
+
 // Remove only with a number to remove; the focus to the list when it leaves the button off
 void UpdatePhoneRemove(HWND dialog) {
     HWND list = GetDlgItem(dialog, IDC_CONTACT_PHONES), remove = GetDlgItem(dialog, IDC_CONTACT_PHONE_REMOVE);
@@ -597,7 +603,7 @@ bool AddAddress(HWND dialog, ContactState& state) {
         state.addresses.push_back(typed);
     }
     SetDlgItemTextW(dialog, IDC_CONTACT_ADDRESS, L"");
-    ShowAddresses(dialog, state, static_cast<int>(state.addresses.size()) - 1);
+    AddressesChanged(dialog, state, static_cast<int>(state.addresses.size()) - 1);
     return true;
 }
 
@@ -907,8 +913,6 @@ void OnNameChanged(HWND dialog, ContactState& state, WORD id) {
 
 // a key row's buttons (made with the rows under the notes)
 void OnKeyCommand(HWND dialog, ContactState& state, int id);
-// Find Key (made with the rows)
-void FindContactKeys(HWND dialog, ContactState& state);
 
 void OnContactCommand(HWND dialog, ContactState& state, WORD id, WORD code) {
     if (code == EN_CHANGE) {
@@ -921,7 +925,7 @@ void OnContactCommand(HWND dialog, ContactState& state, WORD id, WORD code) {
         }
         return;
     }
-    if (id >= IDC_CONTACT_KEY && id < IDC_CONTACT_KEY + static_cast<int>(kMostKeyRows) * kKeyRowIds) {
+    if (id >= IDC_CONTACT_KEY_ROW && id < IDC_CONTACT_KEY_ROW + static_cast<int>(kMostKeyRows) * kKeyRowIds) {
         OnKeyCommand(dialog, state, id);
         return;
     }
@@ -950,19 +954,16 @@ void OnContactCommand(HWND dialog, ContactState& state, WORD id, WORD code) {
     case IDC_CONTACT_ADD:
         AddAddress(dialog, state);
         return;
-    case IDC_CONTACT_FIND_KEY:
-        FindContactKeys(dialog, state);
-        return;
     case IDC_CONTACT_DEFAULT:
         if (hasAddress && address > 0) {
             std::rotate(state.addresses.begin(), state.addresses.begin() + address, state.addresses.begin() + address + 1);
-            ShowAddresses(dialog, state, 0);
+            AddressesChanged(dialog, state, 0);
         }
         return;
     case IDC_CONTACT_REMOVE:
         if (hasAddress) {
             state.addresses.erase(state.addresses.begin() + address);
-            ShowAddresses(dialog, state, address);
+            AddressesChanged(dialog, state, address);
         }
         return;
     case IDC_CONTACT_PHONE_ADD:
@@ -1129,25 +1130,40 @@ int BuildNotes(HWND dialog, const ContactState& state, const ContactLayout& at, 
 }
 
 
-// the height of the words of a key waiting for a decision, and of its two answers' row
-int PendingHeight(const std::wstring& text, const ContactLayout& at) {
-    return static_cast<int>(MeasureText(text, at.width - 2 * at.pad - Scale(16)).cy) + at.gap + at.button + at.gap;
+// the left of a row's words and answers: in from its address
+int KeyIndent() {
+    return Scale(16);
 }
 
-// the height of the keys' rows: each one's words (wrapped) beside Verify, and under one whose newer key waits, its
-// words and answers; one line with no key
+// the height of the words of a key waiting for a decision, and of its two answers' row
+int PendingHeight(const std::wstring& text, const ContactLayout& at) {
+    return static_cast<int>(MeasureText(text, at.width - 2 * at.pad - KeyIndent()).cy) + at.gap + at.button + at.gap;
+}
+
+// the buttons a row has at its right, one under the other: Verify for a key in use, Find Key for an address without
+// one that can encrypt (both for a key that can no longer be used)
+int KeyButtons(const ContactState::Key& key) {
+    return (key.canVerify ? 1 : 0) + (key.offersFind ? 1 : 0);
+}
+
+// the height of a row's address and words, beside its buttons
+int KeyRowHeight(const ContactState::Key& key, const ContactLayout& at) {
+    int words = at.label + static_cast<int>(MeasureText(key.words, KeyTextWidth(at.width) - KeyIndent()).cy);
+    int buttons = KeyButtons(key) * (at.button + at.gap) - at.gap;
+    return std::max(words, buttons);
+}
+
+// the height of the keys' rows: each address with its key's words (wrapped) beside its buttons, and under one whose
+// newer key waits, its words and answers
 int KeysHeight(const ContactState& state, const ContactLayout& at) {
-    if (state.keys.empty()) {
-        return at.label;
-    }
     int height = 0;
     for (const ContactState::Key& key : state.keys) {
-        height += std::max(at.button, static_cast<int>(MeasureText(key.line, KeyTextWidth(at.width)).cy)) + at.gap;
+        height += KeyRowHeight(key, at) + 2 * at.gap;
         if (!key.pending.empty()) {
             height += PendingHeight(key.pending, at);
         }
     }
-    return height - at.gap;
+    return height - 2 * at.gap;
 }
 
 // the height of what the last lookup said, under the rows; 0 when it said nothing
@@ -1155,72 +1171,78 @@ int SaidHeight(const ContactState& state, const ContactLayout& at) {
     return state.said.empty() ? 0 : at.gap + static_cast<int>(MeasureText(state.said, at.width - 2 * at.pad).cy);
 }
 
-// the keys' part under the label row (Find Key is as tall as a button, the label is not): at.keys of the layout
+// the keys' part under the label: at.keys of the layout; without an address there is no section, and the room of its
+// label is taken back too
 int KeysPartHeight(const ContactState& state, const ContactLayout& at) {
-    return at.button - at.label + at.gap + KeysHeight(state, at) + SaidHeight(state, at);
+    if (state.keys.empty()) {
+        return -at.label;
+    }
+    return at.gap + KeysHeight(state, at) + SaidHeight(state, at);
 }
 
-// the label with Find Key at its right; the key of each address with Verify beside it, a newer key's words and answers
-// under it ("No key" for none); and what the last lookup said
+// the label; for each address its key's words with Verify or Find Key at the right, a newer key's words and answers
+// under it; and what the last lookup said. Nothing without an address: no key can be had then
 void BuildKeys(HWND dialog, ContactState& state, const ContactLayout& at, int y) {
+    if (state.keys.empty()) {
+        return;
+    }
+    int top = y;
     std::vector<HWND>& made = state.keyControls;
     int buttonWidth = KeyButtonWidth();
     int right = at.width - at.pad;
-    made.push_back(MakeLabel(dialog, core::T(PE_TEXT_UI_CONTACT_KEY), {at.pad, y + (at.button - at.label) / 2, right - buttonWidth - at.gap,
-                                                                       y + (at.button + at.label) / 2}));
-    HWND find = MakeButton(dialog, PE_TEXT_UI_CONTACT_FIND_KEY, IDC_CONTACT_FIND_KEY, right - buttonWidth, y, buttonWidth);
-    // greyed with nothing to ask (the core's rule: while it is looked up, and a minute after)
-    EnableWindow(find, pe_contact_can_find_keys(state.core, state.id));
-    made.push_back(find);
-    y += at.button + at.gap;
-    if (state.keys.empty()) {
-        made.push_back(CreateChild(dialog, L"STATIC", core::T(PE_TEXT_UI_CONTACT_KEY_NONE).c_str(), SS_LEFT | SS_NOPREFIX, IDC_CONTACT_KEY,
-                                   {at.pad, y, right, y + at.label}));
-        y += at.label;
-    }
-    std::wstring verify = core::T(PE_TEXT_UI_KEYS_VERIFY);
+    made.push_back(MakeLabel(dialog, core::T(PE_TEXT_UI_CONTACT_KEY), {at.pad, y, right, y + at.label}));
+    y += at.label + at.gap;
+    std::wstring verify = core::T(PE_TEXT_UI_KEYS_VERIFY), find = core::T(PE_TEXT_UI_CONTACT_FIND_KEY);
     int textWidth = KeyTextWidth(at.width);
     for (size_t i = 0; i < state.keys.size(); i++) {
         const ContactState::Key& key = state.keys[i];
-        int base = IDC_CONTACT_KEY + static_cast<int>(i) * kKeyRowIds;
-        const std::wstring& line = key.line;
-        int lineHeight = std::max(at.button, static_cast<int>(MeasureText(line, textWidth).cy));
-        made.push_back(CreateChild(dialog, L"STATIC", line.c_str(), SS_LEFT | SS_NOPREFIX, base, {at.pad, y, at.pad + textWidth, y + lineHeight}));
-        // Verify in the middle of the row's height
-        int verifyTop = y + (lineHeight - at.button) / 2;
-        made.push_back(CreateChild(dialog, L"BUTTON", verify.c_str(), WS_TABSTOP, base + 1, {right - buttonWidth, verifyTop, right, verifyTop + at.button}));
-        y += lineHeight + at.gap;
-        if (key.pending.empty()) {
-            continue;
+        int base = IDC_CONTACT_KEY_ROW + static_cast<int>(i) * kKeyRowIds;
+        int rowHeight = KeyRowHeight(key, at);
+        made.push_back(CreateChild(dialog, L"STATIC", key.shown.c_str(), SS_LEFT | SS_NOPREFIX | SS_ENDELLIPSIS, base + kKeyAddress,
+                                   {at.pad, y, at.pad + textWidth, y + at.label}));
+        made.push_back(CreateChild(dialog, L"STATIC", key.words.c_str(), SS_LEFT | SS_NOPREFIX, base + kKeyWords,
+                                   {at.pad + KeyIndent(), y + at.label, at.pad + textWidth, y + rowHeight}));
+        int buttonTop = y;
+        if (key.canVerify) {
+            made.push_back(CreateChild(dialog, L"BUTTON", verify.c_str(), WS_TABSTOP, base + kKeyVerify,
+                                       {right - buttonWidth, buttonTop, right, buttonTop + at.button}));
+            buttonTop += at.button + at.gap;
         }
-        // in from the row it is about
-        const std::wstring& pending = key.pending;
-        int left = at.pad + Scale(16);
-        int textHeight = static_cast<int>(MeasureText(pending, right - left).cy);
-        made.push_back(CreateChild(dialog, L"STATIC", pending.c_str(), SS_LEFT | SS_NOPREFIX, base + 2, {left, y, right, y + textHeight}));
-        y += textHeight + at.gap;
-        std::wstring useNew = core::T(PE_TEXT_UI_CONTACT_KEY_USE_NEW), keep = core::T(PE_TEXT_UI_CONTACT_KEY_KEEP);
-        int useWidth = ButtonWidth({useNew}), keepWidth = ButtonWidth({keep});
-        made.push_back(CreateChild(dialog, L"BUTTON", useNew.c_str(), WS_TABSTOP, base + 3, {left, y, left + useWidth, y + at.button}));
-        made.push_back(CreateChild(dialog, L"BUTTON", keep.c_str(), WS_TABSTOP, base + 4,
-                                   {left + useWidth + at.gap, y, left + useWidth + at.gap + keepWidth, y + at.button}));
-        y += at.button + at.gap;
-    }
-    if (!state.keys.empty()) {
-        y -= at.gap;
+        if (key.offersFind) {
+            HWND button = CreateChild(dialog, L"BUTTON", find.c_str(), WS_TABSTOP, base + kKeyFind,
+                                      {right - buttonWidth, buttonTop, right, buttonTop + at.button});
+            // greyed while it is looked up, and a minute after (the core's rule)
+            EnableWindow(button, key.canFind);
+            made.push_back(button);
+        }
+        y += rowHeight + 2 * at.gap;
+        if (!key.pending.empty()) {
+            // in from the row it is about
+            int left = at.pad + KeyIndent();
+            int textHeight = static_cast<int>(MeasureText(key.pending, right - left).cy);
+            made.push_back(CreateChild(dialog, L"STATIC", key.pending.c_str(), SS_LEFT | SS_NOPREFIX, base + kKeyPending, {left, y, right, y + textHeight}));
+            y += textHeight + at.gap;
+            std::wstring useNew = core::T(PE_TEXT_UI_CONTACT_KEY_USE_NEW), keep = core::T(PE_TEXT_UI_CONTACT_KEY_KEEP);
+            int useWidth = ButtonWidth({useNew}), keepWidth = ButtonWidth({keep});
+            made.push_back(CreateChild(dialog, L"BUTTON", useNew.c_str(), WS_TABSTOP, base + kKeyUseNew, {left, y, left + useWidth, y + at.button}));
+            made.push_back(CreateChild(dialog, L"BUTTON", keep.c_str(), WS_TABSTOP, base + kKeyKeep,
+                                       {left + useWidth + at.gap, y, left + useWidth + at.gap + keepWidth, y + at.button}));
+            y += at.button + at.gap;
+        }
     }
     if (!state.said.empty()) {
-        y += at.gap;
+        // under the rows, where KeysPartHeight keeps room for it
+        y = top + at.label + at.gap + KeysHeight(state, at) + at.gap;
         int height = static_cast<int>(MeasureText(state.said, right - at.pad).cy);
         made.push_back(CreateChild(dialog, L"STATIC", state.said.c_str(), SS_LEFT | SS_NOPREFIX, IDC_CONTACT_KEY_SAID, {at.pad, y, right, y + height}));
     }
 }
 
-// the keys' part made again as the core has the keys now (after a lookup), the window as tall as it needs, OK and
-// Cancel under it and the part before them for Tab
+// the keys' part made again as the core has the keys now (the addresses changed, a lookup ended), the window as tall
+// as it needs, OK and Cancel under it and the part before them for Tab
 void RebuildKeys(HWND dialog, ContactState& state) {
     HWND focus = GetFocus();
-    bool focusInside = std::find(state.keyControls.begin(), state.keyControls.end(), focus) != state.keyControls.end();
+    int focusId = std::find(state.keyControls.begin(), state.keyControls.end(), focus) != state.keyControls.end() ? GetDlgCtrlID(focus) : 0;
     for (HWND control : state.keyControls) {
         DestroyWindow(control);
     }
@@ -1247,62 +1269,60 @@ void RebuildKeys(HWND dialog, ContactState& state) {
         MapWindowPoints(nullptr, dialog, reinterpret_cast<POINT*>(&place), 2);
         SetWindowPos(button, nullptr, place.left, height - at.pad - at.button, 0, 0, SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
     }
-    // the keyboard on what the lookup made, when it was on Find Key: the first key's Verify, else Find Key
-    if (focusInside || !IsWindow(focus)) {
-        HWND verify = GetDlgItem(dialog, IDC_CONTACT_KEY_VERIFY);
-        HWND find = GetDlgItem(dialog, IDC_CONTACT_FIND_KEY);
-        SetFocus(verify ? verify : IsWindowEnabled(find) ? find : GetDlgItem(dialog, IDOK));
+    // the keyboard back on the control it was on, when it is still there and can take it; else on that row's Verify,
+    // else OK
+    if (focusId || !IsWindow(focus)) {
+        HWND same = GetDlgItem(dialog, focusId);
+        int row = focusId >= IDC_CONTACT_KEY_ROW ? (focusId - IDC_CONTACT_KEY_ROW) / kKeyRowIds : 0;
+        HWND verify = GetDlgItem(dialog, IDC_CONTACT_KEY_ROW + row * kKeyRowIds + kKeyVerify);
+        SetFocus(same && IsWindowEnabled(same) ? same : verify ? verify : GetDlgItem(dialog, IDOK));
     }
 }
 
-// Find Key: the keys of the card's addresses looked up (their providers, then keys.openpgp.org); greyed while it is
-// asked, and when there is nothing to ask (looked up a moment ago)
-void FindContactKeys(HWND dialog, ContactState& state) {
-    if (state.lookup) {
-        return;
-    }
-    state.lookup = pe_contact_find_keys(state.core, state.id);
-    HWND find = GetDlgItem(dialog, IDC_CONTACT_FIND_KEY);
-    // the keyboard off the button it greys (on what the lookup makes, once it is done)
-    if (GetFocus() == find) {
-        SetFocus(GetDlgItem(dialog, IDOK));
-    }
-    EnableWindow(find, FALSE);
-    if (state.lookup) {
+// the addresses shown again with `select` selected, and the keys' rows with them
+void AddressesChanged(HWND dialog, ContactState& state, int select) {
+    ShowAddresses(dialog, state, select);
+    RebuildKeys(dialog, state);
+}
+
+// Find Key of a row: that address's key looked up (its provider, then keys.openpgp.org); its button greyed while it
+// is asked, and for a minute after
+void FindAddressKey(HWND dialog, ContactState& state, const ContactState::Key& key) {
+    uint64_t request = pe_contact_find_key(state.core, key.address.c_str());
+    if (request) {
+        state.lookups.push_back(request);
         state.said = core::T(PE_TEXT_PGP_RECIPIENT_LOOKING);
-        RebuildKeys(dialog, state);
     }
+    RebuildKeys(dialog, state);
 }
 
-// Verify of a key row, or the decision about its newer key: the row says what the key is now; a decided row's
-// question goes away
+// Verify, Find Key, or the decision about a newer key of a row: the rows say what the keys are now
 void OnKeyCommand(HWND dialog, ContactState& state, int id) {
-    size_t row = static_cast<size_t>((id - IDC_CONTACT_KEY) / kKeyRowIds);
-    int base = IDC_CONTACT_KEY + static_cast<int>(row) * kKeyRowIds;
+    size_t row = static_cast<size_t>((id - IDC_CONTACT_KEY_ROW) / kKeyRowIds);
+    int part = (id - IDC_CONTACT_KEY_ROW) % kKeyRowIds;
     if (row >= state.keys.size()) {
         return;
     }
-    ContactState::Key& key = state.keys[row];
-    if (id == base + 1) {
-        if (!VerifyKeyDialog(dialog, state.core, key.fingerprint)) {
+    ContactState::Key key = state.keys[row];
+    switch (part) {
+    case kKeyVerify:
+        if (key.fingerprint.empty() || !VerifyKeyDialog(dialog, state.core, key.fingerprint)) {
             return;
         }
-    } else if (id == base + 3 || id == base + 4) {
-        pe_pgp_decide(state.core, key.address.c_str(), id == base + 3);
-        core::PeerKeys peer(pe_pgp_peer(state.core, key.address.c_str()));
-        if (peer && peer->in_use) {
-            key.fingerprint = peer->in_use;
-        }
-        key.pending.clear();
-        for (int part = 2; part <= 4; part++) {
-            ShowWindow(GetDlgItem(dialog, base + part), SW_HIDE);
-        }
-        SetFocus(GetDlgItem(dialog, base + 1));
-    } else {
+        break;
+    case kKeyFind:
+        FindAddressKey(dialog, state, key);
+        return;
+    case kKeyUseNew:
+    case kKeyKeep:
+        pe_pgp_decide(state.core, key.address.c_str(), part == kKeyUseNew);
+        // the keyboard on the row's Verify once its question is gone
+        SetFocus(GetDlgItem(dialog, IDC_CONTACT_KEY_ROW + static_cast<int>(row) * kKeyRowIds + kKeyVerify));
+        break;
+    default:
         return;
     }
-    key.line = KeyLine(state.core, key);
-    SetDlgItemTextW(dialog, base, key.line.c_str());
+    RebuildKeys(dialog, state);
 }
 
 // Contact Properties of card `id`, a new one for 0: the id of the card saved, 0 when cancelled
@@ -2064,6 +2084,12 @@ void OpenAddressBook(PeCore* core) {
     SetFocus(book->list);
 }
 
+void OpenContact(HWND owner, PeCore* core, int64_t card) {
+    if (card && ContactProperties(owner, core, card)) {
+        AddressBookChanged();
+    }
+}
+
 void AddressBookChanged() {
     if (Book* book = g_book ? BookOf(g_book) : nullptr) {
         Reload(book, book->group);
@@ -2075,10 +2101,11 @@ void ContactKeysFound(uint64_t request, bool learned) {
     if (!state) {
         return;
     }
-    bool asked = state->lookup && state->lookup == request;
+    auto mine = std::find(state->lookups.begin(), state->lookups.end(), request);
+    bool asked = request && mine != state->lookups.end();
     if (asked) {
         // what was found said under the rows (the core took the keys in already)
-        state->lookup = 0;
+        state->lookups.erase(mine);
         core::String said(pe_pgp_find_result(state->core, request));
         state->said = said ? Text(said.get()) : L"";
     }

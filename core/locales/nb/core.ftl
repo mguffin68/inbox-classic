@@ -785,10 +785,14 @@ pgp-error-protect = Meldingen kunne ikke signeres eller krypteres: { $reason }
 pgp-found-keys = Fant nøkler for følgende adresser: { $addresses }.
 pgp-found-none = Fant ingen nøkkel for følgende adresser: { $addresses }. Be mottakerne sende deg de offentlige nøklene sine.
 pgp-found-no-key = Fant ingen nøkkel.
-pgp-find-unavailable = Kunne ikke slå opp nøkler nå: { $error }
+# review: changed
+pgp-find-unavailable = Kunne ikke slå opp nøkler nå. Kontroller internettforbindelsen, og prøv igjen senere.
 pgp-publish-pending = keys.openpgp.org har sendt bekreftelseslenker til følgende adresser: { $addresses }. Klikk på lenken i hver e-post for å gjøre nøkkelen søkbar for den adressen.
 pgp-publish-done = Nøkkelen din kan nå finnes på keys.openpgp.org ved å søke etter følgende adresser: { $addresses }.
-pgp-publish-failed = Nøkkelen kunne ikke publiseres: { $error }
+# review: changed
+pgp-publish-failed = keys.openpgp.org godtok ikke nøkkelen din.
+# review: new
+pgp-publish-unavailable = Nøkkelen din kunne ikke publiseres nå. Kontroller internettforbindelsen, og prøv igjen senere.
 pgp-keyserver-off = Søk etter nøkler på keys.openpgp.org er slått av under { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->
@@ -818,6 +822,8 @@ pgp-recipient-own = Din egen nøkkel
 pgp-recipient-looking = Ser etter en nøkkel...
 pgp-recipient-missing = Ingen nøkkel
 pgp-recipient-not-found = Fant ingen nøkkel. Siste søk: { $date }
+# review: new
+pgp-contact-not-found = Fant ingen nøkkel. Siste søk: { $date }. Be om å få tilsendt den offentlige nøkkelen.
 pgp-recipient-unusable = Nøkkelen kan ikke brukes: { $state }
 pgp-recipients-intro = Meldingen krypteres med mottakernes nøkler og din egen nøkkel.
 pgp-recipients-intro-missing = { $count ->

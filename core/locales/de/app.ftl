@@ -819,8 +819,8 @@ ui-account-key = Schlüssel für dieses &Konto:
 ui-account-key-none = Keiner
 ui-account-key-new = &Neuer Schlüssel...
 ui-account-autocrypt = Meinen öffentlichen Schlüssel mit meinen Nachrichten &senden (Autocrypt)
+# review: changed
 ui-contact-key = Verschlüsselungsschlüssel:
-ui-contact-key-none = Kein Schlüssel
 ui-contact-key-use-new = Den neuen Schlüssel &verwenden
 ui-contact-key-keep = Bisheri&gen Schlüssel behalten
 ui-recipient-keys-title = Schlüssel der Empfänger

@@ -824,8 +824,8 @@ ui-account-key = &Κλειδί για αυτόν τον λογαριασμό:
 ui-account-key-none = Κανένα
 ui-account-key-new = &Νέο κλειδί...
 ui-account-autocrypt = &Αποστολή του δημόσιου κλειδιού μου με τα μηνύματά μου (Autocrypt)
-ui-contact-key = Κλειδί κρυπτογράφησης:
-ui-contact-key-none = Χωρίς κλειδί
+# review: changed
+ui-contact-key = Κλειδιά κρυπτογράφησης:
 ui-contact-key-use-new = Χρήση του &νέου κλειδιού
 ui-contact-key-keep = &Διατήρηση του τρέχοντος
 ui-recipient-keys-title = Κλειδιά παραληπτών

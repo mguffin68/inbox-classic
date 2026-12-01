@@ -16,7 +16,7 @@
 <p>從此之後，連絡人的金鑰就會用於他的地址。如果之後出現同一地址的另一把金鑰，目前的金鑰會繼續使用，直到您在連絡人的內容中選擇新的金鑰為止。</p>
 <p>若要分享您的公開金鑰，請選取它，然後按一下<b data-text="ui-keys-export"></b>。您也可以在帳戶內容的<b data-text="ui-account-security"></b>索引標籤中，選擇該帳戶的金鑰。</p>
 <h2>尋找金鑰</h2>
-<p>為沒有金鑰的收件者開啟加密時，Inbox Classic 會先查詢該地址的網域；若已啟用相關查詢，再查詢 keys.openpgp.org。若要自行尋找連絡人缺少或無法使用的金鑰，請在通訊錄中開啟該連絡人，然後按一下<b data-text="ui-contact-find-key"></b>。通訊錄會標示有可用金鑰的連絡人，並以更醒目的標記表示金鑰擁有者已驗證。</p>
+<!--review--><p>為沒有金鑰的收件者開啟加密時，Inbox Classic 會先查詢該地址的網域；若已啟用相關查詢，再查詢 keys.openpgp.org。若要自行尋找連絡人缺少或無法使用的金鑰，請在通訊錄中開啟該連絡人，然後按一下該地址所在列上的<b data-text="ui-contact-find-key"></b>。如果兩處都沒有金鑰，Inbox Classic 會告知找不到金鑰。如果無法連線到它們，請檢查網際網路連線，稍後再試。通訊錄會標示有可用金鑰的連絡人，並以更醒目的標記表示金鑰擁有者已驗證。</p><!--/review-->
 <p>郵件若以您沒有的金鑰簽署，會顯示金鑰不明。按一下該標籤旁的<b data-text="pgp-part-find-key"></b>，即可到 keys.openpgp.org 尋找。這會傳送簽章中的金鑰指紋或金鑰識別碼，而不是電子郵件地址。找到金鑰後，Inbox Classic 會再次檢查簽章並更新標籤。找到金鑰並不代表已驗證它的擁有者。</p>
 <p>若要停止在 keys.openpgp.org 尋找金鑰，請在<b data-settings="reading"></b>中關閉<b data-text="ui-pgp-keyserver"></b>。</p>
 <h2>發佈您的金鑰</h2>

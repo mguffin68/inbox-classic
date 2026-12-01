@@ -868,10 +868,14 @@ pgp-error-protect = Не удалось подписать или зашифро
 pgp-found-keys = Найдены ключи для адресов: { $addresses }.
 pgp-found-none = Для адресов { $addresses } ключи не найдены. Попросите получателей прислать свои открытые ключи.
 pgp-found-no-key = Ключ не найден.
-pgp-find-unavailable = Сейчас не удается найти ключи: { $error }
+# review: changed
+pgp-find-unavailable = Сейчас не удается найти ключи. Проверьте подключение к интернету и повторите попытку позже.
 pgp-publish-pending = Сервис keys.openpgp.org отправил ссылки для подтверждения на адреса: { $addresses }. Подтвердите каждый адрес, чтобы по нему можно было найти ваш ключ.
 pgp-publish-done = Ваш ключ опубликован на keys.openpgp.org для адресов: { $addresses }.
-pgp-publish-failed = Не удалось опубликовать ключ: { $error }
+# review: changed
+pgp-publish-failed = Сервер keys.openpgp.org не принял ваш ключ.
+# review: new
+pgp-publish-unavailable = Сейчас не удается опубликовать ваш ключ. Проверьте подключение к интернету и повторите попытку позже.
 pgp-keyserver-off = Поиск ключей на keys.openpgp.org отключен в разделе «{ $settings }».
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->
@@ -911,6 +915,8 @@ pgp-recipient-own = Ваш собственный ключ
 pgp-recipient-looking = Поиск ключа...
 pgp-recipient-missing = Нет ключа
 pgp-recipient-not-found = Ключ не найден. Последний поиск: { $date }
+# review: new
+pgp-contact-not-found = Ключ не найден. Последний поиск: { $date }. Попросите прислать открытый ключ.
 pgp-recipient-unusable = Ключ нельзя использовать: { $state }
 pgp-recipients-intro = Сообщение шифруется с помощью вашего ключа и ключей всех получателей.
 pgp-recipients-intro-missing = { $count ->

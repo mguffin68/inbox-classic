@@ -859,10 +859,14 @@ pgp-error-protect = Ziņojumu nevarēja parakstīt vai šifrēt: { $reason }
 pgp-found-keys = Atslēgas atrastas šīm adresēm: { $addresses }.
 pgp-found-none = Atslēga netika atrasta: { $addresses }. Palūdziet, lai jums nosūta savu publisko atslēgu.
 pgp-found-no-key = Neviena atslēga netika atrasta.
-pgp-find-unavailable = Atslēgas pašlaik nevarēja meklēt: { $error }
+# review: changed
+pgp-find-unavailable = Atslēgas pašlaik nevarēja meklēt. Pārbaudiet interneta savienojumu un mēģiniet vēlreiz vēlāk.
 pgp-publish-pending = keys.openpgp.org nosūtīja apstiprinājuma saiti uz šīm adresēm: { $addresses }. Apstipriniet katru adresi, lai pēc tās varētu atrast jūsu atslēgu.
 pgp-publish-done = Jūsu atslēga vietnē keys.openpgp.org ir pieejama šīm adresēm: { $addresses }.
-pgp-publish-failed = Atslēgu nevarēja publicēt: { $error }
+# review: changed
+pgp-publish-failed = keys.openpgp.org nepieņēma jūsu atslēgu.
+# review: new
+pgp-publish-unavailable = Jūsu atslēgu pašlaik nevarēja publicēt. Pārbaudiet interneta savienojumu un mēģiniet vēlreiz vēlāk.
 pgp-keyserver-off = Atslēgu meklēšana vietnē keys.openpgp.org ir izslēgta sadaļā { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->
@@ -899,6 +903,8 @@ pgp-recipient-own = Jūsu atslēga
 pgp-recipient-looking = Meklē atslēgu...
 pgp-recipient-missing = Nav atslēgas
 pgp-recipient-not-found = Atslēga nav atrasta. Pēdējā meklēšana: { $date }
+# review: new
+pgp-contact-not-found = Atslēga nav atrasta. Pēdējā meklēšana: { $date }. Palūdziet, lai jums nosūta publisko atslēgu.
 pgp-recipient-unusable = Atslēgu nevar izmantot: { $state }
 pgp-recipients-intro = Ziņojums tiek šifrēts ar katra adresāta atslēgu un ar jūsējo.
 pgp-recipients-intro-missing = { $count ->

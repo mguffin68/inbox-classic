@@ -761,10 +761,14 @@ pgp-error-protect = Kirja ei saanud allkirjastada ega krüpteerida: { $reason }
 pgp-found-keys = Võtmed leiti järgmiste aadresside jaoks: { $addresses }.
 pgp-found-none = Võtit ei leitud järgmiste aadresside jaoks: { $addresses }. Paluge nende aadresside omanikel saata teile oma avalik võti.
 pgp-found-no-key = Võtit ei leitud.
-pgp-find-unavailable = Võtmeid ei saa praegu otsida: { $error }
+# review: changed
+pgp-find-unavailable = Võtmeid ei saa praegu otsida. Kontrollige internetiühendust ja proovige hiljem uuesti.
 pgp-publish-pending = keys.openpgp.org saatis kinnituslingi järgmistele aadressidele: { $addresses }. Kinnitage iga aadress, et teie võtit saaks selle aadressi järgi leida.
 pgp-publish-done = Teie võti on saidil keys.openpgp.org avaldatud järgmiste aadresside jaoks: { $addresses }.
-pgp-publish-failed = Võtit ei saanud avaldada: { $error }
+# review: changed
+pgp-publish-failed = keys.openpgp.org ei võtnud teie võtit vastu.
+# review: new
+pgp-publish-unavailable = Teie võtit ei saa praegu avaldada. Kontrollige internetiühendust ja proovige hiljem uuesti.
 pgp-keyserver-off = Seadetes { $settings } on võtmete otsimine serverist keys.openpgp.org välja lülitatud.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->
@@ -794,6 +798,8 @@ pgp-recipient-own = Teie enda võti
 pgp-recipient-looking = Otsitakse võtit...
 pgp-recipient-missing = Võtit pole
 pgp-recipient-not-found = Võtit ei leitud. Viimane otsing: { $date }
+# review: new
+pgp-contact-not-found = Võtit ei leitud. Viimane otsing: { $date }. Paluge aadressi omanikul saata teile oma avalik võti.
 pgp-recipient-unusable = Võtit ei saa kasutada: { $state }
 pgp-recipients-intro = Kirja krüpteerimiseks kasutatakse kõigi saajate võtmeid ja teie enda võtit.
 pgp-recipients-intro-missing = { $count ->

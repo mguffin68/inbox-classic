@@ -636,10 +636,14 @@ pgp-error-protect = メッセージに署名または暗号化できませんで
 pgp-found-keys = キーが見つかったアドレス：{ $addresses }。
 pgp-found-none = { $addresses }のキーは見つかりませんでした。公開キーを送ってもらうよう依頼してください。
 pgp-found-no-key = キーは見つかりませんでした。
-pgp-find-unavailable = 現在キーを検索できません：{ $error }
+# review: changed
+pgp-find-unavailable = 現在キーを検索できません。インターネット接続を確認して、後でもう一度お試しください。
 pgp-publish-pending = keys.openpgp.orgから次のアドレスに確認のリンクが送信されました：{ $addresses }。各アドレスを確認すると、そのアドレスでキーを検索できるようになります。
 pgp-publish-done = { $addresses }のキーをkeys.openpgp.orgに公開しました。
-pgp-publish-failed = キーを公開できませんでした：{ $error }
+# review: changed
+pgp-publish-failed = keys.openpgp.org はキーを受け付けませんでした。
+# review: new
+pgp-publish-unavailable = 現在キーを公開できません。インターネット接続を確認して、後でもう一度お試しください。
 pgp-keyserver-off = keys.openpgp.orgでのキーの検索は、{ $settings }でオフになっています。
 pgp-compose-encrypted = { $count ->
     [1] 自分と{ $addresses }宛てに暗号化され、署名されます。
@@ -667,6 +671,8 @@ pgp-recipient-own = 自分のキー
 pgp-recipient-looking = キーを検索しています...
 pgp-recipient-missing = キーなし
 pgp-recipient-not-found = キーなし：{ $date }に検索しましたが、見つかりませんでした
+# review: new
+pgp-contact-not-found = キーなし：{ $date }に検索しましたが、見つかりませんでした。公開キーを送ってもらうよう依頼してください。
 pgp-recipient-unusable = キーを使用できません：{ $state }
 pgp-recipients-intro = メッセージは、各受信者のキーと自分のキー宛てに暗号化されます。
 pgp-recipients-intro-missing = { $count ->

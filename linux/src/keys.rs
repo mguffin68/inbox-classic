@@ -10,6 +10,8 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use gtk::{gdk, glib};
+use pe_core::card_keys::AddressKey;
+use pe_core::compose_keys::RecipientKey;
 use pe_core::keys::{ImportError, Imported, KeyInfo, KeySource, KeyState};
 
 use crate::app::shell;
@@ -282,6 +284,7 @@ async fn import_with_passphrase(
 pub fn learned() {
     crate::address_book::refresh();
     crate::compose_keys::refresh_all();
+    contacts_learned();
 }
 
 /// Import Key on a key attached to a message: what the core did said, and a private key offered as after any import
@@ -356,8 +359,8 @@ async fn publish(parent: &gtk::Widget, key: &KeyInfo, button: &gtk::Button, clos
     button.set_sensitive(false);
     let request = match core.pgp_publish(&key.fingerprint) {
         Ok(request) => request,
-        Err(error) => {
-            ui::alert(parent, &title, &error.to_string()).await;
+        Err(_) => {
+            ui::alert(parent, &title, &t!(PgpPublishUnavailable)).await;
             return;
         }
     };
@@ -875,127 +878,191 @@ impl AccountSecurity {
     }
 }
 
-// ---- a contact's key ----
+// ---- a contact's keys ----
 
-/// The keys section of Contact Properties: its rows, the addresses they are of, and Find Key (a saved card's only).
-/// The group keeps it (its `destroy` handler), it holds the group and the button weakly
-struct ContactKeys {
+/// The keys section of Contact Properties: a row for each address of the dialog as it has them now (saved or not),
+/// each with its key in use, Verify, its own Find Key and a newer key's decision. The group keeps it (its `destroy`
+/// handler), it holds the group weakly
+pub struct ContactKeys {
     group: glib::WeakRef<adw::PreferencesGroup>,
     rows: RefCell<Vec<gtk::Widget>>,
-    card: pe_store::CardId,
-    addresses: Vec<String>,
-    find: glib::WeakRef<gtk::Button>,
-    /// A lookup of Find Key is under way
-    looking: std::cell::Cell<bool>,
+    addresses: RefCell<Vec<String>>,
+    /// The widget of a row that had the keyboard focus before the rows were made again, to give it back to
+    refocus: RefCell<Option<String>>,
 }
 
-/// The keys of a contact's addresses in Contact Properties: each address with a key in use, its fingerprint and
-/// state, Verify; a newer key waiting with Use the New Key and Keep the Current One; Find Key in the section's header
-/// for a saved card (`card` not 0), what it found said under the title. None for a card without an address
-pub fn contact_keys(card: pe_store::CardId, addresses: &[String]) -> Option<adw::PreferencesGroup> {
-    if addresses.is_empty() {
-        return None;
-    }
+thread_local! {
+    /// The keys sections of the contact dialogs open: read again when a lookup anywhere taught a key
+    static SHOWN: RefCell<Vec<std::rc::Weak<ContactKeys>>> = RefCell::default();
+}
+
+/// The keys of a contact's addresses in Contact Properties, `addresses` as the dialog has them when it opens; the
+/// dialog hands its addresses to [`ContactKeys::show`] whenever they change
+pub fn contact_keys(addresses: &[String]) -> (adw::PreferencesGroup, Rc<ContactKeys>) {
     let group = adw::PreferencesGroup::builder()
         .title(field_title(Text::UiContactKey))
         .build();
     group.set_widget_name("contact-keys");
-    let find = (card != 0).then(|| {
-        let button = gtk::Button::with_mnemonic(&pe_core::i18n::gtk_mnemonic(&t!(UiContactFindKey)));
-        button.set_valign(gtk::Align::Center);
-        button.set_widget_name("contact-find-key");
-        group.set_header_suffix(Some(&button));
-        button
-    });
     let keys = Rc::new(ContactKeys {
         group: group.downgrade(),
         rows: RefCell::default(),
-        card,
-        addresses: addresses.to_vec(),
-        find: glib::WeakRef::new(),
-        looking: std::cell::Cell::new(false),
+        addresses: RefCell::default(),
+        refocus: RefCell::default(),
     });
-    if let Some(find) = &find {
-        keys.find.set(Some(find));
-        let weak = Rc::downgrade(&keys);
-        find.connect_clicked(move |_| {
-            if let Some(keys) = weak.upgrade() {
-                keys.find_keys();
-            }
-        });
-    }
-    keys.fill();
+    keys.show(addresses);
+    SHOWN.with(|shown| {
+        let mut shown = shown.borrow_mut();
+        shown.retain(|keys| keys.strong_count() > 0);
+        shown.push(Rc::downgrade(&keys));
+    });
     // kept for as long as its group is
-    let kept = RefCell::new(Some(keys));
+    let kept = RefCell::new(Some(keys.clone()));
     group.connect_destroy(move |_| drop(kept.take()));
-    Some(group)
+    (group, keys)
+}
+
+/// A lookup taught keys: every contact dialog open reads its rows again
+fn contacts_learned() {
+    let shown: Vec<Rc<ContactKeys>> = SHOWN.with(|shown| shown.borrow().iter().filter_map(|k| k.upgrade()).collect());
+    for keys in shown {
+        keys.fill();
+    }
+}
+
+/// The picture of a row's key: the shield for a verified key, a key for one found or one's own, a warning for one
+/// that can not be used, a spinner while it is looked up, an empty place without one
+fn contact_key_picture(key: RecipientKey) -> gtk::Widget {
+    let (name, verified) = match key {
+        RecipientKey::Verified => ("ic-shield-checkmark-symbolic", true),
+        RecipientKey::Found | RecipientKey::Own => ("ic-key-symbolic", false),
+        RecipientKey::Unusable => ("ic-warning-symbolic", false),
+        RecipientKey::Looking => {
+            let spinner = adw::Spinner::new();
+            spinner.set_size_request(16, 16);
+            return spinner.upcast();
+        }
+        // nothing to show, the room kept so the addresses line up
+        RecipientKey::Missing => {
+            let room = gtk::Image::new();
+            room.set_pixel_size(16);
+            room.set_accessible_role(gtk::AccessibleRole::Presentation);
+            return room.upcast();
+        }
+    };
+    let image = crate::icons::image(name);
+    image.set_accessible_role(gtk::AccessibleRole::Presentation);
+    if verified {
+        image.add_css_class("security-verified");
+        image.add_css_class("security-tint");
+    } else if key == RecipientKey::Unusable {
+        image.add_css_class("warning");
+    }
+    image.upcast()
 }
 
 impl ContactKeys {
+    /// The rows for `addresses`, the dialog's now: the section hidden without any
+    pub fn show(self: &Rc<Self>, addresses: &[String]) {
+        *self.addresses.borrow_mut() = addresses.to_vec();
+        self.fill();
+    }
+
     /// The rows made again from what the core has now
     fn fill(self: &Rc<Self>) {
         let Some(group) = self.group.upgrade() else {
             return;
         };
+        // the focus, when it was on a button of a row taken away, goes to the same row made again
+        let focused = group
+            .root()
+            .and_then(|root| root.focus())
+            .filter(|focus| self.rows.borrow().iter().any(|row| focus.is_ancestor(row)))
+            .map(|widget| widget.widget_name().to_string());
         for row in self.rows.borrow_mut().drain(..) {
             group.remove(&row);
         }
-        let core = &shell().core;
+        let addresses = self.addresses.borrow().clone();
+        group.set_visible(!addresses.is_empty());
+        let keys = shell().core.contact_address_keys(&addresses).unwrap_or_default();
         let mut added: Vec<gtk::Widget> = Vec::new();
-        let mut first_verify: Option<gtk::Button> = None;
-        for (index, address) in self.addresses.iter().enumerate() {
-            let peer = core.pgp_peer(address).unwrap_or_default();
-            let Some(key) = peer.in_use.as_deref().and_then(|fp| core.pgp_key(fp).ok()) else {
-                continue;
-            };
-            let row = adw::ActionRow::builder()
-                .title(glib::markup_escape_text(&format!("{address} ({})", key.status)))
-                .subtitle(glib::markup_escape_text(&key.grouped))
-                .subtitle_selectable(true)
-                .build();
-            row.add_css_class("fingerprint");
-            row.set_widget_name(&format!("contact-key-{index}"));
-            let verify_button = gtk::Button::with_label(&plain(Text::UiKeysVerify));
-            verify_button.set_valign(gtk::Align::Center);
-            verify_button.set_widget_name(&format!("contact-key-verify-{index}"));
-            row.add_suffix(&verify_button);
-            first_verify.get_or_insert_with(|| verify_button.clone());
-            let redo = self.refill();
-            verify_button.connect_clicked(move |button| {
-                let (button, key, redo) = (button.clone(), key.clone(), redo.clone());
-                glib::spawn_future_local(async move {
-                    if verify(&button, &key).await {
-                        redo();
-                    }
-                });
-            });
-            added.push(row.clone().upcast());
-            if let Some(text) = &peer.pending_text {
-                added.push(pending_row(index, address, text, self.refill()).upcast());
+        for (index, key) in keys.iter().enumerate() {
+            added.push(self.key_row(index, key).upcast());
+            if let Some(text) = &key.pending {
+                added.push(pending_row(index, &key.address, text, self.refill()).upcast());
             }
-        }
-        if added.is_empty() {
-            let none = adw::ActionRow::builder().title(t!(UiContactKeyNone)).build();
-            none.add_css_class("dim-label");
-            none.set_widget_name("contact-key-none");
-            added.push(none.upcast());
         }
         for row in &added {
             group.add(row);
         }
         *self.rows.borrow_mut() = added;
-        if let Some(find) = self.find.upgrade() {
-            // greyed with nothing to ask (the core's rule): the keyboard focus, when it was on it, goes to the key found
-            // rather than to the top of the window
-            let can_find = core.contact_can_find_keys(self.card);
-            if !can_find
-                && find.has_focus()
-                && let Some(verify) = &first_verify
-            {
-                verify.grab_focus();
-            }
-            find.set_sensitive(can_find);
+        if focused.is_some() {
+            *self.refocus.borrow_mut() = focused;
+            // after the window is done with the focus of the rows taken away (it unsets it a moment later), on the
+            // rows there are then
+            let weak = Rc::downgrade(self);
+            glib::idle_add_local_once(move || {
+                if let Some(keys) = weak.upgrade()
+                    && let Some(name) = keys.refocus.borrow_mut().take()
+                    && let Some(group) = keys.group.upgrade()
+                {
+                    refocus(group.upcast_ref(), &name);
+                }
+            });
         }
+    }
+
+    /// The row of one address: its key in words and in short, Verify, and its own Find Key
+    fn key_row(self: &Rc<Self>, index: usize, key: &AddressKey) -> adw::ActionRow {
+        let subtitle = if key.detail.is_empty() {
+            key.text.clone()
+        } else {
+            format!("{}\n{}", key.text, key.detail)
+        };
+        let row = adw::ActionRow::builder()
+            .title(&key.address)
+            .subtitle(&subtitle)
+            .use_markup(false)
+            .subtitle_lines(2)
+            .subtitle_selectable(key.fingerprint.is_some())
+            .build();
+        row.set_widget_name(&format!("contact-key-{index}"));
+        let picture = contact_key_picture(key.key);
+        picture.set_valign(gtk::Align::Center);
+        row.add_prefix(&picture);
+        if key.can_verify
+            && let Some(fingerprint) = &key.fingerprint
+        {
+            let verify_button = gtk::Button::with_label(&plain(Text::UiKeysVerify));
+            verify_button.set_valign(gtk::Align::Center);
+            verify_button.set_widget_name(&format!("contact-key-verify-{index}"));
+            row.add_suffix(&verify_button);
+            let (fingerprint, redo) = (fingerprint.clone(), self.refill());
+            verify_button.connect_clicked(move |button| {
+                let Ok(info) = shell().core.pgp_key(&fingerprint) else {
+                    return;
+                };
+                let (button, redo) = (button.clone(), redo.clone());
+                glib::spawn_future_local(async move {
+                    if verify(&button, &info).await {
+                        redo();
+                    }
+                });
+            });
+        }
+        if key.offers_find {
+            let find = gtk::Button::with_mnemonic(&pe_core::i18n::gtk_mnemonic(&t!(UiContactFindKey)));
+            find.set_valign(gtk::Align::Center);
+            find.set_widget_name(&format!("contact-key-find-{index}"));
+            find.set_sensitive(key.can_find);
+            let (address, this) = (key.address.clone(), Rc::downgrade(self));
+            find.connect_clicked(move |_| {
+                if let Some(keys) = this.upgrade() {
+                    keys.find_key(&address);
+                }
+            });
+            row.add_suffix(&find);
+        }
+        row
     }
 
     /// Words under the section's title (what a lookup is doing or found); none for empty
@@ -1019,15 +1086,12 @@ impl ContactKeys {
         })
     }
 
-    /// Find Key: the keys of the card's addresses looked up, "Looking for a key..." under the title meanwhile, then
-    /// what was found said there and the rows read again. The core learns the keys found whether the window is still
-    /// open or not
-    fn find_keys(self: &Rc<Self>) {
-        if self.looking.get() {
-            return;
-        }
+    /// Find Key of one row: its address's key looked up, the row showing it is looked up meanwhile, then what was
+    /// found said under the title and the rows read again. The core learns the keys found whether the dialog is
+    /// still open or not
+    fn find_key(self: &Rc<Self>, address: &str) {
         let core = shell().core.clone();
-        let request = match core.contact_find_keys(self.card) {
+        let request = match core.contact_find_key(address) {
             Ok(Some(request)) => request,
             Ok(None) => return,
             Err(error) => {
@@ -1035,9 +1099,8 @@ impl ContactKeys {
                 return;
             }
         };
-        // the button stays where the focus is while it looks; another click meanwhile asks nothing
-        self.looking.set(true);
         self.say(&t!(PgpRecipientLooking));
+        self.refill()();
         let (send, done) = async_channel::bounded::<bool>(2);
         shell().watch_request(request, send);
         let weak = Rc::downgrade(self);
@@ -1045,11 +1108,43 @@ impl ContactKeys {
             let _ = done.recv().await;
             let outcome = core.pgp_find_result(request);
             let Some(keys) = weak.upgrade() else { return };
-            keys.looking.set(false);
             keys.say(&outcome.map(|o| o.text).unwrap_or_default());
             keys.fill();
         });
     }
+}
+
+/// The keyboard focus back on the rows made again, where it was: the same button when it is still there and can be
+/// clicked, else that row's Verify (Find Key gave way to a key found), else the row itself
+fn refocus(group: &gtk::Widget, name: &str) {
+    let index = name.rsplit('-').next().unwrap_or_default();
+    let candidates = [
+        name.to_string(),
+        format!("contact-key-verify-{index}"),
+        format!("contact-key-{index}"),
+    ];
+    if let Some(widget) = candidates
+        .iter()
+        .filter_map(|candidate| find_named(group, candidate))
+        .find(|widget| widget.is_sensitive())
+    {
+        widget.grab_focus();
+    }
+}
+
+/// The widget named `name` in `widget` (itself or inside it)
+fn find_named(widget: &gtk::Widget, name: &str) -> Option<gtk::Widget> {
+    if widget.widget_name() == name {
+        return Some(widget.clone());
+    }
+    let mut child = widget.first_child();
+    while let Some(current) = child {
+        if let Some(found) = find_named(&current, name) {
+            return Some(found);
+        }
+        child = current.next_sibling();
+    }
+    None
 }
 
 /// A newer key waiting for `address`: what the core says of it, Use the New Key and Keep the Current One

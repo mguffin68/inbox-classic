@@ -288,7 +288,8 @@ final class MessageWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSTool
         case .saveAs: mailbox?.saveMessageAs(folder: folder, uid: uid)
         case .properties: mailbox?.showProperties(folder: folder, uid: uid, subject: reader.subject)
         case .viewSource: mailbox?.showSource(folder: folder, uid: uid)
-        case .addSenderToBook: mailbox?.status(addSenderToAddressBook(core: core, folder: folder, uid: uid))
+        case .addSenderToBook:
+            addSenderToAddressBook(core: core, folder: folder, uid: uid, on: window) { [weak mailbox] in mailbox?.status($0) }
         case .unsubscribe: reader.unsubscribeList()
         case .nextInConversation: reader.conversationClick(PE_CONVERSATION_CLICK_NEXT)
         case .previousInConversation: reader.conversationClick(PE_CONVERSATION_CLICK_PREVIOUS)

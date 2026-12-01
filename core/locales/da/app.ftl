@@ -824,8 +824,8 @@ ui-account-key = &Nøgle til denne konto:
 ui-account-key-none = Ingen
 ui-account-key-new = N&y nøgle...
 ui-account-autocrypt = &Send min offentlige nøgle med mine meddelelser (Autocrypt)
-ui-contact-key = Krypteringsnøgle:
-ui-contact-key-none = Ingen nøgle
+# review: changed
+ui-contact-key = Krypteringsnøgler:
 ui-contact-key-use-new = Brug den &nye nøgle
 ui-contact-key-keep = Be&hold den nuværende
 ui-recipient-keys-title = Modtagernes nøgler

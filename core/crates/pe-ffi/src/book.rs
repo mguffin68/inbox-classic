@@ -282,7 +282,7 @@ pub unsafe extern "C" fn pe_card_free(view: *mut PeCardView) {
 ///
 /// # Safety
 /// `items` must be NULL or point to `count` items.
-unsafe fn items<T, U>(items: *const T, count: usize, read: impl FnMut(&T) -> Option<U>) -> Option<Vec<U>> {
+pub(crate) unsafe fn items<T, U>(items: *const T, count: usize, read: impl FnMut(&T) -> Option<U>) -> Option<Vec<U>> {
     if items.is_null() || count == 0 {
         return Some(Vec::new());
     }
@@ -665,10 +665,11 @@ pub unsafe extern "C" fn pe_group_delete(core: *const PeCore, id: i64) -> bool {
 }
 
 /// Adds the sender of message `uid` of `folder` to the address book (Add Sender to Address Book): the id of the card
-/// that has their address already, or of a new one with their name and address, `added` (when not NULL) true for a
-/// new one. 0 when the message is not there or its sender has no address. `status` (when not NULL) gets what the
-/// status bar says in every case (added, there already, no address to add, or why it failed); free it with
-/// `pe_string_free`.
+/// that has their address already, or of a new one (saved) with their name as the name shown and their address,
+/// `added` (when not NULL) true for a new one. 0 when the message is not there or its sender has no address. `status`
+/// (when not NULL) gets what the status bar says in every case (added, there already, no address to add, or why it
+/// failed); free it with `pe_string_free`. The window then opens the card's Contact Properties (Cancel there keeps a
+/// new card: it is saved already).
 ///
 /// # Safety
 /// `core` must be a live handle, `added` and `status` NULL or valid pointers.

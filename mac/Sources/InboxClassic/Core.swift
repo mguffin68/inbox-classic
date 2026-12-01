@@ -612,14 +612,25 @@ extension Core {
         link.withCString { pe_pgp_find_handle(handle, $0) }
     }
 
-    /// Find Key in a contact's window: the keys of the card's addresses looked up; 0 when there is nothing to ask
-    func contactFindKeys(_ card: Int64) -> UInt64 {
-        pe_contact_find_keys(handle, card)
+    /// the key of each of a contact's addresses as its window has them now, a row each in their order
+    func contactAddressKeys(_ addresses: [String]) -> [ContactKeyRow] {
+        let strings = CStrings()
+        guard let list = pe_contact_address_keys(handle, strings.array(addresses), addresses.count) else { return [] }
+        defer { pe_contact_key_list_free(list) }
+        return (0..<pe_contact_key_list_count(list)).compactMap { index in
+            pe_contact_key_list_get(list, index).map { row in
+                let r = row.pointee
+                return ContactKeyRow(address: text(r.address), fingerprint: r.fingerprint.map { String(cString: $0) }, key: r.key,
+                                     tone: r.tone, text: text(r.text), detail: text(r.detail),
+                                     pending: r.pending.map { String(cString: $0) }, offersFind: r.offers_find,
+                                     canFind: r.can_find, canVerify: r.can_verify)
+            }
+        }
     }
 
-    /// whether a contact's Find Key has anything to ask now: the window enables it by this
-    func contactCanFindKeys(_ card: Int64) -> Bool {
-        pe_contact_can_find_keys(handle, card)
+    /// Find Key on one address of a contact's window: KeysFound follows with the request, 0 when it can not be asked now
+    func contactFindKey(_ address: String) -> UInt64 {
+        address.withCString { pe_contact_find_key(handle, $0) }
     }
 
     /// what a lookup this window started found, after its KeysFound (the keys taken in now): the words to show
@@ -1359,4 +1370,22 @@ func timeNow() -> String {
 /// The time of day of `seconds` since the Unix epoch, without seconds
 func timeOfDay(_ seconds: Int64) -> String {
     DateFormatter.localizedString(from: Date(timeIntervalSince1970: TimeInterval(seconds)), dateStyle: .none, timeStyle: .short)
+}
+
+/// The key of one address of a contact, as the core gave it (pe_contact_address_keys)
+struct ContactKeyRow {
+    let address: String
+    /// the key in use, for Verify; nil without one
+    let fingerprint: String?
+    let key: PeRecipientKey
+    let tone: PeProtectionTone
+    /// "Key verified", "No key"
+    let text: String
+    /// the fingerprint's last groups and where the key came from; empty without a key
+    let detail: String
+    /// the words of a newer key waiting for the user's decision
+    let pending: String?
+    let offersFind: Bool
+    let canFind: Bool
+    let canVerify: Bool
 }

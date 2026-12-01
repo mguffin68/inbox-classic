@@ -485,10 +485,23 @@ pub(super) async fn encryption_keys(d: &Driver) {
                     .as_ref()
                     .map(|r| format!("{} {}", r.title(), r.subtitle().unwrap_or_default()))
                     .unwrap_or_default();
-                let grouped = fingerprint_of("Bob Example").map(|key| key.grouped).unwrap_or_default();
+                let tail = fingerprint_of("Bob Example")
+                    .map(|key| {
+                        let groups: Vec<String> = key.grouped.split_whitespace().map(str::to_string).collect();
+                        groups[groups.len().saturating_sub(4)..].join(" ")
+                    })
+                    .unwrap_or_default();
+                let title = row.as_ref().map(|r| r.title().to_string()).unwrap_or_default();
                 d.check(
-                    !grouped.is_empty() && shown.contains(&grouped) && shown.contains("Valid, verified"),
-                    &format!("Bob's card shows his key's fingerprint and Valid, verified ({shown})"),
+                    title == "bob@example.net"
+                        && !tail.is_empty()
+                        && shown.contains(&tail)
+                        && shown.contains(&pe_core::i18n::tr(pe_core::i18n::Text::PgpRecipientVerified))
+                        && shown.contains(&pe_core::i18n::tr(pe_core::i18n::Text::PgpSourceFile))
+                        && named_in(&c, "contact-key-verify-0").is_some(),
+                    &format!(
+                        "Bob's card has a row for his address: Key verified, the last four groups of his key's fingerprint, Imported from a file, with Verify ({shown})"
+                    ),
                 );
                 if let Some(row) = &row {
                     scroll_to(row.upcast_ref());

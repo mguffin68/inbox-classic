@@ -859,9 +859,8 @@ ui-account-key = &Key for this account:
 ui-account-key-none = None
 ui-account-key-new = &New Key...
 ui-account-autocrypt = &Send my public key with my messages (Autocrypt)
-ui-contact-key = Encryption key:
-ui-contact-key-none = No key
-# a contact's key section: looks up the keys of the contact's addresses (their mail providers, then keys.openpgp.org)
+ui-contact-key = Encryption keys:
+# a row of a contact's keys: looks up the key of that address (its mail provider, then keys.openpgp.org)
 ui-contact-find-key = &Find Key
 ui-contact-key-use-new = Use the &New Key
 ui-contact-key-keep = &Keep the Current One

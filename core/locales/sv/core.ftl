@@ -781,10 +781,14 @@ pgp-error-protect = Meddelandet kunde inte signeras eller krypteras: { $reason }
 pgp-found-keys = Nycklar hittades för: { $addresses }.
 pgp-found-none = Ingen nyckel hittades för { $addresses }. Be om att få deras offentliga nyckel.
 pgp-found-no-key = Ingen nyckel hittades.
-pgp-find-unavailable = Nycklar kunde inte sökas upp just nu: { $error }
+# review: changed
+pgp-find-unavailable = Nycklar kunde inte sökas upp just nu. Kontrollera internetanslutningen och försök igen senare.
 pgp-publish-pending = keys.openpgp.org skickade en bekräftelselänk till följande adresser: { $addresses }. Bekräfta varje adress så att nyckeln kan hittas med den adressen.
 pgp-publish-done = Din nyckel är publicerad på keys.openpgp.org för { $addresses }.
-pgp-publish-failed = Nyckeln kunde inte publiceras: { $error }
+# review: changed
+pgp-publish-failed = keys.openpgp.org godtog inte din nyckel.
+# review: new
+pgp-publish-unavailable = Din nyckel kunde inte publiceras just nu. Kontrollera internetanslutningen och försök igen senare.
 pgp-keyserver-off = Sökning efter nycklar på keys.openpgp.org är avstängd under { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->
@@ -817,6 +821,8 @@ pgp-recipient-own = Din egen nyckel
 pgp-recipient-looking = Söker efter en nyckel...
 pgp-recipient-missing = Ingen nyckel
 pgp-recipient-not-found = Ingen nyckel hittades. Senaste sökning: { $date }
+# review: new
+pgp-contact-not-found = Ingen nyckel hittades. Senaste sökning: { $date }. Be om att få den offentliga nyckeln.
 pgp-recipient-unusable = Nyckeln kan inte användas: { $state }
 pgp-recipients-intro = När meddelandet skickas krypteras det med mottagarnas nycklar och din egen nyckel.
 pgp-recipients-intro-missing = { $count ->

@@ -825,8 +825,8 @@ ui-account-key = Tämän tilin &avain:
 ui-account-key-none = Ei mitään
 ui-account-key-new = &Uusi avain...
 ui-account-autocrypt = &Lähetä julkinen avaimeni viestieni mukana (Autocrypt)
-ui-contact-key = Salausavain:
-ui-contact-key-none = Ei avainta
+# review: changed
+ui-contact-key = Salausavaimet:
 ui-contact-key-use-new = Käytä &uutta avainta
 ui-contact-key-keep = &Säilytä nykyinen
 ui-recipient-keys-title = Vastaanottajien avaimet

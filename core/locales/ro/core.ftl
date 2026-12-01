@@ -852,10 +852,14 @@ pgp-error-protect = Mesajul nu a putut fi semnat sau criptat: { $reason }
 pgp-found-keys = Chei găsite pentru: { $addresses }.
 pgp-found-none = Nu s-a găsit nicio cheie pentru adresele: { $addresses }. Cereți destinatarilor cheile publice corespunzătoare.
 pgp-found-no-key = Nu s-a găsit nicio cheie.
-pgp-find-unavailable = Cheile nu pot fi căutate acum: { $error }
+# review: changed
+pgp-find-unavailable = Cheile nu pot fi căutate acum. Verificați conexiunea la internet și încercați din nou mai târziu.
 pgp-publish-pending = keys.openpgp.org a trimis un link de confirmare la fiecare dintre aceste adrese: { $addresses }. Confirmați fiecare adresă pentru ca cheia dvs. să poată fi găsită folosind adresa respectivă.
 pgp-publish-done = Cheia dvs. este publicată pe keys.openpgp.org pentru { $addresses }.
-pgp-publish-failed = Cheia nu a putut fi publicată: { $error }
+# review: changed
+pgp-publish-failed = keys.openpgp.org nu a acceptat cheia dvs.
+# review: new
+pgp-publish-unavailable = Cheia dvs. nu poate fi publicată acum. Verificați conexiunea la internet și încercați din nou mai târziu.
 pgp-keyserver-off = Căutarea cheilor pe keys.openpgp.org este dezactivată în { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->
@@ -891,6 +895,8 @@ pgp-recipient-own = Cheia dvs.
 pgp-recipient-looking = Se caută o cheie...
 pgp-recipient-missing = Nicio cheie
 pgp-recipient-not-found = Nu s-a găsit nicio cheie. Ultima căutare: { $date }
+# review: new
+pgp-contact-not-found = Nu s-a găsit nicio cheie. Ultima căutare: { $date }. Cereți cheia publică.
 pgp-recipient-unusable = Cheia nu poate fi folosită: { $state }
 pgp-recipients-intro = Mesajul este criptat cu cheia fiecărui destinatar și cu cheia dvs.
 pgp-recipients-intro-missing = { $count ->

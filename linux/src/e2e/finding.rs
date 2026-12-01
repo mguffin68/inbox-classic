@@ -462,12 +462,22 @@ async fn contact_find(d: &Driver, grace: pe_store::CardId) {
         return;
     };
     let c: gtk::Widget = contact.clone().upcast();
-    let none = named_in(&c, "contact-key-none").and_downcast::<adw::ActionRow>();
+    let row = key_row(&c, "contact-key-0").unwrap_or_default();
     d.check(
-        none.is_some_and(|row| row.title() == tr(Text::UiContactKeyNone)) && sensitive(&c, "contact-find-key"),
-        "her Properties say \"No key\" under \"Encryption key\", with Find Key",
+        row == ("grace@example.net".to_string(), tr(Text::PgpRecipientMissing))
+            && sensitive(&c, "contact-key-find-0")
+            && named_in(&c, "contact-key-1").is_none(),
+        &format!("her Properties show one row, her address with \"No key\" and a Find Key of its own ({row:?})"),
     );
-    let find = named_in(&c, "contact-find-key").and_downcast::<gtk::Button>();
+    let group_title = named_in(&c, "contact-keys")
+        .and_downcast::<adw::PreferencesGroup>()
+        .map(|g| g.title().to_string())
+        .unwrap_or_default();
+    d.check(
+        group_title == crate::words::field_title(Text::UiContactKey),
+        &format!("under \"Encryption keys\" ({group_title})"),
+    );
+    let find = named_in(&c, "contact-key-find-0").and_downcast::<gtk::Button>();
     d.check(
         find.as_ref().and_then(|b| b.label()).is_some_and(|l| l == "_Find Key")
             && find.is_some_and(|b| b.uses_underline()),
@@ -477,27 +487,37 @@ async fn contact_find(d: &Driver, grace: pe_store::CardId) {
         scroll_to(&group);
     }
     let before = harness_list(d, "/pgp/lookups").len();
-    click(&c, "contact-find-key");
-    let grouped = || key_named("Grace Example").map(|key| key.grouped).unwrap_or_default();
+    // as a click or Alt+F does, the focus on the button first
+    if let Some(find) = named_in(&c, "contact-key-find-0") {
+        find.grab_focus();
+    }
+    click(&c, "contact-key-find-0");
+    let tail = || {
+        key_named("Grace Example")
+            .map(|key| short(&key.grouped))
+            .unwrap_or_default()
+    };
     let shown = wait_until(20, || {
-        key_row(&c, "contact-key-0")
-            .is_some_and(|(title, subtitle)| title.contains("Valid") && !grouped().is_empty() && subtitle == grouped())
+        key_row(&c, "contact-key-0").is_some_and(|(title, subtitle)| {
+            title == "grace@example.net"
+                && !tail().is_empty()
+                && subtitle.starts_with(&tr(Text::PgpRecipientFound))
+                && subtitle.contains(&tail())
+                && subtitle.contains(&tr(Text::PgpSourceWkd))
+        })
     })
     .await;
     let row = key_row(&c, "contact-key-0").unwrap_or_default();
     d.check(
-        shown && named_in(&c, "contact-key-verify-0").is_some(),
-        &format!("her key is shown: its fingerprint in groups of four, Valid, with Verify ({row:?})"),
+        shown && named_in(&c, "contact-key-verify-0").is_some() && named_in(&c, "contact-key-find-0").is_none(),
+        &format!(
+            "her row says Key not verified, the last four groups of her key's fingerprint and where it came from, with Verify in place of Find Key ({row:?})"
+        ),
     );
-    let said = named_in(&c, "contact-keys")
-        .and_downcast::<adw::PreferencesGroup>()
-        .and_then(|g| g.description())
-        .map(|t| t.to_string())
-        .unwrap_or_default();
+    let said = description(&c);
     d.check(
-        said == tr_args(Text::PgpFoundKeys, &[("addresses", "grace@example.net".into())])
-            && !sensitive(&c, "contact-find-key"),
-        &format!("the section says what was found, and Find Key is greyed now that she has a key ({said})"),
+        said.is_empty(),
+        &format!("the row says what was found, nothing is said again under the section's title ({said})"),
     );
     let asked = lookups_after(d, before);
     d.check(
@@ -507,9 +527,89 @@ async fn contact_find(d: &Driver, grace: pe_store::CardId) {
     // the key found in sight, once the rows are laid out again
     in_sight(&c, "contact-key-0").await;
     d.shot(&contact, "keys-15-contact-find").await;
+    contact_addresses(d, &c, &contact, &tail()).await;
     close_contact(&contact).await;
+    let addresses = shell()
+        .core
+        .card(grace)
+        .ok()
+        .flatten()
+        .map(|card| card.addresses)
+        .unwrap_or_default();
+    d.check(
+        addresses == ["grace@example.net"],
+        &format!("Cancel leaves her card with its one address ({addresses:?})"),
+    );
     close_book(&book).await;
     listed_as(d, "Grace Example", "grace@example.net", Text::PgpSourceWkd).await;
+}
+
+/// The last four groups of a grouped fingerprint, as a contact's key row shows it
+fn short(grouped: &str) -> String {
+    let groups: Vec<&str> = grouped.split_whitespace().collect();
+    groups[groups.len().saturating_sub(4)..].join(" ")
+}
+
+/// What the keys section of a contact says under its title
+fn description(c: &gtk::Widget) -> String {
+    named_in(c, "contact-keys")
+        .and_downcast::<adw::PreferencesGroup>()
+        .and_then(|g| g.description())
+        .map(|t| t.to_string())
+        .unwrap_or_default()
+}
+
+/// A key row for each address: a second address of Grace's, added and not saved, gets a row of its own without a key,
+/// while her first keeps hers; its Find Key finds nothing anywhere, which is said plainly
+async fn contact_addresses(d: &Driver, c: &gtk::Widget, contact: &adw::Dialog, tail: &str) {
+    const HOME: &str = "grace@home.example";
+    set_text(c, "contact-new-address", HOME);
+    click(c, "contact-add-address");
+    let added = wait_until(10, || {
+        key_row(c, "contact-key-1").is_some_and(|row| row == (HOME.to_string(), tr(Text::PgpRecipientMissing)))
+    })
+    .await;
+    let first = key_row(c, "contact-key-0").unwrap_or_default();
+    d.check(
+        added && sensitive(c, "contact-key-find-1") && first.0 == "grace@example.net" && first.1.contains(tail),
+        &format!("the address added has a row of its own, \"No key\" with Find Key, and her first row keeps her key ({first:?})"),
+    );
+    let before = harness_list(d, "/pgp/lookups").len();
+    if let Some(find) = named_in(c, "contact-key-find-1") {
+        find.grab_focus();
+    }
+    click(c, "contact-key-find-1");
+    // the row says it, with what to do; the section adds nothing that would say it twice
+    let today = pe_core::calendar::local_date(
+        std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |d| d.as_secs() as i64),
+    );
+    let expected = tr_args(Text::PgpContactNotFound, &[("date", today.as_str().into())]);
+    let shown = wait_until(20, || {
+        key_row(c, "contact-key-1").is_some_and(|row| row == (HOME.to_string(), expected.clone()))
+    })
+    .await;
+    let row = key_row(c, "contact-key-1").unwrap_or_default();
+    d.check(
+        shown && !sensitive(c, "contact-key-find-1"),
+        &format!(
+            "its row says plainly that none was found today and what to do, no error of the network, its Find Key greyed for a minute ({row:?})"
+        ),
+    );
+    let said = description(c);
+    d.check(
+        said.is_empty(),
+        &format!("the section says nothing more under its title ({said})"),
+    );
+    let asked = lookups_after(d, before);
+    d.check(
+        asked == [lookup("wkd", HOME, false), lookup("email", HOME, false)],
+        &format!("its provider's directory, then the key server were asked ({asked:?})"),
+    );
+    in_sight(c, "contact-key-1").await;
+    d.shot(contact, "keys-20-contact-addresses").await;
+    super::compose_keys::in_dark(d, contact, "keys-20-contact-addresses-dark").await;
 }
 
 /// The form scrolled until the widget `name` is in sight: the rows just made are laid out a moment later
@@ -663,7 +763,9 @@ async fn learned(d: &Driver, inbox: i64) -> pe_store::CardId {
         d.check(alert().is_none(), "opening Frank's message asks nothing");
         listed_as(d, "Frank Example", "frank@example.org", Text::PgpSourceAutocrypt).await;
     }
-    let noted = key_named("Frank Example").map(|key| key.grouped).unwrap_or_default();
+    let noted = key_named("Frank Example")
+        .map(|key| short(&key.grouped))
+        .unwrap_or_default();
     let frank = card("Frank Example", "frank@example.org");
     crate::address_book::refresh();
     let frank_row = async |d: &Driver, shot: Option<&str>| -> Option<(String, String)> {
@@ -687,8 +789,11 @@ async fn learned(d: &Driver, inbox: i64) -> pe_store::CardId {
     };
     let row = frank_row(d, Some("keys-18-learned")).await.unwrap_or_default();
     d.check(
-        !noted.is_empty() && row.1 == noted && row.0.contains("Valid"),
-        &format!("his card shows the key's fingerprint and Valid ({row:?})"),
+        !noted.is_empty()
+            && row.0 == "frank@example.org"
+            && row.1.starts_with(&tr(Text::PgpRecipientFound))
+            && row.1.contains(&noted),
+        &format!("his card's row says Key not verified and the last four groups of the key's fingerprint ({row:?})"),
     );
 
     if add_fixture(d, inbox, "autocrypt-frank-2.eml", FRANK_2).await && show(d, inbox, FRANK_2).await {
@@ -707,7 +812,7 @@ async fn learned(d: &Driver, inbox: i64) -> pe_store::CardId {
             let pending = key_row(&c, "contact-key-pending-0").unwrap_or_default();
             let note = "A different key for frank@example.org was found on";
             d.check(
-                row.1 == noted && pending.0.starts_with(note),
+                row.1.contains(&noted) && pending.0.starts_with(note),
                 &format!("his Properties show the key noted still in use, and the note of a different key ({row:?}, {pending:?})"),
             );
             let words = |name: &str| {
@@ -730,7 +835,7 @@ async fn learned(d: &Driver, inbox: i64) -> pe_store::CardId {
             let kept = wait_until(10, || {
                 named_in(&c, "contact-key-pending-0").is_none()
                     && named_in(&c, "contact-key-keep-0").is_none()
-                    && key_row(&c, "contact-key-0").is_some_and(|r| r.1 == noted)
+                    && key_row(&c, "contact-key-0").is_some_and(|r| r.1.contains(&noted))
             })
             .await;
             d.check(
@@ -744,7 +849,7 @@ async fn learned(d: &Driver, inbox: i64) -> pe_store::CardId {
     close_book(&book).await;
     let again = frank_row(d, None).await.unwrap_or_default();
     d.check(
-        again.1 == noted,
+        again.1.contains(&noted),
         &format!("opened again, his Properties show the same key ({again:?})"),
     );
     frank

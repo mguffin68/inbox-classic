@@ -8,7 +8,9 @@ use std::ptr::null_mut;
 use pe_core::keys::{ImportError, KeyInfo, KeySource, KeyState};
 use pe_store::PgpIdentity;
 
-use crate::core::{PeCore, Rows, arg, handed, refused, take_back, with};
+use crate::book::items;
+use crate::compose_keys::PeRecipientKey;
+use crate::core::{PeCore, PeProtectionTone, Rows, arg, handed, refused, take_back, with};
 use crate::{guard, into_c_string};
 
 /// What a key is now
@@ -345,31 +347,120 @@ pub unsafe extern "C" fn pe_pgp_find_handle(core: *const PeCore, handle: *const 
     unsafe { with(core, 0, |core| core.pgp_find_handle(handle).unwrap_or(0)) }
 }
 
-/// Find Key in a contact's window: looks up the keys of the card's addresses that have none, or one that can no
-/// longer encrypt, in each domain's Web Key Directory and then on keys.openpgp.org (unless Settings turns that off),
-/// as the compose window's Find Key does. `KeysFound` follows with the request in `uid`, the keys found in the key
-/// book by then (a different key for an address that has one waits, as `pe_pgp_peer` then says):
-/// `pe_pgp_find_result` gives the words for the window; then the window reads its key rows again (`pe_pgp_peer` and
-/// `pe_pgp_key` for each address) and the Address Book its list (`pe_cards`, for the key marks). 0 when there is
-/// nothing to ask: every address has a usable key, was asked in the last minute or is being looked up.
-///
-/// # Safety
-/// `core` must be a live handle.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn pe_contact_find_keys(core: *const PeCore, card: i64) -> u64 {
-    // SAFETY: as the caller guarantees
-    unsafe { with(core, 0, |core| core.contact_find_keys(card).ok().flatten().unwrap_or(0)) }
+/// The key of one address of a contact, a row of its window's keys (`pe_contact_address_keys`)
+#[repr(C)]
+pub struct PeContactKey {
+    /// The address as the window has it
+    pub address: *const c_char,
+    /// The key in use, for Verify (`pe_pgp_key`); NULL without one
+    pub fingerprint: *const c_char,
+    pub key: PeRecipientKey,
+    /// The colour of its mark: green verified, blue found or own, amber for a key that can not be used, grey for none
+    pub tone: PeProtectionTone,
+    /// The key in words: "Key verified", "Key not verified", "No key", "No key: none was found on 3 May 2027"
+    pub text: *const c_char,
+    /// The fingerprint's last four groups and where the key came from ("21C0 9F3A 77B2 0D4E · From
+    /// keys.openpgp.org"); empty without a key
+    pub detail: *const c_char,
+    /// "A different key for bob@example.net was found on 3 May 2027.", NULL when none waits: Use the New Key and
+    /// Keep the Current One (`pe_pgp_decide`) under it
+    pub pending: *const c_char,
+    /// The row offers Find Key (`pe_contact_find_key`): the address has no key that can encrypt
+    pub offers_find: bool,
+    /// Find Key can be clicked now (greyed while it is looked up, and for a minute after)
+    pub can_find: bool,
+    /// Verify applies: a correspondent's key in use
+    pub can_verify: bool,
 }
 
-/// Whether a contact's Find Key has anything to ask now (`pe_contact_find_keys` would start a lookup): the window
-/// enables Find Key by it, after a lookup ends and whenever it shows its keys again. False for a card not saved.
+/// The keys of a contact's addresses
+pub struct PeContactKeyList(Rows<PeContactKey>);
+
+/// The key of each of `addresses`, a contact's as its window has them now (the default first, saved or not), a row
+/// each in their order: the window shows them again when its addresses change and on `KeysFound`. NULL on failure;
+/// free with `pe_contact_key_list_free`.
 ///
 /// # Safety
-/// `core` must be a live handle.
+/// `core` must be a live handle, `addresses` NULL or `count` NUL-terminated strings.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn pe_contact_can_find_keys(core: *const PeCore, card: i64) -> bool {
+pub unsafe extern "C" fn pe_contact_address_keys(
+    core: *const PeCore,
+    addresses: *const *const c_char,
+    count: usize,
+) -> *mut PeContactKeyList {
     // SAFETY: as the caller guarantees
-    unsafe { with(core, false, |core| core.contact_can_find_keys(card)) }
+    let Some(addresses) = (unsafe { items(addresses, count, |address| arg(*address).map(str::to_string)) }) else {
+        return null_mut();
+    };
+    // SAFETY: as the caller guarantees
+    unsafe {
+        with(core, null_mut(), |core| {
+            core.contact_address_keys(&addresses).map_or(null_mut(), |rows| {
+                handed(PeContactKeyList(Rows::new(&rows, |row, strings| PeContactKey {
+                    address: strings.add(&row.address),
+                    fingerprint: row.fingerprint.as_deref().map_or(std::ptr::null(), |f| strings.add(f)),
+                    key: row.key.into(),
+                    tone: row.tone.into(),
+                    text: strings.add(&row.text),
+                    detail: strings.add(&row.detail),
+                    pending: row.pending.as_deref().map_or(std::ptr::null(), |p| strings.add(p)),
+                    offers_find: row.offers_find,
+                    can_find: row.can_find,
+                    can_verify: row.can_verify,
+                })))
+            })
+        })
+    }
+}
+
+/// # Safety
+/// `list` must be NULL or a list that was not freed yet.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn pe_contact_key_list_count(list: *const PeContactKeyList) -> usize {
+    // SAFETY: as the caller guarantees
+    Rows::count(unsafe { list.as_ref() }.map(|list| &list.0))
+}
+
+/// The row at `index`, NULL past the end; it lives as long as the list
+///
+/// # Safety
+/// `list` must be NULL or a list that was not freed yet.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn pe_contact_key_list_get(list: *const PeContactKeyList, index: usize) -> *const PeContactKey {
+    // SAFETY: as the caller guarantees
+    Rows::get(unsafe { list.as_ref() }.map(|list| &list.0), index)
+}
+
+/// # Safety
+/// `list` must be NULL or a list that was not freed yet.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn pe_contact_key_list_free(list: *mut PeContactKeyList) {
+    // SAFETY: as the caller guarantees
+    unsafe { take_back(list) }
+}
+
+/// Find Key on one row of a contact's keys (its `can_find`): the address's key looked up in its domain's Web Key
+/// Directory, then on keys.openpgp.org (unless Settings turns that off). `KeysFound` follows with the request in
+/// `uid`, the key found in the key book by then (a different key for an address that has one waits):
+/// the window shows its rows again (`pe_contact_address_keys`), each saying what became of its address, and the
+/// Address Book its list (`pe_cards`, for the key marks). `pe_pgp_find_result` then gives only what is about no one
+/// row (no connection), empty otherwise. 0 when it can not be asked now: being looked up, or asked in the last
+/// minute.
+///
+/// # Safety
+/// `core` must be a live handle, `address` a NUL-terminated string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn pe_contact_find_key(core: *const PeCore, address: *const c_char) -> u64 {
+    // SAFETY: as the caller guarantees
+    let Some(address) = (unsafe { arg(address) }) else {
+        return 0;
+    };
+    // SAFETY: as the caller guarantees
+    unsafe {
+        with(core, 0, |core| {
+            core.contact_find_key(address).ok().flatten().unwrap_or(0)
+        })
+    }
 }
 
 /// The public key, armored, to save or attach; NULL when there is no such key. Free with `pe_string_free`.

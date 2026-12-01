@@ -805,10 +805,14 @@ pgp-error-protect = Meddelelsen kunne ikke signeres eller krypteres: { $reason }
 pgp-found-keys = Der er fundet nøgler til: { $addresses }.
 pgp-found-none = Der blev ikke fundet nogen nøgle til { $addresses }. Bed modtageren eller modtagerne om at sende deres offentlige nøgle.
 pgp-found-no-key = Der blev ikke fundet nogen nøgle.
-pgp-find-unavailable = Nøgler kunne ikke slås op lige nu: { $error }
+# review: changed
+pgp-find-unavailable = Nøgler kunne ikke slås op lige nu. Kontrollér internetforbindelsen, og prøv igen senere.
 pgp-publish-pending = Nøglen er sendt til keys.openpgp.org, og der er anmodet om bekræftelseslinks til: { $addresses }. Åbn linket for hver adresse, der endnu ikke er bekræftet, så andre kan finde din nøgle med adressen.
 pgp-publish-done = Nøglen er sendt til keys.openpgp.org for { $addresses }.
-pgp-publish-failed = Nøglen kunne ikke offentliggøres: { $error }
+# review: changed
+pgp-publish-failed = keys.openpgp.org accepterede ikke din nøgle.
+# review: new
+pgp-publish-unavailable = Din nøgle kunne ikke offentliggøres lige nu. Kontrollér internetforbindelsen, og prøv igen senere.
 pgp-keyserver-off = Søgning efter nøgler på keys.openpgp.org er slået fra under { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->
@@ -838,6 +842,8 @@ pgp-recipient-own = Din egen nøgle
 pgp-recipient-looking = Søger efter en nøgle...
 pgp-recipient-missing = Ingen nøgle
 pgp-recipient-not-found = Ingen nøgle fundet. Seneste søgning: { $date }
+# review: new
+pgp-contact-not-found = Ingen nøgle fundet. Seneste søgning: { $date }. Bed om at få tilsendt den offentlige nøgle.
 pgp-recipient-unusable = Nøglen kan ikke bruges: { $state }
 pgp-recipients-intro = Meddelelsen krypteres med modtagernes nøgler og din egen nøgle.
 pgp-recipients-intro-missing = { $count ->

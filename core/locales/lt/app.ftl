@@ -838,8 +838,8 @@ ui-account-key = Šios paskyros &raktas:
 ui-account-key-none = Nėra
 ui-account-key-new = &Naujas raktas...
 ui-account-autocrypt = &Siųsti savo viešąjį raktą su laiškais (Autocrypt)
-ui-contact-key = Šifravimo raktas:
-ui-contact-key-none = Rakto nėra
+# review: changed
+ui-contact-key = Šifravimo raktai:
 ui-contact-key-use-new = Naudoti na&ująjį raktą
 ui-contact-key-keep = Palikti &dabartinį
 ui-recipient-keys-title = Gavėjų raktai

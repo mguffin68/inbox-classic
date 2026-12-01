@@ -823,8 +823,8 @@ ui-account-key = &Sleutel voor dit account:
 ui-account-key-none = Geen
 ui-account-key-new = &Nieuwe sleutel...
 ui-account-autocrypt = Mijn openbare sleutel &meesturen met mijn berichten (Autocrypt)
-ui-contact-key = Versleutelingssleutel:
-ui-contact-key-none = Geen sleutel
+# review: changed
+ui-contact-key = Versleutelingssleutels:
 ui-contact-key-use-new = De &nieuwe sleutel gebruiken
 ui-contact-key-keep = De &huidige behouden
 ui-recipient-keys-title = Sleutels van ontvangers

@@ -103,6 +103,7 @@ using Export = std::unique_ptr<PeExport, Deleter<pe_export_free>>;
 // OpenPGP keys: the key book's rows, the addresses of a key, a correspondent's keys, the keys of own addresses
 using KeyList = std::unique_ptr<PeKeyList, Deleter<pe_pgp_key_list_free>>;
 using PeerKeys = std::unique_ptr<PePeerKeys, Deleter<pe_pgp_peer_free>>;
+using ContactKeyList = std::unique_ptr<PeContactKeyList, Deleter<pe_contact_key_list_free>>;
 using IdentityList = std::unique_ptr<PeIdentityList, Deleter<pe_pgp_identity_list_free>>;
 using ComposeSecurity = std::unique_ptr<PeComposeSecurity, Deleter<pe_compose_security_free>>;
 using ComposeToggled = std::unique_ptr<PeComposeToggled, Deleter<pe_compose_toggled_free>>;

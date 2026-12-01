@@ -2551,7 +2551,7 @@ public final class Mailbox: NSObject {
     /// Add Sender to Address Book for the message shown, what was done in the status bar
     func addSenderToBook() {
         guard uid != 0 else { return }
-        status(addSenderToAddressBook(core: core, folder: messageFolder, uid: uid))
+        addSenderToAddressBook(core: core, folder: messageFolder, uid: uid, on: view.window) { [weak self] in self?.status($0) }
     }
 
     func printShown() {

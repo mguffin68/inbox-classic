@@ -820,8 +820,8 @@ ui-account-key = &Clave de esta cuenta:
 ui-account-key-none = Ninguna
 ui-account-key-new = &Nueva clave...
 ui-account-autocrypt = &Enviar mi clave pública con mis mensajes (Autocrypt)
-ui-contact-key = Clave de cifrado:
-ui-contact-key-none = Sin clave
+# review: changed
+ui-contact-key = Claves de cifrado:
 ui-contact-key-use-new = &Usar la nueva clave
 ui-contact-key-keep = &Mantener la actual
 ui-recipient-keys-title = Claves de los destinatarios

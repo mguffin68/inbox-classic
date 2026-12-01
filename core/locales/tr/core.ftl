@@ -784,10 +784,14 @@ pgp-error-protect = İleti imzalanamadı veya şifrelenemedi: { $reason }
 pgp-found-keys = Şu adresler için anahtar bulundu: { $addresses }.
 pgp-found-none = Şu adresler için anahtar bulunamadı: { $addresses }. Bu adreslerin sahiplerinden ortak anahtarlarını göndermelerini isteyin.
 pgp-found-no-key = Anahtar bulunamadı.
-pgp-find-unavailable = Anahtar araması yapılamadı: { $error }
+# review: changed
+pgp-find-unavailable = Anahtar araması şu anda yapılamadı. İnternet bağlantısını denetleyin ve daha sonra yeniden deneyin.
 pgp-publish-pending = keys.openpgp.org hizmetinden şu adreslere onay bağlantısı göndermesi istendi: { $addresses }. Gelen bağlantıları onaylayın; anahtarınız ancak onayladığınız adreslerle bulunabilir.
 pgp-publish-done = Anahtarınız keys.openpgp.org'da şu adresler için yayımlandı: { $addresses }.
-pgp-publish-failed = Anahtar yayımlanamadı: { $error }
+# review: changed
+pgp-publish-failed = keys.openpgp.org anahtarınızı kabul etmedi.
+# review: new
+pgp-publish-unavailable = Anahtarınız şu anda yayımlanamadı. İnternet bağlantısını denetleyin ve daha sonra yeniden deneyin.
 pgp-keyserver-off = keys.openpgp.org'da anahtar arama, { $settings } bölümünde kapalı.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->
@@ -817,6 +821,8 @@ pgp-recipient-own = Kendi anahtarınız
 pgp-recipient-looking = Anahtar aranıyor...
 pgp-recipient-missing = Anahtar yok
 pgp-recipient-not-found = Anahtar bulunamadı. Son arama: { $date }
+# review: new
+pgp-contact-not-found = Anahtar bulunamadı. Son arama: { $date }. Ortak anahtarı göndermesini isteyin.
 pgp-recipient-unusable = Anahtar kullanılamıyor: { $state }
 pgp-recipients-intro = İleti, alıcıların anahtarları ve sizin anahtarınız kullanılarak şifrelenecek.
 pgp-recipients-intro-missing = { $count ->

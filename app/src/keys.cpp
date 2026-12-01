@@ -828,7 +828,7 @@ void PublishKey(HWND hwnd, KeysState& state, const PeKey& key) {
     }
     uint64_t request = pe_pgp_publish(state.core, key.fingerprint);
     if (!request) {
-        std::wstring failed = core::T(PE_TEXT_PGP_PUBLISH_FAILED, {{"error", core::T(PE_TEXT_UI_UNKNOWN_REASON)}});
+        std::wstring failed = core::T(PE_TEXT_PGP_PUBLISH_UNAVAILABLE);
         MessageBoxApp(hwnd, failed.c_str(), title.c_str(), MB_OK | MB_ICONWARNING);
         return;
     }

@@ -142,7 +142,7 @@ pub enum PeEventKind {
     /// The message rules sorted `count` messages of `account`'s new mail, or of its Inbox when one was applied there
     RulesApplied = 24,
     /// OpenPGP keys were looked up (`pe_compose_find_keys`, `pe_compose_find_key`, `pe_pgp_find_handle`,
-    /// `pe_contact_find_keys`) and what was found is in the key book already: the window that asked takes the words
+    /// `pe_contact_find_key`) and what was found is in the key book already: the window that asked takes the words
     /// with `pe_pgp_find_result` (the request in `uid`); with `count` above 0 (that many addresses got a key) the
     /// windows that show keys read them again (the Address Book's marks, a contact's keys)
     KeysFound = 25,

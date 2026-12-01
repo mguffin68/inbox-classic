@@ -4075,12 +4075,38 @@ extension UITest {
         check(rightClick.contains(Command.addSenderToBook.label), "the message list's right-click menu has Add Sender to Address Book")
         command(.addSenderToBook)
         let statusLabel: NSTextField? = find("status.text", in: main.window)
-        check(await waitUntil(5) { statusLabel?.stringValue.hasSuffix("was added to the Address Book.") == true },
-              "Add Sender adds \(senderName) (\(statusLabel?.stringValue ?? ""))")
-        check(core().bookCards().contains { $0.address == senderAddress }, "with the address \(senderAddress)")
+        // the new contact opens at once, saved already: the sender's name whole as the name shown, the address
+        if let person = await waitWindow("contact", 10) {
+            let saved = core().bookCards().first { $0.address == senderAddress }
+            let shownName = saved?.name ?? ""
+            check(statusLabel?.stringValue == Text.uiSenderAdded.text(["name": shownName]),
+                  "Add Sender adds \(senderName) and says so (\(statusLabel?.stringValue ?? ""))")
+            let display: NSTextField? = find("contact.display", in: person)
+            let first: NSTextField? = find("contact.first", in: person)
+            let last: NSTextField? = find("contact.last", in: person)
+            check(display?.stringValue == (senderName.isEmpty ? senderAddress : senderName)
+                  && first?.stringValue == "" && last?.stringValue == "",
+                  "its card opens with the name whole as the name shown, first and last empty (\(display?.stringValue ?? ""))")
+            let row: NSTextField? = find("contact.key.0", in: person)
+            check(row?.stringValue == senderAddress && person.title == Text.uiContactTitle.text(["name": shownName]),
+                  "with the address \(senderAddress), as a saved contact (\(person.title))")
+            await shot(person, "contacts-7-sender-added")
+            await closeContact(person)
+        } else {
+            check(false, "Add Sender opens the new contact")
+        }
+        check(core().bookCards().contains { $0.address == senderAddress }, "Cancel keeps the contact \(senderAddress)")
         command(.addSenderToBook)
-        check(await waitUntil(5) { statusLabel?.stringValue.hasSuffix("is already in the Address Book.") == true },
-              "and again says the sender is in the Address Book already (\(statusLabel?.stringValue ?? ""))")
+        if let person = await waitWindow("contact", 10) {
+            let shownName = core().bookCards().first { $0.address == senderAddress }?.name ?? ""
+            check(statusLabel?.stringValue == Text.uiSenderKnown.text(["name": shownName]),
+                  "and again says the sender is in the Address Book already (\(statusLabel?.stringValue ?? ""))")
+            let row: NSTextField? = find("contact.key.0", in: person)
+            check(row?.stringValue == senderAddress, "and opens their card")
+            await closeContact(person)
+        } else {
+            check(false, "Add Sender again opens the contact")
+        }
         check(core().bookCards().filter { $0.address == senderAddress }.count == 1, "without a second card")
 
         // import and export

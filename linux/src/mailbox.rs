@@ -3320,7 +3320,7 @@ impl Mailbox {
     }
 
     /// Tools > Add Sender to Address Book: the sender of the message selected (or shown) into the book, said in the
-    /// status bar
+    /// status bar, and their card opened (a new one is saved already: Cancel keeps it)
     pub async fn add_sender_to_book(&self) {
         let (folder, uid) = match self.selected_refs().as_slice() {
             [one] => (one.folder, one.uid),
@@ -3331,7 +3331,12 @@ impl Mailbox {
             return;
         }
         match crate::address_book::add_sender(folder, uid) {
-            Ok(said) => self.set_status(&said),
+            Ok((said, card)) => {
+                self.set_status(&said);
+                if crate::book_dialogs::contact(&self.window, card).await.is_some() {
+                    crate::address_book::refresh();
+                }
+            }
             Err(why) => ui::alert(&self.window, TITLE, &why).await,
         }
     }

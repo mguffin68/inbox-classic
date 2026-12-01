@@ -828,10 +828,14 @@ pgp-error-protect = Zprávu nelze podepsat ani zašifrovat: { $reason }
 pgp-found-keys = Klíče nalezeny pro adresy: { $addresses }.
 pgp-found-none = Pro { $addresses } nebyl nalezen žádný klíč. Požádejte o zaslání veřejného klíče.
 pgp-found-no-key = Nebyl nalezen žádný klíč.
-pgp-find-unavailable = Klíče teď nelze vyhledat: { $error }
+# review: changed
+pgp-find-unavailable = Klíče teď nelze vyhledat. Zkontrolujte připojení k internetu a zkuste to později znovu.
 pgp-publish-pending = Služba keys.openpgp.org poslala potvrzovací odkaz na tyto adresy: { $addresses }. Potvrďte každou adresu, aby podle ní bylo možné váš klíč vyhledat.
 pgp-publish-done = Váš klíč je zveřejněn na keys.openpgp.org pro { $addresses }.
-pgp-publish-failed = Klíč nelze zveřejnit: { $error }
+# review: changed
+pgp-publish-failed = Server keys.openpgp.org váš klíč nepřijal.
+# review: new
+pgp-publish-unavailable = Váš klíč teď nelze zveřejnit. Zkontrolujte připojení k internetu a zkuste to později znovu.
 pgp-keyserver-off = Vyhledávání klíčů na keys.openpgp.org je vypnuté. Nastavení: { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->
@@ -863,6 +867,8 @@ pgp-recipient-own = Váš klíč
 pgp-recipient-looking = Hledá se klíč...
 pgp-recipient-missing = Žádný klíč
 pgp-recipient-not-found = Klíč nebyl nalezen. Poslední hledání: { $date }
+# review: new
+pgp-contact-not-found = Klíč nebyl nalezen. Poslední hledání: { $date }. Požádejte o zaslání veřejného klíče.
 pgp-recipient-unusable = Klíč nelze použít: { $state }
 pgp-recipients-intro = Zpráva se zašifruje pomocí klíčů příjemců a vašeho klíče.
 pgp-recipients-intro-missing = { $count ->

@@ -3558,12 +3558,15 @@ void Mailbox::AddSenderToBook(HWND owner) {
     }
     bool added = false;
     char* status = nullptr;
-    pe_book_add_sender(core_, reader_.Folder(), reader_.Uid(), &added, &status);
+    int64_t card = pe_book_add_sender(core_, reader_.Folder(), reader_.Uid(), &added, &status);
     core::String said(status);
     Say(said ? Text(said.get()) : L"");
     if (added) {
         AddressBookChanged();
     }
+    // the contact opens, new or known: what was added is there to see and complete (Cancel keeps a new one, it is
+    // saved already)
+    OpenContact(owner, core_, card);
 }
 
 void Mailbox::CreateRuleFromShown(HWND owner) {

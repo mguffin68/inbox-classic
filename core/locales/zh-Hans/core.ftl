@@ -703,10 +703,14 @@ pgp-error-protect = 无法为邮件签名或加密：{ $reason }
 pgp-found-keys = 已找到以下地址的密钥：{ $addresses }。
 pgp-found-none = 未找到{ $addresses }的密钥。请让对方将其公钥发送给您。
 pgp-found-no-key = 未找到密钥。
-pgp-find-unavailable = 现在无法查找密钥：{ $error }
+# review: changed
+pgp-find-unavailable = 现在无法查找密钥。请检查互联网连接，稍后再试。
 pgp-publish-pending = keys.openpgp.org 已向以下地址发送确认链接：{ $addresses }。请确认每个地址，以便其他人可以通过该地址找到您的密钥。
 pgp-publish-done = 您的密钥已在 keys.openpgp.org 上针对{ $addresses }发布。
-pgp-publish-failed = 无法发布密钥：{ $error }
+# review: changed
+pgp-publish-failed = keys.openpgp.org 未接受您的密钥。
+# review: new
+pgp-publish-unavailable = 现在无法发布您的密钥。请检查互联网连接，稍后再试。
 pgp-keyserver-off = 已在{ $settings }中关闭在 keys.openpgp.org 上查找密钥。
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->
@@ -735,6 +739,8 @@ pgp-recipient-own = 您自己的密钥
 pgp-recipient-looking = 正在查找密钥...
 pgp-recipient-missing = 无密钥
 pgp-recipient-not-found = 无密钥：{ $date }查找时未找到
+# review: new
+pgp-contact-not-found = 无密钥：{ $date }查找时未找到。请让对方将其公钥发送给您。
 pgp-recipient-unusable = 密钥无法使用：{ $state }
 pgp-recipients-intro = 邮件将使用每位收件人的密钥以及您的密钥加密。
 pgp-recipients-intro-missing = { $count ->

@@ -697,7 +697,11 @@ fn keeps_an_address_book() {
     let again = s.core.add_sender(inbox, mary.info.uid).unwrap();
     assert_eq!((again.card, again.added), (card, false), "the same card again");
     let saved = s.core.card(card).unwrap().unwrap();
-    assert_eq!((saved.first.as_str(), saved.last.as_str()), ("Mary", "Smith"));
+    // the name whole as the name shown, not split into a first and a last name
+    assert_eq!(
+        (saved.name.as_str(), saved.first.as_str(), saved.last.as_str()),
+        ("Mary Smith", "", "")
+    );
 
     // a vCard and a CSV file read in, a card whose address is known left out
     let dir = TempDir::new("cards");

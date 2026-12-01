@@ -695,10 +695,14 @@ pgp-error-protect = 無法簽署或加密郵件：{ $reason }
 pgp-found-keys = 已找到下列地址的金鑰：{ $addresses }。
 pgp-found-none = 找不到{ $addresses }的金鑰。請要求對方將公開金鑰寄給您。
 pgp-found-no-key = 找不到金鑰。
-pgp-find-unavailable = 目前無法查詢金鑰：{ $error }
+# review: changed
+pgp-find-unavailable = 目前無法查詢金鑰。請檢查網際網路連線，稍後再試。
 pgp-publish-pending = keys.openpgp.org 已將確認連結寄到下列地址：{ $addresses }。請確認每個地址，其他人才能透過該地址找到您的金鑰。
 pgp-publish-done = 您的金鑰已在 keys.openpgp.org 上針對{ $addresses }發佈。
-pgp-publish-failed = 無法發佈金鑰：{ $error }
+# review: changed
+pgp-publish-failed = keys.openpgp.org 未接受您的金鑰。
+# review: new
+pgp-publish-unavailable = 目前無法發佈您的金鑰。請檢查網際網路連線，稍後再試。
 pgp-keyserver-off = 已在{ $settings }中關閉在 keys.openpgp.org 上查詢金鑰。
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->
@@ -729,6 +733,8 @@ pgp-recipient-own = 您自己的金鑰
 pgp-recipient-looking = 正在尋找金鑰...
 pgp-recipient-missing = 沒有金鑰
 pgp-recipient-not-found = 沒有金鑰：{ $date }時找不到
+# review: new
+pgp-contact-not-found = 沒有金鑰：{ $date }時找不到。請要求對方將公開金鑰寄給您。
 pgp-recipient-unusable = 無法使用金鑰：{ $state }
 pgp-recipients-intro = 郵件會使用每位收件者的金鑰以及您的金鑰加密。
 pgp-recipients-intro-missing = { $count ->

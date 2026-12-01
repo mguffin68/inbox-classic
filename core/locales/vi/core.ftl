@@ -704,10 +704,14 @@ pgp-error-protect = Không thể ký hoặc mã hóa thư: { $reason }
 pgp-found-keys = Đã tìm thấy khóa cho: { $addresses }.
 pgp-found-none = Không tìm thấy khóa nào cho { $addresses }. Hãy đề nghị họ gửi khóa công khai cho bạn.
 pgp-found-no-key = Không tìm thấy khóa nào.
-pgp-find-unavailable = Hiện không thể tra cứu khóa: { $error }
+# review: changed
+pgp-find-unavailable = Hiện không thể tra cứu khóa. Hãy kiểm tra kết nối internet và thử lại sau.
 pgp-publish-pending = keys.openpgp.org đã gửi liên kết xác nhận đến các địa chỉ này: { $addresses }. Hãy xác nhận từng địa chỉ để người khác có thể tìm khóa của bạn bằng địa chỉ đó.
 pgp-publish-done = Khóa của bạn đã được công bố trên keys.openpgp.org cho { $addresses }.
-pgp-publish-failed = Không thể công bố khóa: { $error }
+# review: changed
+pgp-publish-failed = keys.openpgp.org không chấp nhận khóa của bạn.
+# review: new
+pgp-publish-unavailable = Hiện không thể công bố khóa của bạn. Hãy kiểm tra kết nối internet và thử lại sau.
 pgp-keyserver-off = Việc tra cứu khóa trên keys.openpgp.org đã bị tắt trong { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->
@@ -738,6 +742,8 @@ pgp-recipient-own = Khóa của chính bạn
 pgp-recipient-looking = Đang tìm khóa...
 pgp-recipient-missing = Không có khóa
 pgp-recipient-not-found = Không có khóa: không tìm thấy khóa nào vào { $date }
+# review: new
+pgp-contact-not-found = Không có khóa: không tìm thấy khóa nào vào { $date }. Hãy đề nghị họ gửi khóa công khai cho bạn.
 pgp-recipient-unusable = Không thể dùng khóa: { $state }
 pgp-recipients-intro = Thư được mã hóa bằng khóa của từng người nhận và bằng khóa của bạn.
 pgp-recipients-intro-missing = { $count ->

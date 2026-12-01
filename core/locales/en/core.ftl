@@ -797,10 +797,11 @@ pgp-error-protect = The message could not be signed or encrypted: { $reason }
 pgp-found-keys = Keys found for: { $addresses }.
 pgp-found-none = No key was found for { $addresses }. Ask them to send you their public key.
 pgp-found-no-key = No key was found.
-pgp-find-unavailable = Keys could not be looked up now: { $error }
+pgp-find-unavailable = Keys could not be looked up now. Check the internet connection and try again later.
 pgp-publish-pending = keys.openpgp.org sent a confirmation link to these addresses: { $addresses }. Confirm each address so your key can be found using that address.
 pgp-publish-done = Your key is published on keys.openpgp.org for { $addresses }.
-pgp-publish-failed = The key could not be published: { $error }
+pgp-publish-failed = keys.openpgp.org did not accept your key.
+pgp-publish-unavailable = Your key could not be published now. Check the internet connection and try again later.
 pgp-keyserver-off = Looking up keys on keys.openpgp.org is turned off in { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->
@@ -829,6 +830,8 @@ pgp-recipient-own = Your own key
 pgp-recipient-looking = Looking for a key...
 pgp-recipient-missing = No key
 pgp-recipient-not-found = No key: none was found on { $date }
+# a contact's key row after Find Key found nothing
+pgp-contact-not-found = No key: none was found on { $date }. Ask them to send you their public key.
 pgp-recipient-unusable = Key can not be used: { $state }
 pgp-recipients-intro = The message is encrypted to each recipient’s key, and to yours.
 pgp-recipients-intro-missing = { $count ->

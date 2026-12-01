@@ -277,6 +277,36 @@ pub async fn address_book(d: &Driver) {
             .count()
     };
     d.check(senders(&shell().core) == 1, "with the address news@example.com");
+    match wait_dialog(10, "contact-dialog").await {
+        Some(contact) => {
+            let f: gtk::Widget = contact.clone().upcast();
+            let names = (
+                text_of(&f, "contact-display"),
+                text_of(&f, "contact-first"),
+                text_of(&f, "contact-last"),
+            );
+            let address = named_in(&f, "contact-address-0")
+                .and_downcast::<adw::ActionRow>()
+                .map(|row| row.title().to_string())
+                .unwrap_or_default();
+            d.check(
+                names == ("Trail Notes".into(), String::new(), String::new())
+                    && address == t!(UiContactDefault, address = "news@example.com")
+                    && contact.title() == t!(UiContactTitle, name = "Trail Notes"),
+                &format!(
+                    "the new contact opens at once: the name shown is the sender's name whole, first and last empty, the sender's address ({names:?}, {address})"
+                ),
+            );
+            d.shot(&contact, "contacts-7-sender-added").await;
+            click(&f, "dialog-cancel");
+            wait_gone(10, "contact-dialog").await;
+            d.check(
+                senders(&shell().core) == 1,
+                "Cancel closes it and the contact stays in the book",
+            );
+        }
+        None => d.check(false, "Add Sender opens the new contact"),
+    }
     // the status bar emptied first, so the words looked for are this answer's
     main.set_status("");
     run_command(Command::AddSenderToBook);
@@ -289,6 +319,18 @@ pub async fn address_book(d: &Driver) {
             main.status_texts().0
         ),
     );
+    match wait_dialog(10, "contact-dialog").await {
+        Some(contact) => {
+            let f: gtk::Widget = contact.clone().upcast();
+            d.check(
+                text_of(&f, "contact-display") == "Trail Notes",
+                "and opens that contact",
+            );
+            click(&f, "dialog-cancel");
+            wait_gone(10, "contact-dialog").await;
+        }
+        None => d.check(false, "Add Sender opens the contact that has the address"),
+    }
     main.clear_find();
 
     // a vCard file in

@@ -831,8 +831,8 @@ ui-account-key = &Chave para esta conta:
 ui-account-key-none = Nenhuma
 ui-account-key-new = &Nova chave...
 ui-account-autocrypt = &Enviar a minha chave pública com as minhas mensagens (Autocrypt)
-ui-contact-key = Chave de encriptação:
-ui-contact-key-none = Sem chave
+# review: changed
+ui-contact-key = Chaves de encriptação:
 ui-contact-key-use-new = Usar a &nova chave
 ui-contact-key-keep = &Manter a atual
 ui-recipient-keys-title = Chaves dos destinatários

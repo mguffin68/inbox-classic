@@ -41,6 +41,38 @@ impl std::fmt::Display for Error {
 
 impl std::error::Error for Error {}
 
+impl Error {
+    /// Whether the host is not there at all: its name does not resolve to an address, or nothing listens at the port.
+    /// A Web Key Directory that a domain does not have looks like this; so does a computer without a network, which
+    /// only a host that is always there (a key server) can tell apart.
+    pub fn host_absent(&self) -> bool {
+        match self {
+            Error::Io(error) => {
+                error.get_ref().is_some_and(|inner| inner.is::<Unresolved>())
+                    || error.kind() == io::ErrorKind::ConnectionRefused
+            }
+            Error::Timeout | Error::Tls(_) => false,
+        }
+    }
+}
+
+/// A host name that does not resolve: the source of the [`io::Error`] a connection gives then, its words unchanged
+#[derive(Debug)]
+struct Unresolved(String);
+
+impl std::fmt::Display for Unresolved {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for Unresolved {}
+
+/// `error` of resolving a host name, marked as one ([`Error::host_absent`])
+fn unresolved(error: io::Error) -> io::Error {
+    io::Error::new(error.kind(), Unresolved(error.to_string()))
+}
+
 impl From<io::Error> for Error {
     fn from(error: io::Error) -> Self {
         Error::Io(error)
@@ -100,7 +132,12 @@ fn interleaved(addresses: Vec<SocketAddr>) -> Vec<SocketAddr> {
 /// A TCP connection to the first address of `host` that answers: each next one is tried when the one before failed
 /// or did not answer within [`NEXT_ADDRESS_AFTER`], the others are dropped once one connects
 async fn connect_any(host: &str, port: u16) -> io::Result<TcpStream> {
-    let addresses = interleaved(tokio::net::lookup_host((host, port)).await?.collect());
+    let addresses = interleaved(
+        tokio::net::lookup_host((host, port))
+            .await
+            .map_err(unresolved)?
+            .collect(),
+    );
     let mut pending = addresses.into_iter().peekable();
     let mut attempts = tokio::task::JoinSet::new();
     let mut last_error = None;
@@ -109,9 +146,8 @@ async fn connect_any(host: &str, port: u16) -> io::Result<TcpStream> {
             attempts.spawn(TcpStream::connect(address));
         }
         if attempts.is_empty() {
-            return Err(
-                last_error.unwrap_or_else(|| io::Error::new(io::ErrorKind::NotFound, "no address for the host"))
-            );
+            return Err(last_error
+                .unwrap_or_else(|| unresolved(io::Error::new(io::ErrorKind::NotFound, "no address for the host"))));
         }
         let more = pending.peek().is_some();
         tokio::select! {
@@ -215,6 +251,24 @@ mod tests {
             assert_eq!(sock.tcp_keepalive_time().unwrap(), KEEPALIVE_IDLE);
             assert_eq!(sock.tcp_keepalive_interval().unwrap(), KEEPALIVE_INTERVAL);
         }
+    }
+
+    #[tokio::test]
+    async fn a_host_that_is_not_there() {
+        // nothing listens: the port of a listener just closed
+        let port = {
+            let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+            listener.local_addr().unwrap().port()
+        };
+        let refused = Error::Io(connect_any("127.0.0.1", port).await.unwrap_err());
+        assert!(refused.host_absent(), "{refused}");
+        // a name that never resolves (RFC 6761), its words as the resolver gave them
+        let unknown = Error::Io(connect_any("no-such-host.invalid", 443).await.unwrap_err());
+        assert!(unknown.host_absent(), "{unknown}");
+        assert!(unknown.to_string().starts_with("connection error: "), "{unknown}");
+        // a server that did not answer in time may be there
+        assert!(!Error::Timeout.host_absent());
+        assert!(!Error::Io(io::Error::from(io::ErrorKind::ConnectionReset)).host_absent());
     }
 
     #[test]

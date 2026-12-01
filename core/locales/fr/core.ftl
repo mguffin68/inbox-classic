@@ -801,10 +801,14 @@ pgp-error-protect = Le message n’a pas pu être signé ou chiffré : { $reason
 pgp-found-keys = Clés trouvées pour : { $addresses }.
 pgp-found-none = Aucune clé n’a été trouvée pour les adresses suivantes : { $addresses }. Demandez aux destinataires de vous envoyer leurs clés publiques.
 pgp-found-no-key = Aucune clé n'a été trouvée.
-pgp-find-unavailable = La recherche de clés est momentanément indisponible : { $error }
+# review: changed
+pgp-find-unavailable = La recherche de clés est momentanément indisponible. Vérifiez la connexion à Internet et réessayez plus tard.
 pgp-publish-pending = keys.openpgp.org a envoyé un lien de confirmation aux adresses suivantes : { $addresses }. Confirmez chaque adresse pour que votre clé puisse être trouvée à partir de celle-ci.
 pgp-publish-done = Votre clé est publiée sur keys.openpgp.org pour { $addresses }.
-pgp-publish-failed = La clé n'a pas pu être publiée : { $error }
+# review: changed
+pgp-publish-failed = keys.openpgp.org n'a pas accepté votre clé.
+# review: new
+pgp-publish-unavailable = Votre clé n'a pas pu être publiée pour le moment. Vérifiez la connexion à Internet et réessayez plus tard.
 pgp-keyserver-off = La recherche de clés sur keys.openpgp.org est désactivée dans { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->
@@ -834,6 +838,8 @@ pgp-recipient-own = Votre propre clé
 pgp-recipient-looking = Recherche d’une clé...
 pgp-recipient-missing = Aucune clé
 pgp-recipient-not-found = Aucune clé trouvée. Dernière recherche : { $date }
+# review: new
+pgp-contact-not-found = Aucune clé trouvée. Dernière recherche : { $date }. Demandez-lui de vous envoyer sa clé publique.
 pgp-recipient-unusable = Clé inutilisable : { $state }
 pgp-recipients-intro = Inbox Classic utilisera les clés des destinataires et la vôtre pour chiffrer le message.
 pgp-recipients-intro-missing = { $count ->

@@ -795,8 +795,8 @@ ui-account-key = &Khóa cho tài khoản này:
 ui-account-key-none = Không có
 ui-account-key-new = Khóa &mới...
 ui-account-autocrypt = &Gửi khóa công khai của tôi kèm thư (Autocrypt)
+# review: changed
 ui-contact-key = Khóa mã hóa:
-ui-contact-key-none = Không có khóa
 ui-contact-key-use-new = Dùng khóa &mới
 ui-contact-key-keep = Giữ khóa hiệ&n tại
 ui-recipient-keys-title = Khóa của người nhận

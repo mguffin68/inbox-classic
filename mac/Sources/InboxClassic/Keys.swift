@@ -111,7 +111,7 @@ enum KeyActions {
         // the Mac's open panel has no choice of filters: every file can be chosen, the core says what is no key
         guard let url = openFilesPanel(title: title, multiple: false).first else { return false }
         guard let data = try? Data(contentsOf: url) else {
-            inform(Text.uiUnknownReason.text, title: title, style: .warning)
+            inform(Text.pgpPublishUnavailable.text, title: title, style: .warning)
             return false
         }
         return importKeys(core: core, data, source: PE_KEY_SOURCE_FILE, title: title)
@@ -164,7 +164,7 @@ enum KeyActions {
                   yes: Text.uiKeysPublishNow.text, no: Text.uiCancel.text, style: .information) else { return false }
         let request = core.pgpPublish(key.fingerprint)
         guard request != 0 else {
-            inform(Text.uiUnknownReason.text, title: title, style: .warning)
+            inform(Text.pgpPublishUnavailable.text, title: title, style: .warning)
             return false
         }
         publishing = (request, done)
@@ -1027,31 +1027,36 @@ final class AccountSecurityWindow: NSObject {
 
 // ---- a contact's keys (Contact Properties) ----
 
-/// The key in use for each of a card's addresses, with Verify, and a newer key waiting for the user's decision; Find
-/// Key while an address of a saved card has no key that can encrypt
+/// The key of each of a card's addresses, a row each as the window has the addresses now: the address, its key in
+/// words with the mark of its tone, the fingerprint in short and where the key came from, Verify, its own Find Key,
+/// and a newer key waiting for the user's decision. What a lookup found is said under the rows.
 @MainActor
 final class ContactKeys: NSObject {
     let view = NSStackView()
     private let core: Core
     private var addresses: [String] = []
-    /// the card as it is stored, 0 for one not saved yet (Find Key looks up the stored card's addresses)
-    var card: Int64 = 0
+    private var rows: [ContactKeyRow] = []
+    /// no address, so no key can be had: the window hides the section
+    var isEmpty: Bool { rows.isEmpty }
     /// the window's size follows what is shown
     var resized: () -> Void = {}
-    /// Find Key's lookup running, 0 for none
-    private var lookup: UInt64 = 0
+    /// the lookups Find Key started, by address
+    private var lookups: [String: UInt64] = [:]
     /// what the last lookup found, under the keys
     private var found = ""
 
     /// the key sections of the contact windows open
     private static var shown: [ContactKeys] = []
 
+    /// the width of the rows' words, the field column of Contact Properties
+    private static let width: CGFloat = 400
+
     init(core: Core) {
         self.core = core
         super.init()
         view.orientation = .vertical
         view.alignment = .leading
-        view.spacing = 6
+        view.spacing = 12
         view.setAccessibilityIdentifier("contact.keys")
         Self.shown.append(self)
     }
@@ -1066,9 +1071,9 @@ final class ContactKeys: NSObject {
     /// key of its card's addresses too)
     static func keysFound(_ request: UInt64, learned: Bool) {
         for keys in shown {
-            let asked = request != 0 && request == keys.lookup
+            let asked = request != 0 && keys.lookups.values.contains(request)
             if asked {
-                keys.lookup = 0
+                keys.lookups = keys.lookups.filter { $0.value != request }
                 keys.found = keys.core.pgpFindResult(request) ?? ""
             }
             if asked || learned {
@@ -1084,103 +1089,154 @@ final class ContactKeys: NSObject {
         }
     }
 
-    /// the keys of `addresses`, one entry each that has one
+    /// a row for each of `addresses`, as the core has their keys now
     func show(_ addresses: [String]) {
         self.addresses = addresses
+        rows = core.contactAddressKeys(addresses)
         view.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        var any = false
-        var missing = false
-        for (index, address) in addresses.enumerated() {
-            let peer = core.pgpPeer(address)
-            let inUse = peer.inUse.flatMap { core.pgpKey($0) }
-            if inUse?.state != PE_KEY_STATE_VALID {
-                missing = true
-            }
-            if let key = inUse {
-                any = true
-                let words = wrappingLabel("\(address): \(key.grouped) (\(key.status))")
-                words.isSelectable = true
-                words.setAccessibilityIdentifier("contact.key.\(index)")
-                let verify = keyButton(Text.uiKeysVerify.opens, self, #selector(verifyClicked(_:)), "contact.key.verify.\(index)")
-                verify.tag = index
-                verify.controlSize = .small
-                verify.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
-                view.addArrangedSubview(entry(words, buttons: [verify]))
-            }
-            if peer.pending != nil {
-                any = true
-                let words = wrappingLabel(peer.pendingText)
-                words.setAccessibilityIdentifier("contact.key.pending.\(index)")
-                let useNew = keyButton(Text.uiContactKeyUseNew.text, self, #selector(useNewClicked(_:)), "contact.key.new.\(index)")
-                let keep = keyButton(Text.uiContactKeyKeep.text, self, #selector(keepClicked(_:)), "contact.key.keep.\(index)")
-                for button in [useNew, keep] {
-                    button.tag = index
-                    button.controlSize = .small
-                    button.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
-                }
-                view.addArrangedSubview(entry(words, buttons: [useNew, keep]))
-            }
-        }
-        if !any {
-            let none = NSTextField(labelWithString: Text.uiContactKeyNone.text)
-            none.textColor = .secondaryLabelColor
-            none.setAccessibilityIdentifier("contact.key.none")
-            view.addArrangedSubview(none)
-        }
-        // Find Key for a saved card with an address that has no key to encrypt with (enabled while the core has
-        // something to ask); its words under it once done
-        if card != 0 && (missing || lookup != 0) {
-            view.addArrangedSubview(findRow())
+        for (index, row) in rows.enumerated() {
+            view.addArrangedSubview(entry(row, index))
         }
         if !found.isEmpty {
             let words = wrappingLabel(found)
             words.textColor = .secondaryLabelColor
+            words.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
             words.setAccessibilityIdentifier("contact.key.found")
-            words.preferredMaxLayoutWidth = 400
-            words.widthAnchor.constraint(equalToConstant: 400).isActive = true
-            view.addArrangedSubview(words)
+            // under the rows' words, in from their marks
+            words.preferredMaxLayoutWidth = Self.width - 24
+            words.widthAnchor.constraint(equalToConstant: Self.width - 24).isActive = true
+            let inset = NSStackView(views: [words])
+            inset.edgeInsets = NSEdgeInsets(top: 0, left: 24, bottom: 0, right: 0)
+            view.addArrangedSubview(inset)
         }
         resized()
     }
 
-    /// Find Key, greyed with the spinner beside it while it looks
-    private func findRow() -> NSView {
-        let find = keyButton(Text.uiContactFindKey.text, self, #selector(findClicked), "contact.key.find")
-        find.controlSize = .small
-        find.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
-        find.isEnabled = lookup == 0 && core.contactCanFindKeys(card)
-        let spinner = busySpinner()
-        if lookup != 0 {
+    /// the mark of a row's key: a verified key's shield, a key's key, the warning sign for one that can not be used,
+    /// an empty key for none; in its tone, so the states differ in shape as well as colour
+    private func mark(_ row: ContactKeyRow) -> NSView {
+        if row.key == PE_RECIPIENT_KEY_LOOKING || lookups[row.address] != nil {
+            let spinner = busySpinner()
             spinner.startAnimation(nil)
+            return spinner
         }
-        let row = NSStackView(views: [find, spinner])
-        row.spacing = 6
-        return row
+        let symbol = switch row.key {
+        case PE_RECIPIENT_KEY_VERIFIED: "checkmark.shield.fill"
+        case PE_RECIPIENT_KEY_UNUSABLE: "exclamationmark.triangle.fill"
+        case PE_RECIPIENT_KEY_MISSING: "key"
+        default: "key.fill"
+        }
+        let picture = NSImageView()
+        picture.image = toneSymbol(symbol, size: 13)
+        picture.contentTintColor = row.tone == PE_PROTECTION_TONE_NEUTRAL ? .tertiaryLabelColor : ToneColors.of(row.tone).border
+        picture.setAccessibilityElement(false)
+        return picture
     }
 
-    @objc private func findClicked() {
-        guard card != 0, lookup == 0 else { return }
-        lookup = core.contactFindKeys(card)
-        found = lookup == 0 ? "" : Text.pgpRecipientLooking.text
+    /// a small push button of a row
+    private func small(_ button: NSButton, _ index: Int) -> NSButton {
+        button.tag = index
+        button.controlSize = .small
+        button.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+        button.setContentHuggingPriority(.required, for: .horizontal)
+        return button
+    }
+
+    /// one address: its mark, the address and under it its key in words and in short; Verify or Find Key at its
+    /// end; the newer key waiting under it with its two answers
+    private func entry(_ row: ContactKeyRow, _ index: Int) -> NSView {
+        let address = NSTextField(labelWithString: row.address)
+        address.lineBreakMode = .byTruncatingMiddle
+        address.isSelectable = true
+        address.setAccessibilityIdentifier("contact.key.\(index)")
+        address.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        // the words wrap beside the buttons rather than being cut short
+        let wordsWidth = Self.width - 32 - (row.canVerify || row.offersFind ? 96 : 0)
+        let state = wrappingLabel(row.text)
+        state.preferredMaxLayoutWidth = wordsWidth
+        state.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+        // green for a verified key, amber for one that can not be used; a key found is plain secondary words, never
+        // blue, which reads as a link
+        state.textColor = switch row.tone {
+        case PE_PROTECTION_TONE_VERIFIED, PE_PROTECTION_TONE_WARNING: ToneColors.of(row.tone).words
+        default: .secondaryLabelColor
+        }
+        state.setAccessibilityIdentifier("contact.key.state.\(index)")
+        var lines: [NSView] = [address, state]
+        if !row.detail.isEmpty {
+            let detail = wrappingLabel(row.detail)
+            detail.preferredMaxLayoutWidth = wordsWidth
+            detail.font = .monospacedDigitSystemFont(ofSize: NSFont.smallSystemFontSize, weight: .regular)
+            detail.textColor = .secondaryLabelColor
+            detail.isSelectable = true
+            detail.setAccessibilityIdentifier("contact.key.detail.\(index)")
+            lines.append(detail)
+        }
+        let words = NSStackView(views: lines)
+        words.orientation = .vertical
+        words.alignment = .leading
+        words.spacing = 1
+        // exactly as wide as its words wrap, so a wrapped line is never cut off
+        words.widthAnchor.constraint(equalToConstant: wordsWidth).isActive = true
+        var buttons: [NSView] = []
+        if row.canVerify {
+            buttons.append(small(keyButton(Text.uiKeysVerify.opens, self, #selector(verifyClicked(_:)), "contact.key.verify.\(index)"), index))
+        }
+        if row.offersFind {
+            let find = small(keyButton(Text.uiContactFindKey.text, self, #selector(findClicked(_:)), "contact.key.find.\(index)"), index)
+            find.isEnabled = row.canFind && lookups[row.address] == nil
+            buttons.append(find)
+        }
+        let markView = mark(row)
+        let line = NSStackView(views: [markView, words, NSView()] + buttons)
+        line.alignment = .top
+        line.spacing = 8
+        markView.setContentHuggingPriority(.required, for: .horizontal)
+        markView.widthAnchor.constraint(equalToConstant: 16).isActive = true
+        words.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        line.widthAnchor.constraint(equalToConstant: Self.width).isActive = true
+        line.setAccessibilityElement(true)
+        line.setAccessibilityRole(.group)
+        line.setAccessibilityLabel([row.address, row.text, row.detail].filter { !$0.isEmpty }.joined(separator: ", "))
+        guard let pending = row.pending else { return line }
+        // the newer key: in from the row it is about, its answers under it
+        let note = warningNote(pending, id: "contact.key.pending.\(index)")
+        if let words = note.arrangedSubviews.last as? NSTextField {
+            words.preferredMaxLayoutWidth = Self.width - 48
+            words.font = .systemFont(ofSize: NSFont.smallSystemFontSize)
+        }
+        let useNew = small(keyButton(Text.uiContactKeyUseNew.text, self, #selector(useNewClicked(_:)), "contact.key.new.\(index)"), index)
+        let keep = small(keyButton(Text.uiContactKeyKeep.text, self, #selector(keepClicked(_:)), "contact.key.keep.\(index)"), index)
+        let answers = NSStackView(views: [useNew, keep])
+        answers.spacing = 8
+        let waiting = NSStackView(views: [note, answers])
+        waiting.orientation = .vertical
+        waiting.alignment = .leading
+        waiting.spacing = 6
+        waiting.edgeInsets = NSEdgeInsets(top: 0, left: 24, bottom: 0, right: 0)
+        let both = NSStackView(views: [line, waiting])
+        both.orientation = .vertical
+        both.alignment = .leading
+        both.spacing = 6
+        return both
+    }
+
+    @objc private func findClicked(_ sender: NSButton) {
+        guard rows.indices.contains(sender.tag) else { return }
+        let address = rows[sender.tag].address
+        guard lookups[address] == nil else { return }
+        let request = core.contactFindKey(address)
+        guard request != 0 else {
+            show(addresses)
+            return
+        }
+        lookups[address] = request
+        found = Text.pgpRecipientLooking.text
         show(addresses)
     }
 
-    /// the words of an entry, its buttons under them
-    private func entry(_ words: NSTextField, buttons: [NSButton]) -> NSView {
-        let row = NSStackView(views: buttons)
-        row.spacing = 8
-        let stack = NSStackView(views: [words, row])
-        stack.orientation = .vertical
-        stack.alignment = .leading
-        stack.spacing = 4
-        words.preferredMaxLayoutWidth = 400
-        words.widthAnchor.constraint(equalToConstant: 400).isActive = true
-        return stack
-    }
-
     @objc private func verifyClicked(_ sender: NSButton) {
-        guard addresses.indices.contains(sender.tag), let inUse = core.pgpPeer(addresses[sender.tag]).inUse,
-              let key = core.pgpKey(inUse) else { return }
+        guard rows.indices.contains(sender.tag), let inUse = rows[sender.tag].fingerprint, let key = core.pgpKey(inUse) else { return }
         if VerifyKeyWindow.run(core: core, key: key) {
             show(addresses)
         }
@@ -1195,8 +1251,8 @@ final class ContactKeys: NSObject {
     }
 
     private func decide(_ index: Int, useNew: Bool) {
-        guard addresses.indices.contains(index) else { return }
-        core.pgpDecide(addresses[index], useNew: useNew)
+        guard rows.indices.contains(index) else { return }
+        core.pgpDecide(rows[index].address, useNew: useNew)
         show(addresses)
     }
 }

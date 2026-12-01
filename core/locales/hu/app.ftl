@@ -822,8 +822,8 @@ ui-account-key = A fiók &kulcsa:
 ui-account-key-none = Nincs
 ui-account-key-new = Ú&j kulcs...
 ui-account-autocrypt = A &nyilvános kulcsom küldése az üzeneteimmel (Autocrypt)
-ui-contact-key = Titkosítási kulcs:
-ui-contact-key-none = Nincs kulcs
+# review: changed
+ui-contact-key = Titkosítási kulcsok:
 ui-contact-key-use-new = Az ú&j kulcs használata
 ui-contact-key-keep = A jelenlegi &megtartása
 ui-recipient-keys-title = Címzettek kulcsai

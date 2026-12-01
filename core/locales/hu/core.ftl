@@ -767,10 +767,14 @@ pgp-error-protect = Az üzenetet nem sikerült digitálisan aláírni vagy titko
 pgp-found-keys = Kulcs található a következő címekhez: { $addresses }.
 pgp-found-none = Nem található kulcs a következő címekhez: { $addresses }. Kérje el a címzettek nyilvános kulcsát.
 pgp-found-no-key = Nem található kulcs.
-pgp-find-unavailable = A kulcsokat most nem sikerült megkeresni: { $error }
+# review: changed
+pgp-find-unavailable = A kulcsokat most nem sikerült megkeresni. Ellenőrizze az internetkapcsolatot, és próbálja újra később.
 pgp-publish-pending = A keys.openpgp.org megerősítő hivatkozást küldött a következő címekre: { $addresses }. Erősítse meg mindegyik címet, hogy a kulcsa az adott cím alapján megtalálható legyen.
 pgp-publish-done = A kulcsa elérhető a keys.openpgp.org oldalon a következő címekhez: { $addresses }.
-pgp-publish-failed = A kulcsot nem sikerült közzétenni: { $error }
+# review: changed
+pgp-publish-failed = A keys.openpgp.org nem fogadta el a kulcsát.
+# review: new
+pgp-publish-unavailable = A kulcsát most nem sikerült közzétenni. Ellenőrizze az internetkapcsolatot, és próbálja újra később.
 pgp-keyserver-off = A kulcsok keresése a keys.openpgp.org oldalon ki van kapcsolva itt: { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->
@@ -804,6 +808,8 @@ pgp-recipient-own = Saját kulcs
 pgp-recipient-looking = Kulcs keresése...
 pgp-recipient-missing = Nincs kulcs
 pgp-recipient-not-found = Nem található kulcs. Az utolsó keresés ideje: { $date }
+# review: new
+pgp-contact-not-found = Nem található kulcs. Az utolsó keresés ideje: { $date }. Kérje el a nyilvános kulcsot.
 pgp-recipient-unusable = A kulcs nem használható: { $state }
 pgp-recipients-intro = A titkosítás minden címzett kulcsával és a feladó saját kulcsával történik.
 pgp-recipients-intro-missing = { $count ->

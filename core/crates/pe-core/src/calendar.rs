@@ -488,7 +488,7 @@ pub(crate) fn local_time(seconds: i64) -> String {
 }
 
 /// A day as the reader writes it: "3 May 2027" (when a key expires)
-pub(crate) fn local_date(seconds: i64) -> String {
+pub fn local_date(seconds: i64) -> String {
     instant(seconds, false, InstantPart::Date)
 }
 
