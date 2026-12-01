@@ -741,7 +741,7 @@ pgp-source-file = Импортиран от файл
 pgp-source-paste = Поставен от клипборда
 pgp-source-attachment = От съобщение
 pgp-source-vcard = От визитка на контакт
-pgp-source-wkd = От доставчика на поща на подателя
+pgp-source-wkd = От доставчика на поща за този адрес
 pgp-source-keyserver = От keys.openpgp.org
 pgp-source-autocrypt = От заглавката Autocrypt на съобщение
 pgp-error-no-store = Хранилището { $store } е необходимо за защитата на частните ключове, но е недостъпно: { $error }
@@ -757,7 +757,7 @@ pgp-imported-public = { $count ->
     [one] Импортиран е един ключ.
    *[other] Импортирани са { $count } ключа.
 }
-pgp-imported-pending = За тези адреси вече се използва друг ключ: { $addresses }. Новият е запазен в данните на контакта; изберете го там, за да го използвате.
+pgp-imported-pending = За тези адреси вече се използва друг ключ: { $addresses }. Изберете новия ключ в свойствата на контакта, за да го използвате.
 pgp-error-needs-passphrase = Частният ключ е защитен с фраза за достъп. Въведете я, за да импортирате ключа.
 pgp-error-mismatch = Частният ключ не съответства на публичния. Възможно е ключът да е бил подменен.
 pgp-file-name-public = Публичен ключ на { $who }.asc
@@ -797,13 +797,10 @@ pgp-error-protect = Съобщението не можа да бъде подп�
 pgp-found-keys = Намерени ключове за: { $addresses }.
 pgp-found-none = Не са намерени ключове за: { $addresses }. Поискайте публичен ключ за всеки адрес.
 pgp-found-no-key = Не е намерен ключ.
-# review: changed
 pgp-find-unavailable = В момента не може да се търсят ключове. Проверете връзката с интернет и опитайте отново по-късно.
 pgp-publish-pending = keys.openpgp.org изпрати връзки за потвърждение до: { $addresses }. Потвърдете всеки адрес, за да може ключът ви да бъде намерен чрез него.
 pgp-publish-done = Ключът ви е публикуван в keys.openpgp.org за { $addresses }.
-# review: changed
-pgp-publish-failed = keys.openpgp.org не прие вашия ключ.
-# review: new
+pgp-publish-failed = Ключът ви не можа да бъде публикуван в keys.openpgp.org.
 pgp-publish-unavailable = В момента ключът ви не може да бъде публикуван. Проверете връзката с интернет и опитайте отново по-късно.
 pgp-keyserver-off = Търсенето на ключове в keys.openpgp.org е изключено в { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
@@ -834,8 +831,7 @@ pgp-recipient-own = Вашият собствен ключ
 pgp-recipient-looking = Търсене на ключ...
 pgp-recipient-missing = Няма ключ
 pgp-recipient-not-found = Не е намерен ключ. Последно търсене: { $date }
-# review: new
-pgp-contact-not-found = Не е намерен ключ. Последно търсене: { $date }. Помолете да ви изпратят публичния си ключ.
+pgp-contact-not-found = Не е намерен ключ. Последно търсене: { $date }. Помолете този човек да ви изпрати публичния си ключ.
 pgp-recipient-unusable = Ключът не може да бъде използван: { $state }
 pgp-recipients-intro = Съобщението ще бъде шифровано с ключовете на получателите и с вашия ключ.
 pgp-recipients-intro-missing = { $count ->

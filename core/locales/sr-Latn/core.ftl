@@ -791,7 +791,7 @@ pgp-source-file = Uvezen iz datoteke
 pgp-source-paste = Nalepljen
 pgp-source-attachment = Iz poruke
 pgp-source-vcard = Iz kartice kontakta
-pgp-source-wkd = Iz servisa ključeva domena (WKD)
+pgp-source-wkd = Od pružaoca usluge e-pošte za tu adresu
 pgp-source-keyserver = Sa servera keys.openpgp.org
 pgp-source-autocrypt = Iz Autocrypt zaglavlja poruke
 pgp-error-no-store = Privatni ključevi šifrovani su zaštitnim ključem u sistemskom skladištu { $store }, koje nije dostupno: { $error }
@@ -851,13 +851,10 @@ pgp-error-protect = Poruku nije moguće potpisati ni šifrovati: { $reason }
 pgp-found-keys = Pronađeni su ključevi za sledeće adrese: { $addresses }.
 pgp-found-none = Nisu pronađeni ključevi za sledeće adrese: { $addresses }. Zamolite primaoce da vam pošalju svoje javne ključeve.
 pgp-found-no-key = Nije pronađen nijedan ključ.
-# review: changed
 pgp-find-unavailable = Ključeve sada nije moguće potražiti. Proverite internet vezu i pokušajte ponovo kasnije.
 pgp-publish-pending = keys.openpgp.org je poslao poruke sa vezama za potvrdu na sledeće adrese: { $addresses }. Kliknite na vezu u svakoj poruci da bi ključ mogao da se pronađe pretragom te adrese.
 pgp-publish-done = Vaš ključ može da se pronađe na keys.openpgp.org pretragom sledećih adresa: { $addresses }.
-# review: changed
-pgp-publish-failed = keys.openpgp.org nije prihvatio vaš ključ.
-# review: new
+pgp-publish-failed = Vaš ključ nije bilo moguće objaviti na keys.openpgp.org.
 pgp-publish-unavailable = Vaš ključ sada nije moguće objaviti. Proverite internet vezu i pokušajte ponovo kasnije.
 pgp-keyserver-off = Pretraga ključeva na serveru keys.openpgp.org isključena je u podešavanjima { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
@@ -886,14 +883,13 @@ pgp-compose-key-unusable = Vaš ključ za adresu { $address } ne može da se kor
     Otvorite prozor „Ključevi za šifrovanje“ da biste uvezli rezervnu kopiju tog ključa ili napravili novi.
 pgp-compose-encrypt-off-quote = Poruka još sadrži tekst, slike ili priloge iz šifrovane poruke. Uklonite taj sadržaj pre slanja bez šifrovanja. Da li ipak želite da isključite šifrovanje?
 pgp-compose-encrypt-off-reply = Izvorna poruka je bila šifrovana. Ako odgovor ili prosleđenu poruku pošaljete bez šifrovanja, serveri e-pošte mogu da pročitaju sadržaj. Da li želite da isključite šifrovanje?
-pgp-recipient-verified = Ključ proveren
-pgp-recipient-found = Ključ nije proveren
+pgp-recipient-verified = Vlasnik ključa je potvrđen
+pgp-recipient-found = Vlasnik ključa nije potvrđen
 pgp-recipient-own = Vaš ključ
 pgp-recipient-looking = Traži se ključ...
 pgp-recipient-missing = Nema ključa
 pgp-recipient-not-found = Nije pronađen ključ. Poslednja pretraga: { $date }
-# review: new
-pgp-contact-not-found = Nije pronađen ključ. Poslednja pretraga: { $date }. Zamolite da vam pošalju javni ključ.
+pgp-contact-not-found = Nije pronađen ključ. Poslednja pretraga: { $date }. Zamolite tu osobu da vam pošalje svoj javni ključ.
 pgp-recipient-unusable = Ključ ne može da se koristi: { $state }
 pgp-recipients-intro = Poruka će biti šifrovana ključevima primalaca i vašim ključem.
 pgp-recipients-intro-missing = { $count ->

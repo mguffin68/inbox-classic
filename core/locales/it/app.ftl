@@ -824,7 +824,6 @@ ui-account-key = &Chiave per questo account:
 ui-account-key-none = Nessuna
 ui-account-key-new = &Nuova chiave...
 ui-account-autocrypt = &Invia la mia chiave pubblica con i miei messaggi (Autocrypt)
-# review: changed
 ui-contact-key = Chiavi di crittografia:
 ui-contact-key-use-new = Usa la &nuova chiave
 ui-contact-key-keep = &Mantieni quella attuale

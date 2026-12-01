@@ -731,7 +731,7 @@ pgp-source-file = Tuotu tiedostosta
 pgp-source-paste = Liitetty
 pgp-source-attachment = Viestistä
 pgp-source-vcard = Yhteystietokortista
-pgp-source-wkd = Lähettäjän postipalveluntarjoajalta
+pgp-source-wkd = Osoitteen sähköpostipalveluntarjoajalta
 pgp-source-keyserver = Palvelusta keys.openpgp.org
 pgp-source-autocrypt = Viestin Autocrypt-otsakkeesta
 pgp-error-no-store = Yksityisten avainten suojausavainta ei voi käyttää järjestelmän säilössä ({ $store }): { $error }
@@ -747,7 +747,7 @@ pgp-imported-public = { $count ->
     [one] Yksi avain tuotiin.
    *[other] Tuotiin { $count } avainta.
 }
-pgp-imported-pending = Näille osoitteille on jo käytössä toinen avain: { $addresses }. Uusi avain odottaa yhteystietokortissa, kunnes otat sen käyttöön.
+pgp-imported-pending = Näille osoitteille on jo käytössä toinen avain: { $addresses }. Ota uusi avain käyttöön valitsemalla se yhteystiedon ominaisuuksissa.
 pgp-error-needs-passphrase = Yksityinen avain on suojattu salalauseella. Kirjoita se, niin avain tuodaan.
 pgp-error-mismatch = Yksityinen avain ei vastaa julkista avainta. Sitä on ehkä muutettu.
 pgp-file-name-public = { $who } julkinen avain.asc
@@ -787,13 +787,10 @@ pgp-error-protect = Viestiä ei voitu allekirjoittaa tai salata: { $reason }
 pgp-found-keys = Seuraaville osoitteille löytyi julkinen avain: { $addresses }.
 pgp-found-none = Avainta ei löytynyt seuraaville osoitteille: { $addresses }. Pyydä kunkin osoitteen haltijalta hänen julkinen avaimensa.
 pgp-found-no-key = Avainta ei löytynyt.
-# review: changed
-pgp-find-unavailable = Avaimia ei voitu hakea nyt. Tarkista internetyhteys ja yritä myöhemmin uudelleen.
+pgp-find-unavailable = Avaimia ei voitu hakea. Tarkista internetyhteys ja yritä myöhemmin uudelleen.
 pgp-publish-pending = keys.openpgp.org lähetti vahvistuslinkin jokaiseen seuraavista osoitteista: { $addresses }. Vahvista jokainen osoite, jotta avaimesi löytyy sen avulla.
 pgp-publish-done = Avaimesi on julkaistu palvelussa keys.openpgp.org. Sähköpostiosoitteet: { $addresses }.
-# review: changed
-pgp-publish-failed = keys.openpgp.org ei hyväksynyt avaintasi.
-# review: new
+pgp-publish-failed = Avaintasi ei voitu julkaista palvelussa keys.openpgp.org.
 pgp-publish-unavailable = Avaintasi ei voitu julkaista nyt. Tarkista internetyhteys ja yritä myöhemmin uudelleen.
 pgp-keyserver-off = Avainten haku palvelusta keys.openpgp.org on poistettu käytöstä kohdassa { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
@@ -828,8 +825,7 @@ pgp-recipient-own = Oma avaimesi
 pgp-recipient-looking = Haetaan avainta...
 pgp-recipient-missing = Ei avainta
 pgp-recipient-not-found = Avainta ei löytynyt. Viimeisin haku: { $date }
-# review: new
-pgp-contact-not-found = Avainta ei löytynyt. Viimeisin haku: { $date }. Pyydä osoitteen haltijalta hänen julkinen avaimensa.
+pgp-contact-not-found = Avainta ei löytynyt. Viimeisin haku: { $date }. Pyydä yhteyshenkilöltä hänen julkinen avaimensa.
 pgp-recipient-unusable = Avainta ei voi käyttää: { $state }
 pgp-recipients-intro = Viesti salataan kunkin vastaanottajan avaimella sekä omalla avaimellasi.
 pgp-recipients-intro-missing = { $count ->

@@ -705,7 +705,7 @@ pgp-source-file = Imporditud failist
 pgp-source-paste = Kleebitud
 pgp-source-attachment = Kirjast
 pgp-source-vcard = Kontaktikaardilt
-pgp-source-wkd = Saatja e-posti teenusepakkujalt
+pgp-source-wkd = Aadressi meiliteenuse pakkujalt
 pgp-source-keyserver = Saidilt keys.openpgp.org
 pgp-source-autocrypt = Kirja Autocrypti päisest
 pgp-error-no-store = Privaatvõtmeid kaitsvat võtit ei saa paroolihoidlas ({ $store }) kasutada: { $error }
@@ -721,7 +721,7 @@ pgp-imported-public = { $count ->
     [one] Imporditi üks võti.
    *[other] Imporditi { $count } võtit.
 }
-pgp-imported-pending = Järgmiste aadresside jaoks on juba kasutusel teine võti: { $addresses }. Uus võti on kontakti andmetes ootel, kuni selle kasutusele võtate.
+pgp-imported-pending = Järgmiste aadresside jaoks on juba kasutusel teine võti: { $addresses }. Uue võtme kasutamiseks valige see kontakti atribuutides.
 pgp-error-needs-passphrase = See privaatvõti on parooliga kaitstud. Importimiseks sisestage võtme parool.
 pgp-error-mismatch = Privaatvõti ja avalik võti ei sobi kokku. Võtit võib olla muudetud.
 pgp-file-name-public = Avalik võti ({ $who }).asc
@@ -761,13 +761,10 @@ pgp-error-protect = Kirja ei saanud allkirjastada ega krüpteerida: { $reason }
 pgp-found-keys = Võtmed leiti järgmiste aadresside jaoks: { $addresses }.
 pgp-found-none = Võtit ei leitud järgmiste aadresside jaoks: { $addresses }. Paluge nende aadresside omanikel saata teile oma avalik võti.
 pgp-found-no-key = Võtit ei leitud.
-# review: changed
 pgp-find-unavailable = Võtmeid ei saa praegu otsida. Kontrollige internetiühendust ja proovige hiljem uuesti.
 pgp-publish-pending = keys.openpgp.org saatis kinnituslingi järgmistele aadressidele: { $addresses }. Kinnitage iga aadress, et teie võtit saaks selle aadressi järgi leida.
 pgp-publish-done = Teie võti on saidil keys.openpgp.org avaldatud järgmiste aadresside jaoks: { $addresses }.
-# review: changed
-pgp-publish-failed = keys.openpgp.org ei võtnud teie võtit vastu.
-# review: new
+pgp-publish-failed = Teie võtit ei saanud serveris keys.openpgp.org avaldada.
 pgp-publish-unavailable = Teie võtit ei saa praegu avaldada. Kontrollige internetiühendust ja proovige hiljem uuesti.
 pgp-keyserver-off = Seadetes { $settings } on võtmete otsimine serverist keys.openpgp.org välja lülitatud.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
@@ -792,14 +789,13 @@ pgp-compose-key-unusable = Aadressile { $address } määratud võtit ei saa kasu
     Avage aken „Krüpteerimisvõtmed“, et importida selle võtme varukoopia või luua uus võti.
 pgp-compose-encrypt-off-quote = Kiri sisaldab veel krüpteeritud kirjast pärit teksti, pilte või manuseid. Krüpteerimata saatmiseks tuleb need eemaldada. Kas soovite krüpteerimise siiski välja lülitada?
 pgp-compose-encrypt-off-reply = Algne kiri oli krüpteeritud. Kui saadate vastuse või edastate kirja krüpteerimata, saavad kirja vahendavad meiliserverid selle sisu lugeda. Kas soovite krüpteerimise välja lülitada?
-pgp-recipient-verified = Võti kontrollitud
-pgp-recipient-found = Võti kontrollimata
+pgp-recipient-verified = Võtme omanik kinnitatud
+pgp-recipient-found = Võtme omanik kinnitamata
 pgp-recipient-own = Teie enda võti
 pgp-recipient-looking = Otsitakse võtit...
 pgp-recipient-missing = Võtit pole
 pgp-recipient-not-found = Võtit ei leitud. Viimane otsing: { $date }
-# review: new
-pgp-contact-not-found = Võtit ei leitud. Viimane otsing: { $date }. Paluge aadressi omanikul saata teile oma avalik võti.
+pgp-contact-not-found = Võtit ei leitud. Viimane otsing: { $date }. Paluge kontaktil saata teile oma avalik võti.
 pgp-recipient-unusable = Võtit ei saa kasutada: { $state }
 pgp-recipients-intro = Kirja krüpteerimiseks kasutatakse kõigi saajate võtmeid ja teie enda võtit.
 pgp-recipients-intro-missing = { $count ->

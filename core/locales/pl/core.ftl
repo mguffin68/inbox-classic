@@ -812,7 +812,7 @@ pgp-source-file = Zaimportowany z pliku
 pgp-source-paste = Wklejony
 pgp-source-attachment = Z wiadomości
 pgp-source-vcard = Z wizytówki kontaktu
-pgp-source-wkd = Od dostawcy poczty nadawcy
+pgp-source-wkd = Od dostawcy poczty dla danego adresu
 pgp-source-keyserver = Z keys.openpgp.org
 pgp-source-autocrypt = Z nagłówka Autocrypt wiadomości
 pgp-error-no-store = Klucze prywatne są chronione przez { $store }, którego nie można użyć: { $error }
@@ -873,13 +873,10 @@ pgp-error-protect = Nie udało się podpisać ani zaszyfrować wiadomości: { $r
 pgp-found-keys = Znaleziono klucze dla adresów: { $addresses }.
 pgp-found-none = Nie znaleziono klucza dla: { $addresses }. Poproś o przesłanie klucza publicznego.
 pgp-found-no-key = Nie znaleziono klucza.
-# review: changed
 pgp-find-unavailable = Nie można teraz wyszukać kluczy. Sprawdź połączenie z internetem i spróbuj ponownie później.
 pgp-publish-pending = Serwis keys.openpgp.org wysłał linki potwierdzające na adresy: { $addresses }. Potwierdź każdy adres, aby można było znaleźć Twój klucz na jego podstawie.
 pgp-publish-done = Twój klucz jest opublikowany na keys.openpgp.org dla { $addresses }.
-# review: changed
-pgp-publish-failed = Serwer keys.openpgp.org nie przyjął Twojego klucza.
-# review: new
+pgp-publish-failed = Nie udało się opublikować Twojego klucza w serwisie keys.openpgp.org.
 pgp-publish-unavailable = Nie można teraz opublikować Twojego klucza. Sprawdź połączenie z internetem i spróbuj ponownie później.
 pgp-keyserver-off = Wyszukiwanie kluczy na keys.openpgp.org jest wyłączone w { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
@@ -914,8 +911,7 @@ pgp-recipient-own = Twój klucz
 pgp-recipient-looking = Wyszukiwanie klucza...
 pgp-recipient-missing = Brak klucza
 pgp-recipient-not-found = Nie znaleziono klucza. Ostatnie wyszukiwanie: { $date }
-# review: new
-pgp-contact-not-found = Nie znaleziono klucza. Ostatnie wyszukiwanie: { $date }. Poproś o przesłanie klucza publicznego.
+pgp-contact-not-found = Nie znaleziono klucza. Ostatnie wyszukiwanie: { $date }. Poproś tę osobę o przesłanie jej klucza publicznego.
 pgp-recipient-unusable = Nie można użyć klucza: { $state }
 pgp-recipients-intro = Wiadomość jest szyfrowana kluczem każdego odbiorcy oraz Twoim.
 pgp-recipients-intro-missing = { $count ->

@@ -648,7 +648,7 @@ pgp-source-file = Nhập từ tệp
 pgp-source-paste = Đã dán
 pgp-source-attachment = Từ một thư
 pgp-source-vcard = Từ một thẻ liên hệ
-pgp-source-wkd = Từ nhà cung cấp thư của người gửi
+pgp-source-wkd = Từ nhà cung cấp email của địa chỉ này
 pgp-source-keyserver = Từ keys.openpgp.org
 pgp-source-autocrypt = Từ tiêu đề Autocrypt của một thư
 pgp-error-no-store = Khóa bảo vệ các khóa riêng tư của bạn được giữ trong { $store }, nhưng kho này hiện không khả dụng: { $error }
@@ -664,7 +664,7 @@ pgp-imported-public = { $count ->
     [1] Đã nhập một khóa.
    *[other] Đã nhập { $count } khóa.
 }
-pgp-imported-pending = Một khóa khác đang được dùng cho { $addresses }: khóa mới sẽ chờ trong liên hệ cho đến khi bạn chọn nó.
+pgp-imported-pending = Một khóa khác đang được dùng cho { $addresses }. Để dùng khóa mới, hãy chọn khóa đó trong thuộc tính của liên hệ.
 pgp-error-needs-passphrase = Khóa riêng tư được bảo vệ bằng cụm mật khẩu. Hãy nhập cụm mật khẩu để nhập khóa.
 pgp-error-mismatch = Khóa riêng tư không tương ứng với khóa công khai. Có thể khóa đã bị sửa đổi.
 pgp-file-name-public = Khóa công khai { $who }.asc
@@ -704,13 +704,10 @@ pgp-error-protect = Không thể ký hoặc mã hóa thư: { $reason }
 pgp-found-keys = Đã tìm thấy khóa cho: { $addresses }.
 pgp-found-none = Không tìm thấy khóa nào cho { $addresses }. Hãy đề nghị họ gửi khóa công khai cho bạn.
 pgp-found-no-key = Không tìm thấy khóa nào.
-# review: changed
 pgp-find-unavailable = Hiện không thể tra cứu khóa. Hãy kiểm tra kết nối internet và thử lại sau.
 pgp-publish-pending = keys.openpgp.org đã gửi liên kết xác nhận đến các địa chỉ này: { $addresses }. Hãy xác nhận từng địa chỉ để người khác có thể tìm khóa của bạn bằng địa chỉ đó.
 pgp-publish-done = Khóa của bạn đã được công bố trên keys.openpgp.org cho { $addresses }.
-# review: changed
-pgp-publish-failed = keys.openpgp.org không chấp nhận khóa của bạn.
-# review: new
+pgp-publish-failed = Không thể công bố khóa của bạn trên keys.openpgp.org.
 pgp-publish-unavailable = Hiện không thể công bố khóa của bạn. Hãy kiểm tra kết nối internet và thử lại sau.
 pgp-keyserver-off = Việc tra cứu khóa trên keys.openpgp.org đã bị tắt trong { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
@@ -736,14 +733,13 @@ pgp-compose-key-unusable = Không thể dùng khóa của bạn cho { $address }
     Hãy mở Khóa mã hóa để nhập bản sao lưu của khóa hoặc tạo khóa mới.
 pgp-compose-encrypt-off-quote = Thư này chứa văn bản, ảnh hoặc tệp đính kèm từ thư đã mã hóa. Khi không mã hóa, thư không thể được gửi cho đến khi bạn gỡ toàn bộ nội dung đó. Vẫn tắt mã hóa?
 pgp-compose-encrypt-off-reply = Thư này trả lời hoặc chuyển tiếp một thư đã mã hóa. Khi không mã hóa, bất kỳ ai xử lý thư của bạn trên đường đi đều có thể đọc được. Tắt mã hóa?
-pgp-recipient-verified = Khóa đã xác minh
-pgp-recipient-found = Khóa chưa xác minh
+pgp-recipient-verified = Đã xác minh chủ sở hữu khóa
+pgp-recipient-found = Chưa xác minh chủ sở hữu khóa
 pgp-recipient-own = Khóa của chính bạn
 pgp-recipient-looking = Đang tìm khóa...
 pgp-recipient-missing = Không có khóa
 pgp-recipient-not-found = Không có khóa: không tìm thấy khóa nào vào { $date }
-# review: new
-pgp-contact-not-found = Không có khóa: không tìm thấy khóa nào vào { $date }. Hãy đề nghị họ gửi khóa công khai cho bạn.
+pgp-contact-not-found = Không tìm thấy khóa vào { $date }. Hãy đề nghị liên hệ này gửi khóa công khai của họ cho bạn.
 pgp-recipient-unusable = Không thể dùng khóa: { $state }
 pgp-recipients-intro = Thư được mã hóa bằng khóa của từng người nhận và bằng khóa của bạn.
 pgp-recipients-intro-missing = { $count ->

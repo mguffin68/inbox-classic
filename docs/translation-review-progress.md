@@ -1,41 +1,29 @@
-# Translation review, round 14
+# Translation review, round 15
 
-## Status
+## Resume here
 
-Complete. All current-master English originals and translations in this round have been reviewed.
-Reviewed content commit: `a79cfa608392d6267e98a9fdddc60585d37b4a2f`. REVIEWED points to that concrete commit.
-The final baseline check reports zero messages, zero help passages and zero unmarked changes.
-The regenerated review page is empty. The completion record is committed separately; all commits remain local.
-Checkout: `/Users/andris/Projects/PostalExpress`, local `master`, starting at `c17abe1a4cc243364e68b16a09ffa1321d09e40e`, with PRs #295 and #296 merged.
-Previous reviewed baseline: `6b2ee7d1dc39c073b0f885c440208ac8df89ba33`. Round 13 is complete and archived; its commits were already included upstream at the start of this round.
-The user requested parallel review and local master commits without pushing. Current repository guidance was used as authorized.
+All review batches and static checks are complete; the content and baseline commits remain to be made.
+Authoritative checkout: `/Users/andris/Projects/PostalExpress`, branch `master`.
+Starting commit: `ca6f99216dbed2c4707a42cc825d82d2df42c5d3`. REVIEWED remains `a79cfa608392d6267e98a9fdddc60585d37b4a2f` until the reviewed content commit exists.
+Exact pending and english_pending are empty. All 35 current registered languages were reconciled against final English revision 4.
 
-## Reviewed and corrected
+## Reviewed in this invocation
 
-- English: 3 catalog entries reviewed, 1 value corrected; 3 complete help topics reviewed and corrected.
-- All 34 target languages reviewed in three parallel groups: 102 catalog entries reviewed, 34 values corrected, 102 complete help topics reviewed and corrected.
-- Full topics: main-window, options-language and read-messages. No new languages; all 35 registered languages remain complete.
-- Three obsolete Windows folder-control IDs per language were removed upstream. No remaining source/help references were found.
+- 1225 catalog entries reviewed, including existing labels reused by changed callers; 151 values corrected.
+- 70 full help topics reviewed and corrected: address-book and encryption-keys in every language, including older prose and all platform branches.
+- English: 35 catalog entries and two full topics; seven catalog values corrected.
+- Corrected conditional keyserver fallback, unavailable/publishing failure explanations, address-neutral key provenance, explicit contact-key advice and pending-key choice.
+- Help now distinguishes storing a key from enabling encryption, explains saved Add Sender contacts and Windows’ first-ten-addresses limit. Older picture/ownership and key-sharing inaccuracies were also corrected.
+- Existing access keys were retained. Whole dialog/menu scopes include shared controls; repeated instances of the same key-row action are implementation behavior.
 
-The dark-message preference now follows Inbox Classic's appearance, including Windows' separate app color mode and high-contrast precedence.
-Shared help covers reading and composing, authored message backgrounds and light printing. Settings now lists all four pages and links to setup sync.
-The main-window description covers both classic and column layouts; text-column sorting is limited to the classic layout.
-New Windows sidebar instructions and Back/Next labels were checked against their callers. Older inaccuracies in these full topics were corrected,
-including conversation-row grouping, encrypted-search protected subjects and unapplied Windows settings changes. Shared decisions are recorded in
-`core/locales/GLOSSARY.md`; the help format now lists the existing Sync page. No runtime implementation or test code was edited.
+## Static validation
 
-## Verification
+All current catalogs and help topics are complete: 35 languages, 2135 files, 58345 catalog entries, 1925 topics and 5775 platform documents.
+Fluent parsing, placeholders, all 5,000 selector structures/defaults, registered languages/topics, platform-filtered markup/references, 2730 mnemonic scopes and git diff --check passed.
+All 34 Node language checkers produced only the exact expected removed-mark diagnostics (58548 total).
+The 285 unmarked catalog entries and 155 help passages in the pre-baseline checker are all authenticated against reviewed IDs/full topics. No review marks remain.
+All 560 historical localized example/reference differences are unchanged. Optional absent layout screenshots are omitted by the renderer; no broken reference is emitted.
+Fetched origin/master matches the starting commit. No source drift, late language additions or unrelated work was found.
+No tests, builds, GUI sessions, CI queries/workflows, release scripts or publication actions were run. Nothing was pushed.
 
-Static localization checks passed with no new issues: 35 languages, 2,135 catalog/help files, 1,666 catalog IDs and
-55 help topics per language, 5,775 platform help variants and 2,730 mnemonic scopes. The 560 recorded
-localized example/reference differences remain accounted for. All 34 language checkers emitted only their expected
-removed-review-mark diagnostics (1,721 each). Fluent parsing, placeholders, references, markup and `git diff --check` passed.
-Before advancing REVIEWED, all 102 unmarked catalog entries and 387 help passages were matched to exact reviewed scopes.
-No queued review marks remain. Final hashes authenticated all catalog/help files and inspected runtime context, with no unaccounted changes.
-No tests, builds, GUI sessions, CI checks or workflows were run. Nothing was pushed.
-
-Evidence: `build/i18n-round14-20261130`, with exact before/after ledgers and final manifests for all language groups, including the final three-language handoff.
-
-## Later changes
-
-No additional unmerged feature translation scope was identified. Recheck new source changes in a new round.
+Evidence: `build/i18n-round15-20261201`, including original inventory, versioned English freezes, worker manifests/ledgers, checker logs and late-arrival audit. Round 14 archives remain unchanged.

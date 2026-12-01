@@ -831,7 +831,7 @@ pgp-source-file = Імпортовано з файлу
 pgp-source-paste = Вставлено
 pgp-source-attachment = З повідомлення
 pgp-source-vcard = З картки контакту
-pgp-source-wkd = Від поштового провайдера відправника
+pgp-source-wkd = Від поштового провайдера цієї адреси
 pgp-source-keyserver = З keys.openpgp.org
 pgp-source-autocrypt = Із заголовка Autocrypt повідомлення
 pgp-error-no-store = Сховище, потрібне для захисту закритих ключів, недоступне: { $store }. Причина: { $error }
@@ -892,13 +892,10 @@ pgp-error-protect = Не вдалося підписати чи зашифрув
 pgp-found-keys = Знайдено ключі для адрес: { $addresses }.
 pgp-found-none = Не знайдено ключів для адрес: { $addresses }. Попросіть власників надіслати свої відкриті ключі.
 pgp-found-no-key = Ключа не знайдено.
-# review: changed
 pgp-find-unavailable = Зараз неможливо шукати ключі. Перевірте підключення до інтернету й повторіть спробу пізніше.
 pgp-publish-pending = keys.openpgp.org надіслав посилання для підтвердження на адреси: { $addresses }. Підтвердьте кожну адресу, щоб за нею можна було знайти ваш ключ.
 pgp-publish-done = Ваш ключ опубліковано на keys.openpgp.org для адрес: { $addresses }.
-# review: changed
-pgp-publish-failed = Сервер keys.openpgp.org не прийняв ваш ключ.
-# review: new
+pgp-publish-failed = Не вдалося опублікувати ваш ключ на keys.openpgp.org.
 pgp-publish-unavailable = Зараз не вдалося опублікувати ваш ключ. Перевірте підключення до інтернету й повторіть спробу пізніше.
 pgp-keyserver-off = Пошук ключів на keys.openpgp.org вимкнено в розділі { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
@@ -939,8 +936,7 @@ pgp-recipient-own = Ваш власний ключ
 pgp-recipient-looking = Пошук ключа...
 pgp-recipient-missing = Немає ключа
 pgp-recipient-not-found = Ключ не знайдено. Останній пошук: { $date }
-# review: new
-pgp-contact-not-found = Ключ не знайдено. Останній пошук: { $date }. Попросіть надіслати відкритий ключ.
+pgp-contact-not-found = Ключ не знайдено. Останній пошук: { $date }. Попросіть цю людину надіслати свій відкритий ключ.
 pgp-recipient-unusable = Ключ не можна використати: { $state }
 pgp-recipients-intro = Під час надсилання повідомлення шифрується ключами одержувачів і вашим власним ключем.
 pgp-recipients-intro-missing = { $count ->

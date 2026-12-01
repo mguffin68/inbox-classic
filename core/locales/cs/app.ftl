@@ -834,7 +834,6 @@ ui-account-key = &Klíč pro tento účet:
 ui-account-key-none = Žádný
 ui-account-key-new = &Nový klíč...
 ui-account-autocrypt = &Posílat můj veřejný klíč se zprávami (Autocrypt)
-# review: changed
 ui-contact-key = Šifrovací klíče:
 ui-contact-key-use-new = Použít &nový klíč
 ui-contact-key-keep = Ponechat &současný

@@ -849,7 +849,6 @@ ui-account-key = &Ключ для этой учетной записи:
 ui-account-key-none = Нет
 ui-account-key-new = &Создать ключ...
 ui-account-autocrypt = &Отправлять мой открытый ключ вместе с сообщениями (Autocrypt)
-# review: changed
 ui-contact-key = Ключи шифрования:
 ui-contact-key-use-new = &Использовать новый ключ
 ui-contact-key-keep = Оставить &текущий

@@ -587,7 +587,7 @@ pgp-source-file = ファイルからインポート
 pgp-source-paste = 貼り付け
 pgp-source-attachment = メッセージから
 pgp-source-vcard = 連絡先カードから
-pgp-source-wkd = 送信者のメール プロバイダーから
+pgp-source-wkd = アドレスのメール プロバイダーから
 pgp-source-keyserver = keys.openpgp.orgから
 pgp-source-autocrypt = メッセージのAutocryptヘッダーから
 pgp-error-no-store = 秘密キーの保護キーは{ $store }に保存されていますが、使用できません：{ $error }
@@ -597,7 +597,7 @@ pgp-error-too-large = キーが大きすぎます。
 pgp-error-unusable = このキーは使用できません。適切な署名用または暗号化用のキーがないか、サポートされていない暗号方式を使用している可能性があります。
 pgp-imported-private = 秘密キーを{ $count }個インポートしました。
 pgp-imported-public = キーを{ $count }個インポートしました。
-pgp-imported-pending = { $addresses }にはすでに別のキーが使用されています。新しいキーは、選択されるまで連絡先で保留されます。
+pgp-imported-pending = { $addresses }にはすでに別のキーが使用されています。新しいキーを使うには、連絡先のプロパティで選択してください。
 pgp-error-needs-passphrase = 秘密キーはパスフレーズで保護されています。キーをインポートするには、パスフレーズを入力してください。
 pgp-error-mismatch = 秘密キーが、対応する公開キーと一致しません。改ざんされている可能性があります。
 pgp-file-name-public = { $who }の公開キー.asc
@@ -636,13 +636,10 @@ pgp-error-protect = メッセージに署名または暗号化できませんで
 pgp-found-keys = キーが見つかったアドレス：{ $addresses }。
 pgp-found-none = { $addresses }のキーは見つかりませんでした。公開キーを送ってもらうよう依頼してください。
 pgp-found-no-key = キーは見つかりませんでした。
-# review: changed
 pgp-find-unavailable = 現在キーを検索できません。インターネット接続を確認して、後でもう一度お試しください。
 pgp-publish-pending = keys.openpgp.orgから次のアドレスに確認のリンクが送信されました：{ $addresses }。各アドレスを確認すると、そのアドレスでキーを検索できるようになります。
 pgp-publish-done = { $addresses }のキーをkeys.openpgp.orgに公開しました。
-# review: changed
-pgp-publish-failed = keys.openpgp.org はキーを受け付けませんでした。
-# review: new
+pgp-publish-failed = keys.openpgp.orgでキーを公開できませんでした。
 pgp-publish-unavailable = 現在キーを公開できません。インターネット接続を確認して、後でもう一度お試しください。
 pgp-keyserver-off = keys.openpgp.orgでのキーの検索は、{ $settings }でオフになっています。
 pgp-compose-encrypted = { $count ->
@@ -671,8 +668,7 @@ pgp-recipient-own = 自分のキー
 pgp-recipient-looking = キーを検索しています...
 pgp-recipient-missing = キーなし
 pgp-recipient-not-found = キーなし：{ $date }に検索しましたが、見つかりませんでした
-# review: new
-pgp-contact-not-found = キーなし：{ $date }に検索しましたが、見つかりませんでした。公開キーを送ってもらうよう依頼してください。
+pgp-contact-not-found = { $date }にキーを検索しましたが、見つかりませんでした。この連絡先に公開キーを送ってもらうよう依頼してください。
 pgp-recipient-unusable = キーを使用できません：{ $state }
 pgp-recipients-intro = メッセージは、各受信者のキーと自分のキー宛てに暗号化されます。
 pgp-recipients-intro-missing = { $count ->

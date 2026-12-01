@@ -712,7 +712,7 @@ secrets-mac = le trousseau
 secrets-linux = le trousseau du système (Secret Service)
 error-no-such-file = ce fichier n'existe pas
 cards-file-too-big = Ce fichier est trop volumineux pour être importé comme carnet d'adresses.
-ui-sender-added = { $name } a été ajouté au carnet d'adresses.
+ui-sender-added = Contact ajouté au carnet d’adresses : { $name }.
 ui-sender-known = { $name } est déjà dans le carnet d'adresses.
 ui-sender-none = L'expéditeur de ce message n'a pas d'adresse e-mail à ajouter.
 card-name-needed = Le contact n'a ni nom ni adresse e-mail.
@@ -745,7 +745,7 @@ pgp-source-file = Importée depuis un fichier
 pgp-source-paste = Collée
 pgp-source-attachment = Depuis un message
 pgp-source-vcard = Depuis une carte de contact
-pgp-source-wkd = Depuis le fournisseur de messagerie de l'expéditeur
+pgp-source-wkd = Depuis le fournisseur de messagerie de l’adresse
 pgp-source-keyserver = Depuis keys.openpgp.org
 pgp-source-autocrypt = Depuis l'en-tête Autocrypt d'un message
 pgp-error-no-store = Le gestionnaire de mots de passe nécessaire à la protection des clés privées est indisponible ({ $store }) : { $error }
@@ -761,7 +761,7 @@ pgp-imported-public = { $count ->
     [one] { $count } clé importée.
    *[other] { $count } clés importées.
 }
-pgp-imported-pending = Une autre clé est déjà associée aux adresses suivantes : { $addresses }. Vous pouvez sélectionner la nouvelle clé dans les propriétés du contact.
+pgp-imported-pending = Une autre clé est déjà associée aux adresses suivantes : { $addresses }. La nouvelle ne sera utilisée qu’après sa sélection dans les propriétés du contact.
 pgp-error-needs-passphrase = La clé privée est protégée par une phrase secrète. Saisissez-la pour importer la clé.
 pgp-error-mismatch = La clé privée et la clé publique ne correspondent pas à la même paire. La clé a peut-être été modifiée.
 pgp-file-name-public = Clé publique ({ $who }).asc
@@ -801,13 +801,10 @@ pgp-error-protect = Le message n’a pas pu être signé ou chiffré : { $reason
 pgp-found-keys = Clés trouvées pour : { $addresses }.
 pgp-found-none = Aucune clé n’a été trouvée pour les adresses suivantes : { $addresses }. Demandez aux destinataires de vous envoyer leurs clés publiques.
 pgp-found-no-key = Aucune clé n'a été trouvée.
-# review: changed
 pgp-find-unavailable = La recherche de clés est momentanément indisponible. Vérifiez la connexion à Internet et réessayez plus tard.
 pgp-publish-pending = keys.openpgp.org a envoyé un lien de confirmation aux adresses suivantes : { $addresses }. Confirmez chaque adresse pour que votre clé puisse être trouvée à partir de celle-ci.
 pgp-publish-done = Votre clé est publiée sur keys.openpgp.org pour { $addresses }.
-# review: changed
-pgp-publish-failed = keys.openpgp.org n'a pas accepté votre clé.
-# review: new
+pgp-publish-failed = Votre clé n’a pas pu être publiée sur keys.openpgp.org.
 pgp-publish-unavailable = Votre clé n'a pas pu être publiée pour le moment. Vérifiez la connexion à Internet et réessayez plus tard.
 pgp-keyserver-off = La recherche de clés sur keys.openpgp.org est désactivée dans { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
@@ -838,8 +835,7 @@ pgp-recipient-own = Votre propre clé
 pgp-recipient-looking = Recherche d’une clé...
 pgp-recipient-missing = Aucune clé
 pgp-recipient-not-found = Aucune clé trouvée. Dernière recherche : { $date }
-# review: new
-pgp-contact-not-found = Aucune clé trouvée. Dernière recherche : { $date }. Demandez-lui de vous envoyer sa clé publique.
+pgp-contact-not-found = Aucune clé trouvée. Dernière recherche : { $date }. Demandez à ce contact de vous envoyer sa clé publique.
 pgp-recipient-unusable = Clé inutilisable : { $state }
 pgp-recipients-intro = Inbox Classic utilisera les clés des destinataires et la vôtre pour chiffrer le message.
 pgp-recipients-intro-missing = { $count ->

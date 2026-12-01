@@ -650,7 +650,7 @@ pgp-source-file = 从文件导入
 pgp-source-paste = 粘贴
 pgp-source-attachment = 来自邮件
 pgp-source-vcard = 来自联系人名片
-pgp-source-wkd = 来自发件人的邮件提供商
+pgp-source-wkd = 来自该地址的邮件提供商
 pgp-source-keyserver = 来自 keys.openpgp.org
 pgp-source-autocrypt = 来自邮件的 Autocrypt 标头
 pgp-error-no-store = 您私钥的保护密钥保存在{ $store }中，但该存储无法使用：{ $error }
@@ -663,7 +663,7 @@ pgp-imported-private = { $count ->
    *[other] 已导入{ $count }个私钥。
 }
 pgp-imported-public = 已导入{ $count }个密钥。
-pgp-imported-pending = { $addresses }已在使用另一个密钥：新密钥将保存在联系人中，直到您选择使用它。
+pgp-imported-pending = { $addresses }已在使用另一个密钥。要使用新密钥，请在联系人属性中选择它。
 pgp-error-needs-passphrase = 此私钥受密码短语保护。请键入密码短语以导入密钥。
 pgp-error-mismatch = 此私钥与其公钥不匹配。它可能已被篡改。
 pgp-file-name-public = { $who }的公钥.asc
@@ -703,13 +703,10 @@ pgp-error-protect = 无法为邮件签名或加密：{ $reason }
 pgp-found-keys = 已找到以下地址的密钥：{ $addresses }。
 pgp-found-none = 未找到{ $addresses }的密钥。请让对方将其公钥发送给您。
 pgp-found-no-key = 未找到密钥。
-# review: changed
 pgp-find-unavailable = 现在无法查找密钥。请检查互联网连接，稍后再试。
 pgp-publish-pending = keys.openpgp.org 已向以下地址发送确认链接：{ $addresses }。请确认每个地址，以便其他人可以通过该地址找到您的密钥。
 pgp-publish-done = 您的密钥已在 keys.openpgp.org 上针对{ $addresses }发布。
-# review: changed
-pgp-publish-failed = keys.openpgp.org 未接受您的密钥。
-# review: new
+pgp-publish-failed = 无法在 keys.openpgp.org 上发布您的密钥。
 pgp-publish-unavailable = 现在无法发布您的密钥。请检查互联网连接，稍后再试。
 pgp-keyserver-off = 已在{ $settings }中关闭在 keys.openpgp.org 上查找密钥。
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
@@ -739,8 +736,7 @@ pgp-recipient-own = 您自己的密钥
 pgp-recipient-looking = 正在查找密钥...
 pgp-recipient-missing = 无密钥
 pgp-recipient-not-found = 无密钥：{ $date }查找时未找到
-# review: new
-pgp-contact-not-found = 无密钥：{ $date }查找时未找到。请让对方将其公钥发送给您。
+pgp-contact-not-found = { $date }查找时未找到密钥。请让这位联系人将其公钥发送给您。
 pgp-recipient-unusable = 密钥无法使用：{ $state }
 pgp-recipients-intro = 邮件将使用每位收件人的密钥以及您的密钥加密。
 pgp-recipients-intro-missing = { $count ->

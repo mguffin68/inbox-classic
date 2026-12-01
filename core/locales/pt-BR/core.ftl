@@ -766,7 +766,7 @@ pgp-source-file = Importada de um arquivo
 pgp-source-paste = Colada
 pgp-source-attachment = De uma mensagem
 pgp-source-vcard = De um cartão de contato
-pgp-source-wkd = Do provedor de e-mail do remetente
+pgp-source-wkd = Do provedor de e-mail do endereço
 pgp-source-keyserver = De keys.openpgp.org
 pgp-source-autocrypt = Do cabeçalho Autocrypt de uma mensagem
 pgp-error-no-store = Não é possível usar { $store }, que protege as chaves privadas: { $error }
@@ -824,13 +824,10 @@ pgp-error-protect = Não foi possível assinar ou criptografar a mensagem: { $re
 pgp-found-keys = Chaves encontradas para: { $addresses }.
 pgp-found-none = Nenhuma chave foi encontrada para { $addresses }. Solicite a chave pública de cada destinatário.
 pgp-found-no-key = Nenhuma chave foi encontrada.
-# review: changed
 pgp-find-unavailable = Não foi possível procurar chaves agora. Verifique a conexão com a internet e tente novamente mais tarde.
 pgp-publish-pending = O serviço keys.openpgp.org enviou links de confirmação para estes endereços: { $addresses }. Confirme cada endereço para que sua chave possa ser encontrada por ele.
 pgp-publish-done = Sua chave está publicada em keys.openpgp.org para { $addresses }.
-# review: changed
-pgp-publish-failed = O keys.openpgp.org não aceitou sua chave.
-# review: new
+pgp-publish-failed = Não foi possível publicar sua chave em keys.openpgp.org.
 pgp-publish-unavailable = Não foi possível publicar sua chave agora. Verifique a conexão com a internet e tente novamente mais tarde.
 pgp-keyserver-off = A busca de chaves em keys.openpgp.org está desativada em { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
@@ -861,8 +858,7 @@ pgp-recipient-own = Sua própria chave
 pgp-recipient-looking = Procurando uma chave...
 pgp-recipient-missing = Sem chave
 pgp-recipient-not-found = Nenhuma chave encontrada. Última busca: { $date }
-# review: new
-pgp-contact-not-found = Nenhuma chave encontrada. Última busca: { $date }. Peça que enviem a chave pública.
+pgp-contact-not-found = Nenhuma chave encontrada. Última busca: { $date }. Peça a este contato que envie a chave pública dele para você.
 pgp-recipient-unusable = A chave não pode ser usada: { $state }
 pgp-recipients-intro = O Inbox Classic usará as chaves dos destinatários e a sua para criptografar a mensagem.
 pgp-recipients-intro-missing = { $count ->

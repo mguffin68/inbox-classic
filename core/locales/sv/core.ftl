@@ -725,7 +725,7 @@ pgp-source-file = Importerad från en fil
 pgp-source-paste = Inklistrad
 pgp-source-attachment = Från ett meddelande
 pgp-source-vcard = Från ett kontaktkort
-pgp-source-wkd = Från avsändarens e-postleverantör
+pgp-source-wkd = Från adressens e-postleverantör
 pgp-source-keyserver = Från keys.openpgp.org
 pgp-source-autocrypt = Från ett meddelandes Autocrypt-huvud
 pgp-error-no-store = Privata nycklar skyddas av { $store }, som inte kan användas: { $error }
@@ -741,7 +741,7 @@ pgp-imported-public = { $count ->
     [one] En nyckel importerades.
    *[other] { $count } nycklar importerades.
 }
-pgp-imported-pending = En annan nyckel används redan för { $addresses }: den nya väntar i kontakten tills du väljer den.
+pgp-imported-pending = En annan nyckel används redan för { $addresses }. Välj den nya nyckeln i kontaktens egenskaper för att använda den.
 pgp-error-needs-passphrase = Den privata nyckeln skyddas med en lösenfras. Skriv den för att importera nyckeln.
 pgp-error-mismatch = Den privata nyckeln hör inte till sin offentliga nyckel. Den kan ha ändrats.
 pgp-file-name-public = { $who } offentlig nyckel.asc
@@ -781,13 +781,10 @@ pgp-error-protect = Meddelandet kunde inte signeras eller krypteras: { $reason }
 pgp-found-keys = Nycklar hittades för: { $addresses }.
 pgp-found-none = Ingen nyckel hittades för { $addresses }. Be om att få deras offentliga nyckel.
 pgp-found-no-key = Ingen nyckel hittades.
-# review: changed
 pgp-find-unavailable = Nycklar kunde inte sökas upp just nu. Kontrollera internetanslutningen och försök igen senare.
 pgp-publish-pending = keys.openpgp.org skickade en bekräftelselänk till följande adresser: { $addresses }. Bekräfta varje adress så att nyckeln kan hittas med den adressen.
 pgp-publish-done = Din nyckel är publicerad på keys.openpgp.org för { $addresses }.
-# review: changed
-pgp-publish-failed = keys.openpgp.org godtog inte din nyckel.
-# review: new
+pgp-publish-failed = Din nyckel kunde inte publiceras på keys.openpgp.org.
 pgp-publish-unavailable = Din nyckel kunde inte publiceras just nu. Kontrollera internetanslutningen och försök igen senare.
 pgp-keyserver-off = Sökning efter nycklar på keys.openpgp.org är avstängd under { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
@@ -821,8 +818,7 @@ pgp-recipient-own = Din egen nyckel
 pgp-recipient-looking = Söker efter en nyckel...
 pgp-recipient-missing = Ingen nyckel
 pgp-recipient-not-found = Ingen nyckel hittades. Senaste sökning: { $date }
-# review: new
-pgp-contact-not-found = Ingen nyckel hittades. Senaste sökning: { $date }. Be om att få den offentliga nyckeln.
+pgp-contact-not-found = Ingen nyckel hittades. Senaste sökning: { $date }. Be kontakten skicka sin offentliga nyckel till dig.
 pgp-recipient-unusable = Nyckeln kan inte användas: { $state }
 pgp-recipients-intro = När meddelandet skickas krypteras det med mottagarnas nycklar och din egen nyckel.
 pgp-recipients-intro-missing = { $count ->

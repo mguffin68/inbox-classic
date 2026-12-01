@@ -810,7 +810,7 @@ pgp-source-file = Uvožen iz datoteke
 pgp-source-paste = Prilepljen
 pgp-source-attachment = Iz sporočila
 pgp-source-vcard = Iz vizitke stika
-pgp-source-wkd = Od ponudnika e-pošte pošiljatelja
+pgp-source-wkd = Od ponudnika e-pošte za ta naslov
 pgp-source-keyserver = S strežnika keys.openpgp.org
 pgp-source-autocrypt = Iz glave Autocrypt sporočila
 pgp-error-no-store = Zasebnih ključev ni mogoče zaščititi s shrambo { $store }: { $error }
@@ -870,13 +870,10 @@ pgp-error-protect = Sporočila ni bilo mogoče podpisati ali šifrirati: { $reas
 pgp-found-keys = Ključi so bili najdeni za naslove: { $addresses }.
 pgp-found-none = Za naslove { $addresses } ni bilo mogoče najti ključev. Prejemnike prosite za njihove javne ključe.
 pgp-found-no-key = Noben ključ ni bil najden.
-# review: changed
 pgp-find-unavailable = Ključev zdaj ni bilo mogoče poiskati. Preverite internetno povezavo in poskusite znova pozneje.
 pgp-publish-pending = keys.openpgp.org je poslal potrditveno povezavo na naslednje naslove: { $addresses }. Potrdite vsak naslov posebej, da bo ključ mogoče poiskati po njem.
 pgp-publish-done = Vaš ključ je objavljen na keys.openpgp.org za { $addresses }.
-# review: changed
-pgp-publish-failed = Strežnik keys.openpgp.org ni sprejel vašega ključa.
-# review: new
+pgp-publish-failed = Vašega ključa ni bilo mogoče objaviti na keys.openpgp.org.
 pgp-publish-unavailable = Vašega ključa zdaj ni bilo mogoče objaviti. Preverite internetno povezavo in poskusite znova pozneje.
 pgp-keyserver-off = Iskanje ključev na keys.openpgp.org je izklopljeno. Mesto nastavitve: { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
@@ -917,8 +914,7 @@ pgp-recipient-own = Vaš ključ
 pgp-recipient-looking = Iskanje ključa...
 pgp-recipient-missing = Ni ključa
 pgp-recipient-not-found = Ključ ni bil najden. Zadnje iskanje: { $date }
-# review: new
-pgp-contact-not-found = Ključ ni bil najden. Zadnje iskanje: { $date }. Prosite za javni ključ.
+pgp-contact-not-found = Ključ ni bil najden. Zadnje iskanje: { $date }. To osebo prosite, naj vam pošlje svoj javni ključ.
 pgp-recipient-unusable = Ključa ni mogoče uporabiti: { $state }
 pgp-recipients-intro = Ob pošiljanju se sporočilo šifrira s ključi prejemnikov in z vašim ključem.
 pgp-recipients-intro-missing = { $count ->

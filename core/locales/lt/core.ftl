@@ -790,7 +790,7 @@ pgp-source-file = Importuotas iš failo
 pgp-source-paste = Įklijuotas
 pgp-source-attachment = Iš laiško
 pgp-source-vcard = Iš kontakto kortelės
-pgp-source-wkd = Gautas iš el. pašto adreso domeno
+pgp-source-wkd = Iš adreso el. pašto paslaugų teikėjo
 pgp-source-keyserver = Iš keys.openpgp.org
 pgp-source-autocrypt = Iš laiško Autocrypt antraštės
 pgp-error-no-store = Privačiųjų raktų apsaugai naudojama saugykla „{ $store }“, bet jos pasiekti nepavyko: { $error }
@@ -848,13 +848,10 @@ pgp-error-protect = Laiško nepavyko pasirašyti ar užšifruoti: { $reason }
 pgp-found-keys = Adresai, kuriems rasti raktai: { $addresses }.
 pgp-found-none = Šiems adresams raktų nerasta: { $addresses }. Paprašykite adresų savininkų atsiųsti savo viešuosius raktus.
 pgp-found-no-key = Rakto nerasta.
-# review: changed
 pgp-find-unavailable = Šiuo metu raktų ieškoti nepavyko. Patikrinkite interneto ryšį ir bandykite vėliau.
 pgp-publish-pending = keys.openpgp.org išsiuntė patvirtinimo nuorodas šiais adresais: { $addresses }. Patvirtinkite kiekvieną adresą, kad pagal jį būtų galima rasti jūsų raktą.
 pgp-publish-done = Jūsų raktą keys.openpgp.org galima rasti pagal šiuos adresus: { $addresses }.
-# review: changed
-pgp-publish-failed = keys.openpgp.org nepriėmė jūsų rakto.
-# review: new
+pgp-publish-failed = Nepavyko paskelbti jūsų rakto svetainėje keys.openpgp.org.
 pgp-publish-unavailable = Šiuo metu jūsų rakto paskelbti nepavyko. Patikrinkite interneto ryšį ir bandykite vėliau.
 pgp-keyserver-off = Raktų paieška keys.openpgp.org išjungta. Ją galite įjungti čia: { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
@@ -892,8 +889,7 @@ pgp-recipient-own = Jūsų raktas
 pgp-recipient-looking = Ieškoma rakto...
 pgp-recipient-missing = Rakto nėra
 pgp-recipient-not-found = Rakto nerasta. Paskutinė paieška: { $date }
-# review: new
-pgp-contact-not-found = Rakto nerasta. Paskutinė paieška: { $date }. Paprašykite atsiųsti viešąjį raktą.
+pgp-contact-not-found = Rakto nerasta. Paskutinė paieška: { $date }. Paprašykite šio kontakto atsiųsti savo viešąjį raktą.
 pgp-recipient-unusable = Rakto naudoti negalima: { $state }
 pgp-recipients-intro = Laiškas šifruojamas kiekvieno gavėjo raktu ir jūsų raktu.
 pgp-recipients-intro-missing = { $count ->

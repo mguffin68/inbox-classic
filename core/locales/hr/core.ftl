@@ -761,7 +761,7 @@ pgp-source-file = Uvezen iz datoteke
 pgp-source-paste = Zalijepljen
 pgp-source-attachment = Iz poruke
 pgp-source-vcard = Iz kartice kontakta
-pgp-source-wkd = Od davatelja usluge e-pošte pošiljatelja
+pgp-source-wkd = Od davatelja usluge e-pošte za tu adresu
 pgp-source-keyserver = S poslužitelja keys.openpgp.org
 pgp-source-autocrypt = Iz zaglavlja Autocrypt poruke
 pgp-error-no-store = Privatne ključeve štiti ključ pohranjen u sustavu { $store }, koji se ne može koristiti: { $error }
@@ -781,7 +781,7 @@ pgp-imported-public = { $count ->
     [few] Uvezena su { $count } ključa.
    *[other] Uvezeno je { $count } ključeva.
 }
-pgp-imported-pending = Za sljedeće adrese već je odabran ključ: { $addresses }. Novopronađeni ključ možete odabrati u podacima odgovarajućeg kontakta.
+pgp-imported-pending = Za sljedeće adrese već je odabran ključ: { $addresses }. Novi ključ počet će se koristiti kada ga odaberete u svojstvima odgovarajućeg kontakta.
 pgp-error-needs-passphrase = Privatni ključ zaštićen je pristupnom frazom. Upišite je da biste uvezli ključ.
 pgp-error-mismatch = Privatni ključ ne odgovara javnom ključu. Možda je izmijenjen.
 pgp-file-name-public = Javni ključ - { $who }.asc
@@ -821,13 +821,10 @@ pgp-error-protect = Poruku nije moguće digitalno potpisati ili šifrirati: { $r
 pgp-found-keys = Adrese za koje je pronađen ključ: { $addresses }.
 pgp-found-none = Za sljedeće adrese nije pronađen nijedan ključ: { $addresses }. Zatražite javni ključ od primatelja.
 pgp-found-no-key = Nije pronađen nijedan ključ.
-# review: changed
 pgp-find-unavailable = Ključeve sada nije moguće potražiti. Provjerite internetsku vezu i pokušajte ponovno kasnije.
 pgp-publish-pending = Ključ je poslan na keys.openpgp.org i zatražene su poveznice za potvrdu ovih adresa: { $addresses }. Otvorite poveznicu za svaku još nepotvrđenu adresu kako bi drugi po njoj mogli pronaći ključ.
 pgp-publish-done = Ključ je poslan na keys.openpgp.org za adrese: { $addresses }.
-# review: changed
-pgp-publish-failed = keys.openpgp.org nije prihvatio vaš ključ.
-# review: new
+pgp-publish-failed = Vaš ključ nije bilo moguće objaviti na keys.openpgp.org.
 pgp-publish-unavailable = Vaš ključ sada nije moguće objaviti. Provjerite internetsku vezu i pokušajte ponovno kasnije.
 pgp-keyserver-off = Traženje ključeva na keys.openpgp.org isključeno je u postavkama { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
@@ -864,7 +861,6 @@ pgp-recipient-own = Vaš ključ
 pgp-recipient-looking = Traži se ključ...
 pgp-recipient-missing = Nema ključa
 pgp-recipient-not-found = Ključ nije pronađen. Posljednja pretraga: { $date }
-# review: new
 pgp-contact-not-found = Ključ nije pronađen. Posljednja pretraga: { $date }. Zatražite javni ključ od vlasnika adrese.
 pgp-recipient-unusable = Ključ se ne može koristiti: { $state }
 pgp-recipients-intro = Poruka se šifrira ključem svakog primatelja i vašim.

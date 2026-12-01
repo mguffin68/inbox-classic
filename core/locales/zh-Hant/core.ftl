@@ -639,7 +639,7 @@ pgp-source-file = 從檔案匯入
 pgp-source-paste = 貼上
 pgp-source-attachment = 來自郵件
 pgp-source-vcard = 來自連絡人名片
-pgp-source-wkd = 來自寄件者的郵件服務提供者
+pgp-source-wkd = 來自該地址的郵件服務提供者
 pgp-source-keyserver = 來自 keys.openpgp.org
 pgp-source-autocrypt = 來自郵件的 Autocrypt 標頭
 pgp-error-no-store = 您私密金鑰的保護金鑰存放在{ $store }中，但目前無法使用：{ $error }
@@ -655,7 +655,7 @@ pgp-imported-public = { $count ->
     [1] 已匯入一個金鑰。
    *[other] 已匯入{ $count }個金鑰。
 }
-pgp-imported-pending = { $addresses }已在使用另一個金鑰：新的金鑰會先保留在連絡人中，直到您選擇使用它。
+pgp-imported-pending = { $addresses }已在使用另一把金鑰。若要使用新的金鑰，請在連絡人內容中選取它。
 pgp-error-needs-passphrase = 私密金鑰受到密語保護。請輸入密語以匯入金鑰。
 pgp-error-mismatch = 私密金鑰與其公開金鑰不相符，可能已遭竄改。
 pgp-file-name-public = { $who }公開金鑰.asc
@@ -695,13 +695,10 @@ pgp-error-protect = 無法簽署或加密郵件：{ $reason }
 pgp-found-keys = 已找到下列地址的金鑰：{ $addresses }。
 pgp-found-none = 找不到{ $addresses }的金鑰。請要求對方將公開金鑰寄給您。
 pgp-found-no-key = 找不到金鑰。
-# review: changed
 pgp-find-unavailable = 目前無法查詢金鑰。請檢查網際網路連線，稍後再試。
 pgp-publish-pending = keys.openpgp.org 已將確認連結寄到下列地址：{ $addresses }。請確認每個地址，其他人才能透過該地址找到您的金鑰。
 pgp-publish-done = 您的金鑰已在 keys.openpgp.org 上針對{ $addresses }發佈。
-# review: changed
-pgp-publish-failed = keys.openpgp.org 未接受您的金鑰。
-# review: new
+pgp-publish-failed = 無法在 keys.openpgp.org 上發佈您的金鑰。
 pgp-publish-unavailable = 目前無法發佈您的金鑰。請檢查網際網路連線，稍後再試。
 pgp-keyserver-off = 已在{ $settings }中關閉在 keys.openpgp.org 上查詢金鑰。
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
@@ -727,14 +724,13 @@ pgp-compose-key-unusable = 無法使用{ $address }的金鑰。原因：{ $state
     請開啟「加密金鑰」匯入其備份，或建立新的金鑰。
 pgp-compose-encrypt-off-quote = 這封郵件包含來自加密郵件的文字、圖片或附件。不加密的話，必須移除所有這類內容才能傳送。仍要關閉加密嗎？
 pgp-compose-encrypt-off-reply = 這封郵件回覆或轉寄了一封加密郵件。不加密的話，傳遞途中經手您郵件的任何人都能讀取它。要關閉加密嗎？
-pgp-recipient-verified = 金鑰已驗證
-pgp-recipient-found = 金鑰未驗證
+pgp-recipient-verified = 已驗證金鑰擁有者
+pgp-recipient-found = 未驗證金鑰擁有者
 pgp-recipient-own = 您自己的金鑰
 pgp-recipient-looking = 正在尋找金鑰...
 pgp-recipient-missing = 沒有金鑰
 pgp-recipient-not-found = 沒有金鑰：{ $date }時找不到
-# review: new
-pgp-contact-not-found = 沒有金鑰：{ $date }時找不到。請要求對方將公開金鑰寄給您。
+pgp-contact-not-found = { $date }查詢時找不到金鑰。請這位連絡人將公開金鑰寄給您。
 pgp-recipient-unusable = 無法使用金鑰：{ $state }
 pgp-recipients-intro = 郵件會使用每位收件者的金鑰以及您的金鑰加密。
 pgp-recipients-intro-missing = { $count ->

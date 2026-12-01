@@ -644,7 +644,7 @@ pgp-source-file = 파일에서 가져옴
 pgp-source-paste = 붙여 넣음
 pgp-source-attachment = 메시지에서
 pgp-source-vcard = 연락처 카드에서
-pgp-source-wkd = 보낸 사람의 메일 공급자에서
+pgp-source-wkd = 해당 주소의 메일 공급자에서
 pgp-source-keyserver = keys.openpgp.org에서
 pgp-source-autocrypt = 메시지의 Autocrypt 헤더에서
 pgp-error-no-store = 개인 키의 보호 키는 { $store }에 보관되어 있는데, 이를 사용할 수 없습니다: { $error }
@@ -660,7 +660,7 @@ pgp-imported-public = { $count ->
     [1] 키 1개를 가져왔습니다.
    *[other] 키 { $count }개를 가져왔습니다.
 }
-pgp-imported-pending = { $addresses }에 이미 다른 키를 사용하고 있습니다. 새 키는 선택할 때까지 연락처에서 대기합니다.
+pgp-imported-pending = { $addresses }에 이미 다른 키를 사용하고 있습니다. 새 키를 사용하려면 연락처 속성에서 선택하십시오.
 pgp-error-needs-passphrase = 개인 키가 암호 문구로 보호되어 있습니다. 키를 가져오려면 암호 문구를 입력하십시오.
 pgp-error-mismatch = 개인 키가 해당 공개 키와 맞지 않습니다. 변조되었을 수 있습니다.
 pgp-file-name-public = { $who } 공개 키.asc
@@ -700,14 +700,11 @@ pgp-error-protect = 메시지에 서명하거나 메시지를 암호화할 수 �
 pgp-found-keys = 키를 찾은 주소: { $addresses }.
 pgp-found-none = { $addresses }의 키를 찾지 못했습니다. 상대방에게 공개 키를 보내 달라고 요청하십시오.
 pgp-found-no-key = 키를 찾지 못했습니다.
-# review: changed
-pgp-find-unavailable = 지금은 키를 찾을 수 없습니다. 인터넷 연결을 확인하고 나중에 다시 시도하세요.
+pgp-find-unavailable = 지금은 키를 조회할 수 없습니다. 인터넷 연결을 확인하고 나중에 다시 시도하십시오.
 pgp-publish-pending = keys.openpgp.org에서 다음 주소로 확인 링크를 보냈습니다: { $addresses }. 각 주소를 확인해야 해당 주소로 내 키를 찾을 수 있습니다.
 pgp-publish-done = keys.openpgp.org에 { $addresses }의 키가 게시되었습니다.
-# review: changed
-pgp-publish-failed = keys.openpgp.org에서 키를 받아들이지 않았습니다.
-# review: new
-pgp-publish-unavailable = 지금은 키를 게시할 수 없습니다. 인터넷 연결을 확인하고 나중에 다시 시도하세요.
+pgp-publish-failed = keys.openpgp.org에 키를 게시하지 못했습니다.
+pgp-publish-unavailable = 지금은 키를 게시할 수 없습니다. 인터넷 연결을 확인하고 나중에 다시 시도하십시오.
 pgp-keyserver-off = { $settings }에서 keys.openpgp.org 키 찾기가 꺼져 있습니다.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->
@@ -738,8 +735,7 @@ pgp-recipient-own = 내 키
 pgp-recipient-looking = 키를 찾는 중...
 pgp-recipient-missing = 키 없음
 pgp-recipient-not-found = 키 없음: { $date }에 찾지 못함
-# review: new
-pgp-contact-not-found = 키 없음: { $date }에 찾지 못함. 상대방에게 공개 키를 보내 달라고 요청하십시오.
+pgp-contact-not-found = { $date }에 키를 찾지 못했습니다. 이 연락처의 상대방에게 공개 키를 보내 달라고 요청하십시오.
 pgp-recipient-unusable = 키를 사용할 수 없음: { $state }
 pgp-recipients-intro = 메시지는 각 받는 사람의 키와 내 키로 암호화됩니다.
 pgp-recipients-intro-missing = { $count ->

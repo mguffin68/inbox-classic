@@ -804,7 +804,7 @@ pgp-source-file = Importovaný zo súboru
 pgp-source-paste = Vložený
 pgp-source-attachment = Zo správy
 pgp-source-vcard = Z vizitky kontaktu
-pgp-source-wkd = Od poskytovateľa pošty odosielateľa
+pgp-source-wkd = Od poskytovateľa pošty pre danú adresu
 pgp-source-keyserver = Z keys.openpgp.org
 pgp-source-autocrypt = Z hlavičky Autocrypt správy
 pgp-error-no-store = Súkromné kľúče chráni úložisko { $store }, ktoré nemožno použiť: { $error }
@@ -822,7 +822,7 @@ pgp-imported-public = { $count ->
     [few] Boli importované { $count } kľúče.
    *[other] Bolo importovaných { $count } kľúčov.
 }
-pgp-imported-pending = Pre tieto adresy sa už používa iný kľúč: { $addresses }. Nové kľúče čakajú pri kontaktoch, kým ich nevyberiete.
+pgp-imported-pending = Pre tieto adresy sa už používa iný kľúč: { $addresses }. Nový kľúč sa začne používať, až ho vyberiete vo vlastnostiach kontaktu.
 pgp-error-needs-passphrase = Súkromný kľúč je chránený prístupovou frázou. Zadajte ju, aby sa kľúč importoval.
 pgp-error-mismatch = Súkromný kľúč nepatrí k svojmu verejnému kľúču. Mohol byť zmenený.
 pgp-file-name-public = Verejný kľúč { $who }.asc
@@ -862,13 +862,10 @@ pgp-error-protect = Správu sa nepodarilo digitálne podpísať alebo zašifrova
 pgp-found-keys = Našli sa kľúče pre adresy: { $addresses }.
 pgp-found-none = Pre tieto adresy sa nenašiel žiadny kľúč: { $addresses }. Požiadajte príjemcov, aby vám poslali svoje verejné kľúče.
 pgp-found-no-key = Nenašiel sa žiadny kľúč.
-# review: changed
 pgp-find-unavailable = Kľúče teraz nemožno vyhľadať. Skontrolujte pripojenie na internet a skúste to znova neskôr.
 pgp-publish-pending = Služba keys.openpgp.org poslala potvrdzovací odkaz na tieto adresy: { $addresses }. Potvrďte každú adresu, aby sa podľa nej dal váš kľúč vyhľadať.
 pgp-publish-done = Váš kľúč je zverejnený na keys.openpgp.org pre adresy: { $addresses }.
-# review: changed
-pgp-publish-failed = Server keys.openpgp.org váš kľúč neprijal.
-# review: new
+pgp-publish-failed = Váš kľúč sa nepodarilo zverejniť na keys.openpgp.org.
 pgp-publish-unavailable = Váš kľúč teraz nemožno zverejniť. Skontrolujte pripojenie na internet a skúste to znova neskôr.
 pgp-keyserver-off = Vyhľadávanie kľúčov na keys.openpgp.org je vypnuté. Príslušné nastavenia: { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
@@ -903,8 +900,7 @@ pgp-recipient-own = Váš kľúč
 pgp-recipient-looking = Hľadá sa kľúč...
 pgp-recipient-missing = Žiadny kľúč
 pgp-recipient-not-found = Kľúč sa nenašiel. Posledné vyhľadávanie: { $date }
-# review: new
-pgp-contact-not-found = Kľúč sa nenašiel. Posledné vyhľadávanie: { $date }. Požiadajte o zaslanie verejného kľúča.
+pgp-contact-not-found = Kľúč sa nenašiel. Posledné vyhľadávanie: { $date }. Požiadajte túto osobu o zaslanie jej verejného kľúča.
 pgp-recipient-unusable = Kľúč nemožno použiť: { $state }
 pgp-recipients-intro = Správa sa šifruje kľúčom každého príjemcu aj vaším kľúčom.
 pgp-recipients-intro-missing = { $count ->

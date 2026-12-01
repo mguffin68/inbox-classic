@@ -737,7 +737,7 @@ pgp-source-file = Imported from a file
 pgp-source-paste = Pasted
 pgp-source-attachment = From a message
 pgp-source-vcard = From a contact card
-pgp-source-wkd = From the sender's mail provider
+pgp-source-wkd = From the address’s mail provider
 pgp-source-keyserver = From keys.openpgp.org
 pgp-source-autocrypt = From a message's Autocrypt header
 pgp-error-no-store = The protection key for your private keys is kept in { $store }, which cannot be used: { $error }
@@ -753,7 +753,7 @@ pgp-imported-public = { $count ->
     [one] One key was imported.
    *[other] { $count } keys were imported.
 }
-pgp-imported-pending = Another key is already used for { $addresses }: the new one waits in the contact until you choose it.
+pgp-imported-pending = Another key is already in use for { $addresses }. Choose the new one in the contact’s properties to use it.
 pgp-error-needs-passphrase = The private key is protected by a passphrase. Type it to import the key.
 # Import Key on a file attached to a message that holds a private key: keys from mail are taken as public keys only
 pgp-error-attached-private = This attachment contains a private key. Only public keys can be imported directly from mail. To restore your own private key, save the attachment and import its file in Encryption Keys.
@@ -797,11 +797,11 @@ pgp-error-protect = The message could not be signed or encrypted: { $reason }
 pgp-found-keys = Keys found for: { $addresses }.
 pgp-found-none = No key was found for { $addresses }. Ask them to send you their public key.
 pgp-found-no-key = No key was found.
-pgp-find-unavailable = Keys could not be looked up now. Check the internet connection and try again later.
+pgp-find-unavailable = Keys could not be looked up. Check your internet connection and try again later.
 pgp-publish-pending = keys.openpgp.org sent a confirmation link to these addresses: { $addresses }. Confirm each address so your key can be found using that address.
 pgp-publish-done = Your key is published on keys.openpgp.org for { $addresses }.
-pgp-publish-failed = keys.openpgp.org did not accept your key.
-pgp-publish-unavailable = Your key could not be published now. Check the internet connection and try again later.
+pgp-publish-failed = Your key could not be published on keys.openpgp.org.
+pgp-publish-unavailable = Your key could not be published right now. Check your internet connection and try again later.
 pgp-keyserver-off = Looking up keys on keys.openpgp.org is turned off in { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->
@@ -831,8 +831,8 @@ pgp-recipient-looking = Looking for a key...
 pgp-recipient-missing = No key
 pgp-recipient-not-found = No key: none was found on { $date }
 # a contact's key row after Find Key found nothing
-pgp-contact-not-found = No key: none was found on { $date }. Ask them to send you their public key.
-pgp-recipient-unusable = Key can not be used: { $state }
+pgp-contact-not-found = No key was found on { $date }. Ask this contact to send you their public key.
+pgp-recipient-unusable = Key cannot be used: { $state }
 pgp-recipients-intro = The message is encrypted to each recipient’s key, and to yours.
 pgp-recipients-intro-missing = { $count ->
     [one] One recipient has no usable encryption key. Find a key or remove the recipient. Sending without encryption is available only after removing any content from encrypted mail.

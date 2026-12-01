@@ -745,7 +745,7 @@ pgp-source-file = Importada d’un fitxer
 pgp-source-paste = Enganxada
 pgp-source-attachment = D’un missatge
 pgp-source-vcard = D’una targeta de contacte
-pgp-source-wkd = Del proveïdor de correu del remitent
+pgp-source-wkd = Del proveïdor de correu de l’adreça
 pgp-source-keyserver = De keys.openpgp.org
 pgp-source-autocrypt = De la capçalera Autocrypt d’un missatge
 pgp-error-no-store = No es pot accedir a l’emmagatzematge segur ({ $store }) per protegir les claus privades: { $error }
@@ -801,13 +801,10 @@ pgp-error-protect = No s’ha pogut signar ni xifrar el missatge: { $reason }
 pgp-found-keys = Adreces per a les quals s’han trobat claus: { $addresses }.
 pgp-found-none = No s’ha trobat cap clau per a: { $addresses }. Demaneu la clau pública als contactes corresponents.
 pgp-found-no-key = No s’ha trobat cap clau.
-# review: changed
 pgp-find-unavailable = Ara no es poden cercar claus. Comproveu la connexió a internet i torneu-ho a provar més tard.
 pgp-publish-pending = keys.openpgp.org ha enviat un enllaç de confirmació a cada adreça: { $addresses }. Confirmeu cada adreça per fer-hi accessible la vostra clau.
 pgp-publish-done = La vostra clau està publicada a keys.openpgp.org. Adreces: { $addresses }.
-# review: changed
-pgp-publish-failed = keys.openpgp.org no ha acceptat la vostra clau.
-# review: new
+pgp-publish-failed = No s’ha pogut publicar la vostra clau a keys.openpgp.org.
 pgp-publish-unavailable = Ara no es pot publicar la vostra clau. Comproveu la connexió a internet i torneu-ho a provar més tard.
 pgp-keyserver-off = La cerca de claus a keys.openpgp.org està desactivada a { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
@@ -838,8 +835,7 @@ pgp-recipient-own = La vostra clau
 pgp-recipient-looking = S’està cercant una clau...
 pgp-recipient-missing = Cap clau
 pgp-recipient-not-found = No s’ha trobat cap clau. Darrera cerca: { $date }
-# review: new
-pgp-contact-not-found = No s’ha trobat cap clau. Darrera cerca: { $date }. Demaneu-li que us enviï la clau pública.
+pgp-contact-not-found = No s’ha trobat cap clau. Darrera cerca: { $date }. Demaneu a aquest contacte que us enviï la seva clau pública.
 pgp-recipient-unusable = La clau no es pot fer servir: { $state }
 pgp-recipients-intro = Inbox Classic farà servir les claus dels destinataris i la vostra per xifrar el missatge.
 pgp-recipients-intro-missing = { $count ->

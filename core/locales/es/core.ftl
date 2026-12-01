@@ -729,7 +729,7 @@ pgp-source-file = Importada de un archivo
 pgp-source-paste = Pegada
 pgp-source-attachment = De un mensaje
 pgp-source-vcard = De una tarjeta de contacto
-pgp-source-wkd = Del proveedor de correo del remitente
+pgp-source-wkd = Del proveedor de correo de la dirección
 pgp-source-keyserver = De keys.openpgp.org
 pgp-source-autocrypt = Del encabezado Autocrypt de un mensaje
 pgp-error-no-store = El almacén de contraseñas necesario para proteger las claves privadas no está disponible ({ $store }): { $error }
@@ -745,7 +745,7 @@ pgp-imported-public = { $count ->
     [one] Se importó una clave.
    *[other] Se importaron { $count } claves.
 }
-pgp-imported-pending = Ya hay otra clave asociada a estas direcciones: { $addresses }. Puede elegir la nueva clave en las propiedades del contacto.
+pgp-imported-pending = Ya hay otra clave asociada a estas direcciones: { $addresses }. La nueva solo se usará cuando la elija en las propiedades del contacto.
 pgp-error-needs-passphrase = La clave privada está protegida con una contraseña. Introdúzcala para importar la clave.
 pgp-error-mismatch = La clave privada y la pública no corresponden al mismo par. Es posible que la clave se haya modificado.
 pgp-file-name-public = Clave pública de { $who }.asc
@@ -785,13 +785,10 @@ pgp-error-protect = No se pudo firmar ni cifrar el mensaje: { $reason }
 pgp-found-keys = Claves encontradas para: { $addresses }.
 pgp-found-none = No se encontró ninguna clave para estas direcciones: { $addresses }. Pida a los destinatarios que le envíen sus claves públicas.
 pgp-found-no-key = No se encontró ninguna clave.
-# review: changed
 pgp-find-unavailable = La búsqueda de claves no está disponible en este momento. Compruebe la conexión a Internet e inténtelo de nuevo más tarde.
 pgp-publish-pending = keys.openpgp.org ha enviado un enlace de confirmación a las siguientes direcciones: { $addresses }. Confirme cada dirección para que su clave pueda encontrarse a través de ella.
 pgp-publish-done = Su clave está publicada en keys.openpgp.org para { $addresses }.
-# review: changed
-pgp-publish-failed = keys.openpgp.org no aceptó su clave.
-# review: new
+pgp-publish-failed = No se pudo publicar su clave en keys.openpgp.org.
 pgp-publish-unavailable = No se pudo publicar su clave en este momento. Compruebe la conexión a Internet e inténtelo de nuevo más tarde.
 pgp-keyserver-off = La búsqueda de claves en keys.openpgp.org está desactivada en { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
@@ -822,8 +819,7 @@ pgp-recipient-own = Su propia clave
 pgp-recipient-looking = Buscando una clave...
 pgp-recipient-missing = Sin clave
 pgp-recipient-not-found = No se encontró ninguna clave. Última búsqueda: { $date }
-# review: new
-pgp-contact-not-found = No se encontró ninguna clave. Última búsqueda: { $date }. Pida que le envíen su clave pública.
+pgp-contact-not-found = No se encontró ninguna clave. Última búsqueda: { $date }. Pida a este contacto que le envíe su clave pública.
 pgp-recipient-unusable = La clave no se puede usar: { $state }
 pgp-recipients-intro = Inbox Classic usará las claves de los destinatarios y la suya para cifrar el mensaje.
 pgp-recipients-intro-missing = { $count ->

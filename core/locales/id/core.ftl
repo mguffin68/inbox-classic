@@ -651,7 +651,7 @@ pgp-source-file = Diimpor dari file
 pgp-source-paste = Ditempel
 pgp-source-attachment = Dari pesan
 pgp-source-vcard = Dari kartu kontak
-pgp-source-wkd = Dari penyedia email pengirim
+pgp-source-wkd = Dari penyedia email alamat tersebut
 pgp-source-keyserver = Dari keys.openpgp.org
 pgp-source-autocrypt = Dari header Autocrypt pesan
 pgp-error-no-store = Kunci pelindung untuk kunci privat Anda disimpan di { $store }, yang tidak dapat digunakan: { $error }
@@ -667,7 +667,7 @@ pgp-imported-public = { $count ->
     [1] Satu kunci telah diimpor.
    *[other] { $count } kunci telah diimpor.
 }
-pgp-imported-pending = Kunci lain sudah digunakan untuk { $addresses }: kunci baru menunggu di kontak sampai Anda memilihnya.
+pgp-imported-pending = Kunci lain sudah digunakan untuk { $addresses }. Pilih kunci baru di properti kontak untuk menggunakannya.
 pgp-error-needs-passphrase = Kunci privat dilindungi dengan frasa sandi. Ketik frasa sandi untuk mengimpor kunci.
 pgp-error-mismatch = Kunci privat ini bukan pasangan kunci publiknya. Kunci mungkin telah diubah.
 pgp-file-name-public = Kunci publik { $who }.asc
@@ -706,13 +706,10 @@ pgp-error-protect = Pesan tidak dapat ditandatangani atau dienkripsi: { $reason 
 pgp-found-keys = Kunci ditemukan untuk: { $addresses }.
 pgp-found-none = Tidak ditemukan kunci untuk { $addresses }. Minta mereka mengirimkan kunci publiknya kepada Anda.
 pgp-found-no-key = Tidak ditemukan kunci.
-# review: changed
 pgp-find-unavailable = Kunci tidak dapat dicari sekarang. Periksa koneksi internet dan coba lagi nanti.
 pgp-publish-pending = keys.openpgp.org mengirim tautan konfirmasi ke alamat berikut: { $addresses }. Konfirmasikan setiap alamat agar kunci Anda dapat ditemukan menggunakan alamat tersebut.
 pgp-publish-done = Kunci Anda telah dipublikasikan di keys.openpgp.org untuk { $addresses }.
-# review: changed
-pgp-publish-failed = keys.openpgp.org tidak menerima kunci Anda.
-# review: new
+pgp-publish-failed = Kunci Anda tidak dapat dipublikasikan di keys.openpgp.org.
 pgp-publish-unavailable = Kunci Anda tidak dapat dipublikasikan sekarang. Periksa koneksi internet dan coba lagi nanti.
 pgp-keyserver-off = Pencarian kunci di keys.openpgp.org dinonaktifkan di { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
@@ -742,8 +739,7 @@ pgp-recipient-own = Kunci Anda sendiri
 pgp-recipient-looking = Mencari kunci...
 pgp-recipient-missing = Tidak ada kunci
 pgp-recipient-not-found = Tidak ada kunci: tidak ditemukan pada { $date }
-# review: new
-pgp-contact-not-found = Tidak ada kunci: tidak ditemukan pada { $date }. Minta mereka mengirimkan kunci publiknya kepada Anda.
+pgp-contact-not-found = Tidak ditemukan kunci pada { $date }. Minta kontak ini mengirimkan kunci publiknya kepada Anda.
 pgp-recipient-unusable = Kunci tidak dapat digunakan: { $state }
 pgp-recipients-intro = Pesan dienkripsi dengan kunci setiap penerima, dan dengan kunci Anda.
 pgp-recipients-intro-missing = { $count ->

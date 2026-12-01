@@ -767,7 +767,7 @@ pgp-source-file = Εισήχθη από αρχείο
 pgp-source-paste = Επικολλήθηκε
 pgp-source-attachment = Από μήνυμα
 pgp-source-vcard = Από κάρτα επαφής
-pgp-source-wkd = Από τον πάροχο αλληλογραφίας του αποστολέα
+pgp-source-wkd = Από τον πάροχο αλληλογραφίας της διεύθυνσης
 pgp-source-keyserver = Από το keys.openpgp.org
 pgp-source-autocrypt = Από την κεφαλίδα Autocrypt ενός μηνύματος
 pgp-error-no-store = Η υπηρεσία ασφαλούς αποθήκευσης ({ $store }), που προστατεύει τα ιδιωτικά κλειδιά, δεν είναι διαθέσιμη: { $error }
@@ -823,13 +823,10 @@ pgp-error-protect = Δεν ήταν δυνατή η υπογραφή ή η κρ�
 pgp-found-keys = Βρέθηκαν κλειδιά για: { $addresses }.
 pgp-found-none = Δεν βρέθηκε κλειδί για { $addresses }. Ζητήστε τους να σας στείλουν το δημόσιο κλειδί τους.
 pgp-found-no-key = Δεν βρέθηκε κλειδί.
-# review: changed
 pgp-find-unavailable = Δεν ήταν δυνατή η αναζήτηση κλειδιών τώρα. Ελέγξτε τη σύνδεση στο διαδίκτυο και δοκιμάστε ξανά αργότερα.
 pgp-publish-pending = Το keys.openpgp.org έστειλε συνδέσμους επιβεβαίωσης στις διευθύνσεις: { $addresses }. Επιβεβαιώστε κάθε διεύθυνση ξεχωριστά, ώστε το κλειδί σας να μπορεί να βρεθεί μέσω αυτής.
 pgp-publish-done = Το κλειδί σας δημοσιεύτηκε στο keys.openpgp.org για { $addresses }.
-# review: changed
-pgp-publish-failed = Το keys.openpgp.org δεν αποδέχτηκε το κλειδί σας.
-# review: new
+pgp-publish-failed = Δεν ήταν δυνατή η δημοσίευση του κλειδιού σας στο keys.openpgp.org.
 pgp-publish-unavailable = Δεν ήταν δυνατή η δημοσίευση του κλειδιού σας τώρα. Ελέγξτε τη σύνδεση στο διαδίκτυο και δοκιμάστε ξανά αργότερα.
 pgp-keyserver-off = Η αναζήτηση κλειδιών στο keys.openpgp.org είναι απενεργοποιημένη στην ενότητα { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
@@ -854,14 +851,13 @@ pgp-compose-key-unusable = Το κλειδί σας για τη διεύθυνσ
     Αν η ασφαλής αποθήκευση είναι κλειδωμένη ή μη διαθέσιμη, ελέγξτε πρώτα την πρόσβαση. Διαφορετικά, ανοίξτε το παράθυρο «Κλειδιά κρυπτογράφησης» για να εισαγάγετε ένα αντίγραφο ασφαλείας αυτού του κλειδιού ή να δημιουργήσετε νέο.
 pgp-compose-encrypt-off-quote = Το μήνυμα περιέχει ακόμη κείμενο, εικόνες ή συνημμένα από κρυπτογραφημένο μήνυμα. Αφαιρέστε τα πριν το στείλετε χωρίς κρυπτογράφηση. Να απενεργοποιηθεί παρ’ όλα αυτά η κρυπτογράφηση;
 pgp-compose-encrypt-off-reply = Το αρχικό μήνυμα ήταν κρυπτογραφημένο. Αν στείλετε την απάντηση ή το προωθημένο μήνυμα χωρίς κρυπτογράφηση, οι διακομιστές αλληλογραφίας θα μπορούν να διαβάσουν το περιεχόμενο. Να απενεργοποιηθεί η κρυπτογράφηση;
-pgp-recipient-verified = Επαληθευμένο κλειδί
-pgp-recipient-found = Μη επαληθευμένο κλειδί
+pgp-recipient-verified = Επαληθευμένος κάτοχος κλειδιού
+pgp-recipient-found = Μη επαληθευμένος κάτοχος κλειδιού
 pgp-recipient-own = Το δικό σας κλειδί
 pgp-recipient-looking = Αναζήτηση κλειδιού...
 pgp-recipient-missing = Χωρίς κλειδί
 pgp-recipient-not-found = Δεν βρέθηκε κλειδί. Τελευταία αναζήτηση: { $date }
-# review: new
-pgp-contact-not-found = Δεν βρέθηκε κλειδί. Τελευταία αναζήτηση: { $date }. Ζητήστε να σας στείλουν το δημόσιο κλειδί τους.
+pgp-contact-not-found = Δεν βρέθηκε κλειδί. Τελευταία αναζήτηση: { $date }. Ζητήστε από την επαφή να σας στείλει το δημόσιο κλειδί της.
 pgp-recipient-unusable = Το κλειδί δεν μπορεί να χρησιμοποιηθεί: { $state }
 pgp-recipients-intro = Το μήνυμα θα κρυπτογραφηθεί με τα κλειδιά των παραληπτών και το δικό σας.
 pgp-recipients-intro-missing = { $count ->

@@ -192,6 +192,19 @@ Check Publish and Import from Clipboard together with every other Encryption Key
 combines picture/address controls with Find Key, Verify, Use New and Keep Current. Recheck both scopes when moving
 an existing access key; plain Add/Remove instances and static field labels do not add mnemonic conflicts.
 
+Contact key rows follow individual addresses, including unsaved address edits. Windows shows the first ten addresses.
+One key can appear on several rows;
+encryption still uses one key per address, and storing a key does not turn encryption on. Find Key is offered for
+missing or unusable keys. The domain-lookup source label refers to the address’s provider, because the address may
+belong to a contact, recipient or sender. Rows show lookup results themselves; the message below them only reports an unavailable
+lookup. Missing-key advice asks the contact for their public key. Preserve the formatted date without suffixes.
+
+Lookup and publishing can be temporarily unavailable because of connection problems, timeouts, rate limits or
+server errors. Do not claim that every failure means there is no internet connection. Publishing failure also
+covers an unexpected server response, so do not insist that the server explicitly rejected the key. Raw network
+errors belong to the connection log, not these messages. Add Sender saves the contact before opening its properties;
+Cancel keeps that saved contact and discards only subsequent edits. An existing contact opens instead of being duplicated.
+
 ### Round 7 shortcut adjustments
 
 These current placements supersede earlier shortcut notes for the same labels.

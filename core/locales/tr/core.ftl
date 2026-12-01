@@ -728,7 +728,7 @@ pgp-source-file = Bir dosyadan içe aktarıldı
 pgp-source-paste = Yapıştırıldı
 pgp-source-attachment = Bir iletiden
 pgp-source-vcard = Bir kişi kartından
-pgp-source-wkd = E-posta adresinin etki alanından (WKD)
+pgp-source-wkd = Adresin e-posta sağlayıcısından
 pgp-source-keyserver = keys.openpgp.org'dan
 pgp-source-autocrypt = Bir iletinin Autocrypt üst bilgisinden
 pgp-error-no-store = Gizli anahtarları korumak için kullanılan depoya erişilemiyor: { $store } ({ $error })
@@ -784,13 +784,10 @@ pgp-error-protect = İleti imzalanamadı veya şifrelenemedi: { $reason }
 pgp-found-keys = Şu adresler için anahtar bulundu: { $addresses }.
 pgp-found-none = Şu adresler için anahtar bulunamadı: { $addresses }. Bu adreslerin sahiplerinden ortak anahtarlarını göndermelerini isteyin.
 pgp-found-no-key = Anahtar bulunamadı.
-# review: changed
 pgp-find-unavailable = Anahtar araması şu anda yapılamadı. İnternet bağlantısını denetleyin ve daha sonra yeniden deneyin.
 pgp-publish-pending = keys.openpgp.org hizmetinden şu adreslere onay bağlantısı göndermesi istendi: { $addresses }. Gelen bağlantıları onaylayın; anahtarınız ancak onayladığınız adreslerle bulunabilir.
 pgp-publish-done = Anahtarınız keys.openpgp.org'da şu adresler için yayımlandı: { $addresses }.
-# review: changed
-pgp-publish-failed = keys.openpgp.org anahtarınızı kabul etmedi.
-# review: new
+pgp-publish-failed = Anahtarınız keys.openpgp.org'da yayımlanamadı.
 pgp-publish-unavailable = Anahtarınız şu anda yayımlanamadı. İnternet bağlantısını denetleyin ve daha sonra yeniden deneyin.
 pgp-keyserver-off = keys.openpgp.org'da anahtar arama, { $settings } bölümünde kapalı.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
@@ -815,14 +812,13 @@ pgp-compose-key-unusable = { $address } adresi için anahtarınız kullanılamı
     Bu anahtarın yedeğini içe aktarmak veya yeni bir anahtar oluşturmak için “Şifreleme Anahtarları” penceresini açın.
 pgp-compose-encrypt-off-quote = Bu iletide hâlâ şifreli bir iletiden alınan metin, resim veya ekler var. Şifrelemeden göndermek için bu içeriği kaldırın. Yine de şifrelemeyi kapatmak istiyor musunuz?
 pgp-compose-encrypt-off-reply = Özgün ileti şifreliydi. Yanıtınızı veya ilettiğiniz kopyayı şifrelemeden gönderirseniz e-posta sunucuları içeriği okuyabilir. Şifrelemeyi kapatmak istiyor musunuz?
-pgp-recipient-verified = Anahtar doğrulandı
-pgp-recipient-found = Anahtar doğrulanmadı
+pgp-recipient-verified = Anahtarın sahibi doğrulandı
+pgp-recipient-found = Anahtarın sahibi doğrulanmadı
 pgp-recipient-own = Kendi anahtarınız
 pgp-recipient-looking = Anahtar aranıyor...
 pgp-recipient-missing = Anahtar yok
 pgp-recipient-not-found = Anahtar bulunamadı. Son arama: { $date }
-# review: new
-pgp-contact-not-found = Anahtar bulunamadı. Son arama: { $date }. Ortak anahtarı göndermesini isteyin.
+pgp-contact-not-found = Anahtar bulunamadı. Son arama: { $date }. Bu kişiden ortak anahtarını göndermesini isteyin.
 pgp-recipient-unusable = Anahtar kullanılamıyor: { $state }
 pgp-recipients-intro = İleti, alıcıların anahtarları ve sizin anahtarınız kullanılarak şifrelenecek.
 pgp-recipients-intro-missing = { $count ->

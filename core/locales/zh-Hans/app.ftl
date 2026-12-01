@@ -795,7 +795,6 @@ ui-account-key = 此帐户的密钥(&K)：
 ui-account-key-none = 无
 ui-account-key-new = 新建密钥(&N)...
 ui-account-autocrypt = 随邮件发送我的公钥（Autocrypt）(&S)
-# review: changed
 ui-contact-key = 加密密钥：
 ui-contact-key-use-new = 使用新密钥(&N)
 ui-contact-key-keep = 保留当前密钥(&K)

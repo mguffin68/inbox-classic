@@ -837,7 +837,6 @@ ui-account-key = &Atslēga šim kontam:
 ui-account-key-none = Nav
 ui-account-key-new = &Jauna atslēga...
 ui-account-autocrypt = &Sūtīt manu publisko atslēgu kopā ar ziņojumiem (Autocrypt)
-# review: changed
 ui-contact-key = Šifrēšanas atslēgas:
 ui-contact-key-use-new = Izmantot &jauno atslēgu
 ui-contact-key-keep = Paturēt pašrei&zējo

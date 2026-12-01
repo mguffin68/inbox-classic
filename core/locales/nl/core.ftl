@@ -732,7 +732,7 @@ pgp-source-file = Geïmporteerd uit een bestand
 pgp-source-paste = Geplakt
 pgp-source-attachment = Uit een bericht
 pgp-source-vcard = Uit een visitekaartje
-pgp-source-wkd = Van de e-mailprovider van de afzender
+pgp-source-wkd = Van de e-mailprovider van het adres
 pgp-source-keyserver = Van keys.openpgp.org
 pgp-source-autocrypt = Uit de Autocrypt-header van een bericht
 pgp-error-no-store = Privésleutels worden beveiligd via { $store }. Deze opslag kan niet worden gebruikt: { $error }
@@ -748,7 +748,7 @@ pgp-imported-public = { $count ->
     [one] Eén sleutel is geïmporteerd.
    *[other] { $count } sleutels zijn geïmporteerd.
 }
-pgp-imported-pending = Voor deze adressen is al een andere sleutel in gebruik: { $addresses }. De nieuwe sleutel staat bij de contactpersoon, maar wordt pas gebruikt als je hem kiest.
+pgp-imported-pending = Voor deze adressen is al een andere sleutel in gebruik: { $addresses }. De nieuwe sleutel wordt pas gebruikt als je hem kiest in de eigenschappen van de contactpersoon.
 pgp-error-needs-passphrase = De privésleutel is beschermd door een wachtwoordzin. Typ die om de sleutel te importeren.
 pgp-error-mismatch = De privésleutel hoort niet bij de openbare sleutel. Hij is mogelijk gewijzigd.
 pgp-file-name-public = Openbare sleutel van { $who }.asc
@@ -788,14 +788,11 @@ pgp-error-protect = Het bericht kon niet worden ondertekend of versleuteld: { $r
 pgp-found-keys = Sleutels gevonden voor: { $addresses }.
 pgp-found-none = Geen sleutel gevonden voor: { $addresses }. Vraag de benodigde openbare sleutels op.
 pgp-found-no-key = Er is geen sleutel gevonden.
-# review: changed
-pgp-find-unavailable = De sleutels konden nu niet worden opgezocht. Controleer de internetverbinding en probeer het later opnieuw.
+pgp-find-unavailable = De sleutels konden niet worden opgezocht. Controleer je internetverbinding en probeer het later opnieuw.
 pgp-publish-pending = Bij keys.openpgp.org is een bevestigingsmail aangevraagd voor: { $addresses }. Bevestig elk adres via de ontvangen link zodat je sleutel op dat adres kan worden gevonden.
 pgp-publish-done = Je sleutel is gepubliceerd op keys.openpgp.org voor { $addresses }.
-# review: changed
-pgp-publish-failed = keys.openpgp.org heeft uw sleutel niet geaccepteerd.
-# review: new
-pgp-publish-unavailable = Uw sleutel kon nu niet worden gepubliceerd. Controleer de internetverbinding en probeer het later opnieuw.
+pgp-publish-failed = Je sleutel kon niet op keys.openpgp.org worden gepubliceerd.
+pgp-publish-unavailable = Je sleutel kan op dit moment niet worden gepubliceerd. Controleer je internetverbinding en probeer het later opnieuw.
 pgp-keyserver-off = Sleutels zoeken op keys.openpgp.org staat uit bij { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->
@@ -825,8 +822,7 @@ pgp-recipient-own = Je eigen sleutel
 pgp-recipient-looking = Sleutel zoeken...
 pgp-recipient-missing = Geen sleutel
 pgp-recipient-not-found = Geen sleutel gevonden. Laatst gezocht: { $date }
-# review: new
-pgp-contact-not-found = Geen sleutel gevonden. Laatst gezocht: { $date }. Vraag om de openbare sleutel.
+pgp-contact-not-found = Geen sleutel gevonden. Laatst gezocht: { $date }. Vraag deze contactpersoon om de openbare sleutel naar je te sturen.
 pgp-recipient-unusable = Sleutel kan niet worden gebruikt: { $state }
 pgp-recipients-intro = Inbox Classic gebruikt de sleutels van alle ontvangers en je eigen sleutel om het bericht te versleutelen.
 pgp-recipients-intro-missing = { $count ->
