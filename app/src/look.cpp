@@ -377,30 +377,77 @@ HBRUSH BackgroundOf(HWND control, HDC dc) {
     return brush ? brush : Brush(Role::Face);
 }
 
-// a group box: no frame, its title a semibold heading over the controls, as Windows 11's settings have it
+// the font of a group box's heading
+HFONT HeadingFont(HWND hwnd) {
+    return SemiboldOf(reinterpret_cast<HFONT>(SendMessageW(hwnd, WM_GETFONT, 0, 0)));
+}
+
+// the band of a group box its heading takes, at its top, measured in `dc` with the heading's font selected: the rest
+// of the box is where its controls lie
+RECT HeadingBand(HWND hwnd, HDC dc) {
+    RECT band;
+    GetClientRect(hwnd, &band);
+    TEXTMETRICW metrics = {};
+    GetTextMetricsW(dc, &metrics);
+    band.bottom = std::min(band.bottom, band.top + metrics.tmHeight);
+    return band;
+}
+
+// the controls a group box lies over left out of what it paints in `dc`: made after it, they are under it in the Z
+// order, so painting all of it would paint over them whenever the box draws again. A sibling under the whole box (the
+// tab strip whose pane it lies on) is not one of them
+void ExcludeItsControls(HWND hwnd, HDC dc) {
+    RECT box;
+    GetWindowRect(hwnd, &box);
+    for (HWND sibling = GetWindow(GetParent(hwnd), GW_CHILD); sibling; sibling = GetWindow(sibling, GW_HWNDNEXT)) {
+        RECT place, both;
+        if (sibling == hwnd || !IsWindowVisible(sibling) || !GetWindowRect(sibling, &place) || !IntersectRect(&both, &place, &box) ||
+            EqualRect(&both, &box)) {
+            continue;
+        }
+        MapWindowPoints(nullptr, hwnd, reinterpret_cast<POINT*>(&both), 2);
+        ExcludeClipRect(dc, both.left, both.top, both.right, both.bottom);
+    }
+}
+
+// a group box: no frame, its title a semibold heading over the controls, as Windows 11's settings have it. It paints
+// what it lies on between its controls (the tab strip under it leaves the box out of its own painting), never over them
 LRESULT CALLBACK GroupProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam, UINT_PTR, DWORD_PTR) {
     switch (message) {
     case WM_PAINT: {
         PAINTSTRUCT paint;
         HDC dc = BeginPaint(hwnd, &paint);
+        HGDIOBJ old = SelectObject(dc, HeadingFont(hwnd));
+        RECT band = HeadingBand(hwnd, dc);
+        // what the window it lies on paints its controls on (the pane of a tab strip, a dialog's face)
         RECT area;
         GetClientRect(hwnd, &area);
-        // what the window it lies on paints its controls on (the pane of a tab strip, a dialog's face)
+        int saved = SaveDC(dc);
+        ExcludeItsControls(hwnd, dc);
         FillRect(dc, &area, BackgroundOf(hwnd, dc));
-        HGDIOBJ old = SelectObject(dc, SemiboldOf(reinterpret_cast<HFONT>(SendMessageW(hwnd, WM_GETFONT, 0, 0))));
+        RestoreDC(dc, saved);
         SetBkMode(dc, TRANSPARENT);
         SetTextColor(dc, Color(IsWindowEnabled(hwnd) ? Role::FaceText : Role::GrayText));
         std::wstring text = TextOf(hwnd);
-        DrawTextW(dc, text.c_str(), static_cast<int>(text.size()), &area, DT_LEFT | DT_TOP | DT_SINGLELINE | DT_HIDEPREFIX);
+        DrawTextW(dc, text.c_str(), static_cast<int>(text.size()), &band, DT_LEFT | DT_TOP | DT_SINGLELINE | DT_HIDEPREFIX);
         SelectObject(dc, old);
         EndPaint(hwnd, &paint);
         return 0;
     }
+    case WM_ERASEBKGND:
+        // WM_PAINT fills it, around its controls
+        return 1;
     case WM_SETTEXT:
     case WM_ENABLE: {
-        // the button draws its frame again as it takes them: drawn as a heading again after it
-        LRESULT result = DefSubclassProc(hwnd, message, wParam, lParam);
-        InvalidateRect(hwnd, nullptr, TRUE);
+        // the button would draw its frame at once, over the box: the words kept as any window keeps them, and only
+        // the heading drawn again
+        LRESULT result = message == WM_SETTEXT ? DefWindowProcW(hwnd, message, wParam, lParam) : 0;
+        HDC dc = GetDC(hwnd);
+        HGDIOBJ old = SelectObject(dc, HeadingFont(hwnd));
+        RECT band = HeadingBand(hwnd, dc);
+        SelectObject(dc, old);
+        ReleaseDC(hwnd, dc);
+        InvalidateRect(hwnd, &band, FALSE);
         return result;
     }
     case WM_NCDESTROY:
