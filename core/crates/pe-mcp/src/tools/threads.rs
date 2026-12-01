@@ -58,11 +58,10 @@ pub(super) fn list_messages(call: &Call, args: &Args) -> Outcome {
         .core
         .search(&search, Sort::default(), offset, limit)
         .map_err(engine)?;
-    let (messages, unread) = call.core.count_search(&search).map_err(engine)?;
+    let (messages, unread, conversations) = call.core.count_list(&search).map_err(engine)?;
     let (total, key, listed) = if grouped {
-        let total = call.core.count_rows(&search).map_err(engine)?;
         (
-            total,
+            conversations,
             "conversations",
             conversation_rows(call, &search, &rows, &places)?,
         )

@@ -210,6 +210,16 @@ impl Kept {
             .min_by_key(|index| index.abs_diff(hint))
     }
 
+    /// The row at `index` in the pages read at `at` (the latest page that has it); None when they do not have it
+    fn row_at(&self, index: u64, at: When) -> Option<RowRef> {
+        self.pages
+            .iter()
+            .rev()
+            .filter(|p| p.at == at)
+            .find(|p| index >= p.offset && index - p.offset < p.rows.len() as u64)
+            .map(|p| p.rows[(index - p.offset) as usize])
+    }
+
     /// Where the page of `limit` rows at `offset` can be read from rather than counted from the top (keyset paging,
     /// see [`pe_store::Anchor`]): the row just above it or just below it in a page read at `at`, or else the end of
     /// the list when the page is nearer to it (the store reads a search grouped by conversation from the top). None for
@@ -218,14 +228,7 @@ impl Kept {
         if offset == 0 {
             return None;
         }
-        let row = |index: u64| {
-            self.pages
-                .iter()
-                .rev()
-                .filter(|p| p.at == at)
-                .find(|p| index >= p.offset && index - p.offset < p.rows.len() as u64)
-                .map(|p| p.rows[(index - p.offset) as usize].at)
-        };
+        let row = |index: u64| self.row_at(index, at).map(|row| row.at);
         if let Some(above) = offset.checked_sub(1).and_then(row) {
             return Some(Anchor::Above(above));
         }
@@ -476,8 +479,13 @@ impl ListView {
     pub fn counts_and_rows(&self, core: &Core) -> Result<(u64, u64, u64)> {
         self.remembered(core, (0, 0, 0), |search, moment| {
             self.memo.with(moment, |kept| {
-                let (total, unread) = kept.counted(|k| &mut k.counts, || core.count_search(search))?;
-                let rows = kept.counted(|k| &mut k.rows, || rows_of(core, search, self.grouped, total))?;
+                if let (Some((total, unread)), Some(rows)) = (kept.counts, kept.rows) {
+                    return Ok((total, unread, rows));
+                }
+                let (total, unread, rows) = core.count_list(search)?;
+                kept.counts = Some((total, unread));
+                kept.rows = Some(rows);
+                kept.pages.clear();
                 Ok((total, unread, rows))
             })
         })
@@ -626,7 +634,7 @@ impl ListView {
         let Some(search) = self.search() else {
             return Ok(rows == 0);
         };
-        if rows_of(core, &search, self.grouped, core.count_search(&search)?.0)? != rows {
+        if core.count_rows(&search)? != rows {
             return Ok(false);
         }
         let (Some(first), Some(last)) = (drawn.iter().map(|d| d.0).min(), drawn.iter().map(|d| d.0).max()) else {
@@ -737,8 +745,7 @@ impl ListView {
             let before = core.generation()?;
             if counted {
                 load.lists_recipients = core.lists_recipients(&search)?;
-                (load.total, load.unread) = core.count_search(&search)?;
-                load.rows = rows_of(core, &search, self.grouped, load.total)?;
+                (load.total, load.unread, load.rows) = core.count_list(&search)?;
                 if dropped() {
                     return Ok(None);
                 }
@@ -864,13 +871,16 @@ impl ListView {
             Some(message) => row_of(message)?.map(|row| (message, row)),
             None => None,
         };
-        if chosen.is_none()
-            && found.total > 0
-            && let Some(message) = core.newest_found(search)?
-        {
-            // the list's own order newest first and one row a message: its first row
-            let first = self.sort == crate::NEWEST_FIRST && !search.grouped;
-            chosen = if first { Some(0) } else { row_of(message)? }.map(|row| (message, row));
+        if chosen.is_none() && found.total > 0 {
+            chosen = match self.newest_on_top(core, found)? {
+                Some(message) => Some((message, 0)),
+                None => match core.newest_found(search)? {
+                    // the list's own order newest first and one row a message: its first row
+                    Some(message) if self.sort == crate::NEWEST_FIRST && !search.grouped => Some((message, 0)),
+                    Some(message) => row_of(message)?.map(|row| (message, row)),
+                    None => None,
+                },
+            };
         }
         let Some((message, row)) = chosen else {
             return Ok(Reselected::default());
@@ -881,6 +891,23 @@ impl ListView {
             focus: Some(row),
             selection: Selected::Listed(vec![message]),
         })
+    }
+
+    /// The newest message of a list in its own order newest first, on its first row, read off the page the load read
+    /// rather than found in the list and placed: one row a message, that row's; grouped, the conversation of that row
+    /// has the newest message (its date is the conversation's place), its newest message there. None in another
+    /// order, or when that page is not kept.
+    fn newest_on_top(&self, core: &Core, found: &Found) -> Result<Option<MessageRef>> {
+        if self.sort != crate::NEWEST_FIRST {
+            return Ok(None);
+        }
+        let Some(top) = self.memo.with(found.moment, |kept| kept.row_at(0, found.moment.at)) else {
+            return Ok(None);
+        };
+        match top.collapsed {
+            Some(thread) => Ok(core.store().newest_in_thread(found.moment.search, thread)?),
+            None => Ok(Some(top.at)),
+        }
     }
 
     /// The row `after` selected (where rows an action took out of the list were), the last row when the list is
@@ -941,14 +968,6 @@ impl ListView {
             } == s
         });
         Ok(this_list && !core.store().found_after(chosen, chosen.up_to.unwrap_or(i64::MAX))?)
-    }
-}
-
-/// The rows a list has: grouped, as the store counts them; otherwise one a message, `total`
-fn rows_of(core: &Core, search: &Search, grouped: bool, total: u64) -> Result<u64> {
-    match grouped {
-        true => core.count_rows(search),
-        false => Ok(total),
     }
 }
 
