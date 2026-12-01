@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.25.0](https://github.com/postalsys/inbox-classic/compare/v0.24.0...v0.25.0) (2026-12-01)
+
+
+### Features
+
+* **i18n:** add unattended translation review command ([ca6f992](https://github.com/postalsys/inbox-classic/commit/ca6f99216dbed2c4707a42cc825d82d2df42c5d3))
+* **linux:** the sender's contact opens, a key row for each address of a contact ([554945c](https://github.com/postalsys/inbox-classic/commit/554945c476aa9ea1fa0e647219c5ddc9010f7ac9))
+* **mac:** the sender's contact opens, a key row for each address of a contact ([60e0e77](https://github.com/postalsys/inbox-classic/commit/60e0e77c99c941610da8ad9ac26b5dc638aadef5))
+* plain key lookup results, the sender's contact opens, a key row for each address ([db07557](https://github.com/postalsys/inbox-classic/commit/db07557646b3a7a33e1921fb6c2c98970df1073e))
+* **windows:** the sender's contact opens, a key row for each address of a contact ([198430b](https://github.com/postalsys/inbox-classic/commit/198430bbd5997ba19d49bf2f91aa0751fab5e2d4))
+
+
+### Bug Fixes
+
+* **core:** a contact's key row says when none was found, with what to do, and nothing says it twice ([f79293d](https://github.com/postalsys/inbox-classic/commit/f79293d59212a046530af31b638d29ef600597a6))
+* **core:** a success that began before a refusal no longer takes it back ([e13df00](https://github.com/postalsys/inbox-classic/commit/e13df00dc8dc3f381beed4d7560fe4c624dcafd3))
+* **i18n:** review contact key messages and help in every language ([e16f996](https://github.com/postalsys/inbox-classic/commit/e16f9969936836db5c0f1386c9aa9dd9232030e0))
+* **linux:** a conversation's bodies are made once its stack is laid out ([7da1b06](https://github.com/postalsys/inbox-classic/commit/7da1b0673269de3ececaa0252dfe9588773a5af6))
+* **linux:** a conversation's bodies are made once its stack is laid out ([aaf423a](https://github.com/postalsys/inbox-classic/commit/aaf423a95faa56e5d8afe69090c27329eded9bfb))
+* plain words when publishing a key fails, and no keys section without an address ([a9ac572](https://github.com/postalsys/inbox-classic/commit/a9ac572e15824e04f0fa55ec7d74912f1e15155d))
+* **windows:** showing messages no longer leaks a tooltip window per button ([1362777](https://github.com/postalsys/inbox-classic/commit/13627770795766d23426ad469401f3c10f429d52))
+* **windows:** the reading pane's buttons share one tooltip, so showing messages no longer leaks windows ([61190da](https://github.com/postalsys/inbox-classic/commit/61190da9e770f67662f6524b47c45c9f3be3325a))
+
+
+### Performance Improvements
+
+* **store:** a grouped search opens with its newest message without ranking every conversation ([3164e3b](https://github.com/postalsys/inbox-classic/commit/3164e3ba9c5ad7f71f2b95b4d9132d8f56c5ba6d))
+* **store:** a grouped search opens with its newest message without ranking every conversation ([8c8bd8e](https://github.com/postalsys/inbox-classic/commit/8c8bd8e61d1bdec7cf7715f943b164f6ce335e28))
+
 ## [0.24.0](https://github.com/postalsys/inbox-classic/compare/v0.23.2...v0.24.0) (2026-11-30)
 
 
