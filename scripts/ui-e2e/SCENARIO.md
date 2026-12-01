@@ -32,12 +32,13 @@ Screenshots: `main-1-inbox`
 
 ## 4. Reading an HTML message
 
-Screenshots: `read-1-html`
+Screenshots: `read-1-html`, `read-1c-html-dark`
 
 - showing the message marked it read on the server
 - the attachments are there
 - the information bar says pictures are blocked
 - the title names the folder
+- the same window in the system's dark mode (the homepage's dark page shows it), then light again
 - the banner sent inside the message (`cid:banner@example.com`) is drawn by Inbox Classic: its `src` is a preview address (`/pv/...`) and it loads, 560 pixels wide
 - no picture of the document has a `data:` or `cid:` source
 - printing the newsletter puts the banner into the printout as a `data:image/png` picture (Windows counts it with the `kTestPrint` hook)

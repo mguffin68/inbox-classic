@@ -451,6 +451,14 @@ fn kept(failure: Failure, waiting: usize) -> Failure {
 /// not by each (a provider that rotates refresh tokens would take the second refresh as a replay)
 pub(crate) type SharedToken = Arc<tokio::sync::Mutex<Option<(String, i64)>>>;
 
+/// Empties the [`SharedToken`] slot `token` when it still holds `used`, the access token a sign-in was refused or not
+/// served with: one another worker made since is kept
+fn let_go(token: &mut Option<(String, i64)>, used: Option<&str>) {
+    if token.as_ref().is_some_and(|(kept, _)| Some(kept.as_str()) == used) {
+        *token = None;
+    }
+}
+
 /// The [`SharedToken`] of every account: a worker that connects to another account for once (a draft to remove, a
 /// message moved between accounts) uses that account's, so the token is still refreshed once
 pub(crate) type Tokens = Arc<std::sync::Mutex<std::collections::HashMap<AccountId, SharedToken>>>;
@@ -566,6 +574,8 @@ pub(crate) struct Worker {
     connections_made: u64,
     /// The last sign-in was made with a password or an access token made just now ([`Worker::signed_in`])
     fresh_sign_in: bool,
+    /// The access token of the last sign-in, the one [`Worker::forget_token`] lets go
+    signed_in_with: Option<String>,
     /// The server's host, for the timing of opens
     host: String,
     /// The messages opened whose search text is being read on the blocking pool, oldest first: their index rows are
@@ -618,6 +628,7 @@ impl Worker {
             wake_seen: 0,
             connections_made: 0,
             fresh_sign_in: false,
+            signed_in_with: None,
             reactions_walk: i64::MAX,
             host: String::new(),
             parsing: std::collections::VecDeque::new(),
@@ -640,6 +651,8 @@ impl Worker {
             if sync {
                 self.emit(Event::SyncStarted { account: self.account });
             }
+            // a refusal that comes while the sync is under way is newer than its success
+            let since = sync.then(|| self.ctx.status.refusals(self.account));
             self.worked = true;
             let mut outcome = self.handle(&mut store, command).await;
             if outcome.is_ok() {
@@ -652,8 +665,8 @@ impl Worker {
             if let Err(failure) = outcome {
                 self.fail(failure);
             }
-            if sync {
-                self.sync_state(failure);
+            if let Some(since) = since {
+                self.sync_state(failure, since);
             }
             // after the failure and the changes it found, so the window knows the sync is done
             if sync {
@@ -667,10 +680,11 @@ impl Worker {
     }
 
     /// What a sync that ended with `failure` says of the account: synced without one, or one more sync that could not
-    /// connect (a refused sign-in said so already, in [`Worker::reset_after`])
-    fn sync_state(&self, failure: Option<FailureKind>) {
+    /// connect (a refused sign-in said so already, in [`Worker::reset_after`]). `since` is how many refusals there
+    /// were when it began ([`Status::refusals`](crate::status::Status::refusals)).
+    fn sync_state(&self, failure: Option<FailureKind>, since: u64) {
         match failure {
-            None => self.ctx.status.synced(self.account),
+            None => self.ctx.status.synced(self.account, since),
             Some(FailureKind::Network | FailureKind::Security) => self.ctx.status.unreachable(self.account),
             Some(_) => {}
         }
@@ -881,11 +895,21 @@ impl Worker {
         self.ctx.status.signed_out(self.account)
     }
 
-    /// The access token is no good: the next connect of either worker refreshes it
+    /// The access token of the last sign-in is no good: the next connect of any worker refreshes it. Where another
+    /// worker holds the token (refreshing it, or reading it), it is let go once that is done, in the background.
     fn forget_token(&self) {
-        if let Ok(mut token) = self.access_token.try_lock() {
-            *token = None;
+        match self.access_token.try_lock() {
+            Ok(mut token) => let_go(&mut token, self.signed_in_with.as_deref()),
+            Err(_) => {
+                let (shared, used) = (self.access_token.clone(), self.signed_in_with.clone());
+                tokio::spawn(async move { let_go(&mut *shared.lock().await, used.as_deref()) });
+            }
         }
+    }
+
+    /// [`Worker::forget_token`], waiting for another worker that holds the token, so the next connect does not use it
+    async fn forget_token_now(&self) {
+        let_go(&mut *self.access_token.lock().await, self.signed_in_with.as_deref());
     }
 
     /// The next command. Meanwhile, while connected, the Inbox is watched (IDLE, or NOOP where the server has no IDLE),
@@ -1773,8 +1797,13 @@ impl Worker {
                 .await
                 .map_err(SignInError::Credentials)?;
             self.fresh_sign_in = fresh;
+            self.signed_in_with = match &credentials {
+                Credentials::OAuth2 { access_token, .. } => Some(access_token.clone()),
+                _ => None,
+            };
             match connect(credentials).await {
                 Err(error) if !fresh && !retried && refused(&error) => {
+                    // whatever is kept: the next try is made with a token made for it, which counts as fresh
                     *self.access_token.lock().await = None;
                     retried = true;
                 }
@@ -2228,13 +2257,14 @@ impl Worker {
         if self.connection.is_none() {
             // read at each connect, so changed settings are used from the next connection on
             let account = store.account(self.account)?;
+            let since = self.ctx.status.refusals(self.account);
             let connected = match self.connect(store, &account).await {
                 Ok(client) => client,
                 // nothing to sign in with, or the provider did not give an access token
                 Err(SignInError::Credentials(failure)) => return Err(failure),
-                Err(SignInError::Server(error)) => return Err(self.not_connected(error, &account)),
+                Err(SignInError::Server(error)) => return Err(self.not_connected(error, &account).await),
             };
-            self.ctx.status.connected(self.account);
+            self.ctx.status.connected(self.account, since);
             self.connection = Some(connected);
             self.wake_seen = wake;
             self.connections_made += 1;
@@ -2246,7 +2276,7 @@ impl Worker {
     /// What a connection the server did not give means: one that took the connection and then closed it, or said it
     /// has too many, lets the main worker (connected already) do this worker's work; one that can not be reached fails
     /// here at once
-    fn not_connected(&mut self, error: pe_imap::Error, account: &pe_store::Account) -> Failure {
+    async fn not_connected(&mut self, error: pe_imap::Error, account: &pe_store::Account) -> Failure {
         if error.is_connection_limit() || matches!(error, pe_imap::Error::Closed(_)) {
             self.connect_failed = Some(Instant::now());
             if error.is_connection_limit() {
@@ -2256,15 +2286,15 @@ impl Worker {
         let unreachable = error.is_mailbox_unreachable();
         let failure = Failure::from(error);
         if unreachable {
-            return self.mailbox_unreachable(failure);
+            return self.mailbox_unreachable(failure).await;
         }
         scope_hint(failure, account)
     }
 
     /// Exchange's "authenticated but not connected": a connection that failed, the next one made with a fresh token
     /// (the access token is let go); IMAP turned off only once it lasted ([`Status::mailbox_unreachable`])
-    fn mailbox_unreachable(&mut self, failure: Failure) -> Failure {
-        self.forget_token();
+    async fn mailbox_unreachable(&mut self, failure: Failure) -> Failure {
+        self.forget_token_now().await;
         if !self.ctx.status.mailbox_unreachable(self.account, self.fresh_sign_in) {
             return failure;
         }

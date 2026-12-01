@@ -1,5 +1,44 @@
 # Changelog
 
+## [0.24.0](https://github.com/postalsys/inbox-classic/compare/v0.23.2...v0.24.0) (2026-11-30)
+
+
+### Features
+
+* a conversation stays one row; the reading pane shows all of it ([b68dddd](https://github.com/postalsys/inbox-classic/commit/b68dddd5ae0effb6f13f69a50dae574267d391bc))
+* a conversation stays one row; the reading pane shows all of it ([dc37d34](https://github.com/postalsys/inbox-classic/commit/dc37d3485b5b44b3f540ad400745316bb627316f))
+* a message's details open from the line under its sender ([0707287](https://github.com/postalsys/inbox-classic/commit/0707287413f7aaa9aca63c537db2cc1d22562498))
+* **core:** a message's details: everyone it names, how it came in, who signed it ([31448da](https://github.com/postalsys/inbox-classic/commit/31448da58475914abb86dbe4f0d9f00ab5ef323f))
+* the dark sign-in buttons on the Mac and Linux too; cargo fmt ([c0d5c67](https://github.com/postalsys/inbox-classic/commit/c0d5c67ee2b8082ac3dd78a1fe40275b482a93e4))
+* the line under a message's sender opens its details in the header ([c598076](https://github.com/postalsys/inbox-classic/commit/c59807636074d9f933078f6f26af26b0ce1825ab))
+* **windows:** dark mode that follows Windows' app mode ([c17abe1](https://github.com/postalsys/inbox-classic/commit/c17abe1a4cc243364e68b16a09ffa1321d09e40e))
+* **windows:** dark mode that follows Windows' app mode ([14958e1](https://github.com/postalsys/inbox-classic/commit/14958e142eedb8055d0ae4df51fced4badf5992f))
+* **windows:** the Windows 11 look ([44bfa65](https://github.com/postalsys/inbox-classic/commit/44bfa656eb59d34048bef362396c5f5fda42e396))
+* **windows:** the Windows 11 look ([a9599c5](https://github.com/postalsys/inbox-classic/commit/a9599c5e64f981b0e1925883a6fe70af268655d8))
+
+
+### Bug Fixes
+
+* a short message's card as tall as its words ([6ecbe80](https://github.com/postalsys/inbox-classic/commit/6ecbe8033ea310c81b9d08c0abee5fa8f4e8a8ec))
+* **core:** Delivery reads only the hop the provider received ([3275f32](https://github.com/postalsys/inbox-classic/commit/3275f320cd3f6d2e4061ba5ecd97c60e6528814c))
+* **i18n:** clarify sign-in and mailbox access in all languages ([6b2ee7d](https://github.com/postalsys/inbox-classic/commit/6b2ee7d1dc39c073b0f885c440208ac8df89ba33))
+* **i18n:** review dark mode and Windows layout help ([a79cfa6](https://github.com/postalsys/inbox-classic/commit/a79cfa608392d6267e98a9fdddc60585d37b4a2f))
+* **i18n:** review message details and conversation help ([440eeee](https://github.com/postalsys/inbox-classic/commit/440eeee74419176a8c9dc205a2986e53a7613805))
+* **linux:** a message's More menu says Open, not "&Open" ([9c24705](https://github.com/postalsys/inbox-classic/commit/9c247058abf79229b3b5cc66e225a19eaed00116))
+* **linux:** a message's More menu says Open, not "&Open" ([7467ee1](https://github.com/postalsys/inbox-classic/commit/7467ee12886f0f50aafb7bd54be4af90819be523))
+* **mac:** a message shown anew starts at its top, whatever the stack showed before ([6dca792](https://github.com/postalsys/inbox-classic/commit/6dca792dbaac1451b9d97ad9d1def7df1e7b27fd))
+* Microsoft's "authenticated but not connected" is no dead end ([f00fcef](https://github.com/postalsys/inbox-classic/commit/f00fcef852ab8230f2f4ba102b1a0882bb5a80e7))
+* Microsoft's "authenticated but not connected" is no dead end ([7a48664](https://github.com/postalsys/inbox-classic/commit/7a48664360d8aa26b9ecfe16a12e9fa0242ef4e2))
+* the last error kept as written on the Mac, tests for the tooltip's two lines ([613839a](https://github.com/postalsys/inbox-classic/commit/613839adf81663aef2fc2876b98a106965b44345))
+* **windows:** a click anywhere on a Columns row selects it ([2ab42ec](https://github.com/postalsys/inbox-classic/commit/2ab42ec30ca7d6be4677d9ee48dc44deb9f130a5))
+* **windows:** a conversation's buttons and bodies stay with their frames after it gets shorter ([408d946](https://github.com/postalsys/inbox-classic/commit/408d946d2f74f5ac8b9d8345e710df4552e41907))
+* **windows:** a conversation's buttons and bodies stay with their frames after it gets shorter ([0842779](https://github.com/postalsys/inbox-classic/commit/08427792fc78ac5e81f746a9bbf6d7dd21e8c3f1))
+* **windows:** continuous selection band, visible split arrows and dark sign-in buttons in dark mode ([47bf88c](https://github.com/postalsys/inbox-classic/commit/47bf88c7f846789c54c37f6e8717ac83f7226178))
+* **windows:** even card padding, subtle Cc and Bcc, New Key note height ([9babc64](https://github.com/postalsys/inbox-classic/commit/9babc64ece79f342a41b5f5cbc7977e20d9b1dad))
+* **windows:** notes break long words; the UI test reopens a selected row ([d77b837](https://github.com/postalsys/inbox-classic/commit/d77b8374c526a77f55121bda9e3db8af8049d004))
+* **windows:** smooth taskbar badge; Enter opens the selected message; keys refresh the pane ([e5ace10](https://github.com/postalsys/inbox-classic/commit/e5ace1091bc9382f54f67ccb83adfe5456c9552d))
+* **windows:** the message's buttons draw from the live icon strip, so they follow a change of mode ([ce84bd5](https://github.com/postalsys/inbox-classic/commit/ce84bd5c1c074d5cdd96c9421f33138691ef45ea))
+
 ## [0.23.2](https://github.com/postalsys/inbox-classic/compare/v0.23.1...v0.23.2) (2026-11-29)
 
 

@@ -213,9 +213,21 @@ struct Entry {
     last_error: Option<(i64, String)>,
     /// Exchange's "authenticated but not connected" since the last connection that worked
     mailbox: Option<Unreachable>,
+    /// How many refusals came ([`Status::refused`]): a connection or a sync that began before the last of them does
+    /// not take it back when it ends ([`Status::refusals`])
+    refusals: u64,
 }
 
 impl Entry {
+    /// A sign-in that worked, begun when there were `since` refusals, ends the refusal shown, unless a newer one came
+    /// meanwhile
+    fn take_back_refusal(&mut self, since: u64) {
+        if self.refusals == since {
+            self.refused = None;
+            self.prompted.clear();
+        }
+    }
+
     fn state(&self) -> AccountState {
         match &self.refused {
             Some(refused) => AccountState::SignInNeeded(refused.reason.clone()),
@@ -337,12 +349,18 @@ impl Status {
         accounts.not_connected == 0 && accounts.failing == 0
     }
 
-    /// The server took the sign-in: connected
-    pub(crate) fn connected(&self, account: AccountId) {
+    /// How many refusals `account` had, taken when a sign-in or a sync begins: a refusal that comes while it is under
+    /// way (another worker's, or the browser signed in to another address) is newer than its success, which then
+    /// leaves the refusal shown ([`Status::connected`], [`Status::synced`])
+    pub(crate) fn refusals(&self, account: AccountId) -> u64 {
+        self.accounts().entries.get(&account).map_or(0, |entry| entry.refusals)
+    }
+
+    /// The server took the sign-in begun when there were `since` refusals: connected
+    pub(crate) fn connected(&self, account: AccountId, since: u64) {
         self.change(account, |entry, _| {
-            entry.refused = None;
+            entry.take_back_refusal(since);
             entry.unreachable = 0;
-            entry.prompted.clear();
             entry.mailbox = None;
         });
     }
@@ -400,6 +418,7 @@ impl Status {
     pub(crate) fn refused(&self, account: AccountId, reason: SignInReason) -> bool {
         self.change(account, |entry, now| {
             entry.unreachable = 0;
+            entry.refusals += 1;
             match &mut entry.refused {
                 // the old token refused again after the browser signed in to another address: the other address is
                 // still what there is to know
@@ -443,12 +462,11 @@ impl Status {
         self.change(account, |entry, _| entry.failure = Some((number, message)));
     }
 
-    /// A sync went without a failure: connected, nothing to tell
-    pub(crate) fn synced(&self, account: AccountId) {
+    /// A sync begun when there were `since` refusals went without a failure: connected, nothing to tell
+    pub(crate) fn synced(&self, account: AccountId, since: u64) {
         self.change(account, |entry, _| {
-            entry.refused = None;
+            entry.take_back_refusal(since);
             entry.unreachable = 0;
-            entry.prompted.clear();
             entry.failure = None;
             entry.mailbox = None;
         });
@@ -964,7 +982,7 @@ mod tests {
     fn every_change_of_state_is_told_once() {
         let (status, _, told) = status();
         assert_eq!(status.state(1), AccountState::Connected);
-        status.connected(1);
+        status.connected(1, status.refusals(1));
         assert!(told.lock().unwrap().is_empty(), "connected already");
         assert!(status.refused(1, SignInReason::Refused));
         assert_eq!(status.state(1), AccountState::SignInNeeded(SignInReason::Refused));
@@ -986,7 +1004,7 @@ mod tests {
         status.unreachable(1);
         assert!(status.signed_out(1));
         assert_eq!(status.signed_out_count(), 1);
-        status.connected(1);
+        status.connected(1, status.refusals(1));
         assert_eq!(status.state(1), AccountState::Connected);
         assert!(status.all_connected());
         assert_eq!(told.lock().unwrap().len(), 4);
@@ -997,6 +1015,29 @@ mod tests {
         status.forget(2);
         assert_eq!(status.state(2), AccountState::Connected);
         assert!(status.all_connected() && status.quiet());
+    }
+
+    /// A sign-in or a sync that began before a refusal and worked after it does not take the refusal back: the browser
+    /// signed in to another address while a sync with the old token was under way
+    #[test]
+    fn a_success_older_than_the_refusal_keeps_it() {
+        let (status, _, _) = status();
+        let sync = status.refusals(1);
+        let connect = status.refusals(1);
+        let other = AccountState::SignInNeeded(SignInReason::OtherAddress("bob@example.com".into()));
+        status.refused(1, SignInReason::OtherAddress("bob@example.com".into()));
+        status.connected(1, connect);
+        status.synced(1, sync);
+        assert_eq!(status.state(1), other);
+        // one begun after it does
+        status.synced(1, status.refusals(1));
+        assert_eq!(status.state(1), AccountState::Connected);
+        // and so does a connection that could not connect, once it can
+        let connect = status.refusals(1);
+        status.unreachable(1);
+        status.unreachable(1);
+        status.connected(1, connect);
+        assert_eq!(status.state(1), AccountState::Connected);
     }
 
     #[test]
@@ -1014,7 +1055,7 @@ mod tests {
         // a new password: a refusal of it asks again
         status.refused(1, SignInReason::Refused);
         status.secret_changed(1);
-        status.connected(1);
+        status.connected(1, status.refusals(1));
         told.lock().unwrap().clear();
         status.refused(1, SignInReason::Refused);
         assert_eq!(*told.lock().unwrap(), [(1, true)]);
@@ -1027,7 +1068,7 @@ mod tests {
             "asked again after the new secret"
         );
         // a connection that fails asks for nothing
-        status.connected(1);
+        status.connected(1, status.refusals(1));
         told.lock().unwrap().clear();
         status.unreachable(1);
         status.unreachable(1);
@@ -1044,7 +1085,7 @@ mod tests {
             "one failure alone shows nothing"
         );
         assert!(told.lock().unwrap().is_empty());
-        status.connected(1);
+        status.connected(1, status.refusals(1));
         status.unreachable(1);
         assert_eq!(status.state(1), AccountState::Connected, "not two in a row");
         status.unreachable(1);
@@ -1056,7 +1097,7 @@ mod tests {
         // a refused sign-in says more than a connection that failed
         status.refused(1, SignInReason::Refused);
         assert!(status.signed_out(1));
-        status.synced(1);
+        status.synced(1, status.refusals(1));
         assert_eq!(status.state(1), AccountState::Connected);
         // scheduled syncs go on while it can not connect
         status.unreachable(1);
@@ -1084,7 +1125,7 @@ mod tests {
         minutes(&clock, 10);
         assert!(!status.scheduled_due(1));
         // signed in: every scheduled sync goes again
-        status.connected(1);
+        status.connected(1, status.refusals(1));
         assert!(status.scheduled_due(1));
         status.refused(1, SignInReason::Refused);
         assert!(!status.scheduled_due(1), "a new refusal starts its own back-off");
@@ -1410,7 +1451,7 @@ mod tests {
         minutes(&clock, 10);
         assert!(status.mailbox_unreachable(1, true), "3 fresh answers over 30 minutes");
         // a connection that worked starts it again
-        status.connected(1);
+        status.connected(1, status.refusals(1));
         assert!(!status.mailbox_unreachable(1, true));
         // three fresh answers quickly are not enough: the time counts too
         for _ in 0..3 {
@@ -1420,7 +1461,7 @@ mod tests {
         minutes(&clock, 12);
         assert!(status.mailbox_unreachable(1, true));
         // answers to tokens kept from before never count
-        status.synced(1);
+        status.synced(1, status.refusals(1));
         for _ in 0..10 {
             minutes(&clock, 10);
             assert!(!status.mailbox_unreachable(1, false));
@@ -1449,7 +1490,7 @@ mod tests {
             "the tooltip and the bar say the new one"
         );
         // kept after a sync that worked: the account's properties still show it
-        status.synced(1);
+        status.synced(1, status.refusals(1));
         assert_eq!(
             status.last_error(1).map(|(_, text)| text).as_deref(),
             Some("User is authenticated but not connected.")
@@ -1475,9 +1516,9 @@ mod tests {
             status.summary_of(&[1])[0].2.as_ref().map(|(_, text)| text.as_str()),
             Some("the server refused it")
         );
-        status.connected(1);
+        status.connected(1, status.refusals(1));
         assert!(!status.quiet(), "a connection alone does not end it");
-        status.synced(1);
+        status.synced(1, status.refusals(1));
         assert!(status.quiet());
     }
 }

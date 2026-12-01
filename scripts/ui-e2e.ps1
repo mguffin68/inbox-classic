@@ -1813,6 +1813,15 @@ try {
     $title = WindowText $main
     Check ($title -eq 'Inbox - Inbox Classic') "the title names the folder, as the folder bar does ($title)"
     Shot $main 'read-1-html'
+    # the same window when Windows turns to its dark app mode, for the homepage's dark page: the app follows at once;
+    # then light again for the steps after
+    SetAppMode 0
+    Check (LookIsDark -Refresh) 'the app follows Windows into dark mode while a newsletter is shown'
+    Check ([bool](WaitFor { if ((Tones $main (Part $list)).Surface -lt 70) { $true } } 10)) 'the message list turns dark'
+    Shot $main 'read-1c-html-dark'
+    SetAppMode 1
+    Check (-not (LookIsDark -Refresh)) 'and back to light'
+    Check ([bool](WaitFor { if ((Tones $main (Part $list)).Surface -gt 180) { $true } } 10)) 'the message list is light again'
     # the banner sent inside the message is drawn by the core and served from /pv/, as the previews are: no picture of
     # the document has a data: or cid: address (Preview::TestPreviews "inline", each look answering the one before)
     $kTestPreviews = 0x50565753

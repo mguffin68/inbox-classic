@@ -570,15 +570,17 @@ fn an_exchange_mailbox_that_is_not_connected_is_tried_again() {
         "send": "$TAG NO User is authenticated but not connected.\r\n"
     });
     s.server.request("POST", "/v1/script/rules", Some(rule));
+    // the first try signs in with the token kept from before. Counted before it: the account's other workers try at
+    // the same time, so which of them makes the next token, and when, is theirs to settle
+    let before = s.access_tokens();
     s.reconnect();
     assert_eq!(s.sync(account), (Some(FailureKind::Network), 0));
     assert_eq!(s.state(account), AccountState::Connected, "once is nothing to show");
     let last = s.core.account_status(account).unwrap().last_error;
     assert!(last.contains("User is authenticated but not connected."), "{last}");
-    let before = s.access_tokens();
     assert_eq!(s.sync(account), (Some(FailureKind::Network), 0));
     s.wait_state(account, AccountState::CannotConnect);
-    assert!(s.access_tokens() > before, "the next try had a fresh token");
+    assert!(s.access_tokens() > before, "a try after the answer had a fresh token");
     let status = s.core.account_status(account).unwrap();
     assert_eq!((status.action, status.can_sign_in_again), (StatusAction::SyncNow, true));
     assert_eq!(status.tooltip, format!("{}\n{}", status.summary, status.last_error));
