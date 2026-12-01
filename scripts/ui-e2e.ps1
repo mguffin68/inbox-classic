@@ -1919,11 +1919,13 @@ try {
             # the account removed again: the tree as it was before the step
             Command $main $IDM_ACCOUNTS
             $accountsWindow = WaitWindow 'InboxClassicAccounts' 'Accounts'
+            Check ([bool]$accountsWindow) 'File > Accounts opens, to remove the new account again'
             if ($accountsWindow) {
                 $accountList = [Native.Win]::GetDlgItem($accountsWindow, 400)
-                [void](WaitFor { (ListCount $accountList) -ge 2 } 10)
-                # its entry, by its name, chosen with the keys from the first
-                $at = @(0..((ListCount $accountList) - 1) | Where-Object { [Native.Win]::RemoteListText($accountList, $_, 0) -match 'Northwind' }) | Select-Object -First 1
+                # its entry, by its name, once the list has it (it is filled after the window opens), chosen with the keys
+                $found = WaitFor { @(0..((ListCount $accountList) - 1) | Where-Object { [Native.Win]::RemoteListText($accountList, $_, 0) -match 'Northwind' } | ForEach-Object { @{ Row = $_ } }) | Select-Object -First 1 } 20
+                $at = if ($found) { $found.Row } else { $null }
+                Check ($null -ne $at) "File > Accounts lists the new account ($(@(0..((ListCount $accountList) - 1) | ForEach-Object { [Native.Win]::RemoteListText($accountList, $_, 0) }) -join ', '))"
                 $before = ListCount $accountList
                 if ($null -ne $at) {
                     KeyToRow $accountList $at
