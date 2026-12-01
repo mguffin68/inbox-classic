@@ -842,10 +842,13 @@ impl ListView {
                 kept.row_near(*one, reselect.hint.unwrap_or(0), found.moment.at)
             }) {
                 Some(row) => vec![row],
-                None => core
-                    .search_index(search, self.sort, one.folder, one.uid)?
-                    .into_iter()
-                    .collect(),
+                None => match core.search_index(search, self.sort, one.folder, one.uid)? {
+                    Some(row) => vec![row],
+                    None => self
+                        .conversation_row(core, search, *one, reselect.hint)?
+                        .into_iter()
+                        .collect(),
+                },
             },
             several => core.positions(search, self.sort, several)?,
         };
@@ -859,6 +862,32 @@ impl ListView {
             rows,
             selection: Selected::Listed(refs),
         }))
+    }
+
+    /// For a message shown that no row of the list has, the row by `hint` (the one it had) of the conversation it is
+    /// in: a conversation's message chosen in the reading pane may be filed in another folder than its row's (the
+    /// user's reply in Sent Items), and the row it is shown from stays selected rather than none
+    fn conversation_row(
+        &self,
+        core: &Core,
+        search: &Search,
+        message: MessageRef,
+        hint: Option<u64>,
+    ) -> Result<Option<u64>> {
+        let Some(hint) = hint else {
+            return Ok(None);
+        };
+        let Some(thread) = core.thread_of(message) else {
+            return Ok(None);
+        };
+        // the row it had, or next to it when a message came or went above it
+        let first = hint.saturating_sub(1);
+        let rows = core.search(search, self.sort, first, 3)?;
+        Ok((first..)
+            .zip(&rows)
+            .filter(|(_, row)| row.info.thread_id == Some(thread))
+            .min_by_key(|(index, _)| index.abs_diff(hint))
+            .map(|(index, _)| index))
     }
 
     /// The row to select in a list come to (`found`): the message it showed when it was left, when it is still in it,

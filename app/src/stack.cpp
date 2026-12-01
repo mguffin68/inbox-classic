@@ -350,17 +350,23 @@ int64_t ConversationStack::TestPreviews(const std::wstring& query) {
     bool point = answer > 0 && query != L"state" && query != L"overflow" && query != L"tiles" && query != L"inline" &&
                  !query.starts_with(L"text:") && !query.starts_with(L"part:") && !query.starts_with(L"partframe:") && query != L"menu";
     if (point) {
-        RECT client;
-        GetClientRect(hwnd_, &client);
         POINT origin = {0, 0};
         ClientToScreen(hwnd_, &origin);
-        int y = static_cast<int>(answer % 100000) - origin.y;
-        if (y < Scale(8) || y > client.bottom - Scale(8)) {
-            ScrollTo(scroll_ + y - (client.bottom - client.top) / 2);
+        if (!ScrolledInSight(static_cast<int>(answer % 100000) - origin.y)) {
             return -1;
         }
     }
     return answer;
+}
+
+bool ConversationStack::ScrolledInSight(int y) {
+    RECT client;
+    GetClientRect(hwnd_, &client);
+    if (y >= Scale(8) && y <= client.bottom - Scale(8)) {
+        return true;
+    }
+    ScrollTo(scroll_ + y - (client.bottom - client.top) / 2);
+    return false;
 }
 
 Preview* ConversationStack::SelectedBody() {
@@ -1435,7 +1441,7 @@ int64_t ConversationStack::Test(const std::wstring& ask) {
         hooks_.click(PE_CONVERSATION_CLICK_TOGGLE, entry.index);
         return 1;
     }
-    if (verb == L"details" || verb == L"detailstate" || verb == L"detail") {
+    if (verb == L"details" || verb == L"detailstate" || verb == L"detail" || verb == L"linepoint") {
         auto found = frames_.find({entry.folder, entry.uid});
         if (found == frames_.end() || found->second.details.empty()) {
             return -1;
@@ -1445,6 +1451,16 @@ int64_t ConversationStack::Test(const std::wstring& ask) {
             RECT line = frame.line;
             Click({line.left + 2, (line.top + line.bottom) / 2 - scroll_}, false);
             return 1;
+        }
+        // "linepoint": where on the screen the line under its sender is, x * 100000 + y, for a click of the real mouse;
+        // -1 after scrolling it into sight, to be asked again
+        if (verb == L"linepoint") {
+            POINT at = {frame.line.left + Scale(4), (frame.line.top + frame.line.bottom) / 2 - scroll_};
+            if (!ScrolledInSight(at.y)) {
+                return -1;
+            }
+            ClientToScreen(hwnd_, &at);
+            return static_cast<int64_t>(at.x) * 100000 + at.y;
         }
         if (verb == L"detailstate") {
             return static_cast<int64_t>(frame.detailRects.size() * 100) + (frame.expanded ? 10 : 0) + (frame.cut ? 1 : 0);

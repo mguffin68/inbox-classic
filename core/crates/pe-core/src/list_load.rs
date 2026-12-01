@@ -288,6 +288,70 @@ pub(crate) mod tests {
         }
     }
 
+    /// A conversation's message chosen in the reading pane that is filed in another folder (the user's reply in Sent
+    /// Items) keeps the row it is shown from selected, grouped or not; a row of another conversation is not taken
+    #[test]
+    fn a_message_shown_from_another_folder_keeps_its_conversations_row() {
+        let dir = pe_testkit::TempDir::new("core-list-load-elsewhere");
+        let (core, inbox, events) = opened(&dir, 30);
+        let store = core.store();
+        let account = store.accounts().unwrap()[0].id;
+        let folder = |path: &str| FolderInfo {
+            path: path.into(),
+            name: path.into(),
+            selectable: true,
+            ..Default::default()
+        };
+        store.set_folders(account, &[folder("INBOX"), folder("Sent")]).unwrap();
+        let sent = store
+            .folders(account)
+            .unwrap()
+            .into_iter()
+            .find(|f| f.info.path == "Sent")
+            .unwrap()
+            .id;
+        // a reply to the conversation of 4, 5 and 6
+        let reply = MessageInfo {
+            uid: 1,
+            date: Some(31 * 60),
+            subject: "Re: m4".into(),
+            message_id: Some("<reply@x>".into()),
+            references: vec!["<4@x>".into(), "<6@x>".into()],
+            flags: vec!["\\Seen".into()],
+            ..Default::default()
+        };
+        store.add_messages(sent, &[reply]).unwrap();
+        drop(store);
+        let shown = MessageRef { folder: sent, uid: 1 };
+        for grouped in [false, true] {
+            let mut view = inbox_view(inbox);
+            view.set_grouped(grouped);
+            loaded(&core, &events, &view, Reselect::default());
+            let row = view.index_of(&core, inbox, 6).unwrap().unwrap();
+            let again = |hint| Reselect {
+                hint: Some(hint),
+                ..listed(&[shown])
+            };
+            let load = loaded(&core, &events, &view, again(row));
+            assert_eq!(load.reselected.how, Reselection::Kept, "grouped {grouped}");
+            assert_eq!(load.reselected.rows, vec![row], "grouped {grouped}");
+            assert_eq!(load.reselected.selection, Selected::Listed(vec![shown]));
+            // the row of another conversation where it was, far from its own: none
+            let other = view.index_of(&core, inbox, 30).unwrap().unwrap();
+            assert!(
+                loaded(&core, &events, &view, again(other)).reselected.rows.is_empty(),
+                "grouped {grouped}"
+            );
+            // without the row it had: none, as before
+            assert!(
+                loaded(&core, &events, &view, listed(&[shown]))
+                    .reselected
+                    .rows
+                    .is_empty()
+            );
+        }
+    }
+
     #[test]
     fn a_view_listing_nothing_loads_nothing() {
         let dir = pe_testkit::TempDir::new("core-list-load-none");

@@ -324,6 +324,8 @@ private:
     // the stack in the pane's place, or the pane's own page in the stack's; the selected frame's controls (the
     // Reactions line, the strip) back with the pane when it is not shown
     void ShowStack(bool shown);
+    // the header's words, the header shown only while there are any
+    void SetHeader(const std::wstring& text);
     // the preview shows a document of the message shown (not a page of the pane's own): one built again keeps its
     // scroll
     bool documentShown_ = false;
