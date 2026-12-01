@@ -1127,7 +1127,7 @@ Screenshots: `new-account-1-folders`, `new-account-2-downloading`, `new-account-
 A third account on an ImapKit of its own (`node harness.mjs` with `{"fill":{"INBOX":1500},"script":[...]}`): 1,500 messages in its Inbox, the first summary FETCH (`UID FETCH` with `ENVELOPE`) held 15 seconds at the server and each later one 5 seconds, so its first download takes a while. Added as the other accounts are:
 
 - the account's folders are in the tree, and its Inbox under All Inboxes, before any of its messages is downloaded
-- its heading and its folders not downloaded yet carry the quiet downloading mark (a sync glyph on Windows, a small spinner on the Mac and Linux), with the core's words as its tooltip (`PeTreeRow` `download_tooltip`)
+- only the folder downloading now and the account's heading carry the quiet downloading mark (a sync glyph on Windows, a small spinner on the Mac and Linux, `PeTreeRow` `download_running`), the row under All Inboxes following its Inbox; folders waiting their turn show no mark, their tooltip saying they wait (`download_tooltip`)
 - its Inbox chosen while it is still empty says "Downloading messages…" in the middle of the list with the note that messages appear newest first, the core's words (`pe_list_download` `title` and `note`) (`new-account-1-folders`)
 - once the first batch is in, the list shows the newest 500 ("Message 1500" first), the bar over the list says "Downloading messages: 500 of 1,500" with a progress bar at a third, and the status bar says the account's progress (`pe_download_status_text`) (`new-account-2-downloading`)
 - once every folder is downloaded the bar, the marks and the status bar's progress are gone, and the list has all 1,500 (`new-account-3-done`)

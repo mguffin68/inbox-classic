@@ -71,11 +71,11 @@ const sections = [
             {
                 shot: 'new-account-1-folders',
                 name: 'A new account: its folders first',
-                what: "A new account shows its folders within seconds, before any message, and its Inbox is in All Inboxes at once. Folders whose messages are still being downloaded the first time carry a quiet mark (a sync glyph on Windows, a small spinner on the Mac and Linux), and an empty list says it is downloading, newest first, rather than looking empty.",
+                what: "A new account shows its folders within seconds, before any message, and its Inbox is in All Inboxes at once. The folder being downloaded now and its account carry a quiet mark (a sync glyph on Windows, a small spinner on the Mac and Linux), as Mail marks only the mailbox it fetches; folders waiting their turn say so in their tooltip, and an empty list says it is downloading, newest first, rather than looking empty.",
                 how: 'Add an account with many messages.',
                 checked: [
                     "The account's folders and its Inbox under All Inboxes come before its messages",
-                    'Its heading and the folders not downloaded yet are marked, with the words as their tooltip',
+                    'Only the folder downloading now and the heading are marked; waiting folders are not',
                     'Its Inbox, still empty, says Downloading messages… with the note'
                 ]
             },
