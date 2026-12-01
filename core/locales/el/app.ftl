@@ -826,7 +826,6 @@ ui-account-key-new = &Νέο κλειδί...
 ui-account-autocrypt = &Αποστολή του δημόσιου κλειδιού μου με τα μηνύματά μου (Autocrypt)
 # review: changed
 ui-contact-key = Κλειδιά κρυπτογράφησης:
-ui-contact-key-none = Χωρίς κλειδί
 ui-contact-key-use-new = Χρήση του &νέου κλειδιού
 ui-contact-key-keep = &Διατήρηση του τρέχοντος
 ui-recipient-keys-title = Κλειδιά παραληπτών

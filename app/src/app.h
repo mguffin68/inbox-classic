@@ -1876,8 +1876,6 @@ enum BookControlId : WORD {
     IDC_PICK_TO_LIST = 780,
     IDC_PICK_CC_LIST,
     IDC_PICK_BCC_LIST,
-    // Contact Properties: with no address, the words that say there is no key
-    IDC_CONTACT_KEY = 785,
     // Contact Properties: what the last lookup of a key row's Find Key says under the rows (a free number after the
     // card's picture)
     IDC_CONTACT_KEY_SAID = 746,

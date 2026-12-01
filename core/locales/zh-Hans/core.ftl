@@ -707,7 +707,10 @@ pgp-found-no-key = 未找到密钥。
 pgp-find-unavailable = 现在无法查找密钥。请检查互联网连接，稍后再试。
 pgp-publish-pending = keys.openpgp.org 已向以下地址发送确认链接：{ $addresses }。请确认每个地址，以便其他人可以通过该地址找到您的密钥。
 pgp-publish-done = 您的密钥已在 keys.openpgp.org 上针对{ $addresses }发布。
-pgp-publish-failed = 无法发布密钥：{ $error }
+# review: changed
+pgp-publish-failed = keys.openpgp.org 未接受您的密钥。
+# review: new
+pgp-publish-unavailable = 现在无法发布您的密钥。请检查互联网连接，稍后再试。
 pgp-keyserver-off = 已在{ $settings }中关闭在 keys.openpgp.org 上查找密钥。
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->

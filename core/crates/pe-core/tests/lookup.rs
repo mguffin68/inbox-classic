@@ -277,7 +277,25 @@ fn publishing() {
         }
     }
     let outcome = w.core.pgp_publish_result(request).unwrap();
-    assert!(!outcome.ok && !outcome.text.is_empty(), "{outcome:?}");
+    assert!(!outcome.ok, "{outcome:?}");
+    assert_eq!(outcome.text, tr(Text::PgpPublishUnavailable), "plain words, try later");
+    // a key the server will not take: plain words in the window, the server's own in the connection log
+    w.routes.lock().unwrap().insert(
+        "/vks/v1/upload".into(),
+        (400, br#"{"error":"Key has no valid user ids"}"#.to_vec()),
+    );
+    let request = w.core.pgp_publish(&me.fingerprint()).unwrap();
+    loop {
+        let event = w.events.recv_timeout(pe_testkit::patience()).unwrap();
+        if event == (Event::KeyPublished { request }) {
+            break;
+        }
+    }
+    let outcome = w.core.pgp_publish_result(request).unwrap();
+    assert!(!outcome.ok, "{outcome:?}");
+    assert_eq!(outcome.text, tr(Text::PgpPublishFailed));
+    let log = std::fs::read_to_string(w._dir.path().join(pe_core::log::LOG_FILE)).unwrap();
+    assert!(log.contains("Key has no valid user ids"), "{log}");
     // only an own key is published
     let bob = pe_pgp::generate("Bob", &["bob@example.org".into()], now() - 60).unwrap();
     w.core
@@ -554,6 +572,8 @@ fn no_network_says_so_plainly() {
     }
     let outcome = core.pgp_find_result(request).unwrap();
     assert_eq!(outcome.text, tr(Text::PgpFindUnavailable));
+    let log = std::fs::read_to_string(dir.path().join(pe_core::log::LOG_FILE)).unwrap();
+    assert!(log.contains("A key lookup could not be made"), "{log}");
     // not remembered as a miss: Find Key may ask again once the minute is over
     assert_eq!(outcome.addresses, [("bob@example.org".to_string(), false)]);
 }

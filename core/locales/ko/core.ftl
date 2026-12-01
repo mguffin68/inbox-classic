@@ -704,7 +704,10 @@ pgp-found-no-key = 키를 찾지 못했습니다.
 pgp-find-unavailable = 지금은 키를 찾을 수 없습니다. 인터넷 연결을 확인하고 나중에 다시 시도하세요.
 pgp-publish-pending = keys.openpgp.org에서 다음 주소로 확인 링크를 보냈습니다: { $addresses }. 각 주소를 확인해야 해당 주소로 내 키를 찾을 수 있습니다.
 pgp-publish-done = keys.openpgp.org에 { $addresses }의 키가 게시되었습니다.
-pgp-publish-failed = 키를 게시할 수 없습니다: { $error }
+# review: changed
+pgp-publish-failed = keys.openpgp.org에서 키를 받아들이지 않았습니다.
+# review: new
+pgp-publish-unavailable = 지금은 키를 게시할 수 없습니다. 인터넷 연결을 확인하고 나중에 다시 시도하세요.
 pgp-keyserver-off = { $settings }에서 keys.openpgp.org 키 찾기가 꺼져 있습니다.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->

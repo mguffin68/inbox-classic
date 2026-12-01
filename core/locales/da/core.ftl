@@ -809,7 +809,10 @@ pgp-found-no-key = Der blev ikke fundet nogen nøgle.
 pgp-find-unavailable = Nøgler kunne ikke slås op lige nu. Kontrollér internetforbindelsen, og prøv igen senere.
 pgp-publish-pending = Nøglen er sendt til keys.openpgp.org, og der er anmodet om bekræftelseslinks til: { $addresses }. Åbn linket for hver adresse, der endnu ikke er bekræftet, så andre kan finde din nøgle med adressen.
 pgp-publish-done = Nøglen er sendt til keys.openpgp.org for { $addresses }.
-pgp-publish-failed = Nøglen kunne ikke offentliggøres: { $error }
+# review: changed
+pgp-publish-failed = keys.openpgp.org accepterede ikke din nøgle.
+# review: new
+pgp-publish-unavailable = Din nøgle kunne ikke offentliggøres lige nu. Kontrollér internetforbindelsen, og prøv igen senere.
 pgp-keyserver-off = Søgning efter nøgler på keys.openpgp.org er slået fra under { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->

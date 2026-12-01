@@ -780,7 +780,6 @@ ui-account-key-new = 新しいキー(&N)...
 ui-account-autocrypt = メッセージと一緒に公開キーを送信する（Autocrypt）(&S)
 # review: changed
 ui-contact-key = 暗号化キー:
-ui-contact-key-none = キーなし
 ui-contact-key-use-new = 新しいキーを使用(&N)
 ui-contact-key-keep = 現在のキーを維持(&K)
 ui-recipient-keys-title = 受信者のキー

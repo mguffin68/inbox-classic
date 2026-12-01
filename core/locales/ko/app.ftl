@@ -801,7 +801,6 @@ ui-account-key-new = 새 키(&N)...
 ui-account-autocrypt = Autocrypt로 메시지와 함께 내 공개 키 보내기(&S)
 # review: changed
 ui-contact-key = 암호화 키:
-ui-contact-key-none = 키 없음
 ui-contact-key-use-new = 새 키 사용(&N)
 ui-contact-key-keep = 현재 키 유지(&K)
 ui-recipient-keys-title = 받는 사람의 키

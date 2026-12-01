@@ -785,7 +785,10 @@ pgp-found-no-key = Ingen nyckel hittades.
 pgp-find-unavailable = Nycklar kunde inte sökas upp just nu. Kontrollera internetanslutningen och försök igen senare.
 pgp-publish-pending = keys.openpgp.org skickade en bekräftelselänk till följande adresser: { $addresses }. Bekräfta varje adress så att nyckeln kan hittas med den adressen.
 pgp-publish-done = Din nyckel är publicerad på keys.openpgp.org för { $addresses }.
-pgp-publish-failed = Nyckeln kunde inte publiceras: { $error }
+# review: changed
+pgp-publish-failed = keys.openpgp.org godtog inte din nyckel.
+# review: new
+pgp-publish-unavailable = Din nyckel kunde inte publiceras just nu. Kontrollera internetanslutningen och försök igen senare.
 pgp-keyserver-off = Sökning efter nycklar på keys.openpgp.org är avstängd under { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->

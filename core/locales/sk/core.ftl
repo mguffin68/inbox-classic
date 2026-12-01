@@ -866,7 +866,10 @@ pgp-found-no-key = Nenašiel sa žiadny kľúč.
 pgp-find-unavailable = Kľúče teraz nemožno vyhľadať. Skontrolujte pripojenie na internet a skúste to znova neskôr.
 pgp-publish-pending = Služba keys.openpgp.org poslala potvrdzovací odkaz na tieto adresy: { $addresses }. Potvrďte každú adresu, aby sa podľa nej dal váš kľúč vyhľadať.
 pgp-publish-done = Váš kľúč je zverejnený na keys.openpgp.org pre adresy: { $addresses }.
-pgp-publish-failed = Kľúč sa nepodarilo zverejniť: { $error }
+# review: changed
+pgp-publish-failed = Server keys.openpgp.org váš kľúč neprijal.
+# review: new
+pgp-publish-unavailable = Váš kľúč teraz nemožno zverejniť. Skontrolujte pripojenie na internet a skúste to znova neskôr.
 pgp-keyserver-off = Vyhľadávanie kľúčov na keys.openpgp.org je vypnuté. Príslušné nastavenia: { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->

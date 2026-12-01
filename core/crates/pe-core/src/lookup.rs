@@ -214,6 +214,7 @@ impl Core {
         let request = self.next_request.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         let servers = self.key_servers();
         let now = unix_now();
+        let status = self.status.clone();
         let learner = Learner {
             path: self.path.clone(),
             secrets: self.secrets.clone(),
@@ -241,6 +242,12 @@ impl Core {
                 }
                 Wanted::Handle(handle) => vec![(String::new(), pe_keys::by_fingerprint(&handle, &servers).await)],
             };
+            // what the network said goes to the connection log; the window gets plain words
+            for (_, result) in &found {
+                if let pe_keys::Found::Unavailable(why) = result {
+                    status.log(0, &format!("A key lookup could not be made: {why}"));
+                }
+            }
             // learned here, before the windows hear of it: one whose window closed meanwhile loses nothing
             tokio::task::spawn_blocking(move || learner.learn(found))
                 .await
@@ -277,6 +284,7 @@ impl Core {
         let addresses: Vec<String> = key.addresses.into_iter().map(|(address, _)| address).collect();
         let request = self.next_request.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         let servers = self.key_servers();
+        let status = self.status.clone();
         let work = async move {
             let result = pe_keys::publish(&armored, &addresses, &servers).await;
             match result {
@@ -311,10 +319,17 @@ impl Core {
                         text: text.join(" "),
                     }
                 }
-                Err(why) => PublishOutcome {
-                    ok: false,
-                    text: tr_args(Text::PgpPublishFailed, &[("error", (&why).into())]),
-                },
+                Err(error) => {
+                    // what the network or the server said goes to the connection log, the window gets plain words
+                    status.log(0, &format!("The key could not be published: {}", error.said()));
+                    PublishOutcome {
+                        ok: false,
+                        text: tr(match error {
+                            pe_keys::PublishError::Unavailable(_) => Text::PgpPublishUnavailable,
+                            pe_keys::PublishError::Refused(_) => Text::PgpPublishFailed,
+                        }),
+                    }
+                }
             }
         };
         self.pgp_publishes

@@ -765,7 +765,10 @@ pgp-found-no-key = Võtit ei leitud.
 pgp-find-unavailable = Võtmeid ei saa praegu otsida. Kontrollige internetiühendust ja proovige hiljem uuesti.
 pgp-publish-pending = keys.openpgp.org saatis kinnituslingi järgmistele aadressidele: { $addresses }. Kinnitage iga aadress, et teie võtit saaks selle aadressi järgi leida.
 pgp-publish-done = Teie võti on saidil keys.openpgp.org avaldatud järgmiste aadresside jaoks: { $addresses }.
-pgp-publish-failed = Võtit ei saanud avaldada: { $error }
+# review: changed
+pgp-publish-failed = keys.openpgp.org ei võtnud teie võtit vastu.
+# review: new
+pgp-publish-unavailable = Teie võtit ei saa praegu avaldada. Kontrollige internetiühendust ja proovige hiljem uuesti.
 pgp-keyserver-off = Seadetes { $settings } on võtmete otsimine serverist keys.openpgp.org välja lülitatud.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->

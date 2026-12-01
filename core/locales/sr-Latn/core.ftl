@@ -855,7 +855,10 @@ pgp-found-no-key = Nije pronađen nijedan ključ.
 pgp-find-unavailable = Ključeve sada nije moguće potražiti. Proverite internet vezu i pokušajte ponovo kasnije.
 pgp-publish-pending = keys.openpgp.org je poslao poruke sa vezama za potvrdu na sledeće adrese: { $addresses }. Kliknite na vezu u svakoj poruci da bi ključ mogao da se pronađe pretragom te adrese.
 pgp-publish-done = Vaš ključ može da se pronađe na keys.openpgp.org pretragom sledećih adresa: { $addresses }.
-pgp-publish-failed = Ključ nije moguće objaviti: { $error }
+# review: changed
+pgp-publish-failed = keys.openpgp.org nije prihvatio vaš ključ.
+# review: new
+pgp-publish-unavailable = Vaš ključ sada nije moguće objaviti. Proverite internet vezu i pokušajte ponovo kasnije.
 pgp-keyserver-off = Pretraga ključeva na serveru keys.openpgp.org isključena je u podešavanjima { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->

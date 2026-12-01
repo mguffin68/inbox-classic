@@ -699,7 +699,10 @@ pgp-found-no-key = 找不到金鑰。
 pgp-find-unavailable = 目前無法查詢金鑰。請檢查網際網路連線，稍後再試。
 pgp-publish-pending = keys.openpgp.org 已將確認連結寄到下列地址：{ $addresses }。請確認每個地址，其他人才能透過該地址找到您的金鑰。
 pgp-publish-done = 您的金鑰已在 keys.openpgp.org 上針對{ $addresses }發佈。
-pgp-publish-failed = 無法發佈金鑰：{ $error }
+# review: changed
+pgp-publish-failed = keys.openpgp.org 未接受您的金鑰。
+# review: new
+pgp-publish-unavailable = 目前無法發佈您的金鑰。請檢查網際網路連線，稍後再試。
 pgp-keyserver-off = 已在{ $settings }中關閉在 keys.openpgp.org 上查詢金鑰。
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->

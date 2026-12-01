@@ -789,7 +789,10 @@ pgp-found-no-key = No se encontró ninguna clave.
 pgp-find-unavailable = La búsqueda de claves no está disponible en este momento. Compruebe la conexión a Internet e inténtelo de nuevo más tarde.
 pgp-publish-pending = keys.openpgp.org ha enviado un enlace de confirmación a las siguientes direcciones: { $addresses }. Confirme cada dirección para que su clave pueda encontrarse a través de ella.
 pgp-publish-done = Su clave está publicada en keys.openpgp.org para { $addresses }.
-pgp-publish-failed = No se pudo publicar la clave: { $error }
+# review: changed
+pgp-publish-failed = keys.openpgp.org no aceptó su clave.
+# review: new
+pgp-publish-unavailable = No se pudo publicar su clave en este momento. Compruebe la conexión a Internet e inténtelo de nuevo más tarde.
 pgp-keyserver-off = La búsqueda de claves en keys.openpgp.org está desactivada en { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->

@@ -800,7 +800,8 @@ pgp-found-no-key = No key was found.
 pgp-find-unavailable = Keys could not be looked up now. Check the internet connection and try again later.
 pgp-publish-pending = keys.openpgp.org sent a confirmation link to these addresses: { $addresses }. Confirm each address so your key can be found using that address.
 pgp-publish-done = Your key is published on keys.openpgp.org for { $addresses }.
-pgp-publish-failed = The key could not be published: { $error }
+pgp-publish-failed = keys.openpgp.org did not accept your key.
+pgp-publish-unavailable = Your key could not be published now. Check the internet connection and try again later.
 pgp-keyserver-off = Looking up keys on keys.openpgp.org is turned off in { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->

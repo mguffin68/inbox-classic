@@ -827,7 +827,10 @@ pgp-found-no-key = Δεν βρέθηκε κλειδί.
 pgp-find-unavailable = Δεν ήταν δυνατή η αναζήτηση κλειδιών τώρα. Ελέγξτε τη σύνδεση στο διαδίκτυο και δοκιμάστε ξανά αργότερα.
 pgp-publish-pending = Το keys.openpgp.org έστειλε συνδέσμους επιβεβαίωσης στις διευθύνσεις: { $addresses }. Επιβεβαιώστε κάθε διεύθυνση ξεχωριστά, ώστε το κλειδί σας να μπορεί να βρεθεί μέσω αυτής.
 pgp-publish-done = Το κλειδί σας δημοσιεύτηκε στο keys.openpgp.org για { $addresses }.
-pgp-publish-failed = Δεν ήταν δυνατή η δημοσίευση του κλειδιού: { $error }
+# review: changed
+pgp-publish-failed = Το keys.openpgp.org δεν αποδέχτηκε το κλειδί σας.
+# review: new
+pgp-publish-unavailable = Δεν ήταν δυνατή η δημοσίευση του κλειδιού σας τώρα. Ελέγξτε τη σύνδεση στο διαδίκτυο και δοκιμάστε ξανά αργότερα.
 pgp-keyserver-off = Η αναζήτηση κλειδιών στο keys.openpgp.org είναι απενεργοποιημένη στην ενότητα { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->

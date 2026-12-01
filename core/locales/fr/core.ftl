@@ -805,7 +805,10 @@ pgp-found-no-key = Aucune clé n'a été trouvée.
 pgp-find-unavailable = La recherche de clés est momentanément indisponible. Vérifiez la connexion à Internet et réessayez plus tard.
 pgp-publish-pending = keys.openpgp.org a envoyé un lien de confirmation aux adresses suivantes : { $addresses }. Confirmez chaque adresse pour que votre clé puisse être trouvée à partir de celle-ci.
 pgp-publish-done = Votre clé est publiée sur keys.openpgp.org pour { $addresses }.
-pgp-publish-failed = La clé n'a pas pu être publiée : { $error }
+# review: changed
+pgp-publish-failed = keys.openpgp.org n'a pas accepté votre clé.
+# review: new
+pgp-publish-unavailable = Votre clé n'a pas pu être publiée pour le moment. Vérifiez la connexion à Internet et réessayez plus tard.
 pgp-keyserver-off = La recherche de clés sur keys.openpgp.org est désactivée dans { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->

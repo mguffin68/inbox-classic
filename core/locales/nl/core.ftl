@@ -792,7 +792,10 @@ pgp-found-no-key = Er is geen sleutel gevonden.
 pgp-find-unavailable = De sleutels konden nu niet worden opgezocht. Controleer de internetverbinding en probeer het later opnieuw.
 pgp-publish-pending = Bij keys.openpgp.org is een bevestigingsmail aangevraagd voor: { $addresses }. Bevestig elk adres via de ontvangen link zodat je sleutel op dat adres kan worden gevonden.
 pgp-publish-done = Je sleutel is gepubliceerd op keys.openpgp.org voor { $addresses }.
-pgp-publish-failed = De sleutel kon niet worden gepubliceerd: { $error }
+# review: changed
+pgp-publish-failed = keys.openpgp.org heeft uw sleutel niet geaccepteerd.
+# review: new
+pgp-publish-unavailable = Uw sleutel kon nu niet worden gepubliceerd. Controleer de internetverbinding en probeer het later opnieuw.
 pgp-keyserver-off = Sleutels zoeken op keys.openpgp.org staat uit bij { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->

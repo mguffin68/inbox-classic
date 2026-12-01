@@ -827,7 +827,6 @@ ui-account-key-new = &Нов ключ...
 ui-account-autocrypt = &Изпращане на публичния ми ключ със съобщенията ми (Autocrypt)
 # review: changed
 ui-contact-key = Ключове за шифроване:
-ui-contact-key-none = Няма ключ
 ui-contact-key-use-new = Използване на &новия ключ
 ui-contact-key-keep = &Запазване на текущия
 ui-recipient-keys-title = Ключове на получателите

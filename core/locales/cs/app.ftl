@@ -836,7 +836,6 @@ ui-account-key-new = &Nový klíč...
 ui-account-autocrypt = &Posílat můj veřejný klíč se zprávami (Autocrypt)
 # review: changed
 ui-contact-key = Šifrovací klíče:
-ui-contact-key-none = Žádný klíč
 ui-contact-key-use-new = Použít &nový klíč
 ui-contact-key-keep = Ponechat &současný
 ui-recipient-keys-title = Klíče příjemců

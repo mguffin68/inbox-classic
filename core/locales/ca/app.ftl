@@ -826,7 +826,6 @@ ui-account-key-new = Clau &nova...
 ui-account-autocrypt = &Envia la meva clau pública amb els meus missatges (Autocrypt)
 # review: changed
 ui-contact-key = Claus de xifratge:
-ui-contact-key-none = Cap clau
 ui-contact-key-use-new = Usa la clau &nova
 ui-contact-key-keep = &Conserva l’actual
 ui-recipient-keys-title = Claus dels destinataris

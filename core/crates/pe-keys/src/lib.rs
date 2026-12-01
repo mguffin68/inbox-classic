@@ -244,27 +244,52 @@ fn published(body: &[u8]) -> Option<Published> {
     Some(Published { token, addresses })
 }
 
-async fn post_json(url: &str, body: &serde_json::Value) -> Result<Published, String> {
+/// Why publishing failed: the server could not be asked now, or it answered with a refusal. Either carries what the
+/// network or the server said, for a log, not for a window.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PublishError {
+    /// No connection, no answer in time, too many requests or a server error: try later
+    Unavailable(String),
+    /// The server would not take the key (or answered with something that is not its API's answer)
+    Refused(String),
+}
+
+impl PublishError {
+    /// What the network or the server said
+    pub fn said(&self) -> &str {
+        match self {
+            PublishError::Unavailable(said) | PublishError::Refused(said) => said,
+        }
+    }
+}
+
+async fn post_json(url: &str, body: &serde_json::Value) -> Result<Published, PublishError> {
     let body = body.to_string();
     let mut request = Request::get(url, TIMEOUT);
     request.method = Method::Post;
     request.headers = &[("Content-Type", "application/json"), ("Accept", "application/json")];
     request.body = body.as_bytes();
-    let response = http::send(request).await.map_err(|error| error.to_string())?;
+    let response = http::send(request)
+        .await
+        .map_err(|error| PublishError::Unavailable(error.to_string()))?;
     if response.status != 200 {
         let value: serde_json::Value = serde_json::from_slice(&response.body).unwrap_or_default();
         let said = value["error"]
             .as_str()
             .map(str::to_string)
             .unwrap_or_else(|| format!("HTTP {}", response.status));
-        return Err(said.chars().filter(|c| !c.is_control()).take(200).collect());
+        let said: String = said.chars().filter(|c| !c.is_control()).take(200).collect();
+        return Err(match response.status {
+            429 | 500..=599 => PublishError::Unavailable(said),
+            _ => PublishError::Refused(said),
+        });
     }
-    published(&response.body).ok_or_else(|| "not an answer of a key server".to_string())
+    published(&response.body).ok_or_else(|| PublishError::Refused("not an answer of a key server".into()))
 }
 
 /// Publishes a public key on keys.openpgp.org and asks it to send its confirmation mail to `addresses` (the server
 /// publishes an address only once its owner clicks the link in that mail)
-pub async fn publish(armored: &str, addresses: &[String], servers: &Servers) -> Result<Published, String> {
+pub async fn publish(armored: &str, addresses: &[String], servers: &Servers) -> Result<Published, PublishError> {
     let uploaded = post_json(
         &format!("{}/vks/v1/upload", servers.keyserver),
         &serde_json::json!({ "keytext": armored }),

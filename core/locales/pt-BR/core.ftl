@@ -828,7 +828,10 @@ pgp-found-no-key = Nenhuma chave foi encontrada.
 pgp-find-unavailable = Não foi possível procurar chaves agora. Verifique a conexão com a internet e tente novamente mais tarde.
 pgp-publish-pending = O serviço keys.openpgp.org enviou links de confirmação para estes endereços: { $addresses }. Confirme cada endereço para que sua chave possa ser encontrada por ele.
 pgp-publish-done = Sua chave está publicada em keys.openpgp.org para { $addresses }.
-pgp-publish-failed = Não foi possível publicar a chave: { $error }
+# review: changed
+pgp-publish-failed = O keys.openpgp.org não aceitou sua chave.
+# review: new
+pgp-publish-unavailable = Não foi possível publicar sua chave agora. Verifique a conexão com a internet e tente novamente mais tarde.
 pgp-keyserver-off = A busca de chaves em keys.openpgp.org está desativada em { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->

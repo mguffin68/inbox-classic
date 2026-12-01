@@ -929,6 +929,8 @@ final class ContactSheet: NSObject, NSTableViewDataSource, NSTableViewDelegate, 
     private var saved: Int64 = 0
     /// the encryption key of each of its addresses
     private let keys: ContactKeys
+    /// the keys' row of the form, hidden while the card has no address
+    private var keysRow: NSGridRow?
 
     private static let kinds: [(PePhoneKind, Text)] = [(PE_PHONE_KIND_MOBILE, .uiPhoneMobile), (PE_PHONE_KIND_HOME, .uiPhoneHome),
                                                        (PE_PHONE_KIND_WORK, .uiPhoneWork), (PE_PHONE_KIND_OTHER, .uiPhoneOther)]
@@ -965,7 +967,12 @@ final class ContactSheet: NSObject, NSTableViewDataSource, NSTableViewDelegate, 
         window.contentView = layout()
         window.initialFirstResponder = first
         keys.show(self.card.addresses)
-        keys.resized = { [weak self] in self?.fitContent() }
+        keysRow?.isHidden = keys.isEmpty
+        keys.resized = { [weak self] in
+            guard let self else { return }
+            keysRow?.isHidden = keys.isEmpty
+            fitContent()
+        }
         showStoredPicture()
         updateButtons()
     }
@@ -1147,6 +1154,7 @@ final class ContactSheet: NSObject, NSTableViewDataSource, NSTableViewDelegate, 
         // the keys' words level with their label, the buttons under them
         more.row(at: 5).rowAlignment = .none
         more.row(at: 5).yPlacement = .top
+        keysRow = more.row(at: 5)
         let line = NSBox()
         line.boxType = .separator
 

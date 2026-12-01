@@ -872,7 +872,10 @@ pgp-found-no-key = Ключ не найден.
 pgp-find-unavailable = Сейчас не удается найти ключи. Проверьте подключение к интернету и повторите попытку позже.
 pgp-publish-pending = Сервис keys.openpgp.org отправил ссылки для подтверждения на адреса: { $addresses }. Подтвердите каждый адрес, чтобы по нему можно было найти ваш ключ.
 pgp-publish-done = Ваш ключ опубликован на keys.openpgp.org для адресов: { $addresses }.
-pgp-publish-failed = Не удалось опубликовать ключ: { $error }
+# review: changed
+pgp-publish-failed = Сервер keys.openpgp.org не принял ваш ключ.
+# review: new
+pgp-publish-unavailable = Сейчас не удается опубликовать ваш ключ. Проверьте подключение к интернету и повторите попытку позже.
 pgp-keyserver-off = Поиск ключей на keys.openpgp.org отключен в разделе «{ $settings }».
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->

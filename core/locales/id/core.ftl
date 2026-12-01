@@ -710,7 +710,10 @@ pgp-found-no-key = Tidak ditemukan kunci.
 pgp-find-unavailable = Kunci tidak dapat dicari sekarang. Periksa koneksi internet dan coba lagi nanti.
 pgp-publish-pending = keys.openpgp.org mengirim tautan konfirmasi ke alamat berikut: { $addresses }. Konfirmasikan setiap alamat agar kunci Anda dapat ditemukan menggunakan alamat tersebut.
 pgp-publish-done = Kunci Anda telah dipublikasikan di keys.openpgp.org untuk { $addresses }.
-pgp-publish-failed = Kunci tidak dapat dipublikasikan: { $error }
+# review: changed
+pgp-publish-failed = keys.openpgp.org tidak menerima kunci Anda.
+# review: new
+pgp-publish-unavailable = Kunci Anda tidak dapat dipublikasikan sekarang. Periksa koneksi internet dan coba lagi nanti.
 pgp-keyserver-off = Pencarian kunci di keys.openpgp.org dinonaktifkan di { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->

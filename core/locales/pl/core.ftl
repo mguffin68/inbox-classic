@@ -877,7 +877,10 @@ pgp-found-no-key = Nie znaleziono klucza.
 pgp-find-unavailable = Nie można teraz wyszukać kluczy. Sprawdź połączenie z internetem i spróbuj ponownie później.
 pgp-publish-pending = Serwis keys.openpgp.org wysłał linki potwierdzające na adresy: { $addresses }. Potwierdź każdy adres, aby można było znaleźć Twój klucz na jego podstawie.
 pgp-publish-done = Twój klucz jest opublikowany na keys.openpgp.org dla { $addresses }.
-pgp-publish-failed = Nie udało się opublikować klucza: { $error }
+# review: changed
+pgp-publish-failed = Serwer keys.openpgp.org nie przyjął Twojego klucza.
+# review: new
+pgp-publish-unavailable = Nie można teraz opublikować Twojego klucza. Sprawdź połączenie z internetem i spróbuj ponownie później.
 pgp-keyserver-off = Wyszukiwanie kluczy na keys.openpgp.org jest wyłączone w { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->

@@ -1154,11 +1154,8 @@ int KeyRowHeight(const ContactState::Key& key, const ContactLayout& at) {
 }
 
 // the height of the keys' rows: each address with its key's words (wrapped) beside its buttons, and under one whose
-// newer key waits, its words and answers; one line with no address
+// newer key waits, its words and answers
 int KeysHeight(const ContactState& state, const ContactLayout& at) {
-    if (state.keys.empty()) {
-        return at.label;
-    }
     int height = 0;
     for (const ContactState::Key& key : state.keys) {
         height += KeyRowHeight(key, at) + 2 * at.gap;
@@ -1174,24 +1171,27 @@ int SaidHeight(const ContactState& state, const ContactLayout& at) {
     return state.said.empty() ? 0 : at.gap + static_cast<int>(MeasureText(state.said, at.width - 2 * at.pad).cy);
 }
 
-// the keys' part under the label: at.keys of the layout
+// the keys' part under the label: at.keys of the layout; without an address there is no section, and the room of its
+// label is taken back too
 int KeysPartHeight(const ContactState& state, const ContactLayout& at) {
+    if (state.keys.empty()) {
+        return -at.label;
+    }
     return at.gap + KeysHeight(state, at) + SaidHeight(state, at);
 }
 
 // the label; for each address its key's words with Verify or Find Key at the right, a newer key's words and answers
-// under it ("No key" without an address); and what the last lookup said
+// under it; and what the last lookup said. Nothing without an address: no key can be had then
 void BuildKeys(HWND dialog, ContactState& state, const ContactLayout& at, int y) {
+    if (state.keys.empty()) {
+        return;
+    }
     int top = y;
     std::vector<HWND>& made = state.keyControls;
     int buttonWidth = KeyButtonWidth();
     int right = at.width - at.pad;
     made.push_back(MakeLabel(dialog, core::T(PE_TEXT_UI_CONTACT_KEY), {at.pad, y, right, y + at.label}));
     y += at.label + at.gap;
-    if (state.keys.empty()) {
-        made.push_back(CreateChild(dialog, L"STATIC", core::T(PE_TEXT_UI_CONTACT_KEY_NONE).c_str(), SS_LEFT | SS_NOPREFIX, IDC_CONTACT_KEY,
-                                   {at.pad, y, right, y + at.label}));
-    }
     std::wstring verify = core::T(PE_TEXT_UI_KEYS_VERIFY), find = core::T(PE_TEXT_UI_CONTACT_FIND_KEY);
     int textWidth = KeyTextWidth(at.width);
     for (size_t i = 0; i < state.keys.size(); i++) {

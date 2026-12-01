@@ -791,7 +791,10 @@ pgp-found-no-key = Avainta ei löytynyt.
 pgp-find-unavailable = Avaimia ei voitu hakea nyt. Tarkista internetyhteys ja yritä myöhemmin uudelleen.
 pgp-publish-pending = keys.openpgp.org lähetti vahvistuslinkin jokaiseen seuraavista osoitteista: { $addresses }. Vahvista jokainen osoite, jotta avaimesi löytyy sen avulla.
 pgp-publish-done = Avaimesi on julkaistu palvelussa keys.openpgp.org. Sähköpostiosoitteet: { $addresses }.
-pgp-publish-failed = Avainta ei voitu julkaista: { $error }
+# review: changed
+pgp-publish-failed = keys.openpgp.org ei hyväksynyt avaintasi.
+# review: new
+pgp-publish-unavailable = Avaintasi ei voitu julkaista nyt. Tarkista internetyhteys ja yritä myöhemmin uudelleen.
 pgp-keyserver-off = Avainten haku palvelusta keys.openpgp.org on poistettu käytöstä kohdassa { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->

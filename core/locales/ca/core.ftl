@@ -805,7 +805,10 @@ pgp-found-no-key = No s’ha trobat cap clau.
 pgp-find-unavailable = Ara no es poden cercar claus. Comproveu la connexió a internet i torneu-ho a provar més tard.
 pgp-publish-pending = keys.openpgp.org ha enviat un enllaç de confirmació a cada adreça: { $addresses }. Confirmeu cada adreça per fer-hi accessible la vostra clau.
 pgp-publish-done = La vostra clau està publicada a keys.openpgp.org. Adreces: { $addresses }.
-pgp-publish-failed = No s’ha pogut publicar la clau: { $error }
+# review: changed
+pgp-publish-failed = keys.openpgp.org no ha acceptat la vostra clau.
+# review: new
+pgp-publish-unavailable = Ara no es pot publicar la vostra clau. Comproveu la connexió a internet i torneu-ho a provar més tard.
 pgp-keyserver-off = La cerca de claus a keys.openpgp.org està desactivada a { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->

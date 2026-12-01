@@ -1001,7 +1001,7 @@ Screenshots: `signature-1-editor`, `signature-2-new`, `signature-3-reply-left`
 Screenshots: `contacts-1-book`, `contacts-2-person`, `contacts-3-group`, `contacts-4-pick`, `contacts-7-sender-added`, `contacts-5-import`
 
 - Tools > Address Book (Ctrl+Shift+B) opens the Address Book, empty, with New Contact, New Group, Properties, Delete and Write To
-- New Contact opens Contact Properties
+- New Contact opens Contact Properties, with no encryption keys section until the contact has an address
 - with Mary Smith's first and last name and two addresses, mary@example.com and mary.smith@work.example, the first the default
 - OK saves the contact and the book lists it: Mary Smith, mary@example.com
 - the find box finds her by "smi" and lists no one for "zed"

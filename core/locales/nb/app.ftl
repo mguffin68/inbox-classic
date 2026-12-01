@@ -827,7 +827,6 @@ ui-account-key-new = N&y nøkkel...
 ui-account-autocrypt = &Send den offentlige nøkkelen min med meldingene mine (Autocrypt)
 # review: changed
 ui-contact-key = Krypteringsnøkler:
-ui-contact-key-none = Ingen nøkkel
 ui-contact-key-use-new = Bruk den &nye nøkkelen
 ui-contact-key-keep = Be&hold den nåværende
 ui-recipient-keys-title = Mottakernes nøkler

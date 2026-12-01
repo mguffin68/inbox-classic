@@ -359,8 +359,8 @@ async fn publish(parent: &gtk::Widget, key: &KeyInfo, button: &gtk::Button, clos
     button.set_sensitive(false);
     let request = match core.pgp_publish(&key.fingerprint) {
         Ok(request) => request,
-        Err(error) => {
-            ui::alert(parent, &title, &error.to_string()).await;
+        Err(_) => {
+            ui::alert(parent, &title, &t!(PgpPublishUnavailable)).await;
             return;
         }
     };

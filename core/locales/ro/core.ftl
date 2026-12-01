@@ -856,7 +856,10 @@ pgp-found-no-key = Nu s-a găsit nicio cheie.
 pgp-find-unavailable = Cheile nu pot fi căutate acum. Verificați conexiunea la internet și încercați din nou mai târziu.
 pgp-publish-pending = keys.openpgp.org a trimis un link de confirmare la fiecare dintre aceste adrese: { $addresses }. Confirmați fiecare adresă pentru ca cheia dvs. să poată fi găsită folosind adresa respectivă.
 pgp-publish-done = Cheia dvs. este publicată pe keys.openpgp.org pentru { $addresses }.
-pgp-publish-failed = Cheia nu a putut fi publicată: { $error }
+# review: changed
+pgp-publish-failed = keys.openpgp.org nu a acceptat cheia dvs.
+# review: new
+pgp-publish-unavailable = Cheia dvs. nu poate fi publicată acum. Verificați conexiunea la internet și încercați din nou mai târziu.
 pgp-keyserver-off = Căutarea cheilor pe keys.openpgp.org este dezactivată în { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->

@@ -111,7 +111,7 @@ enum KeyActions {
         // the Mac's open panel has no choice of filters: every file can be chosen, the core says what is no key
         guard let url = openFilesPanel(title: title, multiple: false).first else { return false }
         guard let data = try? Data(contentsOf: url) else {
-            inform(Text.uiUnknownReason.text, title: title, style: .warning)
+            inform(Text.pgpPublishUnavailable.text, title: title, style: .warning)
             return false
         }
         return importKeys(core: core, data, source: PE_KEY_SOURCE_FILE, title: title)
@@ -164,7 +164,7 @@ enum KeyActions {
                   yes: Text.uiKeysPublishNow.text, no: Text.uiCancel.text, style: .information) else { return false }
         let request = core.pgpPublish(key.fingerprint)
         guard request != 0 else {
-            inform(Text.uiUnknownReason.text, title: title, style: .warning)
+            inform(Text.pgpPublishUnavailable.text, title: title, style: .warning)
             return false
         }
         publishing = (request, done)
@@ -1036,6 +1036,8 @@ final class ContactKeys: NSObject {
     private let core: Core
     private var addresses: [String] = []
     private var rows: [ContactKeyRow] = []
+    /// no address, so no key can be had: the window hides the section
+    var isEmpty: Bool { rows.isEmpty }
     /// the window's size follows what is shown
     var resized: () -> Void = {}
     /// the lookups Find Key started, by address
@@ -1092,12 +1094,6 @@ final class ContactKeys: NSObject {
         self.addresses = addresses
         rows = core.contactAddressKeys(addresses)
         view.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        if rows.isEmpty {
-            let none = NSTextField(labelWithString: Text.uiContactKeyNone.text)
-            none.textColor = .secondaryLabelColor
-            none.setAccessibilityIdentifier("contact.key.none")
-            view.addArrangedSubview(none)
-        }
         for (index, row) in rows.enumerated() {
             view.addArrangedSubview(entry(row, index))
         }

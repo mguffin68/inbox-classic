@@ -640,7 +640,10 @@ pgp-found-no-key = キーは見つかりませんでした。
 pgp-find-unavailable = 現在キーを検索できません。インターネット接続を確認して、後でもう一度お試しください。
 pgp-publish-pending = keys.openpgp.orgから次のアドレスに確認のリンクが送信されました：{ $addresses }。各アドレスを確認すると、そのアドレスでキーを検索できるようになります。
 pgp-publish-done = { $addresses }のキーをkeys.openpgp.orgに公開しました。
-pgp-publish-failed = キーを公開できませんでした：{ $error }
+# review: changed
+pgp-publish-failed = keys.openpgp.org はキーを受け付けませんでした。
+# review: new
+pgp-publish-unavailable = 現在キーを公開できません。インターネット接続を確認して、後でもう一度お試しください。
 pgp-keyserver-off = keys.openpgp.orgでのキーの検索は、{ $settings }でオフになっています。
 pgp-compose-encrypted = { $count ->
     [1] 自分と{ $addresses }宛てに暗号化され、署名されます。

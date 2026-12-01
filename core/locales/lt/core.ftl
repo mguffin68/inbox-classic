@@ -852,7 +852,10 @@ pgp-found-no-key = Rakto nerasta.
 pgp-find-unavailable = Šiuo metu raktų ieškoti nepavyko. Patikrinkite interneto ryšį ir bandykite vėliau.
 pgp-publish-pending = keys.openpgp.org išsiuntė patvirtinimo nuorodas šiais adresais: { $addresses }. Patvirtinkite kiekvieną adresą, kad pagal jį būtų galima rasti jūsų raktą.
 pgp-publish-done = Jūsų raktą keys.openpgp.org galima rasti pagal šiuos adresus: { $addresses }.
-pgp-publish-failed = Rakto paskelbti nepavyko: { $error }
+# review: changed
+pgp-publish-failed = keys.openpgp.org nepriėmė jūsų rakto.
+# review: new
+pgp-publish-unavailable = Šiuo metu jūsų rakto paskelbti nepavyko. Patikrinkite interneto ryšį ir bandykite vėliau.
 pgp-keyserver-off = Raktų paieška keys.openpgp.org išjungta. Ją galite įjungti čia: { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->

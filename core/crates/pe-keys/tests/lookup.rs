@@ -4,7 +4,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-use pe_keys::{Found, Servers, Source, by_fingerprint, find, publish, wkd};
+use pe_keys::{Found, PublishError, Servers, Source, by_fingerprint, find, publish, wkd};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpListener;
 
@@ -367,4 +367,36 @@ async fn a_domain_that_does_not_exist_has_no_directory() {
         wkd("someone@no-such-domain.invalid", &Servers::default(), now()).await,
         Found::NotFound
     );
+}
+
+#[tokio::test]
+async fn publishing_that_fails_says_whether_to_try_later() {
+    let me = key("me@example.org");
+    let armored = me.cert().armored();
+    let addresses = ["me@example.org".to_string()];
+    // no server at all: try later
+    let s = Servers {
+        keyserver: nobody().await,
+        wkd_base: None,
+    };
+    assert!(matches!(
+        publish(&armored, &addresses, &s).await,
+        Err(PublishError::Unavailable(_))
+    ));
+    // a server that refuses the key, with its own words; one that is busy
+    let mut routes = HashMap::new();
+    routes.insert(
+        "/vks/v1/upload".into(),
+        (400, br#"{"error":"Key has no valid user ids"}"#.to_vec()),
+    );
+    let server = serve(routes).await;
+    let refused = publish(&armored, &addresses, &servers(&server.base)).await;
+    assert_eq!(refused, Err(PublishError::Refused("Key has no valid user ids".into())));
+    let mut routes = HashMap::new();
+    routes.insert("/vks/v1/upload".into(), (503, b"maintenance".to_vec()));
+    let server = serve(routes).await;
+    assert!(matches!(
+        publish(&armored, &addresses, &servers(&server.base)).await,
+        Err(PublishError::Unavailable(_))
+    ));
 }

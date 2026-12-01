@@ -801,7 +801,10 @@ pgp-found-no-key = Не е намерен ключ.
 pgp-find-unavailable = В момента не може да се търсят ключове. Проверете връзката с интернет и опитайте отново по-късно.
 pgp-publish-pending = keys.openpgp.org изпрати връзки за потвърждение до: { $addresses }. Потвърдете всеки адрес, за да може ключът ви да бъде намерен чрез него.
 pgp-publish-done = Ключът ви е публикуван в keys.openpgp.org за { $addresses }.
-pgp-publish-failed = Ключът не можа да бъде публикуван: { $error }
+# review: changed
+pgp-publish-failed = keys.openpgp.org не прие вашия ключ.
+# review: new
+pgp-publish-unavailable = В момента ключът ви не може да бъде публикуван. Проверете връзката с интернет и опитайте отново по-късно.
 pgp-keyserver-off = Търсенето на ключове в keys.openpgp.org е изключено в { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->

@@ -813,7 +813,10 @@ pgp-found-no-key = Nessuna chiave trovata.
 pgp-find-unavailable = Al momento non è possibile cercare le chiavi. Controlla la connessione a Internet e riprova più tardi.
 pgp-publish-pending = La chiave è stata inviata a keys.openpgp.org e sono stati richiesti link di conferma per: { $addresses }. Apri il link per ogni indirizzo ancora da confermare, così gli altri potranno trovare la chiave tramite quell’indirizzo.
 pgp-publish-done = La chiave è stata inviata a keys.openpgp.org per gli indirizzi: { $addresses }.
-pgp-publish-failed = Impossibile pubblicare la chiave: { $error }
+# review: changed
+pgp-publish-failed = keys.openpgp.org non ha accettato la tua chiave.
+# review: new
+pgp-publish-unavailable = Al momento non è possibile pubblicare la tua chiave. Controlla la connessione a Internet e riprova più tardi.
 pgp-keyserver-off = La ricerca delle chiavi su keys.openpgp.org è disattivata in { $settings }.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->

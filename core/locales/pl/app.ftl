@@ -858,7 +858,6 @@ ui-account-key-new = &Nowy klucz...
 ui-account-autocrypt = &Wysyłaj mój klucz publiczny z wiadomościami (Autocrypt)
 # review: changed
 ui-contact-key = Klucze szyfrowania:
-ui-contact-key-none = Brak klucza
 ui-contact-key-use-new = Użyj &nowego klucza
 ui-contact-key-keep = Za&chowaj bieżący
 ui-recipient-keys-title = Klucze odbiorców

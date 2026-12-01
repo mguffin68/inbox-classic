@@ -788,7 +788,10 @@ pgp-found-no-key = Anahtar bulunamadı.
 pgp-find-unavailable = Anahtar araması şu anda yapılamadı. İnternet bağlantısını denetleyin ve daha sonra yeniden deneyin.
 pgp-publish-pending = keys.openpgp.org hizmetinden şu adreslere onay bağlantısı göndermesi istendi: { $addresses }. Gelen bağlantıları onaylayın; anahtarınız ancak onayladığınız adreslerle bulunabilir.
 pgp-publish-done = Anahtarınız keys.openpgp.org'da şu adresler için yayımlandı: { $addresses }.
-pgp-publish-failed = Anahtar yayımlanamadı: { $error }
+# review: changed
+pgp-publish-failed = keys.openpgp.org anahtarınızı kabul etmedi.
+# review: new
+pgp-publish-unavailable = Anahtarınız şu anda yayımlanamadı. İnternet bağlantısını denetleyin ve daha sonra yeniden deneyin.
 pgp-keyserver-off = keys.openpgp.org'da anahtar arama, { $settings } bölümünde kapalı.
 # the compose window with Sign and Encrypt: the line under the fields, each recipient's key, the questions
 pgp-compose-encrypted = { $count ->

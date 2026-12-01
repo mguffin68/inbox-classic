@@ -825,7 +825,6 @@ ui-account-key-new = &Yeni Anahtar...
 ui-account-autocrypt = &Ortak anahtarımı iletilerimle gönder (Autocrypt)
 # review: changed
 ui-contact-key = Şifreleme anahtarları:
-ui-contact-key-none = Anahtar yok
 ui-contact-key-use-new = &Yeni Anahtarı Kullan
 ui-contact-key-keep = &Geçerli Olanı Koru
 ui-recipient-keys-title = Alıcıların Anahtarları
