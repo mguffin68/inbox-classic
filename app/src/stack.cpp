@@ -328,7 +328,10 @@ int64_t ConversationStack::TestPreviews(const std::wstring& query) {
             // at the middle of its name's band, whatever its details under it
             int buttonTop = each.band + (Scale(kHeader) - Scale(kButtonHeight)) / 2 - scroll_;
             bool buttons = each.buttons.empty() || top(each.buttons.front().first) == buttonTop;
-            if (!buttons || (each.host && top(each.host) != each.bodyRect.top - scroll_)) {
+            RECT client;
+            GetClientRect(hwnd_, &client);
+            int seenTop = std::clamp(static_cast<int>(each.bodyRect.top) - scroll_, static_cast<int>(client.top), static_cast<int>(client.bottom));
+            if (!buttons || (each.host && top(each.host) != seenTop)) {
                 return 0;
             }
         }
@@ -475,15 +478,7 @@ void ConversationStack::Layout() {
             int inset = conversation_ ? pad + kEdge : 0;
             int body = frame.height > 0 ? frame.height : Scale(kBodyDefault);
             frame.bodyRect = {left + inset, inside + edge, left + inner - inset, inside + edge + body};
-            if (frame.host) {
-                MoveWindow(frame.host, frame.bodyRect.left, frame.bodyRect.top - scroll_, std::max(0, static_cast<int>(frame.bodyRect.right - frame.bodyRect.left)), body,
-                           TRUE);
-                RECT hostClient;
-                GetClientRect(frame.host, &hostClient);
-                if (frame.body) {
-                    frame.body->Resize(hostClient);
-                }
-            }
+            PlaceBody(frame, client);
             inside += edge + body + (conversation_ ? kEdge : 0);
             // a message not selected names its files under its body
             if (!frame.entry.selected && !frame.files.empty()) {
@@ -511,6 +506,30 @@ void ConversationStack::Layout() {
     }
     scroll.nPos = scroll_;
     SetScrollInfo(hwnd_, SB_VERT, &scroll, TRUE);
+}
+
+void ConversationStack::PlaceBody(Frame& frame, const RECT& client) {
+    if (!frame.host) {
+        return;
+    }
+    // where the whole body is now, and the part of it in the pane: no window of it reaches past the pane's edges
+    RECT whole = frame.bodyRect;
+    OffsetRect(&whole, 0, -scroll_);
+    RECT seen = whole;
+    seen.top = std::clamp(whole.top, client.top, client.bottom);
+    seen.bottom = std::clamp(whole.bottom, seen.top, client.bottom);
+    int width = std::max(0, static_cast<int>(whole.right - whole.left));
+    frame.inSight = seen.bottom - seen.top;
+    MoveWindow(frame.host, seen.left, seen.top, width, frame.inSight, TRUE);
+    if (!frame.body) {
+        return;
+    }
+    frame.body->Resize({0, 0, width, frame.inSight});
+    // the part above the pane's top scrolled out of its window; a body that scrolls by itself keeps its own scroll
+    if (int above = seen.top - whole.top; !frame.scrollsItself && above != frame.scrolled) {
+        frame.scrolled = above;
+        frame.body->ScrollDocument(above);
+    }
 }
 
 std::wstring ConversationStack::LineWords(const Frame& frame) const {
@@ -653,6 +672,7 @@ void ConversationStack::MakeBody(Frame& frame) {
     } else {
         frame.host = CreateChild(hwnd_, L"STATIC", nullptr, WS_CLIPCHILDREN | WS_CLIPSIBLINGS, 0, {});
         frame.body = std::make_unique<Preview>();
+        frame.body->InStack();
         frame.body->ServePreviews(core_);
         // Alt and a letter from the message reach its window's buttons (the security bar's Details), as from the pane's
         frame.body->TakeMnemonics();
@@ -692,6 +712,10 @@ void ConversationStack::LoadBody(Frame& frame, const PeMessageInfo* info) {
         parts.emplace_back(part ? part : "");
     }
     frame.body->Show(frame.document, frame.pictures || info->pictures_loaded, std::move(parts), info->preview_token);
+    // the new document scrolled to the part in sight once it is loaded (Preview keeps the scroll for it), and measured
+    // anew whether it scrolls by itself
+    frame.scrolled = -1;
+    frame.scrollsItself = false;
     Unsettle(frame);
 }
 
@@ -744,12 +768,19 @@ void ConversationStack::MeasureBodies() {
             continue;
         }
         Key at = key;
-        frame.body->MeasureHeight([this, at, slow](int pixels, bool scrollsItself) {
+        frame.body->MeasureHeight([this, at, slow](int pixels, bool scrollsItself, bool windowTall) {
             auto found = frames_.find(at);
             if (found == frames_.end()) {
                 return;
             }
             Frame& measured = found->second;
+            // a document as tall as its window says nothing of its height while the window holds only the part in sight
+            if (windowTall && measured.inSight < (measured.height > 0 ? measured.height : Scale(kBodyDefault))) {
+                return;
+            }
+            if (scrollsItself && !measured.scrollsItself && measured.body) {
+                measured.body->ScrollsItself();
+            }
             measured.scrollsItself = scrollsItself;
             // as tall as its document (its own 8 pixel margins), so a short message's card has the same room under
             // its words as over its header; the floor only keeps an empty document visible

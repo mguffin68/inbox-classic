@@ -116,6 +116,11 @@ private:
         int measured = 0;
         int steady = 0;
         bool settled = false;
+        // its body's window holds only what of it is in sight (WebView2 paints its whole window whatever its parents'
+        // edges, past the pane and over the status bar): `inSight` its height now, `scrolled` how far its document is
+        // scrolled to the part in sight (-1 before it was)
+        int inSight = 0;
+        int scrolled = -1;
         // its buttons, in order, and the commands they are
         std::vector<std::pair<HWND, WORD>> buttons;
         // its details (pe_message_view_detail), each row's label and value; opened under its header by a click on the
@@ -192,6 +197,8 @@ private:
     Frame* SelectedFrame();
     // for the UI test's points: whether client row `y` is in sight; when not, the stack scrolled to bring it to the middle
     bool ScrolledInSight(int y);
+    // the window of `frame`'s body placed over the part of its body in sight, its document scrolled to that part
+    void PlaceBody(Frame& frame, const RECT& client);
     // what is at `point` of the client area: the frame or row, and whether it is its arrow; NULL for none
     const Entry* Hit(POINT point, bool* arrow, bool* gap = nullptr);
     // the frame whose line under its sender (with details to open) is at `point` of the client area; NULL for none
