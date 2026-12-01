@@ -1439,6 +1439,9 @@ pub struct PeTreeRow {
     /// The download's words for the mark's tooltip and a screen reader ("Downloading messages: 1,240 of 35,227");
     /// empty when not downloading
     pub download_tooltip: *const c_char,
+    /// Of `downloading`: it downloads now (on a heading: any folder of its account), rather than waits its turn. Only
+    /// a running one shows activity (a spinner, a sync glyph); a waiting one shows nothing but says so in its tooltip
+    pub download_running: bool,
 }
 
 /// The rows of the folder list; free with `pe_tree_free`
@@ -1502,6 +1505,7 @@ pub unsafe extern "C" fn pe_folder_tree(core: *const PeCore) -> *mut PeTree {
                     mark_tooltip: strings.add(&row.mark_tooltip),
                     downloading: row.downloading,
                     download_tooltip: strings.add(&row.download_tooltip),
+                    download_running: row.download_running,
                 }),
                 rows,
             ))

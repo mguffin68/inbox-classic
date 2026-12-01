@@ -1497,6 +1497,9 @@ typedef struct PeTreeRow {
   // The download's words for the mark's tooltip and a screen reader ("Downloading messages: 1,240 of 35,227");
   // empty when not downloading
   const char *download_tooltip;
+  // Of `downloading`: it downloads now (on a heading: any folder of its account), rather than waits its turn. Only
+  // a running one shows activity (a spinner, a sync glyph); a waiting one shows nothing but says so in its tooltip
+  bool download_running;
 } PeTreeRow;
 
 // A row of the message list

@@ -344,6 +344,14 @@ fn a_new_large_account_shows_its_folders_first_and_how_far_its_download_is() {
     let listed = s.core.messages(inbox, Sort::default(), 0, 1000).unwrap();
     assert_eq!(listed.len(), 500);
     assert!(listed.iter().all(|m| m.info.uid > COUNT - 500), "the newest first");
+    // activity only where it runs: the Inbox and the heading, not the folders waiting their turn
+    let tree = s.core.folder_tree().unwrap();
+    let running = |folder| tree.iter().find(|r| r.folder == folder).unwrap().download_running;
+    assert!(running(inbox) && !running(projects));
+    assert!(
+        tree.iter()
+            .any(|r| r.kind == TreeRowKind::Account && r.account == account && r.download_running)
+    );
     let all_inboxes = s.core.list_download(TreeList::AllInboxes, 0).unwrap().unwrap();
     assert_eq!(
         (all_inboxes.done, all_inboxes.total),

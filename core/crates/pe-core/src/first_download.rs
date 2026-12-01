@@ -155,11 +155,12 @@ fn words(mut download: FirstDownload) -> FirstDownload {
     download
 }
 
-/// The tooltips of the folder tree's marks while first downloads wait: of each folder, and of each account, by id
+/// The folder tree's marks while first downloads wait or run: of each folder, and of each account, by id, the
+/// mark's tooltip and whether the download runs now
 #[derive(Default)]
 pub(crate) struct TreeDownloads {
-    pub(crate) folders: HashMap<FolderId, String>,
-    pub(crate) accounts: HashMap<AccountId, String>,
+    pub(crate) folders: HashMap<FolderId, (String, bool)>,
+    pub(crate) accounts: HashMap<AccountId, (String, bool)>,
 }
 
 impl Core {
@@ -213,18 +214,20 @@ impl Core {
         })
     }
 
-    /// The tooltips of the folder tree's download marks of `accounts`: each folder whose first download waits, and
-    /// each account with such a folder
+    /// The folder tree's download marks of `accounts`: each folder whose first download waits or runs, and each
+    /// account with such a folder, with their tooltips and whether it runs now
     pub(crate) fn tree_downloads(&self, accounts: &[(pe_store::Account, Vec<Folder>)]) -> TreeDownloads {
         let mut marks = TreeDownloads::default();
         for (account, folders) in accounts {
             for folder in folders {
                 if let Some(sum) = self.first_downloads.sum([folder]) {
-                    marks.folders.insert(folder.id, words(sum).text);
+                    let running = sum.running;
+                    marks.folders.insert(folder.id, (words(sum).text, running));
                 }
             }
             if let Some(sum) = self.first_downloads.sum(folders) {
-                marks.accounts.insert(account.id, words(sum).text);
+                let running = sum.running;
+                marks.accounts.insert(account.id, (words(sum).text, running));
             }
         }
         marks

@@ -140,6 +140,9 @@ pub struct TreeRow {
     /// 35,227", "Waiting to download messages…") for its tooltip and a screen reader; empty when not downloading
     pub downloading: bool,
     pub download_tooltip: String,
+    /// Of `downloading`: the download runs now (this folder, or on a heading any of its account's), rather than
+    /// waits its turn. Only a running one shows activity (a spinner); a waiting one says so in its tooltip alone
+    pub download_running: bool,
 }
 
 impl TreeRow {
@@ -191,6 +194,7 @@ impl TreeRow {
             mark_tooltip: String::new(),
             downloading: false,
             download_tooltip: String::new(),
+            download_running: false,
         }
     }
 }
@@ -296,6 +300,7 @@ fn folder_row(folder: &Folder, depth: usize) -> TreeRow {
         mark_tooltip: String::new(),
         downloading: false,
         download_tooltip: String::new(),
+        download_running: false,
     }
 }
 
@@ -503,9 +508,10 @@ pub(crate) fn rows(
             _ if row.folder != 0 => downloads.folders.get(&row.folder),
             _ => None,
         };
-        if let Some(tooltip) = downloading {
+        if let Some((tooltip, running)) = downloading {
             row.downloading = true;
             row.download_tooltip = tooltip.clone();
+            row.download_running = *running;
         }
     }
     rows
@@ -875,15 +881,20 @@ mod tests {
     #[test]
     fn folders_still_downloading_are_marked_with_their_account() {
         pe_i18n::set_language("en");
-        // the second account's Inbox and Projects wait for their first download
+        // the second account's Inbox downloads now, its Projects waits
         let downloads = TreeDownloads {
-            folders: [(11, "inbox".to_string()), (15, "projects".to_string())].into(),
-            accounts: [(2, "account".to_string())].into(),
+            folders: [(11, ("inbox".to_string(), true)), (15, ("projects".to_string(), false))].into(),
+            accounts: [(2, ("account".to_string(), true))].into(),
         };
         let marked = |rows: &[TreeRow]| -> Vec<String> {
             rows.iter()
                 .filter(|row| row.downloading)
-                .map(|row| format!("{:?} {} {}", row.kind, row.label, row.download_tooltip))
+                .map(|row| {
+                    format!(
+                        "{:?} {} {} {}",
+                        row.kind, row.label, row.download_tooltip, row.download_running
+                    )
+                })
                 .collect()
         };
         let two = rows(
@@ -898,9 +909,9 @@ mod tests {
         assert_eq!(
             marked(&two),
             [
-                "AccountInbox work.example inbox",
-                "Account work.example account",
-                "Folder Projects projects"
+                "AccountInbox work.example inbox true",
+                "Account work.example account true",
+                "Folder Projects projects false"
             ]
         );
         assert!(
