@@ -1839,6 +1839,18 @@ try {
         Remove-ItemProperty -Path $preferencesKey -Name GroupByConversation -ErrorAction SilentlyContinue
     }
 
+    # a row of a list view chosen with the keys, as the user would, once the list has it selected
+    function KeyToRow([IntPtr]$list, [int]$row) {
+        # keys before the rows are there are lost: the list filled first (it is filled again after a change)
+        [void](WaitFor { (ListCount $list) -gt $row } 5)
+        for ($try = 0; $try -lt 2; $try++) {
+            Key $list $VK_HOME
+            for ($i = 0; $i -lt $row; $i++) { Key $list $VK_DOWN }
+            # once the list has it selected (LVM_GETNEXTITEM, LVNI_SELECTED): the buttons act on the selected row
+            if (WaitFor { [int][Native.Win]::SendMessage($list, 0x100C, [IntPtr](-1), [IntPtr]2) -eq $row } 5) { break }
+        }
+        Start-Sleep -Milliseconds 200
+    }
     # SCENARIO 42e: a third account on an ImapKit of its own, 1,500 messages in its Inbox, its first summary FETCH held
     # 15 seconds at the server and each later one 5: the folders first, the marks, the words of the empty list, the bar
     # with its progress and the status bar while it downloads, nothing of it once done; then the account is removed
@@ -1912,13 +1924,15 @@ try {
                 [void](WaitFor { (ListCount $accountList) -ge 2 } 10)
                 # its entry, by its name, chosen with the keys from the first
                 $at = @(0..((ListCount $accountList) - 1) | Where-Object { [Native.Win]::RemoteListText($accountList, $_, 0) -match 'Northwind' }) | Select-Object -First 1
+                $before = ListCount $accountList
                 if ($null -ne $at) {
-                    Key $accountList $VK_HOME
-                    for ($i = 0; $i -lt $at; $i++) { Key $accountList $VK_DOWN; Start-Sleep -Milliseconds 200 }
+                    KeyToRow $accountList $at
                     Key $accountList $VK_DELETE
-                    $sure = WaitWindow '#32770' 'Remove Account' 10
+                    $sure = WaitWindow '#32770' 'Remove Account' 15
+                    Check ($null -ne $sure) "the new account's row is chosen and Remove asks (row $at)"
                     if ($sure) { Click $sure 6 }
-                    [void](WaitFor { (ListCount $accountList) -eq $at } 10)
+                    # an account that was syncing a moment ago is let go of first
+                    [void](WaitFor { (ListCount $accountList) -eq $before - 1 } 30)
                 }
                 Click $accountsWindow 404
                 [void](WaitFor { -not [Native.Win]::IsWindow($accountsWindow) })
@@ -9008,17 +9022,6 @@ public static class Dragger {
         (([int][Native.Win]::SendMessage($list, $LVM_GETITEMSTATE, [IntPtr]$row, [IntPtr]0xF000)) -shr 12) -eq 2
     }
     # a row selected with the keys, from the first
-    function KeyToRow([IntPtr]$list, [int]$row) {
-        # keys before the rows are there are lost: the list filled first (it is filled again after a change)
-        [void](WaitFor { (ListCount $list) -gt $row } 5)
-        for ($try = 0; $try -lt 2; $try++) {
-            Key $list $VK_HOME
-            for ($i = 0; $i -lt $row; $i++) { Key $list $VK_DOWN }
-            # once the list has it selected (LVM_GETNEXTITEM, LVNI_SELECTED): the buttons act on the selected row
-            if (WaitFor { [int][Native.Win]::SendMessage($list, 0x100C, [IntPtr](-1), [IntPtr]2) -eq $row } 5) { break }
-        }
-        Start-Sleep -Milliseconds 200
-    }
     function OpenSignInApps {
         Command $main $IDM_ACCOUNTS
         $accounts = WaitWindow 'InboxClassicAccounts' 'Accounts'
