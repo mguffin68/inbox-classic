@@ -1,6 +1,6 @@
 {
   "round": 15,
-  "status": "in_progress",
+  "status": "complete",
   "starting_commit": "ca6f99216dbed2c4707a42cc825d82d2df42c5d3",
   "starting_review_baseline": "a79cfa608392d6267e98a9fdddc60585d37b4a2f",
   "previous_round": 14,
@@ -11392,13 +11392,16 @@
   },
   "validation_policy": "No tests, builds, CI queries or manually triggered workflows. Translation static checks and caller inspection only.",
   "evidence_checkpoint": "/Users/andris/Projects/PostalExpress/build/i18n-round15-20261201",
-  "next_batch": "Commit reviewed content, advance REVIEWED to that concrete commit, require exact zero final check, archive and commit completion records separately",
+  "next_batch": "No pending work. Discover changes after REVIEWED in the next invocation; do not reopen this completed round without new evidence.",
   "publication": {
     "authorized": false,
     "instruction": "Commit to master; do not push",
     "pushed": false,
     "tests_run": false,
-    "hooks": "Disabled per commit with -c core.hooksPath=/dev/null; no global configuration changes"
+    "hooks": "Disabled per commit with -c core.hooksPath=/dev/null; no global configuration changes",
+    "content_commit": "e16f9969936836db5c0f1386c9aa9dd9232030e0",
+    "branch": "master",
+    "completion_records": "Separate local baseline/records commit"
   },
   "parallel_review": true,
   "created_at": "2026-12-01T03:12:10.208417+00:00",
@@ -11944,5 +11947,25 @@
       "path": "build/i18n-round15-20261201/help-registry-audit.json",
       "sha256": "6e1355a8418140d85ad5d1088dc1ca57f5dcf6fea06a039634b87dc8c8087d3a"
     }
+  },
+  "reviewed_content_commit": "e16f9969936836db5c0f1386c9aa9dd9232030e0",
+  "reviewed_baseline": "e16f9969936836db5c0f1386c9aa9dd9232030e0",
+  "completed_at": "2026-12-01T03:27:18.559795+00:00",
+  "unresolved": [],
+  "final_baseline_check": {
+    "command": "node scripts/i18n-review.mjs --check",
+    "exit_code": 0,
+    "summary": "0 messages and 0 help passages wait for a review; 0 new or changed without a mark",
+    "log_sha256": "b1c34ba0bdb98083b3495bd5142c475b9a57f7e00a57bfe38fadbde7c1539398"
+  },
+  "review_html": {
+    "path": "build/i18n-round15-20261201/review.html",
+    "sha256": "73bd2cf9ad4d89e297f0b6bf4b140a0b3c4b6d085335cc0e9fedb0de8d606322",
+    "pending_messages": 0,
+    "pending_help_passages": 0
+  },
+  "archive": {
+    "state": "docs/translation-review-round15-state.json",
+    "progress": "docs/translation-review-round15-progress.md"
   }
 }

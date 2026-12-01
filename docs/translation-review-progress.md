@@ -1,10 +1,10 @@
 # Translation review, round 15
 
-## Resume here
+## Status
 
-All review batches and static checks are complete; the content and baseline commits remain to be made.
+Complete. All review batches and static checks passed. The baseline/records update is committed separately from the reviewed content.
 Authoritative checkout: `/Users/andris/Projects/PostalExpress`, branch `master`.
-Starting commit: `ca6f99216dbed2c4707a42cc825d82d2df42c5d3`. REVIEWED remains `a79cfa608392d6267e98a9fdddc60585d37b4a2f` until the reviewed content commit exists.
+Starting commit: `ca6f99216dbed2c4707a42cc825d82d2df42c5d3`. Reviewed content commit and REVIEWED: `e16f9969936836db5c0f1386c9aa9dd9232030e0`.
 Exact pending and english_pending are empty. All 35 current registered languages were reconciled against final English revision 4.
 
 ## Reviewed in this invocation
@@ -27,3 +27,5 @@ Fetched origin/master matches the starting commit. No source drift, late languag
 No tests, builds, GUI sessions, CI queries/workflows, release scripts or publication actions were run. Nothing was pushed.
 
 Evidence: `build/i18n-round15-20261201`, including original inventory, versioned English freezes, worker manifests/ledgers, checker logs and late-arrival audit. Round 14 archives remain unchanged.
+
+Final `node scripts/i18n-review.mjs --check`: **0 waiting messages, 0 waiting help passages, 0 unmarked changes**. The regenerated ignored review HTML contains no pending rows. Active and archived states are complete with empty pending and english_pending.
