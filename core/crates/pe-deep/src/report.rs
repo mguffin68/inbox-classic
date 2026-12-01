@@ -21,7 +21,8 @@ pub fn result_json(run: &Run<'_>, passed: bool, stopped: Option<&str>, commit: &
     json!({
         "passed": passed,
         "target": run.target.name(),
-        "seed": run.world.seed,
+        "seed": run.seed,
+        "world_seed": run.world.seed,
         "profile": run.world.profile.name(),
         "world": run.world.digest(),
         "commit": commit,
@@ -59,12 +60,19 @@ pre{{background:var(--panel);border:1px solid var(--line);padding:10px;overflow-
 img{{max-width:100%;border:1px solid var(--line)}}
 </style></head><body><main>
 <h1>Deep test: {target} <span class="{class}">{verdict}</span></h1>
-<p class="muted">Seed {seed}, profile {profile} ({messages} messages, world {digest}), {steps} steps in {seconds:.0} s{stopped}.
-Play it again with <code>scripts/deep-test.sh {target} --seed {seed} --profile {profile} --until {steps}</code>.</p>
+<p class="muted">Walk seed {seed}, profile {profile} ({messages} messages, world {digest}), {steps} steps in {seconds:.0} s{stopped}.
+Play it again with <code>{replay} --seed {seed} --profile {profile} --until {steps}</code>.</p>
 "#,
         target = escape(run.target.name()),
         class = if passed { "ok" } else { "bad" },
-        seed = run.world.seed,
+        seed = run.seed,
+        // Windows runs in the Deep test workflow (its seed input), or by hand with the driver on a desktop
+        replay = match run.target.name() {
+            "windows" =>
+                "pe-deep run --target windows --driver powershell -File scripts/deep-driver.ps1 build/InboxClassic.exe"
+                    .to_string(),
+            name => format!("scripts/deep-test.sh {}", escape(name)),
+        },
         profile = run.world.profile.name(),
         messages = run.world.total(),
         digest = run.world.digest(),

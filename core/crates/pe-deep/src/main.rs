@@ -159,6 +159,7 @@ fn run_once(o: &Options, world: &World, storages: &[PathBuf], seed: u64, until: 
     }
     let mut run = Run::new(target.as_mut(), &servers, world, out.clone());
     run.until = until;
+    run.seed = seed;
     if stopped.is_none() {
         let steps = o.steps.unwrap_or(world.profile.steps());
         let mut outcome = Ok(());

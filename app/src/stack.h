@@ -178,6 +178,8 @@ private:
     // the frame's document (frame.document) shown in its body, `info` the frame's view's
     void LoadBody(Frame& frame, const PeMessageInfo* info);
     void LetGo(Frame& frame);
+    // its buttons destroyed and taken out of the tooltip
+    void DropButtons(Frame& frame);
     // the bodies not settled measured (the measuring timer), their heights changed laid out once after
     void MeasureBodies();
     // the frame's body measured again, often at first (made, another document, its width or text size changed, a click
@@ -204,6 +206,8 @@ private:
     static Entry Copy(const PeConversationEntry& entry);
 
     HWND hwnd_ = nullptr;
+    // the one tooltip of every frame's buttons, made with the first, owned by the stack
+    HWND tips_ = nullptr;
     PeCore* core_ = nullptr;
     Hooks hooks_;
     HFONT bold_ = nullptr;

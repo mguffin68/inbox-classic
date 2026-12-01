@@ -43,6 +43,7 @@ Add-Type -Namespace Native -Name Win -MemberDefinition @'
 [DllImport("kernel32.dll")] public static extern bool VirtualFreeEx(IntPtr process, IntPtr address, IntPtr size, uint type);
 [DllImport("kernel32.dll")] public static extern bool ReadProcessMemory(IntPtr process, IntPtr address, byte[] buffer, IntPtr size, out IntPtr read);
 [DllImport("kernel32.dll")] public static extern bool CloseHandle(IntPtr handle);
+[DllImport("user32.dll")] public static extern uint GetGuiResources(IntPtr process, uint flags);
 public delegate bool EnumProc(IntPtr hwnd, IntPtr lParam);
 [DllImport("user32.dll")] public static extern bool EnumChildWindows(IntPtr parent, EnumProc proc, IntPtr lParam);
 [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc proc, IntPtr lParam);
@@ -6340,6 +6341,20 @@ public static class Dragger {
     Check ([bool](WaitFor { (SelectedRow) -eq 1 } 5)) "Next Message selects the message below ($(SelectedRow))"
     Command $main $IDM_PREVIOUS_MESSAGE
     Check ([bool](WaitFor { (SelectedRow) -eq 0 } 5)) "Previous Message selects the one above ($(SelectedRow))"
+    # a message shown and the next one, 300 times, leave the window's USER and GDI objects as they were: Windows
+    # gives a process 10,000 of each, and with every message shown keeping some (a tooltip for each of the stack's
+    # buttons, 0.24.0) a long session ran out of them and stopped painting
+    function GuiObjects { $h = (Get-Process -Id $app.Id).Handle; [int][Native.Win]::GetGuiResources($h, 1) + [int][Native.Win]::GetGuiResources($h, 0) }
+    foreach ($round in 1..3) { Command $main $IDM_NEXT_MESSAGE; [void](WaitFor { (SelectedRow) -eq 1 -and (Shown) } 10); Command $main $IDM_PREVIOUS_MESSAGE; [void](WaitFor { (SelectedRow) -eq 0 -and (Shown) } 10) }
+    $guiBefore = GuiObjects
+    foreach ($round in 1..150) {
+        Command $main $IDM_NEXT_MESSAGE
+        [void](WaitFor { (SelectedRow) -eq 1 -and (Shown) } 10)
+        Command $main $IDM_PREVIOUS_MESSAGE
+        [void](WaitFor { (SelectedRow) -eq 0 -and (Shown) } 10)
+    }
+    $guiAfter = GuiObjects
+    Check (($guiAfter - $guiBefore) -lt 40) "300 messages shown keep no window objects ($guiBefore USER and GDI objects before, $guiAfter after)"
     # one unread message in the Inbox, the third, and one in Archive to go on to
     Command $main $IDM_MARK_ALL_READ
     AddMessage "From: Ann Example <ann@example.com>`r`nTo: testuser@inboxclassic.test`r`nSubject: Unread in Archive`r`n`r`nStill unread.`r`n" @() 'Archive'

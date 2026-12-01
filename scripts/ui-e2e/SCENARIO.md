@@ -770,6 +770,7 @@ Screenshots: `read-16-window`
 Screenshots: `read-17-find`, `read-18-go-to`
 
 - Next Message selects the message below in the list, Previous Message the one above
+- (Windows) three hundred messages shown one after the other this way leave the app's USER and GDI objects as they were (each process has 10,000 of each)
 - Next Unread Message selects the next unread message
 - with none left in the folder it asks to go on to the next folder with unread mail, and Yes goes there
 - Go to Folder shows the folders of every account, and typing narrows them
