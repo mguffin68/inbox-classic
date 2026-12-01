@@ -578,7 +578,9 @@ impl Core {
         } else {
             let done = match self.sync_update(kind, &natural, &fields) {
                 Ok(true) => Ok(()),
-                Ok(false) => self.sync_add(kind, &fields),
+                Ok(false) => self
+                    .sync_add(kind, &fields)
+                    .and_then(|()| self.sync_place(kind, &natural, &fields)),
                 Err(e) => Err(e),
             };
             if done.is_err() {

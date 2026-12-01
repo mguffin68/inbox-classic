@@ -145,7 +145,7 @@ impl Core {
                 Ok(())
             }
             "account" => match self.account_here(natural)? {
-                Some((account, _)) => self.remove_account(account.id),
+                Some(account) => self.remove_account(account.id),
                 None => Ok(()),
             },
             "key" | "own-key" => {
@@ -181,16 +181,11 @@ impl Core {
 
     // ---- finding what is here by its natural key ----
 
-    /// The account here and its place in the accounts' order
-    fn account_here(&self, natural: &str) -> Result<Option<(Account, usize)>> {
+    fn account_here(&self, natural: &str) -> Result<Option<Account>> {
         let accounts = self.store().accounts()?;
         Ok(accounts
             .into_iter()
-            .enumerate()
-            .find(|(_, account)| {
-                items::account_natural(&account.settings.email, &account.settings.imap_host) == natural
-            })
-            .map(|(at, account)| (account, at)))
+            .find(|account| items::account_natural(&account.settings.email, &account.settings.imap_host) == natural))
     }
 
     fn app_here(&self, natural: &str) -> Result<Option<pe_store::StoredSignInApp>> {
@@ -331,7 +326,7 @@ impl Core {
     /// An account's names, signature, other addresses, servers, user name, verifiers and place; never which account it
     /// is (its address and IMAP server) nor how it signs in
     fn update_account_item(&self, natural: &str, fields: &BTreeMap<String, Value>) -> Result<bool> {
-        let Some((account, at)) = self.account_here(natural)? else {
+        let Some(account) = self.account_here(natural)? else {
             return Ok(false);
         };
         let id = account.id;
@@ -363,12 +358,37 @@ impl Core {
             }
             self.update_account_extras(id, &wanted)?;
         }
-        if let Some(position) = position_of(fields)
-            && position != at
-        {
-            self.move_account(id, position)?;
-        }
+        self.place_account(id, fields)?;
         Ok(true)
+    }
+
+    /// An item added through the setup import put in its place, which the import does not know: an account at its
+    /// rank in the accounts' order (it was added last)
+    pub(crate) fn sync_place(&self, kind: &str, natural: &str, fields: &BTreeMap<String, Value>) -> Result<()> {
+        if kind != "account" {
+            return Ok(());
+        }
+        match self.account_here(natural)? {
+            Some(account) => self.place_account(account.id, fields),
+            None => Ok(()),
+        }
+    }
+
+    /// An account at the rank its [`items::RANK`] field says, when it has one; its order among the accounts of the same
+    /// rank is that of their addresses, the same on every computer
+    fn place_account(&self, id: AccountId, fields: &BTreeMap<String, Value>) -> Result<()> {
+        let Some(rank) = fields.get(items::RANK).and_then(Value::as_i64) else {
+            return Ok(());
+        };
+        let store = self.store();
+        if store
+            .account_ranks()?
+            .iter()
+            .any(|&(account, here)| account == id && here != rank)
+        {
+            store.set_account_rank(id, rank)?;
+        }
+        Ok(())
     }
 
     /// An account's signature, other addresses and verifiers
@@ -392,7 +412,7 @@ impl Core {
     /// account has none or is stuck (needs a sign-in, can not connect), where it can only help; never over a newer
     /// one. Its connections go on with their access token unless it was stuck, which then syncs at once.
     fn update_secret(&self, natural: &str, fields: &BTreeMap<String, Value>) -> Result<bool> {
-        let Some((account, _)) = self.account_here(natural)? else {
+        let Some(account) = self.account_here(natural)? else {
             return Ok(false);
         };
         let Some(secret) = secret_of(fields) else {

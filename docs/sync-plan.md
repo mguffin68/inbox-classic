@@ -24,6 +24,8 @@ The rule of `docs/pgp-plan.md` that private keys never leave the app unprotected
 
 Items and their natural keys are in `items.rs`. A field is a value of the setup file's document, so sync carries what Export carries and checks what comes in the same way.
 
+The accounts' order (All Inboxes and the folder list) is each account's `rank` field: its `position` in `pe-store`, which a move changes for the account moved only, to one between its new neighbours' (all are spread out again, 1024 apart, when there is no room). So moves of different accounts on two computers both stay, a move of the same account settles on the later one, and an account added, removed or only on one computer leaves the others where they are; accounts of one rank are ordered by their address and IMAP server, the same everywhere. An account added through sync is put at its rank after the import adds it last. The `position` field of versions before (an account's index) is left alone.
+
 ## Known limits
 
 - A card's natural key is its first address; changing it is a removal and an addition on the other computers.

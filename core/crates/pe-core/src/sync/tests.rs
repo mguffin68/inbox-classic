@@ -442,3 +442,164 @@ fn a_stuck_account_takes_the_other_computers_token_and_syncs() {
     }
     assert!(started(), "the stuck account syncs with the token it got");
 }
+
+/// The accounts' addresses in their order on `computer`
+fn order(computer: &Computer) -> Vec<String> {
+    let accounts = computer.core.store().accounts().unwrap();
+    accounts.into_iter().map(|a| a.settings.email).collect()
+}
+
+/// The account of `email` on `computer`
+fn id_of(computer: &Computer, email: &str) -> pe_store::AccountId {
+    let accounts = computer.core.store().accounts().unwrap();
+    accounts.iter().find(|a| a.settings.email == email).unwrap().id
+}
+
+/// The account of `email` on `computer` moved to `index`
+fn move_to(computer: &Computer, email: &str, index: usize) {
+    computer.core.move_account(id_of(computer, email), index).unwrap();
+}
+
+fn add_accounts(computer: &Computer, names: &[&str]) {
+    for name in names {
+        computer
+            .core
+            .add_account(&settings(&format!("{name}@example.com")), "pw")
+            .unwrap();
+    }
+}
+
+fn emails(names: &[&str]) -> Vec<String> {
+    names.iter().map(|name| format!("{name}@example.com")).collect()
+}
+
+/// The accounts' order (All Inboxes and the folder list) reaches a computer that joins, and a reorder the others
+#[test]
+fn the_order_of_the_accounts_reaches_the_others() {
+    let dir = TempDir::new("pe-sync-vault");
+    let (place, id, key) = vault(&dir);
+    let vault = Vault { place: &place, id, key };
+    let (mac, pc) = (Computer::new("mac"), Computer::new("pc"));
+    add_accounts(&mac, &["a", "b", "c"]);
+    move_to(&mac, "c@example.com", 0);
+    mac.sync(&vault);
+    pc.sync(&vault);
+    assert_eq!(
+        order(&pc),
+        emails(&["c", "a", "b"]),
+        "the order comes with the accounts"
+    );
+    assert_eq!(pc.sync(&vault).sent, 0, "and is not sent back");
+
+    // a move on one, the same on the other, with only the account moved sent
+    move_to(&pc, "b@example.com", 0);
+    assert_eq!(pc.sync(&vault).sent, 1, "one account's rank");
+    let got = mac.sync(&vault);
+    assert_eq!((got.applied, got.lost), (1, 0), "{got:?}");
+    assert_eq!(order(&mac), emails(&["b", "c", "a"]));
+    let tree = mac.core.folder_tree().unwrap();
+    let headings: Vec<&str> = tree
+        .iter()
+        .filter(|row| row.kind == crate::tree::TreeRowKind::Account)
+        .map(|row| row.label.as_str())
+        .collect();
+    assert_eq!(headings.len(), 3);
+    let titles = crate::account_titles(&mac.core.store().accounts().unwrap());
+    assert_eq!(headings, titles, "the folder list follows the order");
+    assert_eq!(mac.sync(&vault).sent, 0);
+}
+
+/// Two computers moving accounts before either syncs: moves of different accounts both stay, a move of the same
+/// account settles on the later one, the same on both
+#[test]
+fn moves_made_on_two_computers_meanwhile_settle_the_same() {
+    let dir = TempDir::new("pe-sync-vault");
+    let (place, id, key) = vault(&dir);
+    let vault = Vault { place: &place, id, key };
+    let (mac, pc) = (Computer::new("mac"), Computer::new("pc"));
+    add_accounts(&mac, &["a", "b", "c", "d"]);
+    mac.sync(&vault);
+    pc.sync(&vault);
+
+    // different accounts: d to the top on the mac, a to the end on the pc
+    move_to(&mac, "d@example.com", 0);
+    move_to(&pc, "a@example.com", 3);
+    mac.sync(&vault);
+    pc.sync(&vault);
+    mac.sync(&vault);
+    assert_eq!(order(&mac), emails(&["d", "b", "c", "a"]));
+    assert_eq!(order(&pc), order(&mac));
+
+    // the same account: b to the top on the mac, then to the end on the pc, which syncs later and wins
+    move_to(&mac, "b@example.com", 0);
+    move_to(&pc, "b@example.com", 3);
+    mac.sync(&vault);
+    let clash = pc.sync(&vault);
+    assert_eq!(clash.lost, 1, "the mac's move is kept in the pc's history");
+    mac.sync(&vault);
+    assert_eq!(order(&pc), emails(&["d", "c", "a", "b"]));
+    assert_eq!(order(&mac), order(&pc));
+    assert_eq!((mac.sync(&vault).sent, pc.sync(&vault).sent), (0, 0));
+}
+
+/// An account that only one computer has keeps its place there among the others, the same on both once it is synced;
+/// accounts added and removed through sync leave the others in their order
+#[test]
+fn accounts_coming_and_going_leave_the_others_in_their_order() {
+    let dir = TempDir::new("pe-sync-vault");
+    let (place, id, key) = vault(&dir);
+    let vault = Vault { place: &place, id, key };
+    let (mac, pc) = (Computer::new("mac"), Computer::new("pc"));
+    add_accounts(&mac, &["b", "c", "d"]);
+    move_to(&mac, "d@example.com", 0);
+    // the pc's own account, first there, joins the mac's
+    add_accounts(&pc, &["a"]);
+    mac.sync(&vault);
+    pc.sync(&vault);
+    mac.sync(&vault);
+    assert_eq!(order(&mac), order(&pc));
+    let mac_ones: Vec<String> = order(&pc).into_iter().filter(|e| e != "a@example.com").collect();
+    assert_eq!(mac_ones, emails(&["d", "b", "c"]), "the mac's order stays");
+    assert!(order(&pc).contains(&"a@example.com".to_string()));
+
+    // one removed on the pc: the mac's others stay where they were, and no rank is sent for them
+    let before: Vec<String> = order(&mac).into_iter().filter(|e| e != "b@example.com").collect();
+    pc.core.remove_account(id_of(&pc, "b@example.com")).unwrap();
+    assert_eq!(
+        pc.sync(&vault).sent,
+        2,
+        "only the removal of the account and its password"
+    );
+    mac.sync(&vault);
+    assert_eq!(order(&mac), before);
+
+    // one added on the mac comes last on the pc too
+    add_accounts(&mac, &["e"]);
+    mac.sync(&vault);
+    pc.sync(&vault);
+    let mut expected = before.clone();
+    expected.push("e@example.com".into());
+    assert_eq!(order(&pc), expected);
+    assert_eq!(order(&mac), expected);
+}
+
+/// A `position` from a version before ranks (the account's index) no longer moves an account
+#[test]
+fn an_older_versions_position_is_left_alone() {
+    let pc = Computer::new("pc");
+    add_accounts(&pc, &["a", "b"]);
+    let natural = super::items::account_natural("a@example.com", "127.0.0.1");
+    let mut fields = pc
+        .core
+        .sync_snapshot(&Choice::default(), &[])
+        .unwrap()
+        .into_iter()
+        .find(|item| item.kind == "account" && item.natural == natural)
+        .unwrap()
+        .fields;
+    assert!(!fields.contains_key("position") && fields.contains_key(super::items::RANK));
+    fields.remove(super::items::RANK);
+    fields.insert("position".into(), serde_json::json!(1));
+    assert!(pc.core.sync_update("account", &natural, &fields).unwrap());
+    assert_eq!(order(&pc), emails(&["a", "b"]));
+}

@@ -924,6 +924,11 @@ ALTER TABLE accounts ADD COLUMN signed_in_at INTEGER NOT NULL DEFAULT 0;
 CREATE INDEX messages_signed ON messages (thread_id) WHERE protection = 1;
 CREATE INDEX messages_encrypted ON messages (thread_id) WHERE protection = 2;
 "#,
+    // the accounts' positions are ranks a gap apart (accounts.rs RANK_GAP), so the first move after this version
+    // changes only the account moved, as settings sync wants
+    r#"
+UPDATE accounts SET position = position * 1024;
+"#,
 ];
 
 pub(crate) fn migrate(db: &mut Connection) -> rusqlite::Result<()> {
@@ -1035,6 +1040,34 @@ mod tests {
             "SELECT id, {}, '' FROM messages",
             crate::search::fts_columns("", true)
         )));
+    }
+
+    #[test]
+    fn the_accounts_positions_are_spread_into_ranks() {
+        let mut db = Connection::open_in_memory().unwrap();
+        migrate(&mut db).unwrap();
+        // the positions of before: an index each
+        for (id, position) in [(1, 2), (2, 1), (3, 3)] {
+            db.execute(
+                "INSERT INTO accounts (id, name, email, username, imap_host, imap_port, imap_security, smtp_host, \
+                 smtp_port, smtp_security, position) VALUES (?1, 'A', 'a@x', 'a', 'h', 993, 'tls', 'h', 465, 'tls', ?2)",
+                [id, position],
+            )
+            .unwrap();
+        }
+        let spread = MIGRATIONS
+            .iter()
+            .find(|m| m.contains("position = position * 1024"))
+            .unwrap();
+        db.execute_batch(spread).unwrap();
+        let ranks: Vec<(i64, i64)> = db
+            .prepare("SELECT id, position FROM accounts ORDER BY position")
+            .unwrap()
+            .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+            .unwrap()
+            .collect::<rusqlite::Result<_>>()
+            .unwrap();
+        assert_eq!(ranks, [(2, 1024), (1, 2048), (3, 3072)], "the order kept, a gap apart");
     }
 
     #[test]
