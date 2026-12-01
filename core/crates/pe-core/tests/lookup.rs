@@ -9,7 +9,7 @@ use std::sync::{Arc, Mutex};
 
 use pe_core::book::KeyMark;
 use pe_core::compose_keys::RecipientKey;
-use pe_core::i18n::{Text, tr};
+use pe_core::i18n::{Text, tr, tr_args};
 use pe_core::keys::KeySource;
 use pe_core::{Core, Event, Options, PasswordStore};
 
@@ -218,7 +218,11 @@ fn a_different_key_found_waits() {
     );
     let request = w.core.pgp_find_handle(&other.fingerprint()).unwrap();
     let outcome = w.result(request);
-    assert!(outcome.text.contains("waits"), "{}", outcome.text);
+    // the catalog's words, not a copy of them: the translation review may reword the English
+    assert_eq!(
+        outcome.text,
+        tr_args(Text::PgpImportedPending, &[("addresses", "bob@example.org".into())])
+    );
     let peer = w.core.pgp_peer("bob@example.org").unwrap();
     assert_eq!(
         (peer.in_use.unwrap(), peer.pending.unwrap()),
