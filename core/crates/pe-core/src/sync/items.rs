@@ -39,9 +39,9 @@ pub const KINDS: [&str; 12] = [
 /// The kind of trusted senders, applied after the rest
 pub const TRUSTED: &str = "trusted";
 
-/// The field of an account that says its place in the accounts' order: its rank there, carried apart from the
-/// others' so two computers moving different accounts both keep their moves, and an account added or removed leaves
-/// the others where they are. (Versions before it carried a `position`, the account's index, which no longer counts.)
+/// The field of an account or a rule that says its place in their order: its rank there (pe-store rank.rs), carried
+/// apart from the others' so two computers moving different ones both keep their moves, and one added or removed
+/// leaves the others where they are. (Versions before it carried a `position`, an index, which no longer counts.)
 pub const RANK: &str = "rank";
 
 /// The field of an OAuth account's secret that says when the user signed it in (Unix milliseconds, 0 when not
@@ -388,10 +388,15 @@ impl Core {
                 });
             }
         }
-        for (position, rule) in document.rules.iter().flatten().enumerate() {
+        // the setup document lists the rules in their order, as the store does
+        let rule_ranks = match document.rules {
+            Some(_) => self.store().rule_ranks()?,
+            None => Vec::new(),
+        };
+        for (rule, (_, rank)) in document.rules.iter().flatten().zip(rule_ranks) {
             let mut fields = fields_of(&json!(rule), &[], &[]);
             let natural = rule_natural(rule);
-            fields.insert("position".into(), json!(position));
+            fields.insert(RANK.into(), json!(rank));
             items.push(Item {
                 kind: "rule",
                 natural,

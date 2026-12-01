@@ -120,10 +120,6 @@ const COLUMNS: &str = "id, name, email, username, imap_host, imap_port, imap_sec
 /// it), so two accounts of one rank are in the same order on every computer
 const ORDER: &str = "ORDER BY position, lower(email), lower(imap_host), id";
 
-/// The room left between two accounts' ranks, so moving one changes only its own rank (settings sync carries each
-/// account's rank on its own: two computers moving different accounts both keep theirs)
-const RANK_GAP: i64 = 1024;
-
 fn from_row(row: &Row) -> rusqlite::Result<Account> {
     Ok(Account {
         id: row.get(0)?,
@@ -167,7 +163,8 @@ impl Store {
         self.db.execute(
             &format!(
                 "INSERT INTO accounts (name, email, username, imap_host, imap_port, imap_security, smtp_host, smtp_port, smtp_security, auth, position) \
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, (SELECT COALESCE(MAX(position), 0) + {RANK_GAP} FROM accounts))"
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, (SELECT COALESCE(MAX(position), 0) + {} FROM accounts))",
+                crate::rank::RANK_GAP
             ),
             settings_params(account, &account.auth.to_sql()).as_slice(),
         )?;
@@ -264,33 +261,10 @@ impl Store {
     /// when there is no room between them).
     pub fn move_account(&mut self, id: AccountId, index: usize) -> Result<()> {
         self.transaction(|store| {
-            let mut order = store.account_ranks()?;
-            let at = order
-                .iter()
-                .position(|&(account, _)| account == id)
-                .ok_or(rusqlite::Error::QueryReturnedNoRows)?;
-            let moved = order.remove(at);
-            let index = index.min(order.len());
-            if index == at {
-                return Ok(());
-            }
-            let before = index.checked_sub(1).map(|i| order[i].1);
-            let after = order.get(index).map(|&(_, rank)| rank);
-            let rank = match (before, after) {
-                (Some(before), Some(after)) if after - before >= 2 => Some(before + (after - before) / 2),
-                (Some(before), None) => before.checked_add(RANK_GAP),
-                (None, Some(after)) => after.checked_sub(RANK_GAP),
-                // no room (alone it is never moved)
-                _ => None,
-            };
-            if let Some(rank) = rank {
-                return store.set_account_rank(id, rank);
-            }
-            // no room: every account ranked again, a gap apart
-            order.insert(index, moved);
-            for (at, (account, _)) in order.iter().enumerate() {
-                let rank = (at as i64 + 1) * RANK_GAP;
-                store.set_account_rank(*account, rank)?;
+            let ranks =
+                crate::rank::moved(&store.account_ranks()?, id, index).ok_or(rusqlite::Error::QueryReturnedNoRows)?;
+            for (account, rank) in ranks {
+                store.set_account_rank(account, rank)?;
             }
             Ok(())
         })

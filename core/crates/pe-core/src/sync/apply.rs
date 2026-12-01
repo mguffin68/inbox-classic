@@ -32,12 +32,10 @@ fn secret_of(fields: &BTreeMap<String, Value>) -> Option<zeroize::Zeroizing<Stri
     file::secret(&value, true)
 }
 
-/// A `position` field as an index
-fn position_of(fields: &BTreeMap<String, Value>) -> Option<usize> {
-    fields
-        .get("position")
-        .and_then(Value::as_u64)
-        .and_then(|at| usize::try_from(at).ok())
+/// The [`items::RANK`] field: an account's or a rule's place in their order. Two of one rank are ordered by what
+/// they are (an account's address, what a rule matches), the same on every computer.
+fn rank_of(fields: &BTreeMap<String, Value>) -> Option<i64> {
+    fields.get(items::RANK).and_then(Value::as_i64)
 }
 
 /// `wanted` when it is set and not what is here
@@ -165,7 +163,7 @@ impl Core {
                 None => Ok(()),
             },
             "rule" => match self.rule_here(natural)? {
-                Some((rule, _)) => self.delete_rule(rule.id),
+                Some(rule) => self.delete_rule(rule.id),
                 None => Ok(()),
             },
             TRUSTED => {
@@ -205,8 +203,7 @@ impl Core {
         Ok(groups.into_iter().find(|group| name_natural(&group.name) == natural))
     }
 
-    /// The rule here and its place in the rules' order
-    fn rule_here(&self, natural: &str) -> Result<Option<(Rule, usize)>> {
+    fn rule_here(&self, natural: &str) -> Result<Option<Rule>> {
         let (document, _) = self.setup_document(Parts::RULES, false, &[])?;
         let rules = self.store().rules()?;
         Ok(document
@@ -214,9 +211,8 @@ impl Core {
             .unwrap_or_default()
             .iter()
             .zip(rules)
-            .enumerate()
-            .find(|(_, (entry, _))| items::rule_natural(entry) == natural)
-            .map(|(at, (_, rule))| (rule, at)))
+            .find(|(entry, _)| items::rule_natural(entry) == natural)
+            .map(|(_, rule)| rule))
     }
 
     // ---- each kind ----
@@ -358,37 +354,29 @@ impl Core {
             }
             self.update_account_extras(id, &wanted)?;
         }
-        self.place_account(id, fields)?;
+        if let Some(rank) = rank_of(fields) {
+            self.store().set_account_rank(id, rank)?;
+        }
         Ok(true)
     }
 
-    /// An item added through the setup import put in its place, which the import does not know: an account at its
-    /// rank in the accounts' order (it was added last)
+    /// An item added through the setup import put in its place, which the import does not know: an account or a
+    /// rule at its rank (it was added last)
     pub(crate) fn sync_place(&self, kind: &str, natural: &str, fields: &BTreeMap<String, Value>) -> Result<()> {
-        if kind != "account" {
-            return Ok(());
-        }
-        match self.account_here(natural)? {
-            Some(account) => self.place_account(account.id, fields),
-            None => Ok(()),
-        }
-    }
-
-    /// An account at the rank its [`items::RANK`] field says, when it has one; its order among the accounts of the same
-    /// rank is that of their addresses, the same on every computer
-    fn place_account(&self, id: AccountId, fields: &BTreeMap<String, Value>) -> Result<()> {
-        let Some(rank) = fields.get(items::RANK).and_then(Value::as_i64) else {
+        let Some(rank) = rank_of(fields) else {
             return Ok(());
         };
-        let store = self.store();
-        if store
-            .account_ranks()?
-            .iter()
-            .any(|&(account, here)| account == id && here != rank)
-        {
-            store.set_account_rank(id, rank)?;
+        match kind {
+            "account" => match self.account_here(natural)? {
+                Some(account) => Ok(self.store().set_account_rank(account.id, rank)?),
+                None => Ok(()),
+            },
+            "rule" => match self.rule_here(natural)? {
+                Some(rule) => Ok(self.store().set_rule_rank(rule.id, rank)?),
+                None => Ok(()),
+            },
+            _ => Ok(()),
         }
-        Ok(())
     }
 
     /// An account's signature, other addresses and verifiers
@@ -617,7 +605,7 @@ impl Core {
 
     /// A rule's name, switch and place; what it does is its natural key
     fn update_rule(&self, natural: &str, fields: &BTreeMap<String, Value>) -> Result<bool> {
-        let Some((here, at)) = self.rule_here(natural)? else {
+        let Some(here) = self.rule_here(natural)? else {
             return Ok(false);
         };
         if let Some(wanted) = checked("rule", fields).and_then(|mut file| file.data.rules.pop())
@@ -630,15 +618,8 @@ impl Core {
             };
             self.store().save_rule(&rule)?;
         }
-        if let Some(position) = position_of(fields) {
-            let mut at = at;
-            while at != position {
-                let up = position < at;
-                if !self.move_rule(here.id, up)? {
-                    break;
-                }
-                at = if up { at - 1 } else { at + 1 };
-            }
+        if let Some(rank) = rank_of(fields) {
+            self.store().set_rule_rank(here.id, rank)?;
         }
         Ok(true)
     }

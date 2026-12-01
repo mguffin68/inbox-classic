@@ -924,10 +924,11 @@ ALTER TABLE accounts ADD COLUMN signed_in_at INTEGER NOT NULL DEFAULT 0;
 CREATE INDEX messages_signed ON messages (thread_id) WHERE protection = 1;
 CREATE INDEX messages_encrypted ON messages (thread_id) WHERE protection = 2;
 "#,
-    // the accounts' positions are ranks a gap apart (accounts.rs RANK_GAP), so the first move after this version
-    // changes only the account moved, as settings sync wants
+    // the positions of the accounts and the rules are ranks a gap apart (rank.rs RANK_GAP), so the first move after
+    // this version changes only the one moved, as settings sync wants
     r#"
 UPDATE accounts SET position = position * 1024;
+UPDATE rules SET position = position * 1024;
 "#,
 ];
 
@@ -1043,7 +1044,7 @@ mod tests {
     }
 
     #[test]
-    fn the_accounts_positions_are_spread_into_ranks() {
+    fn the_positions_of_accounts_and_rules_are_spread_into_ranks() {
         let mut db = Connection::open_in_memory().unwrap();
         migrate(&mut db).unwrap();
         // the positions of before: an index each
@@ -1055,19 +1056,34 @@ mod tests {
             )
             .unwrap();
         }
+        // a rule's started at 0
+        for (id, position) in [(1, 1), (2, 0)] {
+            db.execute(
+                "INSERT INTO rules (id, enabled, name, query, mark_read, flag, archive, junk, remove, quiet, position) \
+                 VALUES (?1, 1, 'r', 'from:x', 1, 0, 0, 0, 0, 0, ?2)",
+                [id, position],
+            )
+            .unwrap();
+        }
         let spread = MIGRATIONS
             .iter()
             .find(|m| m.contains("position = position * 1024"))
             .unwrap();
         db.execute_batch(spread).unwrap();
-        let ranks: Vec<(i64, i64)> = db
-            .prepare("SELECT id, position FROM accounts ORDER BY position")
-            .unwrap()
-            .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
-            .unwrap()
-            .collect::<rusqlite::Result<_>>()
-            .unwrap();
-        assert_eq!(ranks, [(2, 1024), (1, 2048), (3, 3072)], "the order kept, a gap apart");
+        let ranks = |table: &str| -> Vec<(i64, i64)> {
+            db.prepare(&format!("SELECT id, position FROM {table} ORDER BY position"))
+                .unwrap()
+                .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))
+                .unwrap()
+                .collect::<rusqlite::Result<_>>()
+                .unwrap()
+        };
+        assert_eq!(
+            ranks("accounts"),
+            [(2, 1024), (1, 2048), (3, 3072)],
+            "the order kept, a gap apart"
+        );
+        assert_eq!(ranks("rules"), [(2, 0), (1, 1024)]);
     }
 
     #[test]

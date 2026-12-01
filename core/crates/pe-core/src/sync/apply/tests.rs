@@ -8,7 +8,7 @@ use pe_testkit::TempDir;
 use serde_json::{Value, json};
 
 use crate::secrets::Key;
-use crate::sync::items::{Choice, Item, TRUSTED};
+use crate::sync::items::{Choice, Item, RANK, TRUSTED};
 use crate::{Core, Options, PasswordStore};
 
 fn opened(dir: &TempDir) -> Core {
@@ -292,15 +292,18 @@ fn every_kind_is_added_changed_and_removed_in_place() {
         );
     });
     let rule = item(&a, "rule", "News");
+    let shop_rank = item(&b, "rule", "Shop").fields[RANK].as_i64().unwrap();
     changes(&b, &rule, |fields| {
         fields.insert("name".into(), json!("Newsletters"));
         fields.insert("enabled".into(), json!(false));
-        fields.insert("position".into(), json!(1));
+        fields.insert(RANK.into(), json!(shop_rank + 1));
     });
+    let names: Vec<String> = b.store().rules().unwrap().into_iter().map(|r| r.name).collect();
+    assert_eq!(names, ["Shop", "Newsletters"], "the rule moved after the other");
     assert_eq!(
-        item(&b, "rule", "Shop").fields["position"],
-        json!(0),
-        "the other rule moved up"
+        item(&b, "rule", "Shop").fields[RANK],
+        json!(shop_rank),
+        "which kept its rank"
     );
     let trusted = item(&a, TRUSTED, "shop.example");
     assert!(b.sync_update(TRUSTED, &trusted.natural, &trusted.fields).unwrap());
