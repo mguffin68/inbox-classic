@@ -84,6 +84,11 @@ const wchar_t* kFramesCheck =
     L"const h=d&&d.documentElement?d.documentElement.scrollHeight:1e9;if(f.offsetHeight<h)fit=0;sum+=f.offsetHeight}"
     L"return n+fit+1000*sum})()";
 
+// a body of the stack's documents without a scroll bar: a style sheet of the app's own, not one of the document
+const wchar_t* kNoScrollBar =
+    L"(()=>{const s=new CSSStyleSheet();s.replaceSync('html{scrollbar-width:none}');"
+    L"document.adoptedStyleSheets=[...document.adoptedStyleSheets,s]})()";
+
 // the core's script that sizes each frame to its document
 const std::wstring& MeasureScript() {
     static const std::wstring script = core::Widen(pe_measure_script());
@@ -230,6 +235,10 @@ void Preview::Configure() {
                                            CoTaskMemFree(source);
                                        }
                                        Measure();
+                                       // a document starts at its top: scrolled to the part of it in sight again
+                                       if (documentScroll_ > 0) {
+                                           ScrollDocument(documentScroll_);
+                                       }
                                        return S_OK;
                                    }).Get(),
                                    nullptr);
@@ -284,6 +293,9 @@ void Preview::Configure() {
             nullptr);
     }
 
+    if (inStack_) {
+        view_->AddScriptToExecuteOnDocumentCreated(kNoScrollBar, nullptr);
+    }
     controller_->put_Bounds(bounds_);
     controller_->put_IsVisible(IsWindowVisible(parent_) ? TRUE : FALSE);
     if (std::exchange(focusPending_, false) && GetFocus() == parent_) {
@@ -573,26 +585,64 @@ void Preview::Measure() {
     }
 }
 
-void Preview::MeasureHeight(std::function<void(int pixels, bool scrollsItself)> done) {
+namespace {
+
+// pixels of the window per CSS pixel of the document: the text size's zoom times the screen's scale
+double WindowScale(ICoreWebView2Controller* controller) {
+    double zoom = 1, scale = 1;
+    controller->get_ZoomFactor(&zoom);
+    ComPtr<ICoreWebView2Controller3> scaled;
+    if (SUCCEEDED(controller->QueryInterface(IID_PPV_ARGS(&scaled)))) {
+        scaled->get_RasterizationScale(&scale);
+    }
+    return zoom * scale;
+}
+
+}  // namespace
+
+void Preview::MeasureHeight(std::function<void(int pixels, bool scrollsItself, bool windowTall)> done) {
     if (!view_ || !controller_) {
         return;
     }
-    static const std::wstring script = core::Widen(pe_height_script());
+    // the core's height, and the window's own in CSS pixels after it: "[height,window]"
+    static const std::wstring script = L"[" + core::Widen(pe_height_script()) + L",innerHeight]";
     ComPtr<ICoreWebView2Controller> controller = controller_;
     view_->ExecuteScript(script.c_str(), Callback<ICoreWebView2ExecuteScriptCompletedHandler>([controller, done](HRESULT result, LPCWSTR json) {
-                             double css = SUCCEEDED(result) && json ? _wtof(json) : 0;
+                             if (FAILED(result) || !json || json[0] != L'[') {
+                                 return S_OK;
+                             }
+                             wchar_t* rest = nullptr;
+                             double css = wcstod(json + 1, &rest);
+                             double window = rest && *rest == L',' ? wcstod(rest + 1, nullptr) : 0;
                              if (css <= 0) {
                                  return S_OK;
                              }
-                             double zoom = 1, scale = 1;
-                             controller->get_ZoomFactor(&zoom);
-                             ComPtr<ICoreWebView2Controller3> scaled;
-                             if (SUCCEEDED(controller.As(&scaled))) {
-                                 scaled->get_RasterizationScale(&scale);
-                             }
-                             done(static_cast<int>(std::ceil(css * zoom * scale)), css >= pe_stack_body_max());
+                             done(static_cast<int>(std::ceil(css * WindowScale(controller.Get()))), css >= pe_stack_body_max(),
+                                  // its window's own height, or the least height in a window less tall than it
+                                  std::abs(css - window) < 1 || (window < 24 && css <= 24));
                              return S_OK;
                          }).Get());
+}
+
+void Preview::ScrollsItself() {
+    if (view_) {
+        view_->ExecuteScript(L"document.adoptedStyleSheets=[]", nullptr);
+    }
+}
+
+void Preview::ScrollDocument(int pixels) {
+    documentScroll_ = std::max(0, pixels);
+    if (!view_ || !controller_) {
+        return;
+    }
+    // moved up rather than scrolled: a scroll is cut short to what the window's old size allows when it comes before
+    // its resize, a translation does not depend on the window's size. In hundredths of a CSS pixel, a whole number
+    // whatever the locale's decimal point
+    long long hundredths = std::llround(documentScroll_ * 100 / WindowScale(controller_.Get()));
+    view_->ExecuteScript((L"document.documentElement&&(document.documentElement.style.translate='0 '+(-" + std::to_wstring(hundredths) +
+                          L"/100)+'px')")
+                             .c_str(),
+                         nullptr);
 }
 
 void Preview::OnFocus(std::function<void()> focused) {

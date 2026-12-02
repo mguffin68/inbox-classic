@@ -47,8 +47,12 @@ public:
     // a frame of the reading pane's stack (stack.h): the document's height in pixels of the window (its CSS pixels
     // times the text size's zoom and the screen's scale), its parts' frames sized first, by the core's script; `done`
     // gets it, not when there is no document yet, and whether the document is taller than a body is made
-    // (pe_stack_body_max), so that it scrolls by itself
-    void MeasureHeight(std::function<void(int pixels, bool scrollsItself)> done);
+    // (pe_stack_body_max), so that it scrolls by itself, and whether that height is the window's own (a document as
+    // tall as its window, html{height:100%}), which a window cut to what is in sight does not say of the document
+    void MeasureHeight(std::function<void(int pixels, bool scrollsItself, bool windowTall)> done);
+    // a frame of the stack partly out of sight: its document moved up by `pixels` of the window, so its window (only as
+    // large as what is in sight) shows that part; kept for each document loaded after
+    void ScrollDocument(int pixels);
     // a click in the document or the keyboard to it: `focused` is told (the stack selects its message)
     void OnFocus(std::function<void()> focused);
     // its text size changed (View > Text Size): `zoomed` is told (the stack measures its body again)
@@ -81,6 +85,11 @@ public:
     void SetKeys(std::function<bool(UINT key)> keys) { keys_ = std::move(keys); }
     // Alt with a letter while it has the keyboard clicks the button of its window that has that letter (ClickMnemonic)
     void TakeMnemonics() { mnemonics_ = true; }
+    // a body of the reading pane's stack, before Create: its documents without a scroll bar, as its window holds only
+    // the part of them in sight (ScrollDocument); a document taller than a body is made gets its own back
+    // (ScrollsItself)
+    void InStack() { inStack_ = true; }
+    void ScrollsItself();
     // before Create: not at View > Text Size's size, which is for messages (the help keeps its own)
     void KeepOwnSize() { textZoom_ = false; }
     // a link clicked in the document that its window follows itself (the bounce card's): true when it took it, which
@@ -128,6 +137,8 @@ private:
     bool pending_ = false;
     // the keyboard was given to it before the WebView2 was ready
     bool focusPending_ = false;
+    // how far the document is scrolled down (ScrollDocument), in pixels of the window
+    int documentScroll_ = 0;
     // documents shown, for an address of each
     unsigned shown_ = 0;
     // the number of the newest of those that finished loading (Loaded)
@@ -151,6 +162,7 @@ private:
     int64_t testFrames_ = -1;
     bool textZoom_ = true;
     bool mnemonics_ = false;
+    bool inStack_ = false;
     std::function<void(const std::wstring&)> onError_;
     std::function<bool(UINT key)> keys_;
     std::function<bool(const wchar_t* uri)> links_;

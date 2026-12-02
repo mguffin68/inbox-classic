@@ -2176,6 +2176,82 @@ try {
             Check $false "${mode}: Accounts opens"
         }
     }
+    # how much of the status bar under the reading pane (its columns, all its rows) shows the status bar's own surface,
+    # as its left end under the folders does: a message's body painted past the pane would cover it
+    function StatusBarOwn([IntPtr]$status, [IntPtr]$pane) {
+        $shot = ScreenOf $status
+        $bar = New-Object Native.Win+RECT
+        [void][Native.Win]::GetWindowRect($status, [ref]$bar)
+        $over = New-Object Native.Win+RECT
+        [void][Native.Win]::GetWindowRect($pane, [ref]$over)
+        $reference = Luma $shot.Bitmap.GetPixel(3, [int]($shot.Bitmap.Height / 2))
+        $own = 0; $all = 0
+        for ($x = [Math]::Max(0, $over.Left - $bar.Left); $x -lt [Math]::Min($shot.Bitmap.Width, $over.Right - $bar.Left); $x += 3) {
+            for ($y = 1; $y -lt $shot.Bitmap.Height - 1; $y += 2) {
+                $all++
+                if ([Math]::Abs((Luma $shot.Bitmap.GetPixel($x, $y)) - $reference) -le 4) { $own++ }
+            }
+        }
+        $shot.Bitmap.Dispose()
+        if ($all) { [int](100 * $own / $all) } else { 0 }
+    }
+    # a long conversation with every message open, scrolled from its top to its end: the bodies' web views paint only
+    # in the reading pane, never over the status bar under it
+    function BodiesStayInPane {
+        $ask = { param($q) [Native.Win]::SendText($script:main, $kTestStack, $q) }
+        $topic = 'Long walk along the coast'
+        $now = [DateTime]::UtcNow
+        $lines = (1..40 | ForEach-Object { "Line $_ of the plan for the walk along the coast." }) -join "`r`n"
+        $ids = @(1..4 | ForEach-Object { "walk$_@example.com" })
+        if (-not @(SubjectRows $topic).Count) {
+            for ($i = 0; $i -lt 4; $i++) {
+                $thread = if ($i) { "In-Reply-To: <$($ids[$i - 1])>`r`nReferences: <$($ids[0])>`r`n" } else { '' }
+                $subject = if ($i) { "Re: $topic" } else { $topic }
+                AddMessage ("From: Walker $i <walker$i@example.com>`r`nTo: testuser@inboxclassic.test`r`nSubject: $subject`r`n" +
+                    "Message-ID: <$($ids[$i])>`r`n$($thread)Date: $($now.AddMinutes(-40 + $i).ToString('r'))`r`n`r`n$lines`r`n") @('\Seen') 'INBOX' $rest ($now.AddMinutes(-40 + $i))
+            }
+            Command $script:main $IDM_SYNC
+        }
+        # its row, grouped, names the conversation by its first message's subject; the pane shows its newest
+        $row = WaitFor { $r = @(SubjectRows $topic); if ($r.Count) { "$($r[0])" } } 20
+        if ($null -ne $row) { SelectRow ([int]$row) }
+        if ($null -eq $row -or -not (WaitFor { Shown } 15)) { Check $false 'the long conversation is shown'; return }
+        Command $script:main 182
+        $open = WaitFor { (& $ask 'frames') -eq 4 -and (& $ask 'shown') -ge 1000 } 30
+        Check ([bool]$open) "every message of the long conversation open and measured ($(& $ask 'shown'))"
+        $stack = FirstOf $script:main 'InboxClassicStack'
+        $status = [Native.Win]::FindWindowEx($script:main, [IntPtr]::Zero, 'msctls_statusbar32', [NullString]::Value)
+        [void][Native.Win]::SetForegroundWindow($script:main)
+        # the stack's client area on the screen
+        $inside = {
+            $origin = New-Object Native.Win+POINT
+            [void][Native.Win]::ClientToScreen($stack, [ref]$origin)
+            $client = New-Object Native.Win+RECT
+            [void][Native.Win]::GetClientRect($stack, [ref]$client)
+            @{ Left = $origin.X; Top = $origin.Y; Right = $origin.X + $client.Right; Bottom = $origin.Y + $client.Bottom }
+        }
+        # WM_VSCROLL: SB_TOP; SB_PAGEDOWN twice, the first body cut at the top and another at the bottom; SB_BOTTOM
+        foreach ($step in @(@{ Name = 'top'; Codes = @(6) }, @{ Name = 'middle'; Codes = @(6, 3, 3) }, @{ Name = 'end'; Codes = @(7) })) {
+            foreach ($code in $step.Codes) { [void][Native.Win]::SendMessage($stack, 0x0115, [IntPtr]$code, [IntPtr]::Zero) }
+            Start-Sleep -Milliseconds 1200
+            $own = StatusBarOwn $status $stack
+            Check ($own -ge 90) "scrolled to the $($step.Name) of a long conversation, the status bar under the reading pane stays its own ($own% of it)"
+            # every web view of a body within the pane, none reaching past its edges
+            $pane = & $inside
+            $past = @([Native.Win]::FindDescendants($stack, 'Chrome_WidgetWin_0') + [Native.Win]::FindDescendants($stack, 'Chrome_WidgetWin_1') |
+                Where-Object { [Native.Win]::IsWindowVisible($_) } | ForEach-Object { Part $_ } |
+                Where-Object { $_.Bottom -gt $_.Top -and ($_.Top -lt $pane.Top -or $_.Bottom -gt $pane.Bottom) })
+            Check ($past.Count -eq 0) "and every body's web view stays within the pane ($($past.Count) past its edges)"
+            Check ([bool](WaitFor { [Native.Win]::SendText($script:main, $kTestPreviews, 'placed') -eq 1 } 10)) 'the bodies stand where their cards are drawn'
+            Shot $script:main "paint-4-long-$($step.Name)"
+        }
+        # gone again, so the steps after count the Inbox as before
+        foreach ($m in @(Messages 'INBOX')) {
+            if ((RawText $m) -match 'Message-ID: <walk\d@') { [void](Invoke-RestMethod -Method Delete "$rest/INBOX/messages/$($m.uid)") }
+        }
+        Command $script:main $IDM_SYNC
+        [void](WaitFor { @(SubjectRows $topic).Count -eq 0 } 20)
+    }
     # a conversation of three, the first and last messages the user's own in Sent Items, as one with a friend: the last
     # card's details opened with a real click on the line under its sender keep the conversation shown and drawn
     function LastCardDetails {
@@ -2268,6 +2344,7 @@ try {
             [void](WaitFor { -not [Native.Win]::IsWindow($o) } 10)
         }
         LastCardDetails
+        BodiesStayInPane
         DialogsUnderMouse 'light'
         SetAppMode 0
         Check (LookIsDark -Refresh) 'dark: the app follows Windows into dark mode'
@@ -7250,6 +7327,9 @@ public static class Dragger {
 
     Step "the details of a conversation's last message, filed in Sent Items"
     LastCardDetails
+
+    Step 'a long conversation scrolled, its bodies within the reading pane'
+    BodiesStayInPane
     # ---- watch and ignore conversation ----
 
     Step 'watch and ignore conversation'
