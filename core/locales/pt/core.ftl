@@ -13,6 +13,8 @@ messages = { $count ->
 }
 # the separator of decimals in sizes: 2.4 MB
 decimal-separator = ,
+# review: new
+group-separator = { "\u00A0" }
 list-separator = { ", " }
 size-bytes = { $count ->
     [0] 0 bytes
@@ -331,6 +333,19 @@ transfer-not-copied = { $count ->
 }
 transfer-none-moved = Não foi possível mover nenhuma mensagem
 transfer-none-copied = Não foi possível copiar nenhuma mensagem
+
+# review: new
+first-download-progress = A transferir mensagens: { $done } de { $total }
+# review: new
+first-download-starting = A transferir mensagens…
+# review: new
+first-download-waiting = À espera de transferir as mensagens…
+# review: new
+first-download-note = As mensagens aparecem aqui à medida que são transferidas, as mais recentes primeiro.
+# review: new
+first-download-account = A transferir mensagens de { $account }: { $done } de { $total }
+# review: new
+first-download-account-starting = A transferir mensagens de { $account }…
 
 ## Messages as files
 

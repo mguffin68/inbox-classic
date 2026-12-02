@@ -35,6 +35,11 @@ mod imp {
         /// and what a screen reader says for it; empty without a mark. The row's mark button follows it
         #[property(get, set)]
         pub mark_tip: RefCell<String>,
+        /// How far the first download of the row's messages is, in the core's words (the row's
+        /// [`TreeRow::download_tooltip`]): the spinner's tooltip and what a screen reader says for it; empty when the
+        /// row is not downloading. The row's spinner follows it
+        #[property(get, set)]
+        pub download_tip: RefCell<String>,
         /// The core's row it shows
         pub row: RefCell<Option<TreeRow>>,
         pub expanded: Cell<bool>,
@@ -75,6 +80,9 @@ impl FolderItem {
         // after the row: the mark button reads the row's mark when the tip changes
         if self.mark_tip() != row.mark_tooltip {
             self.set_mark_tip(row.mark_tooltip.as_str());
+        }
+        if self.download_tip() != row.download_tooltip {
+            self.set_download_tip(row.download_tooltip.as_str());
         }
         self.show();
     }
@@ -436,6 +444,44 @@ impl FolderTree {
             .filter(|button| button.is_visible() && button.is_mapped())
     }
 
+    /// The box of the row of `id` as it is drawn (its icon, label, spinner and mark), for the e2e driver
+    #[cfg(feature = "e2e")]
+    fn drawn_row(&self, id: i64) -> Option<gtk::Widget> {
+        crate::e2e::descendants::<gtk::TreeExpander>(self.view.upcast_ref())
+            .into_iter()
+            .find(|expander| {
+                expander
+                    .list_row()
+                    .and_then(|row| row.item())
+                    .and_downcast::<FolderItem>()
+                    .is_some_and(|item| item.id() == id)
+            })
+            .and_then(|expander| expander.child())
+    }
+
+    /// The downloading spinner on the row of `id` as it is drawn, when it shows, for the e2e driver
+    #[cfg(feature = "e2e")]
+    pub fn download_spinner(&self, id: i64) -> Option<adw::Spinner> {
+        self.drawn_row(id)
+            .and_then(|row| row.last_child())
+            .and_then(|mark| mark.prev_sibling())
+            .and_downcast::<adw::Spinner>()
+            .filter(|spinner| spinner.is_visible() && spinner.is_mapped())
+    }
+
+    /// The tooltip of the row of `id` as it is drawn (a folder waiting for its first download says so), for the e2e
+    /// driver
+    #[cfg(feature = "e2e")]
+    pub fn row_tooltip(&self, id: i64) -> Option<String> {
+        self.drawn_row(id)?.tooltip_text().map(|t| t.to_string())
+    }
+
+    /// Whether any row shows its downloading spinner, for the e2e driver
+    #[cfg(feature = "e2e")]
+    pub fn any_downloading(&self) -> bool {
+        self.items.borrow().values().any(|item| !item.download_tip().is_empty())
+    }
+
     /// The id of what is selected ([`row_id`]), 0 for nothing
     pub fn selected(&self) -> i64 {
         self.selected_row().as_ref().map_or(0, row_id)
@@ -679,9 +725,17 @@ fn factory(handlers: Rc<RefCell<Option<Handlers>>>, arrows: Rc<Cell<bool>>) -> g
         label.set_hexpand(true);
         label.set_ellipsize(gtk::pango::EllipsizeMode::End);
         let mark = mark_button(item, handlers.clone());
+        // a folder still downloading for the first time: a small spinner before the mark's place, quiet
+        let spinner = adw::Spinner::new();
+        spinner.add_css_class("dim-label");
+        spinner.set_widget_name("folder-downloading");
+        spinner.set_valign(gtk::Align::Center);
+        spinner.set_size_request(16, 16);
+        spinner.set_visible(false);
         let row = gtk::Box::new(gtk::Orientation::Horizontal, 6);
         row.append(&icon);
         row.append(&label);
+        row.append(&spinner);
         row.append(&mark);
         let expander = gtk::TreeExpander::new();
         expander.set_child(Some(&row));
@@ -707,19 +761,21 @@ fn factory(handlers: Rc<RefCell<Option<Handlers>>>, arrows: Rc<Cell<bool>>) -> g
             .chain_property::<FolderItem>("title")
             .bind(item, "accessible-label", gtk::Widget::NONE);
         // the mark follows the item's, set after its icon name (the tip last)
-        let shown = folder.clone();
-        let button = mark.downgrade();
-        folder
-            .chain_property::<FolderItem>("mark-tip")
-            .watch(None::<&glib::Object>, move || {
-                let item = shown
-                    .evaluate(None::<&glib::Object>)
-                    .and_then(|value| value.get::<Option<glib::Object>>().ok().flatten())
-                    .and_downcast::<FolderItem>();
-                if let Some(button) = button.upgrade() {
-                    show_mark(&button, item.as_ref());
-                }
-            });
+        for property in ["mark-tip", "download-tip"] {
+            let shown = folder.clone();
+            let button = mark.downgrade();
+            folder
+                .chain_property::<FolderItem>(property)
+                .watch(None::<&glib::Object>, move || {
+                    let item = shown
+                        .evaluate(None::<&glib::Object>)
+                        .and_then(|value| value.get::<Option<glib::Object>>().ok().flatten())
+                        .and_downcast::<FolderItem>();
+                    if let Some(button) = button.upgrade() {
+                        show_mark(&button, item.as_ref());
+                    }
+                });
+        }
         add_drop_target(&expander, item, handlers.clone());
         add_drag_source(&expander, item);
         add_row_drop_target(&expander, item, handlers.clone());
@@ -777,9 +833,30 @@ fn mark_button(item: &gtk::ListItem, handlers: Rc<RefCell<Option<Handlers>>>) ->
     mark
 }
 
-/// The mark of `item` on its row's button: its icon and color, its tooltip and the words a screen reader says
+/// The mark of `item` on its row's button: its icon and color, its tooltip and the words a screen reader says; the
+/// spinner before it while the row's first download runs now (a folder waiting its turn has no spinner, its row's
+/// tooltip says it waits), unless the account's mark says more
 fn show_mark(button: &gtk::Button, item: Option<&FolderItem>) {
-    let mark = item.and_then(FolderItem::row).map_or(TreeMark::None, |row| row.mark);
+    let row = item.and_then(FolderItem::row);
+    let mark = row.as_ref().map_or(TreeMark::None, |row| row.mark);
+    if let Some(spinner) = button.prev_sibling().and_downcast::<adw::Spinner>() {
+        let tip = item.map(FolderItem::download_tip).unwrap_or_default();
+        let running = row.as_ref().is_some_and(|row| row.downloading && row.download_running);
+        let spinning = mark == TreeMark::None && running && !tip.is_empty();
+        spinner.set_visible(spinning);
+        if spinning {
+            spinner.set_tooltip_text(Some(&tip));
+            spinner
+                .upcast_ref::<gtk::Widget>()
+                .update_property(&[gtk::accessible::Property::Label(&tip)]);
+        }
+        // waiting: no spinner, the row itself says so
+        let waiting = mark == TreeMark::None && !running && !tip.is_empty();
+        if let Some(row_box) = spinner.parent() {
+            row_box.set_tooltip_text(waiting.then_some(tip.as_str()));
+            row_box.update_property(&[gtk::accessible::Property::Description(if waiting { &tip } else { "" })]);
+        }
+    }
     button.set_visible(mark != TreeMark::None);
     if mark == TreeMark::None {
         return;
@@ -1052,6 +1129,9 @@ mod tests {
             icon: "",
             mark: TreeMark::None,
             mark_tooltip: String::new(),
+            downloading: false,
+            download_running: false,
+            download_tooltip: String::new(),
         }
     }
 

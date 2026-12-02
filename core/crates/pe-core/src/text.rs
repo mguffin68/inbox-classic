@@ -112,6 +112,20 @@ pub fn format_size(bytes: u64) -> String {
     }
 }
 
+/// A count with its thousands set apart as the language in use does: `35,227`, `35.227`, `35 227`
+pub fn grouped(count: u64) -> String {
+    let digits = count.to_string();
+    let separator = tr(Text::GroupSeparator);
+    let mut out = String::with_capacity(digits.len() + digits.len() / 3 * separator.len());
+    for (i, digit) in digits.chars().enumerate() {
+        if i > 0 && (digits.len() - i).is_multiple_of(3) {
+            out.push_str(&separator);
+        }
+        out.push(digit);
+    }
+    out
+}
+
 /// "1 message", "3 messages"
 /// Words of the language in use as a list: `Monday, Wednesday`, or with Chinese's and Japanese's 、
 pub fn word_list(words: &[String]) -> String {
@@ -647,5 +661,20 @@ mod tests {
         assert_eq!(format_size(1024 * 1024 - 1), "1024 KB");
         assert_eq!(format_size(1024 * 1024), "1.0 MB");
         assert_eq!(format_size(2_500_000), "2.4 MB");
+    }
+
+    #[test]
+    fn counts_set_their_thousands_apart() {
+        let sep = tr(Text::GroupSeparator);
+        assert_eq!(grouped(0), "0");
+        assert_eq!(grouped(999), "999");
+        assert_eq!(grouped(1000), format!("1{sep}000"));
+        assert_eq!(grouped(35_227), format!("35{sep}227"));
+        assert_eq!(grouped(1_234_567), format!("1{sep}234{sep}567"));
+        // a space is one that does not break, kept as the catalog writes it
+        let of = |language| pe_i18n::translated(language, "group-separator", &[]);
+        assert_eq!(of("de").as_deref(), Some("."));
+        assert_eq!(of("sv").as_deref(), Some("\u{a0}"));
+        assert_eq!(of("fr").as_deref(), Some("\u{202f}"));
     }
 }

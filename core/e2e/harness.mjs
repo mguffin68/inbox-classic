@@ -8,7 +8,9 @@
 // It also answers `POST http://127.0.0.1:<pgp>/pgp/check` (`"pgp": port` in that line): a sent message checked with
 // OpenPGP.js (pgp.mjs `check`), for the UI tests to see that what they signed and encrypted reads as such elsewhere.
 // `storageFile` names a JSON file of ImapKit's `storage` to start from, in place of `storage` (the deep test's
-// mailboxes, too large for a line).
+// mailboxes, too large for a line). `fill` puts that many plain messages in the default folders to start with
+// (`{ "INBOX": 1500 }`): "Message 1" the oldest and the lowest UID, a minute apart up to now, for the UI tests of a
+// large new account (with `script` rules holding its downloads back).
 // The server runs until stdin closes, so it goes away with the test process.
 
 import { createInterface } from 'node:readline';
@@ -95,9 +97,42 @@ const config = JSON.parse((first || '').replace(/^\uFEFF/, '') || '{}');
 
 const { second, ...main } = config;
 
-async function start({ storageFile, ...options }) {
+// A date as IMAP's INTERNALDATE writes it: 06-Oct-2025 10:00:00 +0000
+function imapDate(date) {
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const two = n => String(n).padStart(2, '0');
+    return (
+        `${two(date.getUTCDate())}-${months[date.getUTCMonth()]}-${date.getUTCFullYear()} ` +
+        `${two(date.getUTCHours())}:${two(date.getUTCMinutes())}:${two(date.getUTCSeconds())} +0000`
+    );
+}
+
+// The default folders with `fill`'s count of plain messages in each it names
+function filled(fill) {
+    const storage = structuredClone(DEFAULT_STORAGE);
+    const now = Date.now();
+    for (const [path, count] of Object.entries(fill)) {
+        const folder = path === 'INBOX' ? storage.INBOX : storage[''].folders[path];
+        if (!folder) {
+            throw new Error(`fill: no folder ${path}`);
+        }
+        folder.messages = Array.from({ length: count }, (_, i) => {
+            const date = new Date(now - (count - i) * 60000);
+            const raw =
+                `From: Sender ${(i % 7) + 1} <sender${(i % 7) + 1}@example.com>\r\nTo: testuser@example.com\r\n` +
+                `Subject: Message ${i + 1}\r\nDate: ${date.toUTCString()}\r\nMessage-ID: <fill-${path}-${i + 1}@example.com>\r\n` +
+                `\r\nMessage ${i + 1} of ${count}.\r\n`;
+            return { raw, flags: [], internaldate: imapDate(date) };
+        });
+    }
+    return storage;
+}
+
+async function start({ storageFile, fill, ...options }) {
     if (storageFile) {
         options.storage = JSON.parse(readFileSync(storageFile, 'utf8'));
+    } else if (fill) {
+        options.storage = filled(fill);
     }
     const server = imapkit({
         plugins: ALL_PLUGINS,

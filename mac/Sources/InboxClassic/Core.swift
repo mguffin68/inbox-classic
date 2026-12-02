@@ -300,6 +300,16 @@ final class Core {
     /// the account the bar over the list of a tree row's `list` (with `folder`) speaks for, 0 for no bar
     func statusAccount(list: PeTreeList, folder: Int64) -> Int64 { pe_status_account_for(handle, list, folder) }
 
+    /// the first download of the folders of a tree row's `list` (with `folder`): nil once they are all downloaded
+    func listDownload(list: PeTreeList, folder: Int64) -> FirstDownload? {
+        let download = pe_list_download(handle, list, folder)
+        defer { pe_first_download_free(download) }
+        return download.shown ? FirstDownload(download) : nil
+    }
+
+    /// the status bar's words while an account's folders are downloaded the first time, nil when none is
+    var downloadStatusText: String? { taken(pe_download_status_text(handle)) }
+
     var inboxUnread: UInt64 { pe_inbox_unread(handle) }
     /// the messages the Flagged folder lists
     var flaggedCount: UInt64 { pe_flagged_count(handle) }
@@ -1029,6 +1039,12 @@ struct TreeRow {
     /// only account's Inbox), and what the mark's tooltip says
     let mark: PeAccountMark
     let markTooltip: String
+    /// its messages are still being downloaded the first time (a folder's own, or its account's on a heading), and
+    /// how far, for the spinner's tooltip
+    let downloading: Bool
+    let downloadTooltip: String
+    /// the download runs now (the spinner), rather than waits its turn (the tooltip alone)
+    let downloadRunning: Bool
 
     init(_ row: PeTreeRow) {
         kind = row.kind
@@ -1057,6 +1073,9 @@ struct TreeRow {
         icon = text(row.icon)
         mark = row.mark
         markTooltip = text(row.mark_tooltip)
+        downloading = row.downloading
+        downloadTooltip = text(row.download_tooltip)
+        downloadRunning = row.download_running
     }
 
     func count(collapsed: Bool) -> UInt64 { collapsed ? countCollapsed : countOpen }
@@ -1068,6 +1087,30 @@ struct TreeRow {
         label == other.label && title == other.title && countOpen == other.countOpen
             && countCollapsed == other.countCollapsed && boldOpen == other.boldOpen && boldCollapsed == other.boldCollapsed
             && mark == other.mark && markTooltip == other.markTooltip
+            && downloading == other.downloading && downloadTooltip == other.downloadTooltip
+            && downloadRunning == other.downloadRunning
+    }
+}
+
+/// The first download of the folders a list shows (`Core.listDownload`)
+struct FirstDownload: Equatable {
+    /// the bar's words ("Downloading messages: 1,240 of 35,227")
+    let text: String
+    /// the title and the note in the middle of a list still empty
+    let title: String
+    let note: String
+    /// for the progress bar; `total` 0 when it is not known yet
+    let done: UInt64
+    let total: UInt64
+    let running: Bool
+
+    init(_ download: PeFirstDownload) {
+        text = InboxClassicKit.text(download.text)
+        title = InboxClassicKit.text(download.title)
+        note = InboxClassicKit.text(download.note)
+        done = download.done
+        total = download.total
+        running = download.running
     }
 }
 

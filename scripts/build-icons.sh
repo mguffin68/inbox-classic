@@ -28,8 +28,9 @@ LIST=(attach flag search dismiss calendar_ltr mail_error glasses speaker_mute lo
 # the security bar over a signed or encrypted message: the lock, then the pictures of its states (verified, signed,
 # a warning), each strip drawn in the words' color over the fill of one state (the INK and fill pairs below)
 SECURE=(lock_closed shield_checkmark ribbon warning)
-# the quiet marks of the folder tree, in the gray of disabled text: an account that cannot connect
-MARKS=(cloud_off)
+# the quiet marks of the folder tree, in the gray of disabled text: an account that cannot connect, a folder still
+# being downloaded the first time
+MARKS=(cloud_off arrow_sync)
 # the attachment strip of the reading pane: a file of each kind the core names (PeAttachment.kind), in its order, then
 # the overlay of a file from an encrypted part (lock_badge, see badge below)
 FILES=(image document_pdf document_text document_table slide_text folder_zip music_note_2 video calendar_ltr contact_card key

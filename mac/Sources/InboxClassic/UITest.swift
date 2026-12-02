@@ -716,6 +716,7 @@ final class UITest {
             ("allInboxesByAccount", { try await self.allInboxesByAccount() }),
             ("accountOrder", { try await self.accountOrder() }),
             ("allSentAndDrafts", { try await self.allSentAndDrafts() }),
+            ("newAccount", { try await self.newAccount() }),
             ("betweenAccounts", { try await self.betweenAccounts() }),
             ("unreadOnly", { try await self.unreadOnly() }),
             ("folderList", { try await self.folderList() }),

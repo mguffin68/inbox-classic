@@ -360,7 +360,18 @@ impl Shell {
         let main = self.main();
         match &event {
             Event::SyncStarted { account } => {
-                main.set_sync_status(&t!(UiChecking, account = &main.account_name(*account)), false);
+                // a new account's first download says how far it is in place of Checking
+                let text = self.core.download_status_text().ok().flatten();
+                main.set_sync_status(
+                    &text.unwrap_or_else(|| t!(UiChecking, account = &main.account_name(*account))),
+                    false,
+                );
+            }
+            // how far a new account's first download is, while it runs
+            Event::DownloadProgress { .. } => {
+                if let Some(text) = self.core.download_status_text().ok().flatten() {
+                    main.set_sync_status(&text, false);
+                }
             }
             Event::SyncFinished { .. } => {
                 #[cfg(feature = "e2e")]
@@ -489,7 +500,10 @@ impl Shell {
             Some(text) => main.set_sync_status(&text, true),
             None => {
                 let over = rules_said.is_some();
-                main.set_sync_status(&rules_said.unwrap_or_else(|| t!(UiDone)), over);
+                // another account's first download still running says so in place of Done
+                let running = self.core.download_status_text().ok().flatten();
+                let text = rules_said.or(running).unwrap_or_else(|| t!(UiDone));
+                main.set_sync_status(&text, over);
             }
         }
     }

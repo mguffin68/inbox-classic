@@ -7,6 +7,8 @@
 messages = { $count } thư
 # the separator of decimals in sizes: 2.4 MB
 decimal-separator = ,
+# review: new
+group-separator = .
 list-separator = { ", " }
 size-bytes = { $count } byte
 size-kb = { $size } KB
@@ -286,6 +288,19 @@ transfer-not-copied = { $count ->
 }
 transfer-none-moved = Không di chuyển được thư nào
 transfer-none-copied = Không sao chép được thư nào
+
+# review: new
+first-download-progress = Đang tải thư xuống: { $done } trong số { $total }
+# review: new
+first-download-starting = Đang tải thư xuống…
+# review: new
+first-download-waiting = Đang chờ tải thư xuống…
+# review: new
+first-download-note = Thư hiện ở đây khi được tải xuống, thư mới nhất trước.
+# review: new
+first-download-account = Đang tải thư xuống cho { $account }: { $done } trong số { $total }
+# review: new
+first-download-account-starting = Đang tải thư xuống cho { $account }…
 
 ## Thư dưới dạng tệp
 

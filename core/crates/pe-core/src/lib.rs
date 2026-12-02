@@ -25,6 +25,7 @@ mod contentline;
 pub mod conversation;
 pub mod details;
 mod export;
+mod first_download;
 mod fold;
 pub mod keys;
 pub mod layout;
@@ -89,6 +90,7 @@ use tokio::sync::mpsc::{UnboundedSender, unbounded_channel};
 pub use compose::{ComposeError, Draft, DraftKind, Outgoing, address_label, autosave_wait};
 use connections::Connection;
 pub use export::{Exported, write_file};
+pub use first_download::FirstDownload;
 pub use lookup::{FindOutcome, PublishOutcome};
 /// The words of the windows in the language in use
 pub use pe_i18n as i18n;
@@ -108,7 +110,7 @@ pub use status::{
 pub use text::{
     DOWNLOAD_LIMITS_MB, ReaderState, SEND_DELAYS, TEXT_SIZE_MEDIUM, TEXT_ZOOMS, account_label, account_shown_name,
     account_title, account_titles, default_account_name, download_limit_index, download_limit_text, downloading_text,
-    folder_kind, folder_name, format_size, initials, list_counts, messages, protection_words, quoted_subject,
+    folder_kind, folder_name, format_size, grouped, initials, list_counts, messages, protection_words, quoted_subject,
     reader_page, retry_note, saved_text, send_delay_index, send_delay_text, sentence, thread_count,
 };
 pub use view::{AttachmentView, MessageView, PartView, Protection, ProtectionView};
@@ -167,6 +169,14 @@ pub enum Event {
     },
     /// The messages of a folder, or their flags, changed
     FolderChanged {
+        account: AccountId,
+        folder: FolderId,
+    },
+    /// The first download of a folder of `account` went on, began or ended (`folder` 0: of the account, as its sync
+    /// began or ended): the windows read [`Core::list_download`] for the list shown, [`Core::download_status_text`]
+    /// for the status bar and the folder tree's marks again (first_download.rs). A batch stored comes with a
+    /// `FolderChanged` too.
+    DownloadProgress {
         account: AccountId,
         folder: FolderId,
     },
@@ -665,6 +675,8 @@ pub struct Core {
     activity: Arc<activity::Activity>,
     /// Whether each account is signed in and can connect (status.rs)
     status: Arc<status::Status>,
+    /// How far the first downloads of new folders are (first_download.rs)
+    first_downloads: Arc<first_download::FirstDownloads>,
 }
 
 impl Core {
@@ -784,6 +796,7 @@ impl Core {
             shown: Default::default(),
             activity,
             status,
+            first_downloads: Arc::default(),
         };
         if pdfs_turned_off {
             let events = core.events.clone();
@@ -1027,6 +1040,7 @@ impl Core {
         self.opening.forget(id);
         self.tokens.lock().unwrap_or_else(|p| p.into_inner()).remove(&id);
         self.status.forget(id);
+        self.first_downloads.forget(id);
         self.store().remove_account(id)?;
         self.secrets.remove(id);
         Ok(())
@@ -3121,6 +3135,7 @@ impl Core {
             restored: self.restored.clone(),
             pgp_certs: self.pgp_certs.clone(),
             status: self.status.clone(),
+            first_downloads: self.first_downloads.clone(),
         }
     }
 

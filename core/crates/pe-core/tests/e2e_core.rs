@@ -246,6 +246,190 @@ fn reads_mail_like_the_windows_do() {
     assert_eq!(unread(&s), 0, "the sync keeps them read");
 }
 
+/// A new account with a large Inbox, as the windows show it while its messages are downloaded the first time: its
+/// folders and its Inbox under All Inboxes before any message, how far the download is in the folder tree, over the
+/// list and in the status bar, the newest messages first, and nothing of it once it is done
+#[test]
+fn a_new_large_account_shows_its_folders_first_and_how_far_its_download_is() {
+    use pe_core::tree::{TreeList, TreeRowKind};
+    let Some(s) = setup() else { return };
+    // the account already there: All Inboxes is shown once there are two
+    let first = s.core.add_account(&settings(&s.server), PASSWORD).unwrap();
+    s.core.sync(first).unwrap();
+    s.wait(|e| {
+        *e == Event::SyncFinished {
+            account: first,
+            failure: None,
+        }
+    });
+
+    // the new one on a server of its own (ImapKit has one mailbox a server): 1,200 messages, each batch of the
+    // download held 3 seconds at the server, so it takes a while
+    const COUNT: u64 = 1200;
+    let messages: Vec<serde_json::Value> = (1..=COUNT)
+        .map(|n| json!({ "raw": rfc822(&format!("Message {n}"), "x"), "flags": [] }))
+        .collect();
+    let storage = json!({
+        "INBOX": { "messages": messages },
+        "": { "separator": "/", "folders": {
+            "Archive": { "special-use": "\\Archive" },
+            "Sent": { "special-use": "\\Sent" },
+            "Projects": {}
+        } }
+    });
+    let Some(big) = ImapKit::start(json!({ "storage": storage })) else {
+        return;
+    };
+    big.request(
+        "POST",
+        "/v1/script/rules",
+        Some(json!({ "on": "command", "command": "UID FETCH", "match": "ENVELOPE", "delay": 3000 })),
+    );
+    let account = s.core.add_account(&settings(&big), PASSWORD).unwrap();
+    s.drain();
+    s.core.sync(account).unwrap();
+
+    // the folder tree before any message of the Inbox
+    s.wait(|e| {
+        assert!(
+            !matches!(e, Event::FolderChanged { account: a, .. } if *a == account),
+            "a message before the folders: {e:?}"
+        );
+        *e == Event::FoldersChanged { account }
+    });
+    let folders = s.core.folders(account).unwrap();
+    let inbox = folders.iter().find(|f| f.info.path == "INBOX").unwrap().id;
+    let projects = folders.iter().find(|f| f.info.path == "Projects").unwrap().id;
+    let tree = s.core.folder_tree().unwrap();
+    let inbox_row = tree
+        .iter()
+        .find(|r| r.folder == inbox)
+        .expect("the Inbox in the tree at once");
+    assert_eq!(inbox_row.kind, TreeRowKind::AccountInbox, "under All Inboxes");
+    assert!(inbox_row.downloading && !inbox_row.download_tooltip.is_empty());
+    let heading = tree
+        .iter()
+        .find(|r| r.kind == TreeRowKind::Account && r.account == account)
+        .unwrap();
+    assert!(
+        heading.downloading && heading.parent,
+        "the account's heading opens on its folders"
+    );
+    assert!(tree.iter().any(|r| r.folder == projects && r.downloading));
+    assert!(
+        !tree.iter().any(|r| r.account == first && r.downloading),
+        "the account synced before is not downloading"
+    );
+
+    // over the list, while it runs: how far, the newest first
+    let progress = |done: u64, total: u64| {
+        tr_args(
+            Text::FirstDownloadProgress,
+            &[
+                ("done", (&pe_core::grouped(done)).into()),
+                ("total", (&pe_core::grouped(total)).into()),
+            ],
+        )
+    };
+    let shown = || s.core.list_download(TreeList::Folder, inbox).unwrap();
+    s.wait_until(
+        || shown().is_some_and(|d| d.running && d.done == 500),
+        "the first batch downloaded",
+    );
+    let download = shown().unwrap();
+    assert_eq!((download.done, download.total), (500, COUNT));
+    assert_eq!(download.text, progress(500, COUNT));
+    assert_eq!(download.title, tr(Text::FirstDownloadStarting));
+    assert_eq!(download.note, tr(Text::FirstDownloadNote));
+    let listed = s.core.messages(inbox, Sort::default(), 0, 1000).unwrap();
+    assert_eq!(listed.len(), 500);
+    assert!(listed.iter().all(|m| m.info.uid > COUNT - 500), "the newest first");
+    // activity only where it runs: the Inbox and the heading, not the folders waiting their turn
+    let tree = s.core.folder_tree().unwrap();
+    let running = |folder| tree.iter().find(|r| r.folder == folder).unwrap().download_running;
+    assert!(running(inbox) && !running(projects));
+    assert!(
+        tree.iter()
+            .any(|r| r.kind == TreeRowKind::Account && r.account == account && r.download_running)
+    );
+    let all_inboxes = s.core.list_download(TreeList::AllInboxes, 0).unwrap().unwrap();
+    assert_eq!(
+        (all_inboxes.done, all_inboxes.total),
+        (500, COUNT),
+        "All Inboxes says it too"
+    );
+    let waiting = s.core.list_download(TreeList::Folder, projects).unwrap().unwrap();
+    assert!(
+        !waiting.running && waiting.text == tr(Text::FirstDownloadWaiting) && waiting.title == waiting.text,
+        "{waiting:?}"
+    );
+    // the status bar: the account's progress, every folder the server counted
+    let title = pe_core::account_titles(&s.core.accounts().unwrap())[1].clone();
+    let status = s.core.download_status_text().unwrap();
+    let words = tr_args(
+        Text::FirstDownloadAccount,
+        &[
+            ("account", (&title).into()),
+            ("done", (&pe_core::grouped(500)).into()),
+            ("total", (&pe_core::grouped(COUNT)).into()),
+        ],
+    );
+    assert_eq!(status.as_deref(), Some(words.as_str()));
+
+    // done: nothing of it left
+    s.wait(|e| *e == Event::SyncFinished { account, failure: None });
+    assert_eq!(
+        s.core.messages(inbox, Sort::default(), 0, 2000).unwrap().len(),
+        COUNT as usize
+    );
+    assert_eq!(shown(), None);
+    assert_eq!(s.core.list_download(TreeList::AllInboxes, 0).unwrap(), None);
+    assert_eq!(s.core.download_status_text().unwrap(), None);
+    assert!(!s.core.folder_tree().unwrap().iter().any(|r| r.downloading));
+}
+
+/// Removing an account while its first download runs (the wrong large account added): it goes at once, without
+/// waiting for the batch the server holds back, and nothing of it comes back
+#[test]
+fn an_account_removed_during_its_first_download_goes_at_once() {
+    let Some(s) = setup() else { return };
+    let messages: Vec<serde_json::Value> = (1..=3000)
+        .map(|n| json!({ "raw": rfc822(&format!("Message {n}"), "x"), "flags": [] }))
+        .collect();
+    let Some(big) = ImapKit::start(json!({ "storage": { "INBOX": { "messages": messages } } })) else {
+        return;
+    };
+    // the first batch at once, the next held 30 seconds at the server
+    big.request(
+        "POST",
+        "/v1/script/rules",
+        Some(json!({ "on": "command", "command": "UID FETCH", "match": "ENVELOPE", "nth": 2, "delay": 30000 })),
+    );
+    let account = s.core.add_account(&settings(&big), PASSWORD).unwrap();
+    s.core.sync(account).unwrap();
+    let inbox = || {
+        s.core
+            .folders(account)
+            .ok()
+            .and_then(|f| f.into_iter().find(|f| f.info.path == "INBOX"))
+    };
+    s.wait_until(
+        || inbox().is_some_and(|f| f.total == 500),
+        "the first batch stored, the next held at the server",
+    );
+
+    let started = std::time::Instant::now();
+    s.core.remove_account(account).unwrap();
+    let took = started.elapsed();
+    // a measured time, as removing is the feature here: far below the 30 seconds the server holds the batch
+    assert!(took < Duration::from_secs(3), "removing took {took:?}");
+    assert!(s.core.accounts().unwrap().is_empty());
+    assert!(!s.core.folder_tree().unwrap().iter().any(|r| r.account == account));
+    assert_eq!(s.core.download_status_text().unwrap(), None);
+    assert!(s.core.folders(account).unwrap().is_empty());
+    eprintln!("removed during its first download in {took:?}");
+}
+
 #[test]
 fn opens_on_the_newest_message_of_the_first_inbox() {
     let Some(s) = setup() else { return };

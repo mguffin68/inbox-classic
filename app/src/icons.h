@@ -121,4 +121,5 @@ enum SecureIcon : int {
 
 enum MarkIcon : int {
     MARK_CLOUD_OFF = 0,
+    MARK_ARROW_SYNC = 1,
 };

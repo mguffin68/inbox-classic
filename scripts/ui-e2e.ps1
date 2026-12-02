@@ -14,6 +14,8 @@ param(
     [string]$Out = (Join-Path $PSScriptRoot '..\build\ui-e2e'),
     # only the account, the first sync and the dark pass: for working on dark mode, not for CI
     [switch]$DarkOnly,
+    # only the account, the first sync and a large new account (42e): for working on that step, not for CI
+    [switch]$NewAccountOnly,
     # only the account, the first sync and the painting checks (a conversation's last card's details, Options under the
     # mouse, light and dark): for working on how windows draw, not for CI
     [switch]$PaintOnly
@@ -1221,8 +1223,10 @@ try {
     # both steps of the form: the name and address, then the servers with the password; on the second server. The
     # second step's fields are 100 + their place (Field in accounts.cpp): Account name, Your name, E-mail address,
     # User name, Password, the incoming server, port and security, the outgoing server, port and security
-    function AddAccount([string]$name, [string]$user, [string]$password, [bool]$shots, [bool]$onSecond = $false) {
-        $on = if ($onSecond) { $ports.second } else { $ports }
+    function AddAccount([string]$name, [string]$user, [string]$password, [bool]$shots, [bool]$onSecond = $false, $server = $null) {
+        # on another server of the test's own (its ports), named as the test calls it
+        $on = if ($server) { $server } elseif ($onSecond) { $ports.second } else { $ports }
+        if ($server) { $onSecond = $true }
         $first = StartPage $true
         Check ($null -ne $first) "the account form opens ($name)"
         if ($shots) {
@@ -1311,7 +1315,8 @@ try {
     $folders = WaitFor { $n = [int][Native.Win]::SendMessage($tree, $TVM_GETCOUNT, [IntPtr]::Zero, [IntPtr]::Zero); if ($n -ge 7) { $n } }
     Check ($null -ne $folders) "the folders of the account are in the tree ($folders)"
     # a tree row's text without its unread count
-    function Bare([IntPtr]$item) { ([Native.Win]::RemoteTreeText($tree, $item)) -replace ' \(\d+\)$', '' }
+    # (a row with a mark after its name keeps spaces there for it)
+    function Bare([IntPtr]$item) { ([Native.Win]::RemoteTreeText($tree, $item)).TrimEnd() -replace ' \(\d+\)$', '' }
     # the rows under `parent` (the top rows for Zero), top to bottom
     function ChildRows([IntPtr]$parent) {
         $rows = @()
@@ -1834,6 +1839,114 @@ try {
         Remove-ItemProperty -Path $preferencesKey -Name GroupByConversation -ErrorAction SilentlyContinue
     }
 
+    # a row of a list view chosen with the keys, as the user would, once the list has it selected
+    function KeyToRow([IntPtr]$list, [int]$row) {
+        # keys before the rows are there are lost: the list filled first (it is filled again after a change)
+        [void](WaitFor { (ListCount $list) -gt $row } 5)
+        for ($try = 0; $try -lt 2; $try++) {
+            Key $list $VK_HOME
+            for ($i = 0; $i -lt $row; $i++) { Key $list $VK_DOWN }
+            # once the list has it selected (LVM_GETNEXTITEM, LVNI_SELECTED): the buttons act on the selected row
+            if (WaitFor { [int][Native.Win]::SendMessage($list, 0x100C, [IntPtr](-1), [IntPtr]2) -eq $row } 5) { break }
+        }
+        Start-Sleep -Milliseconds 200
+    }
+    # SCENARIO 42e: a third account on an ImapKit of its own, 1,500 messages in its Inbox, its first summary FETCH held
+    # 15 seconds at the server and each later one 5: the folders first, the marks, the words of the empty list, the bar
+    # with its progress and the status bar while it downloads, nothing of it once done; then the account is removed
+    function NewAccountStep {
+        Step 'a large new account'
+        $bigStart = New-Object System.Diagnostics.ProcessStartInfo 'node', 'harness.mjs'
+        $bigStart.WorkingDirectory = (Resolve-Path $e2e)
+        $bigStart.UseShellExecute = $false
+        $bigStart.RedirectStandardInput = $true
+        $bigStart.RedirectStandardOutput = $true
+        $big = [System.Diagnostics.Process]::Start($bigStart)
+        $big.StandardInput.WriteLine('{"users":{"northwind":{"password":"testpass3"}},"fill":{"INBOX":1500},"script":[{"on":"command","command":"UID FETCH","match":"ENVELOPE","nth":1,"times":1,"delay":15000},{"on":"command","command":"UID FETCH","match":"ENVELOPE","delay":5000}]}')
+        $bigPorts = $big.StandardOutput.ReadLine() | ConvertFrom-Json
+        # the bar's progress as the app draws it (Mailbox::TestDownloadBar): 0 hidden, 1 no progress, 10 + thousandths
+        $IDC_DOWNLOAD_BAR = 249; $kTestDownloadBar = 0x444C4241
+        $kTestTreeMarkOf = 0x4D41524B; $kTestEmptyList = 0x454D5054
+        $statusOf = [Native.Win]::FindWindowEx($main, [IntPtr]::Zero, 'msctls_statusbar32', [NullString]::Value)
+        $downloadBar = { if (Visible $main $IDC_DOWNLOAD_BAR) { GetText $main $IDC_DOWNLOAD_BAR } else { '' } }
+        $markOf = { param($row) [int][Native.Win]::SendText($main, $kTestTreeMarkOf, "download:$row") }
+        $treeBefore = @(TreeTexts $tree | ForEach-Object { ($_.TrimEnd()) -replace ' \(\d+\)$', '' }) -join '|'
+        try {
+            Command $main $IDM_NEW_ACCOUNT
+            AddAccount 'Northwind' 'northwind' 'testpass3' $false $false $bigPorts
+            # the folders and the Inbox under All Inboxes while the first batch is still held at the server
+            $heading = WaitFor {
+                $h = NamedRow ([IntPtr]::Zero) 'Northwind'
+                if ($h -ne [IntPtr]::Zero -and @(ChildRows $h).Count -ge 3) { $h }
+            } 30
+            $all = NamedRow ([IntPtr]::Zero) 'All Inboxes'
+            $inboxRow = if ($all -ne [IntPtr]::Zero) { NamedRow $all 'Northwind' } else { [IntPtr]::Zero }
+            $under = if ($heading) { @(ChildRows $heading | ForEach-Object { Bare $_ }) } else { @() }
+            Check ($null -ne $heading -and $inboxRow -ne [IntPtr]::Zero -and $under -contains 'Archive') "the account's folders are in the tree and its Inbox under All Inboxes at once ($($under -join ', '))"
+            $listedEarly = @(Messages 'INBOX' "http://127.0.0.1:$($bigPorts.rest)/v1/mailboxes").Count
+            Check ($inboxRow -ne [IntPtr]::Zero -and (Bare $inboxRow) -eq 'Northwind') "before any of its messages is downloaded: no unread count yet ($(if ($inboxRow -ne [IntPtr]::Zero) { Bare $inboxRow }), $listedEarly on the server)"
+            # the quiet mark of a first download (20; 21 a folder waiting, without one; 10 none): the Inbox downloading now (its row under All Inboxes,
+            # the first labelled so) and the heading; a folder waiting its turn has none, its tooltip saying it waits
+            Check ((& $markOf 'Northwind') -eq 20 -and (& $markOf "Northwind`t") -eq 20) "the Inbox downloading now and the account's heading carry the downloading mark ($(& $markOf 'Northwind'), $(& $markOf "Northwind`t"))"
+            Check ((& $markOf "Northwind`tArchive") -eq 21) "a folder waiting its turn has no mark ($(& $markOf "Northwind`tArchive"))"
+            Check ((& $markOf "Northwind`tArchive`n$($en['first-download-waiting'])") -eq 21) "its tooltip says it waits ($($en['first-download-waiting']))"
+            Check ((& $markOf 'inboxclassic.test') -eq 10 -and (& $markOf "inboxclassic.test`t") -eq 10) "the accounts there before have none ($(& $markOf 'inboxclassic.test'), $(& $markOf "inboxclassic.test`t"))"
+            # its Inbox, still empty: the words of a first download in the middle of the list
+            [void][Native.Win]::SendMessage($tree, $TVM_SELECTITEM, [IntPtr]9, $inboxRow)
+            Settled
+            $emptyWords = "$($en['first-download-starting'])`n$($en['first-download-note'])"
+            $saysIt = [bool](WaitFor { [Native.Win]::SendText($main, $kTestEmptyList, $emptyWords) -eq 11 } 15)
+            Check ($saysIt -and (Rows) -eq 0) "its Inbox, still empty, says $($en['first-download-starting']) with the note that messages appear newest first"
+            Check (-not (Visible $main $IDC_DOWNLOAD_BAR)) 'with no bar over the empty list, which says it'
+            Shot $main 'new-account-1-folders'
+            # the first batch in: the newest 500, the bar with how far it is, the status bar
+            $progress = Pattern $en['first-download-progress'] @{ done = '500'; total = '1,500' }
+            $barShown = WaitFor { $t = & $downloadBar; if ($t -match "$progress$") { $t } } 60
+            Check ($null -ne $barShown) "once the first batch is in, the bar over the list says how far it is ($(& $downloadBar))"
+            Shot $main 'new-account-2-downloading'
+            $first = if ((Rows) -gt 0) { [Native.Win]::RemoteListText($list, 0, $COL_SUBJECT) } else { '' }
+            Check ((Rows) -ge 500 -and $first -eq 'Message 1500') "the list shows the newest first ($(Rows) rows, $first first)"
+            $position = [int][Native.Win]::SendText($main, $kTestDownloadBar, '') - 10
+            Check (($position -ge 330 -and $position -le 340) -or ($position -ge 663 -and $position -le 670)) "with a progress bar at a third ($position of 1000)"
+            $accountProgress = Pattern $en['first-download-account'] @{ account = 'Northwind'; total = '1,500' }
+            Check ((StatusPart $statusOf 0) -match "$accountProgress$") "the status bar says the account's progress ($(StatusPart $statusOf 0))"
+            # done: nothing of it left
+            $done = WaitFor { if (-not (Visible $main $IDC_DOWNLOAD_BAR) -and (Rows) -eq 1500 -and (& $markOf 'Northwind') -eq 10) { $true } } 120
+            Check ([bool]$done) "once every folder is downloaded the bar and the marks are gone, and the list has all 1,500 ($(Rows) rows, mark $(& $markOf 'Northwind'))"
+            Check ((& $markOf "Northwind`tArchive") -eq 10 -and -not ((StatusPart $statusOf 0) -match (Pattern $en['first-download-account']))) "and the folders' marks and the status bar's progress ($(StatusPart $statusOf 0))"
+            Shot $main 'new-account-3-done'
+        } finally {
+            # the account removed again: the tree as it was before the step
+            Command $main $IDM_ACCOUNTS
+            $accountsWindow = WaitWindow 'InboxClassicAccounts' 'Accounts'
+            Check ([bool]$accountsWindow) 'File > Accounts opens, to remove the new account again'
+            if ($accountsWindow) {
+                $accountList = [Native.Win]::GetDlgItem($accountsWindow, 400)
+                # its entry, by its name, once the list has it (it is filled after the window opens), chosen with the keys
+                $found = WaitFor { @(0..((ListCount $accountList) - 1) | Where-Object { [Native.Win]::RemoteListText($accountList, $_, 0) -match 'Northwind' } | ForEach-Object { @{ Row = $_ } }) | Select-Object -First 1 } 20
+                $at = if ($found) { $found.Row } else { $null }
+                Check ($null -ne $at) "File > Accounts lists the new account ($(@(0..((ListCount $accountList) - 1) | ForEach-Object { [Native.Win]::RemoteListText($accountList, $_, 0) }) -join ', '))"
+                $before = ListCount $accountList
+                if ($null -ne $at) {
+                    KeyToRow $accountList $at
+                    Key $accountList $VK_DELETE
+                    $sure = WaitWindow '#32770' 'Remove Account' 15
+                    Check ($null -ne $sure) "the new account's row is chosen and Remove asks (row $at)"
+                    $removing = [Diagnostics.Stopwatch]::StartNew()
+                    if ($sure) { Click $sure 6 }
+                    # an account that was syncing a moment ago is let go of first
+                    [void](WaitFor { (ListCount $accountList) -eq $before - 1 } 30)
+                    $script:removedIn = $removing.ElapsedMilliseconds
+                }
+                Click $accountsWindow 404
+                [void](WaitFor { -not [Native.Win]::IsWindow($accountsWindow) })
+            }
+            $treeAfter = WaitFor { $t = @(TreeTexts $tree | ForEach-Object { ($_.TrimEnd()) -replace ' \(\d+\)$', '' }) -join '|'; if ($t -eq $treeBefore) { $t } } 30
+            Check ($null -ne $treeAfter) "the account is removed again: the tree is as it was before the step (gone from the list in $($script:removedIn) ms; $(@(TreeTexts $tree) -join ', '))"
+            $big.StandardInput.Close()
+            if (-not $big.WaitForExit(5000)) { $big.Kill() }
+        }
+    }
     # ---- painting: what a window draws stays drawn (look.cpp, stack.cpp) ----
 
     $paintOnlyStop = 'paint checks only'
@@ -2084,6 +2197,10 @@ try {
     if ($DarkOnly) {
         Step 'dark mode'
         DarkPass
+        throw $darkOnlyStop
+    }
+    if ($NewAccountOnly) {
+        NewAccountStep
         throw $darkOnlyStop
     }
     if ($PaintOnly) {
@@ -8574,6 +8691,8 @@ public static class Dragger {
     }
     Command $main $IDM_SYNC
 
+    NewAccountStep
+
     Step 'moving between accounts'
     $IDM_COPY = 136
     $across = 'Across the accounts'; $copied = 'Copied across'; $dragged = 'Dragged across'
@@ -8907,17 +9026,6 @@ public static class Dragger {
         (([int][Native.Win]::SendMessage($list, $LVM_GETITEMSTATE, [IntPtr]$row, [IntPtr]0xF000)) -shr 12) -eq 2
     }
     # a row selected with the keys, from the first
-    function KeyToRow([IntPtr]$list, [int]$row) {
-        # keys before the rows are there are lost: the list filled first (it is filled again after a change)
-        [void](WaitFor { (ListCount $list) -gt $row } 5)
-        for ($try = 0; $try -lt 2; $try++) {
-            Key $list $VK_HOME
-            for ($i = 0; $i -lt $row; $i++) { Key $list $VK_DOWN }
-            # once the list has it selected (LVM_GETNEXTITEM, LVNI_SELECTED): the buttons act on the selected row
-            if (WaitFor { [int][Native.Win]::SendMessage($list, 0x100C, [IntPtr](-1), [IntPtr]2) -eq $row } 5) { break }
-        }
-        Start-Sleep -Milliseconds 200
-    }
     function OpenSignInApps {
         Command $main $IDM_ACCOUNTS
         $accounts = WaitWindow 'InboxClassicAccounts' 'Accounts'

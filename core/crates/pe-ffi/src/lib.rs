@@ -11,6 +11,7 @@ mod agents;
 mod book;
 mod compose_keys;
 mod core;
+mod first_download;
 mod help;
 mod keys;
 mod layout;

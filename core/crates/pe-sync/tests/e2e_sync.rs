@@ -318,6 +318,59 @@ async fn large_folders_arrive_in_batches() {
     assert_eq!((report.flags_changed, report.removed), (3, 2), "{report:?}");
 }
 
+#[tokio::test]
+async fn a_first_download_comes_newest_first_and_goes_on_after_a_stop() {
+    let mut s = setup!(json!({}));
+    for i in 1..=1100 {
+        s.server
+            .add_message("INBOX", &rfc822(&format!("Message {i}"), "x"), &[]);
+    }
+    let inbox = s.folder("INBOX").await;
+    assert!(!pe_sync::first_download_done(&s.store.folder(inbox).unwrap()));
+    // the connection dropped as the second batch is asked for
+    s.server.request(
+        "POST",
+        "/v1/script/rules",
+        Some(json!({
+            "on": "command", "command": "UID FETCH", "match": "ENVELOPE", "nth": 2, "times": 1,
+            "send": "* BYE going away\r\n", "close": true
+        })),
+    );
+    let mut told = Vec::new();
+    let stopped = pe_sync::sync_folder_with(&mut s.client, &mut s.store, inbox, &mut |p| told.push(p)).await;
+    assert!(stopped.is_err(), "{stopped:?}");
+    let progress = |done, total| pe_sync::Progress { done, total };
+    assert_eq!(told, [progress(0, 1100), progress(500, 1100)]);
+    // the newest came first, and the folder is not done
+    let subjects = s.subjects(inbox);
+    assert_eq!(
+        (subjects.len(), subjects[0].as_str(), subjects[499].as_str()),
+        (500, "Message 601", "Message 1100")
+    );
+    assert!(!pe_sync::first_download_done(&s.store.folder(inbox).unwrap()));
+
+    // the next sync goes on where it stopped, and finishes it
+    let (mut client, _events) = Client::connect(s.server.imap_config(Security::Plain, password()))
+        .await
+        .expect("connect");
+    let mut told = Vec::new();
+    let report = pe_sync::sync_folder_with(&mut client, &mut s.store, inbox, &mut |p| told.push(p))
+        .await
+        .unwrap();
+    assert_eq!(report.added, 600);
+    assert_eq!(told, [progress(500, 1100), progress(1000, 1100), progress(1100, 1100)]);
+    assert_eq!(s.subjects(inbox).len(), 1100);
+    assert!(pe_sync::first_download_done(&s.store.folder(inbox).unwrap()));
+
+    // a later sync is no first download: nothing told
+    s.server.add_message("INBOX", &rfc822("Message 1101", "x"), &[]);
+    let mut told = Vec::new();
+    let report = pe_sync::sync_folder_with(&mut client, &mut s.store, inbox, &mut |p| told.push(p))
+        .await
+        .unwrap();
+    assert_eq!((report.added, told.len()), (1, 0));
+}
+
 /// Flagging, moving and deleting on the server, as the windows ask for them
 async fn message_actions(config: Value) {
     let mut s = setup!(config);

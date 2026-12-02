@@ -9,6 +9,8 @@ messages = { $count ->
 }
 # the separator of decimals in sizes: 2,4 MB
 decimal-separator = ,
+# review: new
+group-separator = { "\u00A0" }
 list-separator = { ", " }
 size-bytes = { $count ->
     [one] { $count } baitas
@@ -324,6 +326,19 @@ transfer-not-copied = { $count ->
 }
 transfer-none-moved = Nepavyko perkelti nė vieno laiško
 transfer-none-copied = Nepavyko nukopijuoti nė vieno laiško
+
+# review: new
+first-download-progress = Atsisiunčiami laiškai: { $done } iš { $total }
+# review: new
+first-download-starting = Atsisiunčiami laiškai…
+# review: new
+first-download-waiting = Laukiama, kol bus atsisiųsti laiškai…
+# review: new
+first-download-note = Laiškai čia rodomi, kai tik atsisiunčiami, naujausi pirmiausia.
+# review: new
+first-download-account = Atsisiunčiami paskyros { $account } laiškai: { $done } iš { $total }
+# review: new
+first-download-account-starting = Atsisiunčiami paskyros { $account } laiškai…
 
 ## Messages as files
 
