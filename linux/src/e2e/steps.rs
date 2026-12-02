@@ -1647,7 +1647,18 @@ pub async fn flag_colors(d: &Driver) {
     );
     d.check(
         wait_until(10, || drawn().iter().any(|c| c == "Orange")).await,
-        "the flag column shows it in orange",
+        &format!(
+            "the flag column shows it in orange ({}; row {} of {orange}, the selected {:?}, the list {:?}, scrolled to {})",
+            drawn().join(", "),
+            plain[0].0,
+            main.list.selected().map(|(i, m)| (i, m.info.subject)),
+            listing()
+                .iter()
+                .take(4)
+                .map(|m| (m.info.subject.clone(), m.info.flag_color().map(pe_core::color_name)))
+                .collect::<Vec<_>>(),
+            main.list.view.vadjustment().map_or(-1.0, |a| a.value())
+        ),
     );
 
     // blue on two selected: bit 2 on both
