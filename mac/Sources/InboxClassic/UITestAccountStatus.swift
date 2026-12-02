@@ -170,9 +170,10 @@ extension UITest {
         try await imapKit("POST", "/oauth/tokens/revoke", ["user": "alice@example.com", "type": "refresh"])
         try await imapKit("POST", "/oauth/tokens/expire", ["user": "alice@example.com"])
         await syncDropping(alice, user: "alice@example.com")
-        _ = await waitStatus(alice) { $0.needsSignIn }
-        // the state's dialog again: Cancel, then the bar's Sign In Again
+        let revoked = await waitStatus(alice) { $0.needsSignIn }
+        // the state's dialog again: Cancel, then the bar's Sign In Again, once the bar shows it
         await dismissDialogs()
+        await checkBar(revoked, "the bar offers Sign In Again")
         try await imapKit("POST", "/oauth/token-faults", ["grant": "authorization_code", "claims": ["email": "bob@example.com"]])
         onMain { self.main.mailbox.pressAccountBar() }
         await follow(await signInPage())
