@@ -7,7 +7,6 @@ messages = { $count ->
    *[other] { $count } mensajes
 }
 decimal-separator = ,
-# review: new
 group-separator = .
 list-separator = { ", " }
 size-bytes = { $count ->
@@ -312,17 +311,11 @@ transfer-not-copied = { $count ->
 transfer-none-moved = No se pudo mover ningún mensaje
 transfer-none-copied = No se pudo copiar ningún mensaje
 
-# review: new
 first-download-progress = Descargando mensajes: { $done } de { $total }
-# review: new
 first-download-starting = Descargando mensajes…
-# review: new
 first-download-waiting = Esperando para descargar los mensajes…
-# review: new
 first-download-note = Los mensajes aparecen aquí a medida que se descargan, primero los más recientes.
-# review: new
 first-download-account = Descargando mensajes de { $account }: { $done } de { $total }
-# review: new
 first-download-account-starting = Descargando mensajes de { $account }…
 
 ## Messages as files

@@ -9,7 +9,6 @@ messages = { $count ->
 }
 # boyutlardaki ondalık ayırıcı: 2,4 MB
 decimal-separator = ,
-# review: new
 group-separator = .
 list-separator = { ", " }
 size-bytes = { $count ->
@@ -306,17 +305,11 @@ transfer-not-copied = { $count ->
 transfer-none-moved = Hiçbir ileti taşınamadı
 transfer-none-copied = Hiçbir ileti kopyalanamadı
 
-# review: new
 first-download-progress = İletiler indiriliyor: { $done } / { $total }
-# review: new
 first-download-starting = İletiler indiriliyor…
-# review: new
 first-download-waiting = İletilerin indirilmesi bekleniyor…
-# review: new
 first-download-note = İletiler indirildikçe burada görünür, en yeniler önce.
-# review: new
 first-download-account = { $account } için iletiler indiriliyor: { $done } / { $total }
-# review: new
 first-download-account-starting = { $account } için iletiler indiriliyor…
 
 ## Dosya olarak iletiler

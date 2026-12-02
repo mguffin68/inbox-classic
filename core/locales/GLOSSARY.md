@@ -127,7 +127,8 @@ messages left; keep both that condition and the optional offer.
 The first download fills each folder’s message list, newest messages first. It does not mean that every message
 body and attachment has been saved for offline use. The progress bar appears above a nonempty message list;
 an empty list instead shows a downloading or waiting message in its center. Waiting includes folders awaiting
-their turn and accounts that are offline. Each folder’s mark disappears when that folder finishes.
+their turn and accounts that are offline. The folder’s download mark is shown only while its download runs;
+a waiting folder has a tooltip without that mark. Each folder’s mark disappears when that folder finishes.
 
 The status bar combines only folders whose first download is unfinished, across active accounts. Completed
 folders leave the total, so do not describe it as a fixed whole-account total. `$done` and `$total` are already

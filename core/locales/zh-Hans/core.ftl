@@ -8,7 +8,6 @@
 messages = { $count }封邮件
 # the separator of decimals in sizes: 2.4 MB
 decimal-separator = .
-# review: new
 group-separator = ,
 # what goes between the items of a list of words
 list-separator = 、
@@ -291,18 +290,12 @@ transfer-not-copied = { $count ->
 transfer-none-moved = 未能移动任何邮件
 transfer-none-copied = 未能复制任何邮件
 
-# review: new
 first-download-progress = 正在下载邮件：{ $done }/{ $total }
-# review: new
 first-download-starting = 正在下载邮件…
-# review: new
 first-download-waiting = 等待下载邮件…
-# review: new
 first-download-note = 邮件下载后会显示在这里，最新的邮件优先。
-# review: new
-first-download-account = 正在下载 { $account } 的邮件：{ $done }/{ $total }
-# review: new
-first-download-account-starting = 正在下载 { $account } 的邮件…
+first-download-account = 正在下载{ $account }的邮件：{ $done }/{ $total }
+first-download-account-starting = 正在下载{ $account }的邮件…
 
 ## 邮件文件
 

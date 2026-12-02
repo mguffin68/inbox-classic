@@ -9,7 +9,7 @@
     <li>Inicie sessão nessa página e volte ao Inbox Classic. A conta é adicionada e começa a transferência do correio.</li>
 </ol>
 <p>Um botão esbatido está desativado neste computador. Clique em <b data-text="ui-why"></b> por baixo dele para ver o motivo.</p>
-<h2>Qualquer outra conta</h2>
+<h2>Outras contas IMAP e SMTP</h2>
 <p>Para adicionar a conta com a respetiva palavra-passe:</p>
 <ol>
     <li>Escreva o seu nome, tal como os outros o devem ver, em <!--os:windows,mac--><b data-text="ui-field-name"></b><!--/os--><!--os:linux--><b data-text="gtk-display-name-title"></b><!--/os-->.</li>
@@ -18,18 +18,16 @@
     <li>Escreva a sua palavra-passe em <b data-text="ui-field-password"></b>.</li>
     <li>Verifique as definições do servidor e clique em <b data-text="ui-finish"></b>. O Inbox Classic inicia sessão e transfere as suas pastas.</li>
 </ol>
-<p>Se o seu fornecedor pedir uma palavra-passe de aplicação em vez da habitual, o Inbox Classic avisa e permite abrir as instruções do fornecedor.</p>
-<aside class="note">Se houver um domínio utilizável, o programa pode sugerir nomes de servidores: <code>imap.</code> e <code>smtp.</code> seguidos do seu domínio. A pesquisa pode também deixar campos vazios. Preencha ou confirme os valores com base nas indicações do fornecedor.</aside>
+<p>Se o Inbox Classic reconhecer que o seu fornecedor exige uma palavra-passe de aplicação, avisa e permite abrir as instruções do fornecedor.</p>
+<aside class="note">Os nomes dos servidores podem ser suposições: <code>imap.</code> e <code>smtp.</code> seguidos do seu domínio. Se a pesquisa falhar ou a cancelar, os campos podem ficar vazios. Confirme as definições com o fornecedor antes de continuar.</aside>
 <p><!--os:windows,mac--><b data-text="ui-field-account-name"></b><!--/os--><!--os:linux--><b data-text="gtk-account-name-title"></b><!--/os--> é o nome da conta na lista de pastas, como <i>Trabalho</i>. Por predefinição, uma conta nova usa o nome do fornecedor ou o domínio. Pode alterá-lo a qualquer momento nas propriedades da conta.</p>
 <p>Para iniciar sessão com uma aplicação de início de sessão que tenha configurado, clique em <!--os:windows,linux--><b data-text="ui-more-sign-in"></b><!--/os--><!--os:mac--><b data-text="mac-more-sign-in-options"></b><!--/os--> na primeira página e escolha-a.</p>
-<!--review-->
-<h2>Enquanto uma conta nova é transferida</h2>
-<p>O Inbox Classic mostra primeiro as pastas da conta e depois transfere as mensagens de cada pasta, as mais recentes primeiro. Numa caixa de correio grande, isto pode demorar algum tempo. Entretanto, pode ler e escrever mensagens.</p>
+<h2>Enquanto o correio é transferido</h2>
+<p>O Inbox Classic mostra primeiro as pastas da conta e depois preenche cada lista de mensagens, começando pelas mais recentes. Numa caixa de correio grande, isto pode demorar algum tempo. Entretanto, pode ler e escrever mensagens.</p>
 <ul>
-    <li>Uma pasta cujas mensagens ainda estão a ser transferidas tem uma pequena marca na lista de pastas. Aponte para ela para ver o progresso.</li>
-    <li>Uma barra por cima da lista de mensagens mostra quantas mensagens já chegaram, como «A transferir mensagens: 1 240 de 35 227». Uma pasta cuja vez ainda não chegou também o indica.</li>
-    <li>A barra de estado mostra o progresso de toda a conta.</li>
+    <li>Uma pasta que está a transferir mensagens tem uma pequena marca na lista de pastas. Aponte para a pasta para ver o progresso ou uma indicação de que a transferência está em espera.</li>
+    <li>Uma barra por cima da lista de mensagens mostra o progresso, como «A transferir mensagens: 1 240 de 35 227», ou indica que a transferência está em espera. Se a lista estiver vazia, aparece no centro um texto que indica se a transferência está em curso ou em espera.</li>
+    <li>A barra de estado combina o progresso das pastas cuja transferência ainda não terminou. As pastas concluídas deixam de contar para este total.</li>
 </ul>
-<p>As marcas desaparecem quando todas as pastas estiverem transferidas. Se sair do Inbox Classic antes disso, ele continua onde parou da próxima vez que for iniciado.</p>
-<!--/review-->
+<p>A marca de cada pasta desaparece quando termina a primeira transferência dessa pasta. Se sair do Inbox Classic antes disso, a transferência continua da próxima vez que o programa for iniciado.</p>
 <nav class="related"><a href="topic:gmail-outlook"></a> <a href="topic:manage-accounts"></a> <a href="topic:account-security"></a></nav>

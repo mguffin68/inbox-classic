@@ -13,7 +13,6 @@ messages = { $count ->
 }
 # the separator of decimals in sizes: 2.4 MB
 decimal-separator = ,
-# review: new
 group-separator = .
 list-separator = { ", " }
 size-bytes = { $count ->
@@ -329,18 +328,12 @@ transfer-not-copied = { $count ->
 transfer-none-moved = Nijedna poruka nije premeštena
 transfer-none-copied = Nijedna poruka nije kopirana
 
-# review: new
 first-download-progress = Preuzimanje poruka: { $done } od { $total }
-# review: new
 first-download-starting = Preuzimanje poruka…
-# review: new
 first-download-waiting = Čeka se preuzimanje poruka…
-# review: new
 first-download-note = Poruke se ovde pojavljuju kako se preuzimaju, najnovije prve.
-# review: new
-first-download-account = Preuzimanje poruka za { $account }: { $done } od { $total }
-# review: new
-first-download-account-starting = Preuzimanje poruka za { $account }…
+first-download-account = Preuzimanje poruka za nalog { $account }: { $done } od { $total }
+first-download-account-starting = Preuzimanje poruka za nalog { $account }…
 
 ## Messages as files
 

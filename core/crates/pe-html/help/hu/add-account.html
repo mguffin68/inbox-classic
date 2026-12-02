@@ -9,27 +9,25 @@
     <li>Jelentkezzen be ott, majd térjen vissza az Inbox Classicba. Az alkalmazás hozzáadja a fiókot, és elkezdi letölteni a leveleit.</li>
 </ol>
 <p>A halvány gomb ezen a számítógépen nem használható. Az ok megtekintéséhez kattintson az alatta lévő <b data-text="ui-why"></b> hivatkozásra.</p>
-<h2>Más levelezőfiókok</h2>
+<h2>Más IMAP- és SMTP-fiókok</h2>
 <p>A fiók hozzáadása a jelszavával:</p>
 <ol>
     <li>A <!--os:windows,mac--><b data-text="ui-field-name"></b><!--/os--><!--os:linux--><b data-text="gtk-display-name-title"></b><!--/os--> mezőbe írja be azt a nevet, amelyet feladóként szeretne megjeleníteni.</li>
     <li>Az <b data-text="ui-field-email"></b> mezőbe írja be az e-mail-címét.</li>
-    <li>Kattintson a <!--os:windows--><b data-text="win-next"></b><!--/os--><!--os:mac--><b data-text="mac-next"></b><!--/os--><!--os:linux--><b data-text="gtk-next"></b><!--/os--> gombra. Az Inbox Classic megkeresi a szolgáltató beállításait, ez néhány másodpercig tart. A <b data-text="ui-cancel"></b> gomb Windows és Linux alatt megszakítja a keresést, és lehetővé teszi a beállítások kézi megadását. Macen ezzel a fiók hozzáadását szakítja meg.</li>
+    <li>Kattintson a <!--os:windows--><b data-text="win-next"></b><!--/os--><!--os:mac--><b data-text="mac-next"></b><!--/os--><!--os:linux--><b data-text="gtk-next"></b><!--/os--> gombra. Az Inbox Classic megkeresi a szolgáltató beállításait, ez eltarthat néhány másodpercig. A <b data-text="ui-cancel"></b> gomb Windows és Linux alatt megszakítja a keresést, és lehetővé teszi a beállítások kézi megadását. Macen ezzel a fiók hozzáadását szakítja meg.</li>
     <li>A <b data-text="ui-field-password"></b> mezőbe írja be a jelszavát.</li>
     <li>Ellenőrizze a kiszolgálóbeállításokat, majd kattintson a <b data-text="ui-finish"></b> gombra. Az Inbox Classic bejelentkezik, és letölti a mappáit.</li>
 </ol>
-<p>Ha a szolgáltató a szokásos jelszó helyett alkalmazásjelszót kér, az Inbox Classic jelzi ezt, és felajánlja, hogy megnyitja a szolgáltató útmutatóját.</p>
-<aside class="note">Ha nem talál beállításokat, az alkalmazás esetenként a tartománynév elé tett <code>imap.</code> és <code>smtp.</code> előtaggal javasol kiszolgálóneveket. Ellenőrizze ezeket a szolgáltató útmutatója alapján.</aside>
+<p>Ha az Inbox Classic felismeri, hogy a szolgáltató alkalmazásjelszót igényel, ezt jelzi, és felajánlja a szolgáltató útmutatójának megnyitását.</p>
+<aside class="note">A kiszolgálónevek lehetnek feltételezett nevek, a tartománynév elé tett <code>imap.</code> és <code>smtp.</code> előtaggal. Ha a keresés sikertelen, vagy megszakítja, a mezők üresen maradhatnak. Mielőtt továbblépne, ellenőrizze a beállításokat a szolgáltatónál.</aside>
 <p>A <!--os:windows,mac--><b data-text="ui-field-account-name"></b><!--/os--><!--os:linux--><b data-text="gtk-account-name-title"></b><!--/os--> mezőben megadott név jelenik meg a mappalistában, például <i>Munka</i>. Alapértelmezés szerint ez a szolgáltató neve vagy a tartománynév. A fiók tulajdonságaiban bármikor módosíthatja.</p>
 <p>Saját bejelentkezési alkalmazását az első oldalon, a <!--os:windows,linux--><b data-text="ui-more-sign-in"></b><!--/os--><!--os:mac--><b data-text="mac-more-sign-in-options"></b><!--/os--> alatt választhatja ki.</p>
-<!--review-->
-<h2>Amíg egy új fiók letöltődik</h2>
-<p>Az Inbox Classic először a fiók mappáit jeleníti meg, majd letölti az egyes mappák üzeneteit, a legújabbakkal kezdve. Nagy postafióknál ez eltarthat egy ideig. Közben olvashat és írhat leveleket.</p>
+<h2>Amíg a levelek letöltődnek</h2>
+<p>Az Inbox Classic először a fiók mappáit jeleníti meg, majd fokozatosan feltölti az egyes mappák üzenetlistáját, a legújabb üzenetekkel kezdve. Nagy postafióknál ez eltarthat egy ideig. Közben olvashat és írhat leveleket.</p>
 <ul>
-    <li>Az a mappa, amelynek üzenetei még töltődnek, kis jelet kap a mappalistában. Mutasson rá, hogy lássa, hol tart a letöltés.</li>
-    <li>Az üzenetlista feletti sáv mutatja, hány üzenet töltődött le eddig, például „Üzenetek letöltése: 1 240 / 35 227”. Az a mappa, amelyre még nem került sor, ezt jelzi.</li>
-    <li>Az állapotsor a teljes fiók letöltésének előrehaladását mutatja.</li>
+    <li>Az éppen letöltés alatt álló mappát kis jel mutatja a mappalistában. Mutasson a mappára a letöltés előrehaladásának vagy a várakozásról szóló üzenetnek a megtekintéséhez.</li>
+    <li>Az üzenetlista feletti sáv mutatja a letöltés előrehaladását, például „Üzenetek letöltése: 1 240 / 35 227”, vagy jelzi a várakozást. Ha a lista üres, a sáv helyett a lista közepén jelenik meg a letöltésről vagy várakozásról szóló üzenet.</li>
+    <li>Az állapotsor azoknak a mappáknak az előrehaladását összesíti, amelyek letöltése még nem fejeződött be. Az elkészült mappák már nem számítanak bele az összesítésbe.</li>
 </ul>
-<p>A jelek eltűnnek, amint minden mappa letöltődött. Ha ezelőtt kilép az Inbox Classicból, a következő indításkor ott folytatja, ahol abbahagyta.</p>
-<!--/review-->
+<p>Minden mappa jele eltűnik, amikor az első letöltése befejeződik. Ha előbb kilép az Inbox Classicból, a letöltés a következő indításkor folytatódik.</p>
 <nav class="related"><a href="topic:gmail-outlook"></a> <a href="topic:manage-accounts"></a> <a href="topic:account-security"></a></nav>

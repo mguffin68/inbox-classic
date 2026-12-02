@@ -11,7 +11,6 @@ messages = { $count ->
 }
 # the separator of decimals in sizes: 2,4 МБ
 decimal-separator = ,
-# review: new
 group-separator = { "\u00A0" }
 list-separator = { ", " }
 size-bytes = { $count ->
@@ -337,18 +336,12 @@ transfer-not-copied = { $count ->
 transfer-none-moved = Не вдалося перемістити жодного повідомлення
 transfer-none-copied = Не вдалося скопіювати жодного повідомлення
 
-# review: new
 first-download-progress = Завантаження повідомлень: { $done } з { $total }
-# review: new
 first-download-starting = Завантаження повідомлень…
-# review: new
 first-download-waiting = Очікування завантаження повідомлень…
-# review: new
 first-download-note = Повідомлення з’являються тут у міру завантаження, спершу найновіші.
-# review: new
-first-download-account = Завантаження повідомлень для { $account }: { $done } з { $total }
-# review: new
-first-download-account-starting = Завантаження повідомлень для { $account }…
+first-download-account = Завантаження повідомлень облікового запису «{ $account }»: { $done } з { $total }
+first-download-account-starting = Завантаження повідомлень облікового запису «{ $account }»…
 
 ## Messages as files
 

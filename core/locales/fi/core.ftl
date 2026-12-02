@@ -10,7 +10,6 @@ messages = { $count ->
 }
 # the separator of decimals in sizes: 2,4 Mt
 decimal-separator = ,
-# review: new
 group-separator = { "\u00A0" }
 list-separator = { ", " }
 size-bytes = { $count ->
@@ -309,17 +308,11 @@ transfer-not-copied = { $count ->
 transfer-none-moved = Yhtään viestiä ei voitu siirtää
 transfer-none-copied = Yhtään viestiä ei voitu kopioida
 
-# review: new
 first-download-progress = Ladataan viestejä: { $done }/{ $total }
-# review: new
 first-download-starting = Ladataan viestejä…
-# review: new
 first-download-waiting = Odotetaan viestien lataamista…
-# review: new
 first-download-note = Viestit näkyvät tässä sitä mukaa kuin ne ladataan, uusimmat ensin.
-# review: new
 first-download-account = Ladataan tilin { $account } viestejä: { $done }/{ $total }
-# review: new
 first-download-account-starting = Ladataan tilin { $account } viestejä…
 
 ## Messages as files

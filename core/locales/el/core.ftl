@@ -10,7 +10,6 @@ messages = { $count ->
 }
 # the separator of decimals in sizes: 2,4 MB
 decimal-separator = ,
-# review: new
 group-separator = .
 list-separator = { ", " }
 size-bytes = { $count ->
@@ -342,18 +341,12 @@ transfer-not-copied = { $count ->
 transfer-none-moved = Δεν ήταν δυνατή η μετακίνηση κανενός μηνύματος
 transfer-none-copied = Δεν ήταν δυνατή η αντιγραφή κανενός μηνύματος
 
-# review: new
 first-download-progress = Λήψη μηνυμάτων: { $done } από { $total }
-# review: new
 first-download-starting = Λήψη μηνυμάτων…
-# review: new
 first-download-waiting = Αναμονή για λήψη μηνυμάτων…
-# review: new
 first-download-note = Τα μηνύματα εμφανίζονται εδώ καθώς γίνεται η λήψη τους, πρώτα τα νεότερα.
-# review: new
-first-download-account = Λήψη μηνυμάτων για { $account }: { $done } από { $total }
-# review: new
-first-download-account-starting = Λήψη μηνυμάτων για { $account }…
+first-download-account = { $account }: λήψη μηνυμάτων, { $done } από { $total }
+first-download-account-starting = { $account }: λήψη μηνυμάτων…
 
 ## Messages as files
 

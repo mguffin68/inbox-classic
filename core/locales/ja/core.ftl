@@ -4,7 +4,6 @@
 
 messages = { $count }件のメッセージ
 decimal-separator = .
-# review: new
 group-separator = ,
 list-separator = 、
 size-bytes = { $count }バイト
@@ -267,18 +266,12 @@ transfer-not-copied = { $count ->
 transfer-none-moved = メッセージを移動できませんでした
 transfer-none-copied = メッセージをコピーできませんでした
 
-# review: new
-first-download-progress = メッセージをダウンロードしています（{ $total } 件中 { $done } 件）
-# review: new
+first-download-progress = メッセージをダウンロードしています（{ $total }件中{ $done }件）
 first-download-starting = メッセージをダウンロードしています…
-# review: new
 first-download-waiting = メッセージのダウンロードを待っています…
-# review: new
-first-download-note = メッセージはダウンロードされた順に、新しいものから表示されます。
-# review: new
-first-download-account = { $account } のメッセージをダウンロードしています（{ $total } 件中 { $done } 件）
-# review: new
-first-download-account-starting = { $account } のメッセージをダウンロードしています…
+first-download-note = メッセージはダウンロードされると、ここに新しいものから順に表示されます。
+first-download-account = { $account }のメッセージをダウンロードしています（{ $total }件中{ $done }件）
+first-download-account-starting = { $account }のメッセージをダウンロードしています…
 
 ## Messages as files
 

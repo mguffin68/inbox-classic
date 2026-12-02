@@ -10,7 +10,6 @@ messages = { $count ->
 }
 # the separator of decimals in sizes: 2,4 MB
 decimal-separator = ,
-# review: new
 group-separator = .
 list-separator = { ", " }
 size-bytes = { $count ->
@@ -327,17 +326,11 @@ transfer-not-copied = { $count ->
 transfer-none-moved = Ingen meddelelser kunne flyttes
 transfer-none-copied = Ingen meddelelser kunne kopieres
 
-# review: new
 first-download-progress = Henter meddelelser: { $done } af { $total }
-# review: new
 first-download-starting = Henter meddelelser…
-# review: new
 first-download-waiting = Venter på at hente meddelelser…
-# review: new
 first-download-note = Meddelelserne vises her, efterhånden som de hentes, de nyeste først.
-# review: new
 first-download-account = Henter meddelelser til { $account }: { $done } af { $total }
-# review: new
 first-download-account-starting = Henter meddelelser til { $account }…
 
 ## Messages as files

@@ -9,7 +9,6 @@ messages = { $count ->
 }
 # el separador decimal de les mides: 2,4 MB
 decimal-separator = ,
-# review: new
 group-separator = .
 list-separator = { ", " }
 size-bytes = { $count ->
@@ -321,18 +320,12 @@ transfer-not-copied = { $count ->
 transfer-none-moved = No s’ha pogut moure cap missatge
 transfer-none-copied = No s’ha pogut copiar cap missatge
 
-# review: new
 first-download-progress = S’estan baixant els missatges: { $done } de { $total }
-# review: new
 first-download-starting = S’estan baixant els missatges…
-# review: new
 first-download-waiting = En espera de baixar els missatges…
-# review: new
 first-download-note = Els missatges apareixen aquí a mesura que es baixen, primer els més recents.
-# review: new
-first-download-account = S’estan baixant els missatges de { $account }: { $done } de { $total }
-# review: new
-first-download-account-starting = S’estan baixant els missatges de { $account }…
+first-download-account = S’estan baixant els missatges del compte { $account }: { $done } de { $total }
+first-download-account-starting = S’estan baixant els missatges del compte { $account }…
 
 ## Missatges com a fitxers
 

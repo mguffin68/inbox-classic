@@ -9,27 +9,25 @@
     <li>Přihlaste se na stránce poskytovatele a pak se vraťte do aplikace Inbox Classic. Účet se přidá a jeho pošta se začne stahovat.</li>
 </ol>
 <p>Zašedlé tlačítko je v tomto počítači vypnuté. Důvod zjistíte kliknutím na <b data-text="ui-why"></b> pod ním.</p>
-<h2>Jakýkoli jiný účet</h2>
+<h2>Další účty IMAP a SMTP</h2>
 <p>Přidání účtu pomocí hesla:</p>
 <ol>
     <li>Do pole <!--os:windows,mac--><b data-text="ui-field-name"></b><!--/os--><!--os:linux--><b data-text="gtk-display-name-title"></b><!--/os--> zadejte své jméno tak, jak ho mají vidět ostatní.</li>
     <li>Do pole <b data-text="ui-field-email"></b> zadejte svou adresu.</li>
-    <li>Klikněte na <!--os:windows--><b data-text="win-next"></b><!--/os--><!--os:mac--><b data-text="mac-next"></b><!--/os--><!--os:linux--><b data-text="gtk-next"></b><!--/os-->. Inbox Classic vyhledá nastavení vašeho poskytovatele, což trvá několik sekund. Tlačítkem <b data-text="ui-cancel"></b> ve Windows a Linuxu hledání přeskočíte; v macOS tím přidávání účtu ukončíte.</li>
+    <li>Klikněte na <!--os:windows--><b data-text="win-next"></b><!--/os--><!--os:mac--><b data-text="mac-next"></b><!--/os--><!--os:linux--><b data-text="gtk-next"></b><!--/os-->. Inbox Classic vyhledá nastavení vašeho poskytovatele, což může trvat několik sekund. Tlačítkem <b data-text="ui-cancel"></b> ve Windows a Linuxu hledání přeskočíte; v macOS tím přidávání účtu ukončíte.</li>
     <li>Do pole <b data-text="ui-field-password"></b> zadejte heslo.</li>
     <li>Zkontrolujte nastavení serverů a klikněte na <b data-text="ui-finish"></b>. Inbox Classic se přihlásí a stáhne vaše složky.</li>
 </ol>
-<p>Pokud je zapnutá možnost přihlášení u poskytovatele a poskytovatel vyžaduje heslo aplikace, Inbox Classic vás na to upozorní a nabídne otevření pokynů poskytovatele.</p>
-<aside class="note">Když se žádné nastavení nenajde, pole mohou zůstat prázdná nebo obsahovat odhadované názvy, například <code>imap.</code> a <code>smtp.</code> s vaší doménou za tečkou. Porovnejte je s údaji od poskytovatele.</aside>
+<p>U poskytovatelů, o kterých ví, že vyžadují heslo aplikace, Inbox Classic zobrazí vysvětlení a nabídne otevření jejich pokynů.</p>
+<aside class="note">Názvy serverů mohou být odhadnuté: <code>imap.</code> a <code>smtp.</code> s vaší doménou za tečkou. Pokud hledání selže nebo ho zrušíte, pole mohou zůstat prázdná. Než budete pokračovat, ověřte nastavení u poskytovatele.</aside>
 <p><!--os:windows,mac--><b data-text="ui-field-account-name"></b><!--/os--><!--os:linux--><b data-text="gtk-account-name-title"></b><!--/os--> je název účtu v seznamu složek, například <i>Práce</i>. Nový účet se pojmenuje podle poskytovatele nebo domény. Kdykoli ho můžete změnit ve vlastnostech účtu.</p>
 <p>Chcete-li použít vlastní přihlašovací aplikaci, klikněte na první stránce na <!--os:windows,linux--><b data-text="ui-more-sign-in"></b><!--/os--><!--os:mac--><b data-text="mac-more-sign-in-options"></b><!--/os--> a zvolte ji.</p>
-<!--review-->
-<h2>Během stahování nového účtu</h2>
-<p>Inbox Classic nejprve zobrazí složky účtu a potom stáhne zprávy každé složky, nejnovější jako první. U velké poštovní schránky to může chvíli trvat. Mezitím můžete číst a psát poštu.</p>
+<h2>Během stahování pošty</h2>
+<p>Inbox Classic nejprve zobrazí složky účtu a potom postupně naplňuje seznam zpráv v každé složce, od nejnovějších zpráv. U velké poštovní schránky to může chvíli trvat. Mezitím můžete číst a psát poštu.</p>
 <ul>
-    <li>Složka, jejíž zprávy se ještě stahují, má v seznamu složek malou značku. Když na ni najedete ukazatelem, uvidíte, jak daleko stahování je.</li>
-    <li>Pruh nad seznamem zpráv ukazuje, kolik zpráv už je staženo, například „Stahování zpráv: 1 240 z 35 227“. Složka, na kterou ještě nepřišla řada, to oznámí.</li>
-    <li>Stavový řádek ukazuje průběh stahování celého účtu.</li>
+    <li>Složka, která se právě stahuje, má v seznamu složek malou značku. Najetím ukazatele na složku zobrazíte průběh stahování nebo zprávu o čekání.</li>
+    <li>Pruh nad seznamem zpráv ukazuje průběh stahování, například „Stahování zpráv: 1 240 z 35 227“, nebo informuje o čekání. Pokud je seznam prázdný, zobrazí se místo pruhu uprostřed seznamu zpráva o stahování nebo čekání.</li>
+    <li>Stavový řádek shrnuje průběh stahování složek, které ještě nejsou dokončené. Dokončené složky se už do celkového počtu nezapočítávají.</li>
 </ul>
-<p>Značky zmizí, jakmile jsou staženy všechny složky. Pokud aplikaci Inbox Classic ukončíte dříve, při příštím spuštění bude pokračovat tam, kde skončila.</p>
-<!--/review-->
+<p>Značka každé složky zmizí, jakmile se dokončí její první stažení. Pokud aplikaci Inbox Classic ukončíte dříve, stahování bude pokračovat při příštím spuštění.</p>
 <nav class="related"><a href="topic:gmail-outlook"></a> <a href="topic:manage-accounts"></a> <a href="topic:account-security"></a></nav>

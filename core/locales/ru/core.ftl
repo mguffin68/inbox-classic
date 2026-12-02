@@ -9,7 +9,6 @@ messages = { $count ->
    *[other] { $count } сообщения
 }
 decimal-separator = ,
-# review: new
 group-separator = { "\u00A0" }
 list-separator = { ", " }
 size-bytes = { $count ->
@@ -322,18 +321,12 @@ transfer-not-copied = { $count ->
 transfer-none-moved = Не удалось переместить ни одного сообщения
 transfer-none-copied = Не удалось скопировать ни одного сообщения
 
-# review: new
 first-download-progress = Загрузка сообщений: { $done } из { $total }
-# review: new
 first-download-starting = Загрузка сообщений…
-# review: new
 first-download-waiting = Ожидание загрузки сообщений…
-# review: new
 first-download-note = Сообщения появляются здесь по мере загрузки, сначала самые новые.
-# review: new
-first-download-account = Загрузка сообщений для { $account }: { $done } из { $total }
-# review: new
-first-download-account-starting = Загрузка сообщений для { $account }…
+first-download-account = Загрузка сообщений учетной записи «{ $account }»: { $done } из { $total }
+first-download-account-starting = Загрузка сообщений учетной записи «{ $account }»…
 
 ## Messages as files
 

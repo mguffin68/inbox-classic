@@ -7,7 +7,6 @@
 messages = { $count }封郵件
 # the separator of decimals in sizes: 2.4 MB
 decimal-separator = .
-# review: new
 group-separator = ,
 list-separator = 、
 size-bytes = { $count }位元組
@@ -289,18 +288,12 @@ transfer-not-copied = { $count ->
 transfer-none-moved = 沒有任何郵件可以移動
 transfer-none-copied = 沒有任何郵件可以複製
 
-# review: new
 first-download-progress = 正在下載郵件：{ $done }/{ $total }
-# review: new
-first-download-starting = 正在下載郵件…
-# review: new
-first-download-waiting = 等待下載郵件…
-# review: new
+first-download-starting = 正在下載郵件...
+first-download-waiting = 等待下載郵件...
 first-download-note = 郵件下載後會顯示在這裡，最新的郵件優先。
-# review: new
-first-download-account = 正在下載 { $account } 的郵件：{ $done }/{ $total }
-# review: new
-first-download-account-starting = 正在下載 { $account } 的郵件…
+first-download-account = 正在下載{ $account }的郵件：{ $done }/{ $total }
+first-download-account-starting = 正在下載{ $account }的郵件...
 
 ## 郵件檔案
 

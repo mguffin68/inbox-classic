@@ -9,27 +9,25 @@
     <li>Zaloguj się tam, a potem wróć do Inbox Classic. Konto zostanie dodane i rozpocznie się pobieranie poczty.</li>
 </ol>
 <p>Wyszarzony przycisk oznacza, że ta opcja logowania jest wyłączona na tym komputerze. Kliknij <b data-text="ui-why"></b> pod nim, aby zobaczyć przyczynę.</p>
-<h2>Inne konta</h2>
+<h2>Inne konta IMAP i SMTP</h2>
 <p>Aby dodać konto z hasłem:</p>
 <ol>
     <li>Wpisz w polu <!--os:windows,mac--><b data-text="ui-field-name"></b><!--/os--><!--os:linux--><b data-text="gtk-display-name-title"></b><!--/os--> swoje imię i nazwisko tak, jak mają je widzieć inni.</li>
     <li>Wpisz swój adres w polu <b data-text="ui-field-email"></b>.</li>
-    <li>Kliknij <!--os:windows--><b data-text="win-next"></b><!--/os--><!--os:mac--><b data-text="mac-next"></b><!--/os--><!--os:linux--><b data-text="gtk-next"></b><!--/os-->. Inbox Classic wyszuka ustawienia dostawcy, co trwa kilka sekund. Kliknięcie <b data-text="ui-cancel"></b> pomija wyszukiwanie w Windows i Linuksie, a w macOS kończy dodawanie konta.</li>
+    <li>Kliknij <!--os:windows--><b data-text="win-next"></b><!--/os--><!--os:mac--><b data-text="mac-next"></b><!--/os--><!--os:linux--><b data-text="gtk-next"></b><!--/os-->. Inbox Classic wyszuka ustawienia dostawcy, co może potrwać kilka sekund. Kliknięcie <b data-text="ui-cancel"></b> pomija wyszukiwanie w Windows i Linuksie, a w macOS kończy dodawanie konta.</li>
     <li>Wpisz hasło w polu <b data-text="ui-field-password"></b>.</li>
     <li>Sprawdź ustawienia serwerów, a potem kliknij <b data-text="ui-finish"></b>. Inbox Classic zaloguje się i pobierze Twoje foldery.</li>
 </ol>
-<p>Jeśli dostawca wymaga hasła aplikacji zamiast zwykłego hasła, Inbox Classic o tym poinformuje i zaproponuje otwarcie instrukcji dostawcy.</p>
-<aside class="note">Gdy nie znaleziono ustawień, pola mogą pozostać puste albo program może zaproponować nazwy serwerów: <code>imap.</code> i <code>smtp.</code>, a po nich Twoja domena. Porównaj je z tym, co podaje dostawca.</aside>
+<p>Jeśli Inbox Classic rozpoznaje dostawcę wymagającego hasła aplikacji, wyświetla wyjaśnienie i proponuje otwarcie jego instrukcji.</p>
+<aside class="note">Nazwy serwerów mogą być jedynie propozycjami: <code>imap.</code> i <code>smtp.</code>, a po nich Twoja domena. Jeśli wyszukiwanie się nie powiedzie lub je anulujesz, pola mogą pozostać puste. Przed kontynuowaniem sprawdź ustawienia u dostawcy.</aside>
 <p><!--os:windows,mac--><b data-text="ui-field-account-name"></b><!--/os--><!--os:linux--><b data-text="gtk-account-name-title"></b><!--/os--> to nazwa konta na liście folderów, na przykład <i>Praca</i>. Domyślna nazwa nowego konta to nazwa dostawcy lub domeny. Możesz ją zmienić w dowolnej chwili we właściwościach konta.</p>
 <p>Aby zalogować się za pomocą własnej aplikacji logowania, kliknij <!--os:windows,linux--><b data-text="ui-more-sign-in"></b><!--/os--><!--os:mac--><b data-text="mac-more-sign-in-options"></b><!--/os--> na pierwszej stronie i wybierz ją.</p>
-<!--review-->
-<h2>Gdy nowe konto jest pobierane</h2>
-<p>Inbox Classic najpierw pokazuje foldery konta, a potem pobiera wiadomości każdego folderu, od najnowszych. W dużej skrzynce pocztowej może to chwilę potrwać. W tym czasie możesz czytać i pisać wiadomości.</p>
+<h2>Podczas pobierania poczty</h2>
+<p>Inbox Classic najpierw pokazuje foldery konta, a potem stopniowo wypełnia listę wiadomości w każdym folderze, zaczynając od najnowszych. W dużej skrzynce pocztowej może to potrwać. W tym czasie możesz czytać i pisać wiadomości.</p>
 <ul>
-    <li>Folder, którego wiadomości są jeszcze pobierane, ma na liście folderów mały znacznik. Wskaż go, aby zobaczyć postęp.</li>
-    <li>Pasek nad listą wiadomości pokazuje, ile wiadomości już pobrano, na przykład „Pobieranie wiadomości: 1 240 z 35 227”. Folder, na który jeszcze nie przyszła kolej, informuje o tym.</li>
-    <li>Pasek stanu pokazuje postęp pobierania całego konta.</li>
+    <li>Folder, którego pobieranie właśnie trwa, ma na liście folderów mały znacznik. Wskaż folder, aby zobaczyć postęp pobierania lub komunikat o oczekiwaniu.</li>
+    <li>Pasek nad listą wiadomości pokazuje postęp, na przykład „Pobieranie wiadomości: 1 240 z 35 227”, lub informuje o oczekiwaniu. Jeśli lista jest pusta, zamiast paska na jej środku pojawia się komunikat o pobieraniu lub oczekiwaniu.</li>
+    <li>Pasek stanu podsumowuje postęp dla folderów, których pobieranie jeszcze się nie zakończyło. Ukończone foldery nie są już uwzględniane w łącznej liczbie.</li>
 </ul>
-<p>Znaczniki znikają, gdy wszystkie foldery zostaną pobrane. Jeśli zamkniesz Inbox Classic wcześniej, przy następnym uruchomieniu program wznowi pobieranie tam, gdzie je przerwał.</p>
-<!--/review-->
+<p>Znacznik każdego folderu znika po zakończeniu jego pierwszego pobierania. Jeśli zamkniesz Inbox Classic wcześniej, pobieranie będzie kontynuowane przy następnym uruchomieniu.</p>
 <nav class="related"><a href="topic:gmail-outlook"></a> <a href="topic:manage-accounts"></a> <a href="topic:account-security"></a></nav>

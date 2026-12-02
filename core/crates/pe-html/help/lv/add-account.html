@@ -10,7 +10,7 @@
     <li>Pierakstieties tur un atgriezieties programmā Inbox Classic. Pēc veiksmīgas pierakstīšanās konts tiek pievienots un sākas pasta lejupielāde.</li>
 </ol>
 <p>Pelēka poga nozīmē, ka šī pierakstīšanās iespēja datorā ir izslēgta. Noklikšķiniet uz <b data-text="ui-why"></b> zem tās, lai redzētu iemeslu.</p>
-<h2>Jebkurš cits konts</h2>
+<h2>Citi IMAP un SMTP konti</h2>
 <p>Lai pievienotu kontu ar tā paroli:</p>
 <ol>
     <li>Laukā <!--os:windows,mac--><b data-text="ui-field-name"></b><!--/os--><!--os:linux--><b data-text="gtk-display-name-title"></b><!--/os--> ievadiet vārdu, ko redzēs jūsu ziņojumu saņēmēji.</li>
@@ -19,18 +19,16 @@
     <li>Laukā <b data-text="ui-field-password"></b> ierakstiet savu paroli.</li>
     <li>Pārbaudiet servera iestatījumus un noklikšķiniet uz <b data-text="ui-finish"></b>. Inbox Classic pievieno kontu un mēģina izveidot savienojumu, lai lejupielādētu mapes.</li>
 </ol>
-<p>Ja Inbox Classic atpazīst pakalpojuma sniedzēju, kuram vajadzīga lietotnes parole, programma parāda attiecīgos norādījumus. Pārbaudiet arī paša pakalpojuma sniedzēja prasības.</p>
-<aside class="note">Ja iestatījumi netiek atrasti, serveru nosaukumi var būt tikai pieņēmumi: <code>imap.</code> un <code>smtp.</code>, kam seko jūsu domēns. Salīdziniet tos ar to, ko norāda jūsu pakalpojuma sniedzējs.</aside>
+<p>Ja Inbox Classic atpazīst pakalpojuma sniedzēju, kuram vajadzīga lietotnes parole, programma par to paziņo un piedāvā atvērt sniedzēja norādījumus.</p>
+<aside class="note">Serveru nosaukumi var būt pieņēmumi: <code>imap.</code> un <code>smtp.</code>, kam seko jūsu domēns. Ja meklēšana neizdodas vai to atceļat, lauki var palikt tukši. Pirms turpināt, pārbaudiet iestatījumus pēc pakalpojuma sniedzēja norādījumiem.</aside>
 <p><!--os:windows,mac--><b data-text="ui-field-account-name"></b><!--/os--><!--os:linux--><b data-text="gtk-account-name-title"></b><!--/os--> ir nosaukums, ar kādu konts redzams mapju sarakstā, piemēram, <i>Darbs</i>. Jaunam kontam sākotnēji piešķir pakalpojuma sniedzēja vai domēna nosaukumu. To jebkurā laikā var mainīt konta rekvizītos.</p>
 <p>Lai izmantotu pašu reģistrētu un ieslēgtu pierakstīšanās lietotni, pirmajā lapā noklikšķiniet uz <!--os:windows,linux--><b data-text="ui-more-sign-in"></b><!--/os--><!--os:mac--><b data-text="mac-more-sign-in-options"></b><!--/os--> un izvēlieties to.</p>
-<!--review-->
-<h2>Kamēr jauns konts tiek lejupielādēts</h2>
-<p>Inbox Classic vispirms parāda konta mapes, pēc tam lejupielādē katras mapes ziņojumus, sākot ar jaunākajiem. Lielā pastkastē tas var aizņemt kādu laiku. Pa to laiku varat lasīt un rakstīt pastu.</p>
+<h2>Kamēr tiek lejupielādēti ziņojumi</h2>
+<p>Inbox Classic vispirms parāda konta mapes, pēc tam aizpilda katras mapes ziņojumu sarakstu, sākot ar jaunākajiem ziņojumiem. Lielā pastkastē tas var aizņemt kādu laiku. Pa to laiku varat lasīt un rakstīt pastu.</p>
 <ul>
-    <li>Mapei, kuras ziņojumi vēl tiek lejupielādēti, mapju sarakstā ir neliela atzīme. Novietojiet uz tās peles rādītāju, lai redzētu, cik tālu lejupielāde ir tikusi.</li>
-    <li>Josla virs ziņojumu saraksta rāda, cik ziņojumu jau ir lejupielādēti, piemēram, „Lejupielādē ziņojumus: 1 240 no 35 227”. Mape, kuras kārta vēl nav pienākusi, to norāda.</li>
-    <li>Statusa josla rāda visa konta lejupielādes progresu.</li>
+    <li>Mapei, kuras ziņojumi pašlaik tiek lejupielādēti, mapju sarakstā ir neliela atzīme. Novietojiet peles rādītāju uz mapes, lai redzētu lejupielādes progresu vai paziņojumu par gaidīšanu.</li>
+    <li>Josla virs ziņojumu saraksta rāda lejupielādes progresu, piemēram, „Lejupielādē ziņojumus: 1 240 no 35 227”, vai norāda, ka lejupielāde gaida. Ja saraksts ir tukšs, tā vidū joslas vietā parādās paziņojums par lejupielādi vai gaidīšanu.</li>
+    <li>Statusa josla apvieno to mapju progresu, kuru lejupielāde vēl nav pabeigta. Pabeigtās mapes šajā kopskaitā vairs netiek iekļautas.</li>
 </ul>
-<p>Atzīmes pazūd, kad visas mapes ir lejupielādētas. Ja aizverat Inbox Classic pirms tam, nākamajā palaišanas reizē lejupielāde turpinās no vietas, kur tā apstājās.</p>
-<!--/review-->
+<p>Katras mapes atzīme pazūd, kad tās pirmā lejupielāde ir pabeigta. Ja aizverat Inbox Classic pirms tam, lejupielāde turpinās nākamajā palaišanas reizē.</p>
 <nav class="related"><a href="topic:gmail-outlook"></a> <a href="topic:manage-accounts"></a> <a href="topic:account-security"></a></nav>
