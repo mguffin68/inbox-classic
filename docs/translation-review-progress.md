@@ -2,18 +2,25 @@
 
 ## Resume here
 
-**Reviewed and statically validated; awaiting local content and baseline commits.** Authoritative checkout `/Users/andris/Projects/PostalExpress`, branch `master`.
-Invocation starting commit: `f4bc4e28890140e5128b88e050fe29e5d87ac5ac`; original round start: `07d9d57e474b1d990b48545be5b8372b6890f5b4`.
-REVIEWED remains `e16f9969936836db5c0f1386c9aa9dd9232030e0` until reviewed content is committed.
+**Complete.** Authoritative checkout: `/Users/andris/Projects/PostalExpress`, branch `master`.
+No pending catalog entries, help topics or English passages remain.
+REVIEWED, reviewed_content_commit and reviewed_baseline all identify `9239ccb56c2b65762e266772c59b3259056fc188`.
+The baseline, active records and round 16 archives are committed separately from that reviewed content.
 
-This invocation reviewed 251 catalog entries and 35 complete help topics, including English. Target batches reconciled: bg, ca, cs, da, de, el, es, et, fi, fr, hr, hu, id, it, ja, ko, lt, lv, nb, nl, pl, pt, pt-BR, ro, ru, sk, sl, sr-Latn, sv, tr, uk, vi, zh-Hans, zh-Hant.
-Pending: 0 catalog entries and 0 help topics. English pending is empty.
+This invocation began at `f4bc4e28890140e5128b88e050fe29e5d87ac5ac` and resumed the exact unfinished round begun at `07d9d57e474b1d990b48545be5b8372b6890f5b4`. Its old baseline was `e16f9969936836db5c0f1386c9aa9dd9232030e0`. Prior round archives remain untouched.
 
-English revision 3 and every reconciled translation match exact final hashes. Corrections cover running-only download marks, waiting tooltips, list population, empty-list status, unfinished-folder totals, per-folder completion, recognized app-password providers, and guessed versus empty server settings. Arbitrary account names remain unchanged; CJK spacing and existing terminology are respected. Actual catalog values changed: 36.
+## Work completed in this invocation
 
-Full static validation passed across 35 registered languages, 210 catalogs, 1925 topics, 5775 platform-filtered documents and 2765 menu/dialog scopes. Node check-language diagnostics are exclusively the 58786 exact expected removed-draft-mark notices. Fluent syntax, placeholders, native plural structures, references, dynamic controls and diff whitespace passed. Historical source/reference differences match the prior completed audit; no new differences or structural findings remain.
+Reviewed **251 catalog entries and 35 full help topics across all 35 current languages**, including 13 English catalog entries and the complete English Add Account topic. Reconciled all 34 target-language batches against exact final English revision 3 hashes. Changed **36 catalog values**; all 35 Add Account topics were corrected. The original 238 target catalog entries and 34 target topics are fully accounted for in the completed batches.
 
-Next: Finish late-arrival and prebaseline coverage checks, commit reviewed content, then update and separately commit REVIEWED and completed records.
-Evidence: `build/i18n-round16-resume-20261202`; previous partial evidence remains in `build/i18n-round16-20261202`. No tests, builds, GUI, CI, hooks, pushes or publication were run.
+The help now distinguishes running download marks from waiting tooltips, list population from offline body downloads, centered empty-list status from progress bars, and unfinished-folder totals from whole-account totals. It explains individual folder completion and resumption. Older provider advice now qualifies app-password recognition and distinguishes guessed server names from empty fields after failed or cancelled lookup. Catalog edits preserve arbitrary account names, existing terminology, native plurals and CJK spacing.
 
-Late audit: origin/master remains `9af5cc5816d4d5b8a10baeb18ea7332fbfe0340f`, matching the local tracking ref and contained in this checkout. Zero waiting marks remain. All 238 catalog entries and 308 changed help lines reported against the old baseline map to completed batches. No late file drift or unrelated changes were found.
+## Validation and source reconciliation
+
+Static validation passed for 210 catalog files (58,590 entries), 1,925 help topics, 5,775 platform-filtered documents and 2,765 menu/dialog access-key scopes. The existing Fluent syntax checker, placeholder/selector audit, registered-language and topic checks, markup/references, dynamic control emptiness, preserved shortcuts, changed-ID coverage and `git diff --check` all passed. All 58,786 Node check-language diagnostics were exactly the expected missing-draft-mark notices. The 560 previously recorded help source/reference differences are unchanged; there are no new differences or structural findings.
+
+After setting REVIEWED to the content commit, `node scripts/i18n-review.mjs --check` exited zero and reported exactly **0 waiting messages, 0 waiting help passages and 0 unmarked changes**. The ignored review HTML was regenerated. Final source and translation hashes match the completed records. Read-only `git ls-remote origin refs/heads/master` returned `9af5cc5816d4d5b8a10baeb18ea7332fbfe0340f`, matching the local tracking ref and contained in this checkout. No unrelated or late source changes were found.
+
+Evidence: `build/i18n-round16-resume-20261202`. Earlier partial evidence remains in `build/i18n-round16-20261202`. Exact reviewed IDs/topics, before/after hashes, English hashes, changed-value counts, decisions and checks are in the active state and per-worker manifests. Archived records: `docs/translation-review-round16-state.json` and `docs/translation-review-round16-progress.md`.
+
+No tests, builds, GUI sessions, CI queries/workflows, release scripts, pushes or publication were run. Git commits disable hooks. Static review does not claim native-speaker approval or runtime verification. For future changes, start a new round; do not overwrite these archives.
