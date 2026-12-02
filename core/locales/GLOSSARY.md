@@ -122,6 +122,18 @@ Hungarian uses `az` before the dark-message label beginning with `Üzenetek`; Sl
 have no access to the message at all. Next Unread can offer another folder only after the current folder has no unread
 messages left; keep both that condition and the optional offer.
 
+## First download progress
+
+The first download fills each folder’s message list, newest messages first. It does not mean that every message
+body and attachment has been saved for offline use. The progress bar appears above a nonempty message list;
+an empty list instead shows a downloading or waiting message in its center. Waiting includes folders awaiting
+their turn and accounts that are offline. Each folder’s mark disappears when that folder finishes.
+
+The status bar combines only folders whose first download is unfinished, across active accounts. Completed
+folders leave the total, so do not describe it as a fixed whole-account total. `$done` and `$total` are already
+formatted strings with the language’s grouping separator, not numeric Fluent selectors. Keep account names
+unchanged and rephrase around them. `group-separator` uses a literal Fluent string for a space so it is preserved.
+
 ## Account sign-in and connection status
 
 Keep a refused sign-in separate from a failed connection. A connection warning can also mean a TLS/security
