@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.26.0](https://github.com/postalsys/inbox-classic/compare/v0.25.0...v0.26.0) (2026-12-02)
+
+
+### Features
+
+* **core:** a new account's folders first, then how far its first download is ([29426ec](https://github.com/postalsys/inbox-classic/commit/29426ecc916679602aae56024a1142358165ee98))
+* **core:** tree rows say whether their first download runs now or waits ([250aa51](https://github.com/postalsys/inbox-classic/commit/250aa51486641b179d4f49aa514fcf8ea8e081ea))
+* **linux:** a new account's download in the folder list, over the list and in the status bar ([c1cc82d](https://github.com/postalsys/inbox-classic/commit/c1cc82d0d554f9f4ec1ab20c918421e6c1bb6aea))
+* **mac:** a new account's download in the sidebar, over the list and in the status bar ([3fbb262](https://github.com/postalsys/inbox-classic/commit/3fbb2623d4ca736b5885e7e7b12dad82ce1039e0))
+* the scenario, feature map, harness fill and help of a large new account ([a906a3b](https://github.com/postalsys/inbox-classic/commit/a906a3bff75b85600c41b5e614b592bcf73196f0))
+* **windows:** a new account's download in the tree, over the list and in the status bar ([c76077a](https://github.com/postalsys/inbox-classic/commit/c76077ade55583cd621777d01200509dbd505c8d))
+
+
+### Bug Fixes
+
+* **core:** a conversation's message filed elsewhere keeps its row selected ([4e11758](https://github.com/postalsys/inbox-classic/commit/4e11758f086845661e2c000e955296776b53aa67))
+* **i18n:** review initial-download wording and account setup help ([9239ccb](https://github.com/postalsys/inbox-classic/commit/9239ccb56c2b65762e266772c59b3259056fc188))
+* **i18n:** the review worker checks master with ls-remote, not fetch ([9af5cc5](https://github.com/postalsys/inbox-classic/commit/9af5cc5816d4d5b8a10baeb18ea7332fbfe0340f))
+* **i18n:** the review worker checks master with ls-remote, not fetch ([432d7e2](https://github.com/postalsys/inbox-classic/commit/432d7e2e218aa2aefefdae641875049730cc0e5e))
+* **linux:** the message shown stays in sight when its list is read again ([fd17dad](https://github.com/postalsys/inbox-classic/commit/fd17dad82240fe1727083a0e52541c85d22cd80d))
+* **sync:** carry the accounts' order as each account's rank ([664b244](https://github.com/postalsys/inbox-classic/commit/664b244bc90f37bec55ce5f874379c0b562b7f11))
+* **sync:** carry the order of accounts and rules as each one's rank ([fe5fa73](https://github.com/postalsys/inbox-classic/commit/fe5fa731ef1a158bd1b4bf0167791c175feb1d90))
+* **sync:** carry the rules' order as each rule's rank ([6da2a8a](https://github.com/postalsys/inbox-classic/commit/6da2a8aa2abcf1085528f4c081b55ac26bac8dec))
+* **windows:** Options stays drawn under the mouse, no empty band over the pane ([9e12292](https://github.com/postalsys/inbox-classic/commit/9e122924075f60b27563fbe6abc26e8a85ba3fd8))
+* **windows:** the pane no longer empties after a click in a conversation, Options stays drawn under the mouse ([75af806](https://github.com/postalsys/inbox-classic/commit/75af806b491c55a2957e9f5253baeaaf500a91f7))
+
 ## [0.25.0](https://github.com/postalsys/inbox-classic/compare/v0.24.0...v0.25.0) (2026-12-01)
 
 
