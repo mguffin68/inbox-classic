@@ -635,9 +635,14 @@ void Preview::ScrollDocument(int pixels) {
     if (!view_ || !controller_) {
         return;
     }
-    // in hundredths of a CSS pixel, a whole number whatever the locale's decimal point
+    // moved up rather than scrolled: a scroll is cut short to what the window's old size allows when it comes before
+    // its resize, a translation does not depend on the window's size. In hundredths of a CSS pixel, a whole number
+    // whatever the locale's decimal point
     long long hundredths = std::llround(documentScroll_ * 100 / WindowScale(controller_.Get()));
-    view_->ExecuteScript((L"scrollTo(0," + std::to_wstring(hundredths) + L"/100)").c_str(), nullptr);
+    view_->ExecuteScript((L"document.documentElement&&(document.documentElement.style.translate='0 '+(-" + std::to_wstring(hundredths) +
+                          L"/100)+'px')")
+                             .c_str(),
+                         nullptr);
 }
 
 void Preview::OnFocus(std::function<void()> focused) {

@@ -50,8 +50,8 @@ public:
     // (pe_stack_body_max), so that it scrolls by itself, and whether that height is the window's own (a document as
     // tall as its window, html{height:100%}), which a window cut to what is in sight does not say of the document
     void MeasureHeight(std::function<void(int pixels, bool scrollsItself, bool windowTall)> done);
-    // a frame of the stack partly out of sight: its document scrolled down by `pixels` of the window, so its window
-    // (only as large as what is in sight) shows that part; kept for each document loaded after
+    // a frame of the stack partly out of sight: its document moved up by `pixels` of the window, so its window (only as
+    // large as what is in sight) shows that part; kept for each document loaded after
     void ScrollDocument(int pixels);
     // a click in the document or the keyboard to it: `focused` is told (the stack selects its message)
     void OnFocus(std::function<void()> focused);
