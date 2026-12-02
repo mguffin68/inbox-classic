@@ -9,6 +9,8 @@ messages = { $count ->
 }
 # the separator of decimals in sizes: 2,4 MB
 decimal-separator = ,
+# review: new
+group-separator = { "\u00A0" }
 list-separator = { ", " }
 size-bytes = { $count ->
     [one] 1 bajt
@@ -344,6 +346,19 @@ transfer-not-copied = { $count ->
 }
 transfer-none-moved = Nepodarilo sa presunúť žiadnu správu
 transfer-none-copied = Nepodarilo sa skopírovať žiadnu správu
+
+# review: new
+first-download-progress = Sťahujú sa správy: { $done } z { $total }
+# review: new
+first-download-starting = Sťahujú sa správy…
+# review: new
+first-download-waiting = Čaká sa na stiahnutie správ…
+# review: new
+first-download-note = Správy sa tu zobrazujú postupne, ako sa sťahujú, najnovšie ako prvé.
+# review: new
+first-download-account = Sťahujú sa správy účtu { $account }: { $done } z { $total }
+# review: new
+first-download-account-starting = Sťahujú sa správy účtu { $account }…
 
 ## Messages as files
 

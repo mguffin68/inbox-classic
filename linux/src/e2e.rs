@@ -72,6 +72,8 @@ mod details;
 mod inline_pictures;
 /// Emoji reactions, after the one-time codes
 mod long_conversation;
+/// Step 42e: a large new account, its folders first, then how far its first download is
+mod new_account;
 /// Step 8b: the files not drawn, Show in Message and printing
 mod preview_tiles;
 /// Step 8b: pictures and PDF files in the message
@@ -1313,6 +1315,7 @@ scenario_steps! {
     "omarchy-title-bar" => steps::omarchy_title_bar;
     "reorder-accounts" => steps::reorder_accounts;
     "all-sent-and-drafts" => steps::all_sent_and_drafts;
+    "new-account" => new_account::large_new_account;
     "between-accounts" => steps::between_accounts;
     "accounts" => accounts;
     "sign-in-apps" => sign_in_apps;
@@ -1402,11 +1405,25 @@ async fn scenario(d: Rc<Driver>) {
 /// Both steps of the account form: the name and address, then the servers with the password; on the `second` server.
 /// Whether the form took the account
 async fn add_account(d: &Driver, name: &str, user: &str, password: &str, shots: bool, second: bool) -> bool {
-    let (imap, smtp) = if second {
+    let servers = if second {
         (d.ports.second_imap, d.ports.second_smtp)
     } else {
         (d.ports.imap, d.ports.smtp)
     };
+    add_account_at(d, name, user, password, shots, servers, second).await
+}
+
+/// [`add_account`] with the servers at the IMAP and SMTP ports `servers` of 127.0.0.1, named `name` in the folder
+/// list when `named` (else as the form offers it)
+async fn add_account_at(
+    d: &Driver,
+    name: &str,
+    user: &str,
+    password: &str,
+    shots: bool,
+    (imap, smtp): (u16, u16),
+    named: bool,
+) -> bool {
     d.step(&format!("adding the account {name}"));
     // a server form an earlier step cancelled may still be closing; the one this step waits for must be its own
     if !wait_gone(20, "account-servers").await {
@@ -1474,7 +1491,7 @@ async fn add_account(d: &Driver, name: &str, user: &str, password: &str, shots: 
         offered == "inboxclassic.test",
         &format!("the server form offers the account name from the address ({offered})"),
     );
-    if second {
+    if named {
         set_text(&servers, "form-0", name);
     }
     set_text(&servers, "form-3", user);

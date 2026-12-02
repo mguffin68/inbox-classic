@@ -10,6 +10,8 @@ messages = { $count ->
 }
 # the separator of decimals in sizes: 2,4 MB
 decimal-separator = ,
+# review: new
+group-separator = .
 list-separator = { ", " }
 size-bytes = { $count ->
     [one] 1 octet
@@ -334,6 +336,19 @@ transfer-not-copied = { $count ->
 }
 transfer-none-moved = Niciun mesaj nu a putut fi mutat
 transfer-none-copied = Niciun mesaj nu a putut fi copiat
+
+# review: new
+first-download-progress = Se descarcă mesajele: { $done } din { $total }
+# review: new
+first-download-starting = Se descarcă mesajele…
+# review: new
+first-download-waiting = Se așteaptă descărcarea mesajelor…
+# review: new
+first-download-note = Mesajele apar aici pe măsură ce sunt descărcate, cele mai noi primele.
+# review: new
+first-download-account = Se descarcă mesajele pentru { $account }: { $done } din { $total }
+# review: new
+first-download-account-starting = Se descarcă mesajele pentru { $account }…
 
 ## Messages as files
 

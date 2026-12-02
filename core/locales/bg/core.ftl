@@ -10,6 +10,8 @@ messages = { $count ->
 }
 # the separator of decimals in sizes: 2,4 MB
 decimal-separator = ,
+# review: new
+group-separator = { "\u00A0" }
 list-separator = { ", " }
 size-bytes = { $count ->
     [one] 1 байт
@@ -314,6 +316,19 @@ transfer-not-copied = { $count ->
 }
 transfer-none-moved = Нито едно съобщение не можа да бъде преместено
 transfer-none-copied = Нито едно съобщение не можа да бъде копирано
+
+# review: new
+first-download-progress = Изтегляне на съобщения: { $done } от { $total }
+# review: new
+first-download-starting = Изтегляне на съобщения…
+# review: new
+first-download-waiting = Изчакване за изтегляне на съобщенията…
+# review: new
+first-download-note = Съобщенията се показват тук, докато се изтеглят, като най-новите са първи.
+# review: new
+first-download-account = Изтегляне на съобщения за { $account }: { $done } от { $total }
+# review: new
+first-download-account-starting = Изтегляне на съобщения за { $account }…
 
 ## Messages as files
 

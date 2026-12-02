@@ -97,8 +97,8 @@ A step run alone sees only what it seeds itself, not what the steps before it le
 
 - **Windows**: `scripts\ui-e2e.ps1 -Only <step>,<step>`, from the Mac `UI_E2E_ARGS="-Only <step>" scripts/win-ui-e2e.sh`.
   A step's name is what `Step` writes, in lower case with a hyphen for every run of other characters: `a-brand-logo-bimi`
-  for `Step 'a brand logo (BIMI)'`. `-Only painting` runs the paint checks, which the whole run leaves out; `-DarkOnly`
-  and `-PaintOnly` are `-Only dark-mode` and `-Only painting`.
+  for `Step 'a brand logo (BIMI)'`. `-Only painting` runs the paint checks, which the whole run leaves out; `-DarkOnly`,
+  `-NewAccountOnly` and `-PaintOnly` are `-Only dark-mode`, `-Only a-large-new-account` and `-Only painting`.
 - **Mac**: `PE_UI_ONLY=<step>,<step> scripts/mac-ui-e2e.sh`, the names of the `steps` list in `UITest.swift`.
 - **Linux**: `LINUX_DOCKER="-e PE_E2E_ONLY=<step>,<step>" scripts/linux-ui-e2e.sh`, the names of `scenario_steps!` in
   `linux/src/e2e.rs`. `PE_E2E_SMOKE=1` runs the smoke pass (reading, writing and sending, a conversation, Preferences)

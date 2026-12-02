@@ -7,6 +7,8 @@ messages = { $count ->
    *[other] { $count } kirja
 }
 decimal-separator = ,
+# review: new
+group-separator = { "\u00A0" }
 list-separator = { ", " }
 size-bytes = { $count ->
     [one] 1 bait
@@ -290,6 +292,19 @@ transfer-not-copied = { $count ->
 }
 transfer-none-moved = Ühtegi kirja ei saanud teisaldada
 transfer-none-copied = Ühtegi kirja ei saanud kopeerida
+
+# review: new
+first-download-progress = Kirjade allalaadimine: { $done } / { $total }
+# review: new
+first-download-starting = Kirjade allalaadimine…
+# review: new
+first-download-waiting = Kirjad ootavad allalaadimist…
+# review: new
+first-download-note = Kirjad ilmuvad siia allalaadimise käigus, uusimad esimesena.
+# review: new
+first-download-account = Konto { $account } kirjade allalaadimine: { $done } / { $total }
+# review: new
+first-download-account-starting = Konto { $account } kirjade allalaadimine…
 
 ## Messages as files
 

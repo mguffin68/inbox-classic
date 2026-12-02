@@ -8,6 +8,8 @@
 messages = 메시지 { $count }개
 # the separator of decimals in sizes: 2.4 MB
 decimal-separator = .
+# review: new
+group-separator = ,
 # what goes between the items of a list of words; the quotes keep the space
 list-separator = { ", " }
 size-bytes = { $count }바이트
@@ -288,6 +290,19 @@ transfer-not-copied = { $count ->
 }
 transfer-none-moved = 이동할 수 있는 메시지가 없습니다
 transfer-none-copied = 복사할 수 있는 메시지가 없습니다
+
+# review: new
+first-download-progress = 메시지 다운로드 중: { $total }개 중 { $done }개
+# review: new
+first-download-starting = 메시지 다운로드 중…
+# review: new
+first-download-waiting = 메시지 다운로드 대기 중…
+# review: new
+first-download-note = 메시지는 다운로드되는 대로 최신 메시지부터 여기에 표시됩니다.
+# review: new
+first-download-account = { $account } 메시지 다운로드 중: { $total }개 중 { $done }개
+# review: new
+first-download-account-starting = { $account } 메시지 다운로드 중…
 
 ## 파일로서의 메시지
 

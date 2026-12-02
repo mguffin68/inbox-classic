@@ -400,6 +400,10 @@ typedef enum PeEventKind {
   // from (a `Failed` with AUTHENTICATION is for the status bar alone). It comes before the `Failed` of the same
   // refusal.
   PE_EVENT_KIND_ACCOUNT_STATE_CHANGED = 43,
+  // The first download of `folder` of `account` went on, began or ended (`folder` 0: of the account, as its sync
+  // began or ended): read `pe_list_download` for the list shown, `pe_download_status_text` for the status bar and
+  // the folder tree's `downloading` marks again. A batch stored comes with a `FolderChanged` too.
+  PE_EVENT_KIND_DOWNLOAD_PROGRESS = 44,
 } PeEventKind;
 
 typedef enum PeSecurity {
@@ -1487,6 +1491,15 @@ typedef struct PeTreeRow {
   enum PeAccountMark mark;
   // The mark's tooltip (and what a screen reader says of it); empty without a mark
   const char *mark_tooltip;
+  // Its messages are still being downloaded for the first time: a folder's own, or any of its account's on a
+  // heading. A quiet mark of activity, read again on `DownloadProgress`
+  bool downloading;
+  // The download's words for the mark's tooltip and a screen reader ("Downloading messages: 1,240 of 35,227");
+  // empty when not downloading
+  const char *download_tooltip;
+  // Of `downloading`: it downloads now (on a heading: any folder of its account), rather than waits its turn. Only
+  // a running one shows activity (a spinner, a sync glyph); a waiting one shows nothing but says so in its tooltip
+  bool download_running;
 } PeTreeRow;
 
 // A row of the message list
@@ -1924,6 +1937,25 @@ typedef struct PeTrustedSender {
   // How Options lists it: the address, or "Everyone at shop.com"
   const char *label;
 } PeTrustedSender;
+
+// The first download of the folders a list shows
+typedef struct PeFirstDownload {
+  // False when every folder of the list is downloaded (nothing to show); every other field is then empty
+  bool shown;
+  // Its words for the bar over the list: "Downloading messages: 1,240 of 35,227", "Downloading messages…" before
+  // the total is known, "Waiting to download messages…"
+  char *text;
+  // The title in the middle of a list still empty: "Downloading messages…" or "Waiting to download messages…"
+  char *title;
+  // Under that title: that messages appear as they are downloaded, the newest first
+  char *note;
+  // For a progress bar: `done` of `total` messages; `total` 0 when it is not known yet (a bar showing activity
+  // without an amount)
+  uint64_t done;
+  uint64_t total;
+  // A download runs now, rather than waits
+  bool running;
+} PeFirstDownload;
 
 // A topic of the contents or of a search
 typedef struct PeHelpRow {
@@ -4659,6 +4691,30 @@ bool pe_always_load_pictures(const struct PeCore *core);
 // # Safety
 // `core` must be a live handle.
 bool pe_set_always_load_pictures(const struct PeCore *core, bool on);
+
+// The first download of the folders of the list of a tree row (`PeTreeRow` `list` and `folder`): a folder's, or the
+// Inboxes, Sent Items or Drafts of every account. `shown` false when they are all downloaded, and always for Flagged
+// and a heading. Read it again on `DownloadProgress` and when the list changes. Free with `pe_first_download_free`.
+//
+// # Safety
+// `core` must be a live handle.
+struct PeFirstDownload pe_list_download(const struct PeCore *core,
+                                        enum PeTreeList list,
+                                        int64_t folder);
+
+// Frees the strings of a `PeFirstDownload`
+//
+// # Safety
+// `download` must come from `pe_list_download`, not freed before.
+void pe_first_download_free(struct PeFirstDownload download);
+
+// The status bar's words while an account's folders are downloaded for the first time ("Downloading messages for
+// Work: 1,240 of 52,310"), in place of "Checking for new messages..." and "Done"; NULL when none is. Read it again
+// on `DownloadProgress`. Free with `pe_string_free`.
+//
+// # Safety
+// `core` must be a live handle.
+char *pe_download_status_text(const struct PeCore *core);
 
 // The contents: every topic in order, with its section's title. Free with `pe_help_list_free`.
 //

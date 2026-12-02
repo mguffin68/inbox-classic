@@ -327,6 +327,10 @@ void Mailbox::Create(HWND parent, PeCore* core) {
     accountButton_ = CreateChild(parent, L"BUTTON", L"", WS_TABSTOP | BS_PUSHBUTTON, IDC_ACCOUNT_BAR_BUTTON, {});
     ShowWindow(accountBar_, SW_HIDE);
     ShowWindow(accountButton_, SW_HIDE);
+    // over the list while the first download of its folders runs: the sync mark and how far it is, quiet on the
+    // window's face, with a thin progress bar drawn in the look's accent (DrawDownloadBar)
+    downloadBar_ = CreateChild(parent, L"STATIC", L"", SS_OWNERDRAW | SS_NOPREFIX | WS_BORDER | WS_CLIPSIBLINGS, IDC_DOWNLOAD_BAR, {});
+    ShowWindow(downloadBar_, SW_HIDE);
 
     LOGFONTW font = {};
     GetObjectW(UiFont(), sizeof(font), &font);
@@ -491,6 +495,7 @@ void Mailbox::LayoutList() {
     // the bar of the account's state, then that of an action the server did not do (its close button square)
     LayoutInfoBar(accountBar_, accountButton_, ButtonWidth({GetWindowString(accountButton_)}), barText_, list, barDetail_);
     LayoutInfoBar(undoneBar_, undoneClose_, Scale(22), undoneText_, list);
+    LayoutInfoBar(downloadBar_, nullptr, 0, download_.text, list);
     if (IsWindowVisible(searchBar_)) {
         // as the reading pane's bars, Create Rule left of Clear search
         list.top += PlaceBar(searchBar_, {searchClear_, searchRule_}, list.left, list.top, width) + Scale(2);
@@ -640,6 +645,9 @@ Mailbox::TreeRow Mailbox::RowFrom(const PeTreeRow& row) {
     made.icon = FolderIcon(row.icon);
     made.mark = row.mark;
     made.markTip = Text(row.mark_tooltip);
+    made.downloading = row.downloading;
+    made.downloadTip = Text(row.download_tooltip);
+    made.downloadRunning = row.download_running;
     return made;
 }
 
@@ -890,10 +898,11 @@ void Mailbox::ShowRow(HTREEITEM item) {
     bool collapsed = (TreeView_GetItemState(tree_, item, TVIS_EXPANDED) & TVIS_EXPANDED) == 0;
     uint64_t count = collapsed ? row->countCollapsed : row->count;
     bool bold = collapsed ? row->boldCollapsed : row->bold;
-    // an account's mark in place of the count, as the count would be: right after the name
-    std::wstring label = row->mark == PE_ACCOUNT_MARK_NONE
-                             ? CountedLabel(row->label, count)
-                             : row->label + MarkRoomOf(bold ? bold_ : UiFont());
+    // an account's mark in place of the count, as the count would be: right after the name; a first download's quiet
+    // mark after the count
+    std::wstring label = row->mark != PE_ACCOUNT_MARK_NONE ? row->label + MarkRoomOf(bold ? bold_ : UiFont())
+                         : HasMark(*row)              ? CountedLabel(row->label, count) + MarkRoomOf(bold ? bold_ : UiFont())
+                                                     : CountedLabel(row->label, count);
     TVITEMW update = {};
     update.mask = TVIF_TEXT | TVIF_STATE | TVIF_IMAGE | TVIF_SELECTEDIMAGE;
     update.hItem = item;
@@ -947,7 +956,9 @@ void Mailbox::UpdateCounts() {
         const TreeRow& now = rows[i];
         if (row.label == now.label && row.title == now.title && row.count == now.count &&
             row.countCollapsed == now.countCollapsed && row.bold == now.bold && row.boldCollapsed == now.boldCollapsed &&
-            row.icon == now.icon && row.mark == now.mark && row.markTip == now.markTip) {
+            row.icon == now.icon && row.mark == now.mark && row.markTip == now.markTip &&
+            row.downloading == now.downloading && row.downloadTip == now.downloadTip &&
+            row.downloadRunning == now.downloadRunning) {
             continue;
         }
         retitled |= treeItems_[i] == selected && row.title != now.title;
@@ -1273,6 +1284,8 @@ void Mailbox::ShowRows(const PeListLoadInfo& info, Page first) {
     FitSubjectColumn();
     // an empty list says why, and that may have changed with the same count
     InvalidateRect(list_, nullptr, TRUE);
+    // the bar of a first download comes with rows, its words in the middle without
+    UpdateDownload();
 }
 
 void Mailbox::ShowList(const PeListLoad* load, const PeListLoadInfo& info) {
@@ -2064,7 +2077,7 @@ void Mailbox::TreeCustomDraw(NMTVCUSTOMDRAW* draw, LRESULT& result) {
             highlightPainted_ = true;
         }
         // the row is drawn as always, its mark over the room after its name
-        if (row && row->mark != PE_ACCOUNT_MARK_NONE) {
+        if (row && HasMark(*row)) {
             result = CDRF_NOTIFYPOSTPAINT;
         }
         if (look::NavigationRow(draw)) {
@@ -2074,7 +2087,11 @@ void Mailbox::TreeCustomDraw(NMTVCUSTOMDRAW* draw, LRESULT& result) {
     case CDDS_ITEMPOSTPAINT:
         look::NavigationMarker(draw);
         if (RECT mark; row && MarkRect(item, mark)) {
-            DrawAccountMark(draw->nmcd.hdc, row->mark, mark.left, mark.top, mark.right - mark.left);
+            if (row->mark != PE_ACCOUNT_MARK_NONE) {
+                DrawAccountMark(draw->nmcd.hdc, row->mark, mark.left, mark.top, mark.right - mark.left);
+            } else {
+                DrawListMark(draw->nmcd.hdc, IconList(IconSet::Marks), MARK_ARROW_SYNC, mark.left, mark.top);
+            }
         }
         break;
     default:
@@ -2085,7 +2102,7 @@ void Mailbox::TreeCustomDraw(NMTVCUSTOMDRAW* draw, LRESULT& result) {
 bool Mailbox::MarkRect(HTREEITEM item, RECT& rect) const {
     const TreeRow* row = RowAt(item);
     RECT text;
-    if (!row || row->mark == PE_ACCOUNT_MARK_NONE || !TreeView_GetItemRect(tree_, item, &text, TRUE)) {
+    if (!row || !HasMark(*row) || !TreeView_GetItemRect(tree_, item, &text, TRUE)) {
         return false;
     }
     // at the end of the room the label keeps for it, a little in from the highlight's edge
@@ -2105,7 +2122,9 @@ HTREEITEM Mailbox::MarkAt(POINT client) const {
     hit.pt = client;
     HTREEITEM item = TreeView_HitTest(tree_, &hit);
     RECT mark;
-    if (!item || !MarkRect(item, mark)) {
+    // a first download's mark only shows: it does nothing when clicked
+    const TreeRow* row = RowAt(item);
+    if (!item || !row || row->mark == PE_ACCOUNT_MARK_NONE || !MarkRect(item, mark)) {
         return nullptr;
     }
     InflateRect(&mark, Scale(2), Scale(2));
@@ -2196,21 +2215,123 @@ void Mailbox::UpdateAccountBar() {
     InvalidateRect(accountBar_, nullptr, TRUE);
 }
 
-int Mailbox::TestTreeMark(const std::wstring& text) const {
+int Mailbox::TestTreeMark(const std::wstring& asked) const {
+    // "download:" first: the row's first download mark rather than its account's
+    constexpr std::wstring_view kDownload = L"download:";
+    bool download = asked.starts_with(kDownload);
+    std::wstring text = download ? asked.substr(kDownload.size()) : asked;
     size_t line = text.find(L'\n');
     std::wstring label = text.substr(0, line);
+    // "account<Tab>label": the row of that account's heading's account
+    int64_t account = 0;
+    if (size_t tab = label.find(L'\t'); tab != std::wstring::npos) {
+        std::wstring heading = label.substr(0, tab);
+        label = label.substr(tab + 1);
+        auto found = std::ranges::find_if(treeRows_, [&](const TreeRow& row) {
+            return row.kind == PE_TREE_ROW_KIND_ACCOUNT && row.label == heading;
+        });
+        if (found == treeRows_.end()) {
+            return 0;
+        }
+        account = found->account;
+    }
+    // "account<Tab>" alone: the heading itself
+    bool heading = account && label.empty();
     for (const TreeRow& row : treeRows_) {
-        if (row.label != label) {
+        if (heading ? (row.account != account || row.kind != PE_TREE_ROW_KIND_ACCOUNT)
+                    : (row.label != label || (account && (row.account != account || row.kind == PE_TREE_ROW_KIND_ACCOUNT)))) {
             continue;
         }
         // the whole tooltip, or its first line (the state, without the last error under it)
+        const std::wstring& rowTip = download ? row.downloadTip : row.markTip;
         std::wstring tip = line == std::wstring::npos ? L"" : text.substr(line + 1);
-        if (line != std::wstring::npos && row.markTip != tip && row.markTip.rfind(tip + L"\n", 0) != 0) {
+        if (line != std::wstring::npos && rowTip != tip && rowTip.rfind(tip + L"\n", 0) != 0) {
             return 1;
+        }
+        if (download) {
+            return !row.downloading ? 10 : row.downloadRunning ? 20 : 21;
         }
         return 10 + static_cast<int>(row.mark);
     }
     return 0;
+}
+
+void Mailbox::UpdateDownload() {
+    Download now;
+    if (!Searching() && shownList_ != PE_TREE_LIST_NONE) {
+        PeFirstDownload read = pe_list_download(core_, shownList_, folder_);
+        if (read.shown) {
+            now = {true, Text(read.text), Text(read.title), Text(read.note), read.done, read.total, read.running};
+        }
+        pe_first_download_free(read);
+    }
+    bool wasEmptyText = download_.shown && rowCount_ == 0;
+    bool barShown = now.shown && rowCount_ > 0;
+    bool same = now == download_ && (IsWindowVisible(downloadBar_) != FALSE) == barShown;
+    download_ = std::move(now);
+    if (same) {
+        return;
+    }
+    // the words, which say the amount too, are the bar's name for a screen reader
+    SetWindowTextW(downloadBar_, download_.text.c_str());
+    ShowWindow(downloadBar_, barShown ? SW_SHOW : SW_HIDE);
+    LayoutList();
+    InvalidateRect(downloadBar_, nullptr, TRUE);
+    // an empty list's words in its middle follow
+    if (rowCount_ == 0 || wasEmptyText) {
+        InvalidateRect(list_, nullptr, TRUE);
+    }
+}
+
+int Mailbox::DownloadPermille() const {
+    if (!download_.running || download_.total == 0) {
+        return -1;
+    }
+    return static_cast<int>(std::min<uint64_t>(1000, download_.done * 1000 / download_.total));
+}
+
+int Mailbox::TestDownloadBar() const {
+    if (!IsWindowVisible(downloadBar_)) {
+        return 0;
+    }
+    int permille = DownloadPermille();
+    return permille < 0 ? 1 : 10 + permille;
+}
+
+// the bar of a first download: on the window's face, as a status that informs and asks nothing, the sync mark and how
+// far it is, the progress bar at its right
+void Mailbox::DrawDownloadBar(const DRAWITEMSTRUCT& item) const {
+    RECT area = item.rcItem;
+    FillRect(item.hDC, &area, look::Brush(look::Role::Face));
+    int pad = Scale(6);
+    DrawListMark(item.hDC, IconList(IconSet::Marks), MARK_ARROW_SYNC, area.left + pad, (area.top + area.bottom - iconSize_) / 2);
+    area.left += pad + iconSize_ + pad;
+    area.right -= pad;
+    // the progress at its right, as Windows 11 draws one: a thin rounded bar in the accent over a gray rail; none while
+    // the folder waits or its total is not known yet (the words say so)
+    if (int permille = DownloadPermille(); permille >= 0) {
+        int width = Scale(160), height = Scale(4);
+        RECT track = {area.right - width, (area.top + area.bottom - height) / 2, area.right, 0};
+        track.bottom = track.top + height;
+        // the rail: a gray line of a pixel through the middle, as Windows 11's progress bar has
+        RECT rail = {track.left, (track.top + track.bottom) / 2, track.right, (track.top + track.bottom) / 2 + std::max(1, Scale(1))};
+        FillRect(item.hDC, &rail, look::Brush(look::Role::GrayText));
+        HGDIOBJ pen = SelectObject(item.hDC, GetStockObject(NULL_PEN));
+        HGDIOBJ brush = GetCurrentObject(item.hDC, OBJ_BRUSH);
+        // a null pen leaves out the right and bottom edges: one more pixel each
+        if (int filled = width * permille / 1000; filled > 0) {
+            SelectObject(item.hDC, look::Brush(look::Role::Accent));
+            RoundRect(item.hDC, track.left, track.top, track.left + std::max(filled, height) + 1, track.bottom + 1, height, height);
+        }
+        SelectObject(item.hDC, brush);
+        SelectObject(item.hDC, pen);
+        area.right = track.left - Scale(8);
+    }
+    HGDIOBJ old = SelectObject(item.hDC, normal_);
+    SetTextColor(item.hDC, look::Color(look::Role::FaceText));
+    SetBkMode(item.hDC, TRANSPARENT);
+    DrawTextW(item.hDC, download_.text.c_str(), -1, &area, DT_LEFT | DT_VCENTER | DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS);
+    SelectObject(item.hDC, old);
 }
 
 void Mailbox::DrawPending(HDC dc) const {
@@ -2999,15 +3120,18 @@ std::wstring Mailbox::SelectedName() const {
     return row ? row->title : L"";
 }
 
-// what an empty list says in its middle: why there is nothing, and what to do about it
-void Mailbox::DrawEmptyList(HDC dc) const {
-    std::wstring title, more;
+// what an empty list says in its middle: why there is nothing, and what to do about it; false when it says nothing
+bool Mailbox::EmptyWords(std::wstring& title, std::wstring& more) const {
     if (Searching()) {
         title = core::T(PE_TEXT_UI_NO_MATCH, {{"words", find_}});
         more = findPlace_.empty() ? core::T(PE_TEXT_UI_NO_MATCH_ALL) : core::T(PE_TEXT_UI_NO_MATCH_IN, {{"folder", findPlace_}});
         if (uint64_t left = pe_search_unindexed_count(core_)) {
             more += L"\n\n" + core::T(PE_TEXT_WIN_NO_MATCH_INDEXING, {{"count", std::to_wstring(left)}});
         }
+    } else if (shownList_ != PE_TREE_LIST_NONE && download_.shown) {
+        // its first download: not an empty folder, messages on their way
+        title = download_.title;
+        more = download_.note;
     } else if (shownList_ != PE_TREE_LIST_NONE && unreadOnly_) {
         title = core::T(PE_TEXT_UI_NO_UNREAD);
     } else if (shownList_ != PE_TREE_LIST_NONE) {
@@ -3015,6 +3139,22 @@ void Mailbox::DrawEmptyList(HDC dc) const {
     } else if (SelectedAccount()) {
         title = core::T(PE_TEXT_UI_CHOOSE_FOLDER);
     } else {
+        return false;
+    }
+    return true;
+}
+
+int Mailbox::TestEmptyList(const std::wstring& text) const {
+    std::wstring title, more;
+    if (ListView_GetItemCount(list_) > 0 || !EmptyWords(title, more)) {
+        return 10;
+    }
+    return text == title || text == title + L"\n" + more ? 11 : 12;
+}
+
+void Mailbox::DrawEmptyList(HDC dc) const {
+    std::wstring title, more;
+    if (!EmptyWords(title, more)) {
         return;
     }
     RECT area;
@@ -3305,8 +3445,9 @@ bool Mailbox::OnNotify(NMHDR* header, LRESULT& result) {
             const TreeRow* row = tip->lParam >= 0 && static_cast<size_t>(tip->lParam) < treeRows_.size()
                                      ? &treeRows_[static_cast<size_t>(tip->lParam)]
                                      : nullptr;
-            if (row && row->mark != PE_ACCOUNT_MARK_NONE && tip->cchTextMax > 0) {
-                wcsncpy_s(tip->pszText, tip->cchTextMax, row->markTip.c_str(), _TRUNCATE);
+            if (row && (row->mark != PE_ACCOUNT_MARK_NONE || row->downloading) && tip->cchTextMax > 0) {
+                const std::wstring& words = row->mark != PE_ACCOUNT_MARK_NONE ? row->markTip : row->downloadTip;
+                wcsncpy_s(tip->pszText, tip->cchTextMax, words.c_str(), _TRUNCATE);
             }
             return true;
         }
@@ -3755,6 +3896,10 @@ bool Mailbox::OnDrawItem(const DRAWITEMSTRUCT& item) {
                     [this](HDC dc, int left, int top) { ImageList_Draw(listIcons_, LIST_MAIL_ERROR, dc, left, top, ILD_TRANSPARENT); });
         return true;
     }
+    if (item.hwndItem == downloadBar_) {
+        DrawDownloadBar(item);
+        return true;
+    }
     if (item.hwndItem == accountBar_) {
         // the mark of the account's state, then what it is
         DrawInfoBar(
@@ -4172,6 +4317,11 @@ void Mailbox::OnEvent(const UiEvent& event) {
     case PE_EVENT_KIND_ACCOUNT_STATE_CHANGED:
         // an account signed out, back in, or can not connect: the marks of its rows and the bar over the list
         AccountStateChanged();
+        break;
+    case PE_EVENT_KIND_DOWNLOAD_PROGRESS:
+        // a first download went on: the tree's marks with the counts, the bar over the list now
+        ScheduleCounts();
+        UpdateDownload();
         break;
     case PE_EVENT_KIND_ACTION_UNDONE:
         // the rows are back already (FolderChanged): why, over the list; the status bar no longer says it was done

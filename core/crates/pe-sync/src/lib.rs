@@ -185,8 +185,34 @@ pub fn tree_depths(folders: &[&FolderInfo]) -> Vec<usize> {
         .collect()
 }
 
+/// How far the first download of a folder is: `done` of its `total` messages are in the store
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Progress {
+    pub done: u64,
+    pub total: u64,
+}
+
+/// Whether a folder's first download is finished: a sync that went through to the end gave it its UIDNEXT
+/// ([`sync_folder`] makes one up for a server that does not say it). A new folder, one whose first sync stopped
+/// halfway and one whose UIDVALIDITY changed have none.
+pub fn first_download_done(folder: &Folder) -> bool {
+    !folder.info.selectable || folder.state.uid_next.is_some()
+}
+
 /// Brings the cached messages of a folder in line with the server. Selects the folder.
 pub async fn sync_folder(client: &mut Client, store: &mut Store, folder: FolderId) -> Result<Report> {
+    sync_folder_with(client, store, folder, &mut |_| {}).await
+}
+
+/// [`sync_folder`], telling `progress` how far the folder's first download is ([`first_download_done`]): once with
+/// what is there before it starts, then after every batch stored. A first download fetches the newest messages
+/// first, so the list is of use while the rest comes; a later sync fetches what came since and is not told.
+pub async fn sync_folder_with(
+    client: &mut Client,
+    store: &mut Store,
+    folder: FolderId,
+    progress: &mut (dyn FnMut(Progress) + Send),
+) -> Result<Report> {
     let cached = store.folder(folder)?;
     let selected = client.select(&cached.info.path).await?;
     let mut report = Report::default();
@@ -203,6 +229,7 @@ pub async fn sync_folder(client: &mut Client, store: &mut Store, folder: FolderI
         };
         store.set_sync_state(folder, &state)?;
     }
+    let first = report.reset || cached.state.uid_next.is_none();
     let known = store.uids(folder)?;
     if let Some(&max_known) = known.last() {
         report.flags_changed = sync_flags(client, store, folder, since, &selected, max_known).await?;
@@ -210,17 +237,28 @@ pub async fn sync_folder(client: &mut Client, store: &mut Store, folder: FolderI
     // the reaction emails taken out of the lists (pe-store reactions.rs) are known too: not fetched again, and let go
     // when they are gone from the server
     let hidden = store.hidden_uids(folder)?;
-    let from = known.last().max(hidden.last()).map_or(1, |uid| uid + 1);
-    report.added = fetch_new(client, store, folder, &selected, from).await?;
-    let gone = if hidden.is_empty() {
-        find_gone(client, &known, &selected, report.added).await?
+    let gone = if first {
+        let (added, gone) = first_download(client, store, folder, &selected, (&known, &hidden), progress).await?;
+        report.added = added;
+        gone
     } else {
-        find_gone(client, &[&known[..], &hidden].concat(), &selected, report.added).await?
+        let from = known.last().max(hidden.last()).map_or(1, |uid| uid + 1);
+        report.added = fetch_new(client, store, folder, &selected, from).await?;
+        if hidden.is_empty() {
+            find_gone(client, &known, &selected, report.added).await?
+        } else {
+            find_gone(client, &[&known[..], &hidden].concat(), &selected, report.added).await?
+        }
     };
 
     let state = SyncState {
         uid_validity: selected.uid_validity,
-        uid_next: selected.uid_next,
+        // the mark of a finished first download: a server that does not say its UIDNEXT gets one past the newest
+        // message known, which is also where the next sync looks for new mail
+        uid_next: match selected.uid_next {
+            Some(next) => Some(next),
+            None => Some(store.uids(folder)?.last().max(hidden.last()).map_or(1, |uid| uid + 1)),
+        },
         highest_modseq: selected.highest_modseq,
     };
     report.removed = store.transaction(|store| {
@@ -329,6 +367,57 @@ async fn fetch_new(
         Some(error) => Err(error.into()),
         None => Ok(added),
     }
+}
+
+/// The first download of a folder, or the rest of one that stopped halfway: every message on the server that the
+/// store does not have (`have`: the UIDs listed and those hidden), the newest first, in batches each stored and told
+/// to `progress`. Returns how many were stored, and the UIDs of `have` the server no longer has.
+async fn first_download(
+    client: &mut Client,
+    store: &mut Store,
+    folder: FolderId,
+    selected: &Selected,
+    have: (&[u64], &[u64]),
+    progress: &mut (dyn FnMut(Progress) + Send),
+) -> Result<(usize, Vec<u64>)> {
+    let on_server: Vec<u64> = if selected.exists == 0 {
+        Vec::new()
+    } else {
+        client.search(&SearchKey::All).await?
+    };
+    let present: HashSet<u64> = on_server.iter().copied().collect();
+    let stored: HashSet<u64> = have.0.iter().chain(have.1).copied().collect();
+    let mut missing: Vec<u64> = on_server.iter().copied().filter(|uid| !stored.contains(uid)).collect();
+    // the newest first: the list is of use while the rest comes
+    missing.sort_unstable_by(|a, b| b.cmp(a));
+    let total = on_server.len() as u64;
+    let mut done = total - missing.len() as u64;
+    progress(Progress { done, total });
+    let mut added = 0;
+    for batch in missing.chunks(BATCH) {
+        let Some(set) = SequenceSet::from_numbers(batch) else {
+            continue;
+        };
+        let mut found: Vec<MessageInfo> = Vec::with_capacity(batch.len());
+        client
+            .fetch_each(&Messages::Uids(set), &summary_query(), &mut |message| {
+                found.extend(summary::summary(message));
+            })
+            .await?;
+        store.transaction(|store| store.add_messages(folder, &found))?;
+        added += found.len();
+        // a message deleted meanwhile is not fetched, and is done all the same
+        done += batch.len() as u64;
+        progress(Progress { done, total });
+    }
+    let gone = have
+        .0
+        .iter()
+        .chain(have.1)
+        .copied()
+        .filter(|uid| !present.contains(uid))
+        .collect();
+    Ok((added, gone))
 }
 
 /// The messages `uids` of `folder` fetched into the list again (a reaction email shown as an email): selected,
