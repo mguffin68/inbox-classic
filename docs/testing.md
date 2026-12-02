@@ -88,3 +88,19 @@ check(shown && undoSendButton.title == Text.uiUndoButton.text, "the status bar o
 let shown = wait_until(60, || text_of(&root, "undo-send") == pe_core::i18n::tr(Text::UiUndoButton)).await;
 check(shown, "the status bar offers Undo");
 ```
+
+## Running some steps
+
+After a failure, rerun only the failing step, and the whole suite once at the end. Each app's UI test takes a list of
+its steps, comma separated, and runs them after the account and the first sync; a name that is no step fails the run.
+A step run alone sees only what it seeds itself, not what the steps before it left.
+
+- **Windows**: `scripts\ui-e2e.ps1 -Only <step>,<step>`, from the Mac `UI_E2E_ARGS="-Only <step>" scripts/win-ui-e2e.sh`.
+  A step's name is what `Step` writes, in lower case with a hyphen for every run of other characters: `a-brand-logo-bimi`
+  for `Step 'a brand logo (BIMI)'`. `-Only painting` runs the paint checks, which the whole run leaves out; `-DarkOnly`,
+  `-NewAccountOnly` and `-PaintOnly` are `-Only dark-mode`, `-Only a-large-new-account` and `-Only painting`.
+- **Mac**: `PE_UI_ONLY=<step>,<step> scripts/mac-ui-e2e.sh`, the names of the `steps` list in `UITest.swift`.
+- **Linux**: `LINUX_DOCKER="-e PE_E2E_ONLY=<step>,<step>" scripts/linux-ui-e2e.sh`, the names of `scenario_steps!` in
+  `linux/src/e2e.rs`. `PE_E2E_SMOKE=1` runs the smoke pass (reading, writing and sending, a conversation, Preferences)
+  and `PE_E2E_PART=<n>` one of the parts CI runs in parallel, each from a fresh start: a step that begins a part
+  (`PART_STARTS`) seeds what it needs itself.

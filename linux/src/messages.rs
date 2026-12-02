@@ -809,7 +809,34 @@ impl MessageList {
                 // GTK scrolls only as far as the row needs, not at all when it is in sight
                 list.scroll_to(first, gtk::ListScrollFlags::NONE);
             }
+            list.reveal_after_layout(first, last);
         });
+    }
+
+    /// The rows `first` to `last` revealed scrolled to once more after the next paint when they are out of sight then:
+    /// GTK lays a list read again out in a later frame than the idle that revealed them (under a slow X server, Fedora
+    /// 44's GTK), and moves it to the row it anchored then, which left the message shown off screen
+    fn reveal_after_layout(self: &Rc<Self>, first: u32, last: u32) {
+        let Some(clock) = self.widget.frame_clock() else {
+            return;
+        };
+        let list = Rc::downgrade(self);
+        let handler: Rc<RefCell<Option<glib::SignalHandlerId>>> = Rc::default();
+        let once = handler.clone();
+        let id = clock.connect_after_paint(move |clock| {
+            if let Some(id) = once.borrow_mut().take() {
+                clock.disconnect(id);
+            }
+            let Some(list) = list.upgrade() else { return };
+            let ends = {
+                let selected = list.selection.ranges();
+                (selected.first(), selected.last())
+            };
+            if ends == (Some(first), Some(last)) && !list.selection_in_sight() {
+                list.scroll_to(first, gtk::ListScrollFlags::NONE);
+            }
+        });
+        *handler.borrow_mut() = Some(id);
     }
 
     pub fn rows(&self) -> u32 {

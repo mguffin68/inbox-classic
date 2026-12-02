@@ -1167,8 +1167,8 @@ Three messages added to the Inbox (read, dated before the others): a plain one, 
 - the switch turned off in Settings, Reading pane: the written message shown is made again, light on white in the dark window, its colors as sent
 - the switch on again and the system's appearance back, for the steps after this one
 
-On Windows a dark pass at the end of the run (`DarkPass` in `ui-e2e.ps1`; `-DarkOnly` runs only the account, the first
-sync and it): the app mode of whoever runs the test is kept, set to dark with `reg.exe` (`AppsUseLightTheme` 0) and put
+On Windows a dark pass at the end of the run (`DarkPass` in `ui-e2e.ps1`; `-Only dark-mode` runs only the account, the
+first sync and it): the app mode of whoever runs the test is kept, set to dark with `reg.exe` (`AppsUseLightTheme` 0) and put
 back at the end, also after a run stopped midway. The app started again in dark mode, the passwords asked for again
 (`dark-win-logon`, dark), a conversation of two, a newsletter with backgrounds of its own and a plain message added.
 Each check samples the screen's pixels: a dark surface has a median brightness under 70, its words a pixel over 170.

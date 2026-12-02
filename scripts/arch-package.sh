@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Builds the Arch Linux packages of linux/arch/PKGBUILD with scripts/arch-makepkg.sh (which CI's arch job runs too),
-# x86_64 and aarch64, each in a container of its architecture, then installs each into a clean container and starts
-# it with --version:
+# Builds the Arch Linux packages of linux/arch/PKGBUILD with scripts/arch-makepkg.sh (which CI's arch-package job runs
+# too), x86_64 and aarch64, each in a container of its architecture, then installs each into a clean container and
+# starts it with --version:
 #
 #   scripts/arch-package.sh [x86_64|aarch64 ...]             from the working tree: a tarball of it stands in for
 #                                                            the release's

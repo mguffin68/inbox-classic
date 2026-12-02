@@ -92,8 +92,58 @@ if [ "$translations_ok" = "no" ]; then
         fail "No release while translations wait: review them on master first, or ALLOW_UNREVIEWED=1 to release anyway"
     fi
 fi
-# the deep test (docs/deep-test-plan.md): a passing run of the deep workflow on this commit for every platform that has
-# a driver, started by hand (gh workflow run deep.yml --ref <tag>) while CI runs. ALLOW_NO_DEEP=1 releases anyway.
+# The commits whose CI and deep test count for this one: itself, and its parent when this commit changes only what
+# release-please writes (the changelog, its manifest, the version in core/Cargo.toml and its extra-files of
+# release-please-config.json, and in the lockfiles the version of the workspace's own packages, nothing else). So the
+# green CI and deep test of master before the release PR was merged count for the tag: one round of each, not two.
+release_only() {
+    local parent=$1 commit=$2 file old new
+    old=$(git show "$parent:core/Cargo.toml" | sed -n 's/^version = "\([0-9.]*\)"/\1/p' | head -1)
+    new=$(git show "$commit:core/Cargo.toml" | sed -n 's/^version = "\([0-9.]*\)"/\1/p' | head -1)
+    [ -n "$old" ] && [ -n "$new" ] && [ "$old" != "$new" ] || return 1
+    while IFS= read -r file; do
+        case "$file" in
+            CHANGELOG.md | .release-please-manifest.json) ;;
+            core/Cargo.toml | linux/Cargo.toml | linux/arch/PKGBUILD | linux/fedora/inbox-classic.spec)
+                # the lines changed, the old version in them and the new one taken for the same word, pair up
+                [ -z "$(git diff -U0 "$parent" "$commit" -- "$file" | OLD=$old NEW=$new awk '
+                    function word(line, version, at) {
+                        at = index(line, version)
+                        return at ? substr(line, 1, at - 1) "<version>" substr(line, at + length(version)) : line "<none>"
+                    }
+                    /^(---|\+\+\+) / { next }
+                    /^-/ { lines[word(substr($0, 2), ENVIRON["OLD"])]++ }
+                    /^\+/ { lines[word(substr($0, 2), ENVIRON["NEW"])]-- }
+                    END { for (line in lines) if (lines[line] || line ~ /<none>$/) print line }')" ] || return 1
+                ;;
+            core/Cargo.lock | linux/Cargo.lock)
+                # the parent's lockfile with the version of the workspace's own packages (those without a source)
+                # moved to the new one is the commit's, byte for byte
+                lock_moved "$parent" "$file" "$old" "$new" | cmp -s - <(git show "$commit:$file") || return 1
+                ;;
+            *) return 1 ;;
+        esac
+    done < <(git diff --name-only "$parent" "$commit")
+}
+lock_moved() {
+    git show "$1:$2" | OWN=$(git show "$1:$2" | awk '
+        /^\[\[package\]\]/ { if (name && !source) print name; name = ""; source = 0 }
+        /^name = / { name = $3 }
+        /^source = / { source = 1 }
+        END { if (name && !source) print name }') OLD=$3 NEW=$4 awk '
+        BEGIN { n = split(ENVIRON["OWN"], names, "\n"); for (i = 1; i <= n; i++) own[names[i]] = 1 }
+        /^\[\[package\]\]/ { name = "" }
+        /^name = / { name = $3 }
+        (name in own) && $0 == "version = \"" ENVIRON["OLD"] "\"" { print "version = \"" ENVIRON["NEW"] "\""; next }
+        { print }'
+}
+COMMITS=$(git rev-parse HEAD)
+if parent=$(git rev-parse -q --verify HEAD^1) && release_only "$parent" HEAD; then
+    COMMITS="$COMMITS $parent"
+fi
+# the deep test (docs/deep-test-plan.md): a passing run of the deep workflow on one of COMMITS for every platform that
+# has a driver, started by hand: on master before the release PR is merged (gh workflow run deep.yml --ref master), or
+# on the tag (gh workflow run deep.yml --ref <tag>). ALLOW_NO_DEEP=1 releases anyway.
 DEEP_PLATFORMS="linux mac windows"
 deep_job() {
     case "$1" in
@@ -102,20 +152,34 @@ deep_job() {
         windows) echo "The Windows app" ;;
     esac
 }
-deep_passed=$(gh run list --repo "$REPO" --workflow deep.yml --commit "$(git rev-parse HEAD)" --event workflow_dispatch \
-    --json databaseId --jq '.[].databaseId' 2>/dev/null | while read -r run; do
-    gh run view "$run" --repo "$REPO" --json jobs --jq '.jobs[] | select(.conclusion == "success") | .name'
-done || true)
+# the jobs that passed in the deep test of a commit, one name a line
+deep_passed() {
+    gh run list --repo "$REPO" --workflow deep.yml --commit "$1" --event workflow_dispatch \
+        --json databaseId --jq '.[].databaseId' 2>/dev/null | while read -r run; do
+        gh run view "$run" --repo "$REPO" --json jobs --jq '.jobs[] | select(.conclusion == "success") | .name'
+    done || true
+}
 deep_missing=""
 for platform in $DEEP_PLATFORMS; do
-    grep -qxF "$(deep_job "$platform")" <<<"$deep_passed" || deep_missing="$deep_missing $platform"
+    found=""
+    for commit in $COMMITS; do
+        if grep -qxF "$(deep_job "$platform")" <<<"$(deep_passed "$commit")"; then
+            found=$commit
+            break
+        fi
+    done
+    if [ -n "$found" ]; then
+        echo "Deep test of ${platform}: passed on $(git log -1 --format='%h %s' "$found")"
+    else
+        deep_missing="$deep_missing $platform"
+    fi
 done
 if [ -n "$deep_missing" ]; then
     if [ "${ALLOW_NO_DEEP:-}" = "1" ]; then
         echo "!!  ALLOW_NO_DEEP=1: releasing without a passing deep test of:${deep_missing}" >&2
         sleep 5
     else
-        fail "No passing deep test of this commit for:${deep_missing} (gh workflow run deep.yml --ref ${TAG}), or ALLOW_NO_DEEP=1 to release anyway"
+        fail "No passing deep test of $(echo $COMMITS | tr ' ' '/') for:${deep_missing} (gh workflow run deep.yml --ref ${TAG}), or ALLOW_NO_DEEP=1 to release anyway"
     fi
 fi
 if building windows; then
@@ -139,8 +203,19 @@ if [ "$BUILD_ONLY" != "yes" ]; then
     git fetch --quiet --tags origin
     git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null || fail "No tag ${TAG}"
     [ "$(git rev-parse HEAD)" = "$(git rev-parse "${TAG}^{commit}")" ] || fail "HEAD is not ${TAG}, check out the tag (git checkout ${TAG}) and run again"
-    CI=$(gh run list --repo "$REPO" --workflow CI --commit "$(git rev-parse HEAD)" --json conclusion --jq '.[0].conclusion')
-    [ "$CI" = "success" ] || fail "CI of ${TAG} is '${CI:-not run}', not success"
+    # a run of all of CI (a push, the nightly run or one started by hand, never a pull request's) that passed on one
+    # of COMMITS
+    ci_commit=""
+    for commit in $COMMITS; do
+        passed=$(gh run list --repo "$REPO" --workflow CI --commit "$commit" --json event,conclusion \
+            --jq '[.[] | select(.event != "pull_request" and .conclusion == "success")] | length')
+        if [ "${passed:-0}" -gt 0 ]; then
+            ci_commit=$commit
+            break
+        fi
+    done
+    [ -n "$ci_commit" ] || fail "No passing CI of $(echo $COMMITS | tr ' ' '/') (the tag, or its parent when the tag changes only release-please's files)"
+    echo "CI: passed on $(git log -1 --format='%h %s' "$ci_commit")"
     [ -d "$HOMEPAGE/.git" ] || fail "No homepage checkout at ${HOMEPAGE}"
     [ -z "$(git -C "$HOMEPAGE" status --porcelain)" ] || fail "The homepage checkout has changes"
 fi

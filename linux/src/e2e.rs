@@ -678,9 +678,21 @@ async fn wait_until(seconds: u64, mut condition: impl FnMut() -> bool) -> bool {
     wait_for(seconds, || condition().then_some(())).await.is_some()
 }
 
+/// The window drawn into a texture, as [`capture_once`] draws it. A capture that comes back empty (a window between
+/// two paints under a busy Xvfb) is taken again after the next frames, a few times, before there is no picture
+async fn capture(window: &gtk::Window) -> Option<gdk::Texture> {
+    for _ in 0..3 {
+        if let Some(texture) = capture_once(window).await {
+            return Some(texture);
+        }
+        pause(500).await;
+    }
+    capture_once(window).await
+}
+
 /// The window drawn into a texture: GTK's drawing of it, the web views as WebKit draws them (dimmed as the rest
 /// when a dialog is over them), the dialogs over that with their own web views, and the open popovers
-async fn capture(window: &gtk::Window) -> Option<gdk::Texture> {
+async fn capture_once(window: &gtk::Window) -> Option<gdk::Texture> {
     let (width, height) = (window.width(), window.height());
     if width <= 0 || height <= 0 {
         return None;
@@ -1215,6 +1227,148 @@ fn command(command: Command) {
 
 // ---- the scenario ----
 
+// Every step after the account is added, in the order of the whole run. Each part of PE_E2E_PART (CI runs them as
+// jobs of their own, each from a fresh start) begins at one of PART_STARTS and runs to the next, so a step of a later
+// part makes what it needs when it is not there (a contact, a key, an unread message) rather than count on a step of
+// an earlier part, and passes in the whole run and in its part alike.
+macro_rules! scenario_steps {
+    ($($name:literal => $($step:path),+;)+) => {
+        const STEPS: &[&str] = &[$($name),+];
+
+        async fn run_step(d: &Driver, name: &str) {
+            match name {
+                $($name => { $($step(d).await;)+ })+
+                _ => d.check(false, &format!("{name} is a step")),
+            }
+        }
+    };
+}
+
+scenario_steps! {
+    "reading" => reading;
+    "account-status" => account_status::account_status;
+    "writing" => writing;
+    "not-downloaded" => steps::not_downloaded;
+    "large-message" => steps::large_message;
+    "tall-message" => steps::tall_message;
+    "outbox" => outbox;
+    "drafts" => drafts;
+    "drafts-saved-automatically" => drafts_saved_automatically;
+    "undo-send" => undo_send;
+    "attachment-reminder" => attachment_reminder;
+    "other-addresses" => other_addresses;
+    "sender-checks" => sender_checks;
+    "rules" => rules::message_rules;
+    "keys" => keys::encryption_keys, secure::signed_and_encrypted, compose_keys::signing_and_encrypting,
+        finding::finding_and_publishing;
+    "found-on-encrypt" => compose_keys::found_on_encrypt;
+    "attachments" => attach::opening_attachments;
+    "previews" => previews::previews;
+    "secure-previews" => secure::attachment_previews;
+    "text-size" => text_size;
+    "send-receive" => send_receive;
+    "finding" => finding;
+    "words-without-spaces" => words_without_spaces;
+    "files" => files;
+    "organizing" => organizing;
+    "flagged-folder" => flagged_folder;
+    "folder-opens-message" => steps::folder_opens_message;
+    "unsubscribing" => steps::unsubscribing;
+    "invitation-and-logo" => steps::invitation_and_logo;
+    "one-account-tree" => steps::one_account_tree;
+    "many-pages" => steps::many_pages;
+    "agent" => steps::agent;
+    "mark-all-read" => steps::mark_all_read;
+    "dragging" => steps::dragging;
+    "several-messages" => steps::several_messages;
+    "many-messages" => steps::many_messages;
+    "messages-as-files" => steps::messages_as_files;
+    "flag-colors" => steps::flag_colors;
+    "junk" => steps::junk;
+    "message-window" => steps::message_window;
+    "keyboard-reading" => steps::keyboard_reading;
+    "conversations" => steps::conversations;
+    "long-conversation" => long_conversation::long_conversation;
+    "details" => details::details;
+    "bounces" => steps::bounces;
+    "one-time-codes" => steps::one_time_codes;
+    "reactions" => reactions::reactions;
+    "hide-read" => hide_read::hide_read;
+    "folder-list" => layout::folder_list;
+    "columns" => layout::columns;
+    "list-pictures" => layout::list_pictures;
+    "contact-picture" => layout::contact_picture;
+    "trusted-pictures" => pictures::trusted;
+    "picture-options" => pictures::options;
+    "watch" => watch::watch_and_ignore;
+    "folders" => steps::folders;
+    "closing-a-message" => steps::closing_a_message;
+    "mailto" => steps::mailto;
+    "open-eml" => steps::open_eml;
+    "completing" => steps::completing;
+    "signature" => steps::signature;
+    "contacts" => contacts::address_book;
+    "gmail" => steps::gmail;
+    "wrong-password" => wrong_password;
+    "all-inboxes" => steps::all_inboxes;
+    "all-inboxes-by-account" => steps::all_inboxes_by_account;
+    "omarchy-title-bar" => steps::omarchy_title_bar;
+    "reorder-accounts" => steps::reorder_accounts;
+    "all-sent-and-drafts" => steps::all_sent_and_drafts;
+    "new-account" => new_account::large_new_account;
+    "between-accounts" => steps::between_accounts;
+    "accounts" => accounts;
+    "sign-in-apps" => sign_in_apps;
+    "setup" => setup::settings_and_accounts;
+    "sync" => sync::settings_sync;
+    "encryption-settings" => encrypted_list::encryption_settings;
+    "languages" => steps::languages;
+    "language-tour" => steps::language_tour;
+    "about-and-help" => about_and_help;
+    "printing" => printing;
+    "dark" => dark::dark_messages;
+    "opened-from-store" => steps::opened_from_store;
+    "encrypted-list" => encrypted_list::in_the_list_and_the_search;
+}
+
+/// Where each part of PE_E2E_PART but the first begins
+const PART_STARTS: &[&str] = &["agent", "wrong-password"];
+
+/// The smoke pass of PE_E2E_SMOKE=1 (CI's on Arch and Fedora for most pull requests): reading, writing and sending,
+/// a conversation and Preferences, each of them seeding what it needs
+const SMOKE: &[&str] = &["reading", "writing", "conversations", "languages"];
+
+/// The steps of this run, in the order of the whole run: those PE_E2E_ONLY names (comma separated, to rerun a step
+/// that failed without the whole run), the smoke pass of PE_E2E_SMOKE=1, the part of PE_E2E_PART=<n>, or all of them.
+/// A name that is no step, or a part that does not exist, is an error
+fn chosen_steps() -> Result<Vec<&'static str>, String> {
+    let env = |name| std::env::var(name).ok().filter(|v| !v.is_empty());
+    if let Some(only) = env("PE_E2E_ONLY") {
+        let names: Vec<&str> = only.split(',').map(str::trim).filter(|n| !n.is_empty()).collect();
+        let unknown: Vec<&str> = names.iter().copied().filter(|n| !STEPS.contains(n)).collect();
+        if !unknown.is_empty() {
+            return Err(format!("PE_E2E_ONLY names no step: {}", unknown.join(", ")));
+        }
+        return Ok(STEPS.iter().copied().filter(|s| names.contains(s)).collect());
+    }
+    if env("PE_E2E_SMOKE").as_deref() == Some("1") {
+        return Ok(SMOKE.to_vec());
+    }
+    let Some(part) = env("PE_E2E_PART") else {
+        return Ok(STEPS.to_vec());
+    };
+    let starts: Option<Vec<usize>> = PART_STARTS.iter().map(|s| STEPS.iter().position(|n| n == s)).collect();
+    let Some(mut bounds) = starts else {
+        return Err("PART_STARTS names a step that is not in STEPS".into());
+    };
+    bounds.insert(0, 0);
+    bounds.push(STEPS.len());
+    match part.parse::<usize>() {
+        Ok(n) if n >= 1 && n < bounds.len() => Ok(STEPS[bounds[n - 1]..bounds[n]].to_vec()),
+        _ => Err(format!("PE_E2E_PART is 1 to {}, not {part}", bounds.len() - 1)),
+    }
+}
+
 async fn scenario(d: Rc<Driver>) {
     // the steps that open messages see them downloaded when opened; the step of Preferences checks the choices
     let _ = shell().core.set_download_ahead(pe_core::Ahead::Never);
@@ -1225,6 +1379,13 @@ async fn scenario(d: Rc<Driver>) {
     // the Classic layout, whatever the window's width, so the screenshots of every step are of it; the layout steps
     // choose the others
     shell().settings.set_text(crate::settings::LAYOUT, Some("classic"));
+    let chosen = match chosen_steps() {
+        Ok(chosen) => chosen,
+        Err(problem) => {
+            d.blocked(&problem);
+            return;
+        }
+    };
     // every later step reads the account's mail: without it, one line says why, not every step after
     if !add_account(&d, "Alex Morgan", "testuser", "testpass", true, false).await {
         d.blocked("the first account was not added");
@@ -1235,118 +1396,9 @@ async fn scenario(d: Rc<Driver>) {
         d.blocked("the first sync did not bring the account's folders and messages");
         return;
     }
-    // while working on one step: PE_E2E_ONLY=<step> (in LINUX_DOCKER="-e PE_E2E_ONLY=...") runs only it after the
-    // account is set up
-    if let Ok(only) = std::env::var("PE_E2E_ONLY") {
-        match only.as_str() {
-            "conversations" => {
-                steps::conversations(&d).await;
-                long_conversation::long_conversation(&d).await;
-            }
-            "sync" => sync::settings_sync(&d).await,
-            "languages" => steps::languages(&d).await,
-            "reactions" => reactions::reactions(&d).await,
-            "account-status" => account_status::account_status(&d).await,
-            "details" => details::details(&d).await,
-            "new-account" => new_account::large_new_account(&d).await,
-            "contacts" => contacts::address_book(&d).await,
-            "keys" => {
-                keys::encryption_keys(&d).await;
-                secure::signed_and_encrypted(&d).await;
-                compose_keys::signing_and_encrypting(&d).await;
-                finding::finding_and_publishing(&d).await;
-            }
-            _ => {}
-        }
-        steps::closing(&d).await;
-        return;
+    for name in chosen {
+        run_step(&d, name).await;
     }
-    reading(&d).await;
-    account_status::account_status(&d).await;
-    writing(&d).await;
-    steps::not_downloaded(&d).await;
-    steps::large_message(&d).await;
-    steps::tall_message(&d).await;
-    outbox(&d).await;
-    drafts(&d).await;
-    drafts_saved_automatically(&d).await;
-    undo_send(&d).await;
-    attachment_reminder(&d).await;
-    other_addresses(&d).await;
-    sender_checks(&d).await;
-    rules::message_rules(&d).await;
-    keys::encryption_keys(&d).await;
-    secure::signed_and_encrypted(&d).await;
-    compose_keys::signing_and_encrypting(&d).await;
-    finding::finding_and_publishing(&d).await;
-    compose_keys::found_on_encrypt(&d).await;
-    attach::opening_attachments(&d).await;
-    previews::previews(&d).await;
-    secure::attachment_previews(&d).await;
-    text_size(&d).await;
-    send_receive(&d).await;
-    finding(&d).await;
-    words_without_spaces(&d).await;
-    files(&d).await;
-    organizing(&d).await;
-    flagged_folder(&d).await;
-    steps::folder_opens_message(&d).await;
-    steps::unsubscribing(&d).await;
-    steps::invitation_and_logo(&d).await;
-    steps::one_account_tree(&d).await;
-    steps::many_pages(&d).await;
-    steps::agent(&d).await;
-    steps::mark_all_read(&d).await;
-    steps::dragging(&d).await;
-    steps::several_messages(&d).await;
-    steps::many_messages(&d).await;
-    steps::messages_as_files(&d).await;
-    steps::flag_colors(&d).await;
-    steps::junk(&d).await;
-    steps::message_window(&d).await;
-    steps::keyboard_reading(&d).await;
-    steps::conversations(&d).await;
-    long_conversation::long_conversation(&d).await;
-    details::details(&d).await;
-    steps::bounces(&d).await;
-    steps::one_time_codes(&d).await;
-    reactions::reactions(&d).await;
-    hide_read::hide_read(&d).await;
-    layout::folder_list(&d).await;
-    layout::columns(&d).await;
-    layout::list_pictures(&d).await;
-    layout::contact_picture(&d).await;
-    pictures::trusted(&d).await;
-    pictures::options(&d).await;
-    watch::watch_and_ignore(&d).await;
-    steps::folders(&d).await;
-    steps::closing_a_message(&d).await;
-    steps::mailto(&d).await;
-    steps::open_eml(&d).await;
-    steps::completing(&d).await;
-    steps::signature(&d).await;
-    contacts::address_book(&d).await;
-    steps::gmail(&d).await;
-    wrong_password(&d).await;
-    steps::all_inboxes(&d).await;
-    steps::all_inboxes_by_account(&d).await;
-    steps::omarchy_title_bar(&d).await;
-    steps::reorder_accounts(&d).await;
-    steps::all_sent_and_drafts(&d).await;
-    new_account::large_new_account(&d).await;
-    steps::between_accounts(&d).await;
-    accounts(&d).await;
-    sign_in_apps(&d).await;
-    setup::settings_and_accounts(&d).await;
-    sync::settings_sync(&d).await;
-    encrypted_list::encryption_settings(&d).await;
-    steps::languages(&d).await;
-    steps::language_tour(&d).await;
-    about_and_help(&d).await;
-    printing(&d).await;
-    dark::dark_messages(&d).await;
-    steps::opened_from_store(&d).await;
-    encrypted_list::in_the_list_and_the_search(&d).await;
     steps::closing(&d).await;
 }
 

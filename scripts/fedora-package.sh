@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Builds the Fedora packages of linux/fedora/inbox-classic.spec with scripts/fedora-rpmbuild.sh (which CI's fedora job
-# runs too), x86_64 and aarch64, each in a Fedora 44 container of its architecture, then installs each into clean
-# Fedora 44 and 45 containers and starts it with --version:
+# Builds the Fedora packages of linux/fedora/inbox-classic.spec with scripts/fedora-rpmbuild.sh (which CI's
+# fedora-package job runs too), x86_64 and aarch64, each in a Fedora 44 container of its architecture, then installs
+# each into clean Fedora 44 and 45 containers and starts it with --version:
 #
 #   scripts/fedora-package.sh [x86_64|aarch64 ...]             from the working tree: a tarball of it stands in for
 #                                                              the release's

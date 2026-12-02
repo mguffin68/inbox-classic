@@ -124,7 +124,7 @@ async fn check_bar(d: &Driver, what: &str, words: &str, tone: &str, pictures: &[
 }
 
 /// The keys of the fixtures in Encryption Keys: the account's (with its passphrase), Alice's and Mallory's
-async fn import_keys(d: &Driver) {
+pub(super) async fn import_keys(d: &Driver) {
     let Some(keys) = keys::open_keys(d).await else { return };
     FILE_ANSWERS.with(|a| a.borrow_mut().push_back(vec![fixture("me.asc")]));
     click(&keys, "keys-import");

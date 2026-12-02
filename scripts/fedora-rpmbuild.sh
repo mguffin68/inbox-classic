@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds the Fedora package inside a Fedora system, as root (a container): the spec's build dependencies, rpmbuild,
-# and rpmlint on the spec and the package. scripts/fedora-package.sh runs it in Docker, CI's fedora job in its own
-# container, as arch-makepkg.sh does for Arch.
+# and rpmlint on the spec and the package. scripts/fedora-package.sh runs it in Docker, CI's fedora-package job in its
+# own container, as arch-makepkg.sh does for Arch.
 #
 #   scripts/fedora-rpmbuild.sh <folder> [--install]
 #

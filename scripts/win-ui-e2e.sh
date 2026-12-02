@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Runs the UI end-to-end test (scripts/ui-e2e.ps1) against the built app on the desktop of the Windows machine, through
 # an interactive scheduled task, and copies its log and screenshots to build/ui-e2e here. Build first with
-# scripts/win-build.sh. Needs a logged in, unlocked desktop session. UI_E2E_ARGS=-DarkOnly runs only the dark pass
+# scripts/win-build.sh. Needs a logged in, unlocked desktop session. UI_E2E_ARGS="-Only <step>,<step>" runs only those
+# steps after the account (scripts/ui-e2e.ps1 says how they are named)
 set -euo pipefail
 cd "$(dirname "$0")/.."
 . scripts/win-env.sh
