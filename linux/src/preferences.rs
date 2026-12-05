@@ -89,7 +89,11 @@ fn group_of(group: SettingsGroup) -> adw::PreferencesGroup {
         crate::sync::group_built(&shown);
     }
     // dark messages are moot while the app is always light
-    let row = |wanted: Setting| rows.iter().find(|(setting, _)| *setting == wanted).map(|(_, row)| row.clone());
+    let row = |wanted: Setting| {
+        rows.iter()
+            .find(|(setting, _)| *setting == wanted)
+            .map(|(_, row)| row.clone())
+    };
     if let (Some(appearance), Some(dark)) = (row(Setting::Appearance), row(Setting::DarkMessages)) {
         let light = pe_core::appearance::Appearance::Light.number();
         appearance

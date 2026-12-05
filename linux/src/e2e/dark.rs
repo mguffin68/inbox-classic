@@ -212,7 +212,12 @@ async fn choose_dark(d: &Driver) {
         .as_ref()
         .and_then(|row| row.model())
         .and_downcast::<gtk::StringList>()
-        .map(|list| (0..list.n_items()).filter_map(|at| list.string(at)).map(String::from).collect())
+        .map(|list| {
+            (0..list.n_items())
+                .filter_map(|at| list.string(at))
+                .map(String::from)
+                .collect()
+        })
         .unwrap_or_default();
     let wanted: Vec<String> = pe_core::appearance::ALL.iter().map(|a| a.name()).collect();
     d.check(
