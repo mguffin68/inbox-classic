@@ -8,6 +8,7 @@
 
 mod activity;
 pub mod agents;
+pub mod appearance;
 pub mod attachment_words;
 mod authres;
 pub mod autocrypt;

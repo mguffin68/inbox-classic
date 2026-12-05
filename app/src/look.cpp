@@ -214,6 +214,23 @@ struct DarkApi {
     bool loaded = false;
 };
 DarkApi g_api;
+// Options' appearance (SetAppearance)
+PeAppearance g_appearance = PE_APPEARANCE_SYSTEM;
+
+// uxtheme's app mode for the appearance: 1 dark menus and scroll bars when Windows' app mode is dark, 2 always dark, 3
+// always light
+int PreferredAppMode() {
+    constexpr int kAllowDark = 1, kForceDark = 2, kForceLight = 3;
+    switch (g_appearance) {
+    case PE_APPEARANCE_LIGHT:
+        return kForceLight;
+    case PE_APPEARANCE_DARK:
+        return kForceDark;
+    case PE_APPEARANCE_SYSTEM:
+        break;
+    }
+    return kAllowDark;
+}
 
 // Windows' build number (10.0.x for Windows 10 and 11), 0 when it can not be read
 DWORD WindowsBuild() {
@@ -249,8 +266,7 @@ void LoadDarkApi() {
         OutputDebugStringW(L"Inbox Classic: uxtheme's dark mode exports are missing, staying light\n");
         return;
     }
-    constexpr int kAllowDark = 1;
-    g_api.setPreferredAppMode(kAllowDark);
+    g_api.setPreferredAppMode(PreferredAppMode());
     g_api.refreshPolicy();
     g_api.flushMenuThemes();
 }
@@ -269,7 +285,7 @@ Colors CurrentColors(bool& dark) {
     if (HighContrast()) {
         return SystemColors();
     }
-    dark = g_api.loaded && AppModeDark();
+    dark = g_api.loaded && pe_appearance_dark(g_appearance, g_appearance == PE_APPEARANCE_SYSTEM && AppModeDark());
     return dark ? DarkColors() : LightColors();
 }
 
@@ -1362,6 +1378,16 @@ BOOL CALLBACK FollowMode(HWND window, LPARAM) {
 }
 
 }  // namespace
+
+void SetAppearance(PeAppearance appearance) {
+    g_appearance = appearance;
+    if (g_api.loaded) {
+        g_api.setPreferredAppMode(PreferredAppMode());
+    }
+    if (g_built) {
+        Refresh();
+    }
+}
 
 void Refresh() {
     bool dark = false;

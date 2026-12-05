@@ -75,6 +75,7 @@ pub(crate) fn preferences() -> Vec<(String, String)> {
                 "folder_list" => flag(crate::mailbox::folder_list_shown()),
                 "list_pictures" => flag(shell.settings.bool(settings::LIST_PICTURES, true)),
                 "layout" => (shell.main().layout_mode() as u32).to_string(),
+                "appearance" => settings::appearance(&shell.settings).number().to_string(),
                 "language" => shell.settings.text(settings::LANGUAGE).unwrap_or_default(),
                 _ => return None,
             };
@@ -116,6 +117,10 @@ pub(crate) fn apply_preferences(prefs: &[(String, String)]) -> bool {
                 if mode != main.layout_mode() {
                     main.set_layout_mode(mode);
                 }
+            }
+            "appearance" => {
+                let appearance = pe_core::appearance::Appearance::from_number(value.parse().unwrap_or(0));
+                crate::preferences::set_appearance(appearance);
             }
             "language" => {
                 let chosen = (!value.is_empty()).then_some(value.as_str());

@@ -706,7 +706,18 @@ ui-download-ahead-never = Solo al abrirlos
 ui-download-limit = &Espacio máximo por cuenta:
 ui-send-delay = &Retraso antes de enviar:
 ui-send-delay-note = Durante la cuenta atrás puede cancelar el envío con Deshacer. Esta opción termina cuando acaba la cuenta atrás, aunque el mensaje siga pendiente de envío.
-ui-dark-messages = Mostrar los mensajes sobre &fondo oscuro cuando Inbox Classic esté en modo oscuro
+# review: new
+ui-settings-appearance = Apariencia
+# review: new
+ui-appearance-label = Aparie&ncia:
+# review: new
+ui-appearance-system = Predeterminado del sistema
+# review: new
+ui-appearance-light = Claro
+# review: new
+ui-appearance-dark = Oscuro
+# review: changed
+ui-dark-messages = Mostrar los mensajes sobre &fondo oscuro en modo oscuro
 ui-preview-show = Mostrar los archivos ad&juntos en los mensajes
 ui-preview-show-note = Muestra las imágenes y las primeras páginas de los archivos PDF después del texto del mensaje. Inbox Classic genera estas vistas previas sin ejecutar el código que puedan contener los archivos.
 ui-preview-pdfs = Mostrar archivos &PDF en los mensajes

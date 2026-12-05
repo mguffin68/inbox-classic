@@ -710,7 +710,18 @@ ui-download-ahead-never = Solo quando vengono aperti
 ui-download-limit = &Limite di spazio per account:
 ui-send-delay = Attesa pr&ima dell’invio:
 ui-send-delay-note = Durante il conto alla rovescia puoi annullare l’invio con Annulla. Questa possibilità termina alla fine del conto alla rovescia, anche se il messaggio è ancora in attesa di invio.
-ui-dark-messages = Mostra &i messaggi su sfondo scuro quando Inbox Classic è in modalità scura
+# review: new
+ui-settings-appearance = Aspetto
+# review: new
+ui-appearance-label = A&spetto:
+# review: new
+ui-appearance-system = Predefinito del sistema
+# review: new
+ui-appearance-light = Chiaro
+# review: new
+ui-appearance-dark = Scuro
+# review: changed
+ui-dark-messages = Mostra i messaggi su sfondo s&curo in modalità scura
 ui-preview-show = Mostra gli alle&gati nei messaggi
 ui-preview-show-note = Mostra le immagini e le prime pagine dei PDF dopo il testo del messaggio. Inbox Classic crea le anteprime senza eseguire script o altri contenuti attivi dei file.
 ui-preview-pdfs = Mostra i &file PDF nei messaggi

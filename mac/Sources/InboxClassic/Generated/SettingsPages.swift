@@ -30,7 +30,7 @@ enum SettingsPage: String, CaseIterable {
     /// Its groups in order
     var groups: [SettingsGroup] {
         switch self {
-        case .general: return [.language, .newMail, .sending, .defaultApps, .updates]
+        case .general: return [.language, .appearance, .newMail, .sending, .defaultApps, .updates]
         case .reading: return [.messageList, .messages, .encryption]
         case .downloading: return [.downloading]
         case .sync: return [.sync, .syncWhat]
@@ -41,6 +41,7 @@ enum SettingsPage: String, CaseIterable {
 /// A group of a pane: set apart by space, its title in the label column on its first row
 enum SettingsGroup {
     case language
+    case appearance
     case newMail
     case sending
     case defaultApps
@@ -56,6 +57,7 @@ enum SettingsGroup {
     var label: Text? {
         switch self {
         case .language: return .uiSettingsLanguage
+        case .appearance: return .uiSettingsAppearance
         case .newMail: return .uiSettingsNewMail
         case .sending: return .uiSettingsSending
         case .defaultApps: return .uiSettingsDefaultApps
@@ -73,6 +75,7 @@ enum SettingsGroup {
     var note: Text? {
         switch self {
         case .language: return nil
+        case .appearance: return nil
         case .newMail: return nil
         case .sending: return nil
         case .defaultApps: return nil
@@ -90,12 +93,13 @@ enum SettingsGroup {
     var settings: [Setting] {
         switch self {
         case .language: return [.language]
+        case .appearance: return [.appearance, .darkMessages]
         case .newMail: return [.notifyNewMail, .codesInNotifications]
         case .sending: return [.sendDelay]
         case .defaultApps: return [.defaultMailApp, .emlDefault]
         case .updates: return [.checkForUpdates]
         case .messageList: return [.layout, .groupByConversation, .conversationOrder, .listPictures]
-        case .messages: return [.darkMessages, .showPreviews, .pdfPreviews, .picturesAlways, .trustedSenders]
+        case .messages: return [.showPreviews, .pdfPreviews, .picturesAlways, .trustedSenders]
         case .encryption: return [.searchEncrypted, .keyserver]
         case .downloading: return [.downloadAhead, .downloadLimit]
         case .sync: return [.syncPlace, .syncStatus, .syncSetUp, .syncNow, .syncComputers, .syncHistory, .syncTurnOff]
@@ -112,6 +116,8 @@ enum SettingKind {
 /// A setting of the settings window
 enum Setting {
     case language
+    case appearance
+    case darkMessages
     case notifyNewMail
     case codesInNotifications
     case sendDelay
@@ -122,7 +128,6 @@ enum Setting {
     case groupByConversation
     case conversationOrder
     case listPictures
-    case darkMessages
     case showPreviews
     case pdfPreviews
     case picturesAlways
@@ -154,6 +159,8 @@ enum Setting {
     var kind: SettingKind {
         switch self {
         case .language: return .choice
+        case .appearance: return .choice
+        case .darkMessages: return .toggle
         case .notifyNewMail: return .toggle
         case .codesInNotifications: return .toggle
         case .sendDelay: return .choice
@@ -164,7 +171,6 @@ enum Setting {
         case .groupByConversation: return .toggle
         case .conversationOrder: return .choice
         case .listPictures: return .toggle
-        case .darkMessages: return .toggle
         case .showPreviews: return .toggle
         case .pdfPreviews: return .toggle
         case .picturesAlways: return .toggle
@@ -199,6 +205,8 @@ enum Setting {
     var label: Text {
         switch self {
         case .language: return .uiLanguageLabel
+        case .appearance: return .uiAppearanceLabel
+        case .darkMessages: return .uiDarkMessages
         case .notifyNewMail: return .uiNotifyNewMail
         case .codesInNotifications: return .uiCodesInNotifications
         case .sendDelay: return .uiSendDelay
@@ -209,7 +217,6 @@ enum Setting {
         case .groupByConversation: return .uiGroupByConversation
         case .conversationOrder: return .uiConversationOrder
         case .listPictures: return .uiListPictures
-        case .darkMessages: return .uiDarkMessages
         case .showPreviews: return .uiPreviewShow
         case .pdfPreviews: return .uiPreviewPdfs
         case .picturesAlways: return .uiPicturesAlwaysOption
@@ -244,6 +251,8 @@ enum Setting {
     var note: Text? {
         switch self {
         case .language: return .uiRestartNote
+        case .appearance: return nil
+        case .darkMessages: return nil
         case .notifyNewMail: return nil
         case .codesInNotifications: return nil
         case .sendDelay: return .uiSendDelayNote
@@ -254,7 +263,6 @@ enum Setting {
         case .groupByConversation: return nil
         case .conversationOrder: return nil
         case .listPictures: return .uiListPicturesNote
-        case .darkMessages: return nil
         case .showPreviews: return .uiPreviewShowNote
         case .pdfPreviews: return nil
         case .picturesAlways: return .uiPicturesAlwaysWarning
@@ -289,6 +297,8 @@ enum Setting {
     var dependsOn: Setting? {
         switch self {
         case .language: return nil
+        case .appearance: return nil
+        case .darkMessages: return nil
         case .notifyNewMail: return nil
         case .codesInNotifications: return .notifyNewMail
         case .sendDelay: return nil
@@ -299,7 +309,6 @@ enum Setting {
         case .groupByConversation: return nil
         case .conversationOrder: return .groupByConversation
         case .listPictures: return nil
-        case .darkMessages: return nil
         case .showPreviews: return nil
         case .pdfPreviews: return .showPreviews
         case .picturesAlways: return nil

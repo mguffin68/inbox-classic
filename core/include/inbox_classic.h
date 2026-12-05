@@ -677,6 +677,14 @@ typedef enum PeSortField {
   PE_SORT_FIELD_SIZE = 4,
 } PeSortField;
 
+// Settings > General > Appearance: light or dark as the system is, or always one of the two; kept by each app as the
+// preference `appearance`, this number
+typedef enum PeAppearance {
+  PE_APPEARANCE_SYSTEM = 0,
+  PE_APPEARANCE_LIGHT = 1,
+  PE_APPEARANCE_DARK = 2,
+} PeAppearance;
+
 // Which messages the message list shows by their state (`pe_list_view_set_show`)
 typedef enum PeShow {
   PE_SHOW_ALL = 0,
@@ -5082,6 +5090,13 @@ enum PeDateStyle pe_date_style(int64_t date,
 // Whether a list newly sorted by `field` starts with the smallest first (names and subjects), or the newest and
 // largest (dates and sizes)
 bool pe_sort_starts_ascending(enum PeSortField field);
+
+// The appearance kept as `number`, the system's for anything else
+enum PeAppearance pe_appearance_from(uint32_t number);
+
+// Whether the app is drawn dark with `appearance` while the system's mode is dark or not (`system_dark`)
+bool pe_appearance_dark(enum PeAppearance appearance,
+                        bool system_dark);
 
 // A new view: no folder (it lists nothing until one is set), every message shown, newest first by Date, one row a
 // message, ignored conversations shown. NULL on failure.

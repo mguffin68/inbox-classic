@@ -114,3 +114,21 @@ pub const HIDE_READ: &str = "HideReadMessages";
 pub const FOLDER_LIST: &str = "FolderList";
 /// Preferences: the senders' pictures in the rows of the Columns list (on when not set)
 pub const LIST_PICTURES: &str = "ListPictures";
+/// Preferences > Appearance: the system's light or dark style (when not set), light or dark, as
+/// `pe_core::appearance::Appearance` numbers them
+pub const APPEARANCE: &str = "Appearance";
+
+/// The appearance chosen in Preferences
+pub fn appearance(settings: &Settings) -> pe_core::appearance::Appearance {
+    pe_core::appearance::Appearance::from_number(u32::try_from(settings.int(APPEARANCE, 0)).unwrap_or(0))
+}
+
+/// The windows drawn in `appearance`: libadwaita's style manager follows the system's for the system's choice
+pub fn apply_appearance(appearance: pe_core::appearance::Appearance) {
+    use pe_core::appearance::Appearance;
+    adw::StyleManager::default().set_color_scheme(match appearance {
+        Appearance::System => adw::ColorScheme::Default,
+        Appearance::Light => adw::ColorScheme::ForceLight,
+        Appearance::Dark => adw::ColorScheme::ForceDark,
+    });
+}

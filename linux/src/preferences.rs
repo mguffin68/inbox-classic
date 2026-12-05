@@ -88,6 +88,16 @@ fn group_of(group: SettingsGroup) -> adw::PreferencesGroup {
     if group == SettingsGroup::SyncWhat {
         crate::sync::group_built(&shown);
     }
+    // dark messages are moot while the app is always light
+    let row = |wanted: Setting| rows.iter().find(|(setting, _)| *setting == wanted).map(|(_, row)| row.clone());
+    if let (Some(appearance), Some(dark)) = (row(Setting::Appearance), row(Setting::DarkMessages)) {
+        let light = pe_core::appearance::Appearance::Light.number();
+        appearance
+            .bind_property("selected", &dark, "sensitive")
+            .transform_to(move |_, selected: u32| Some(selected != light))
+            .sync_create()
+            .build();
+    }
     shown
 }
 
@@ -99,6 +109,7 @@ fn row_of(setting: Setting) -> gtk::Widget {
         Setting::NotifyNewMail => notify_row(setting).upcast(),
         Setting::CodesInNotifications => codes_row(setting).upcast(),
         Setting::SendDelay => send_delay_row(setting).upcast(),
+        Setting::Appearance => appearance_row(setting).upcast(),
         Setting::DefaultMailApp => default_app_row(setting).upcast(),
         Setting::EmlDefault => eml_default_row(setting).upcast(),
         Setting::Layout => layout_row(setting).upcast(),
@@ -208,7 +219,26 @@ fn list_pictures_row(setting: Setting) -> adw::SwitchRow {
     switch_row(setting, on, |on| shell().main().set_list_pictures(on))
 }
 
-/// Messages on a dark background when the system is dark
+/// Appearance: the system's style, light or dark
+fn appearance_row(setting: Setting) -> adw::ComboRow {
+    use pe_core::appearance::{ALL, Appearance};
+    let names: Vec<String> = ALL.iter().map(|appearance| appearance.name()).collect();
+    let now = settings::appearance(&shell().settings);
+    choice_row(setting, &names, now.number() as usize, |chosen| {
+        set_appearance(Appearance::from_number(u32::try_from(chosen).unwrap_or(0)));
+    })
+}
+
+/// The appearance chosen (here or by an import): kept, and the windows drawn in it
+pub fn set_appearance(appearance: pe_core::appearance::Appearance) {
+    let shell = shell();
+    if settings::appearance(&shell.settings) != appearance {
+        shell.settings.set_int(settings::APPEARANCE, appearance.number() as i32);
+    }
+    settings::apply_appearance(appearance);
+}
+
+/// Messages on a dark background in dark mode
 fn dark_messages_row(setting: Setting) -> adw::SwitchRow {
     switch_row(setting, shell().core.dark_messages(), |on| {
         if shell().core.dark_messages() != on {

@@ -1642,7 +1642,7 @@ try {
     # Options, Add Mail Account, a menu, Encryption Keys, the switch back to light while it runs and Options' dark
     # messages turned off; the app mode of whoever runs the test put back after
     function DarkPass {
-        $IDM_OPTIONS = 137; $IDM_ENCRYPTION_KEYS = 172; $IDM_ADDRESS_BOOK = 147; $IDC_OPTIONS_DARK_MESSAGES = 691; $BM_GETCHECK = 0x00F0; $BM_SETCHECK = 0x00F1
+        $IDM_OPTIONS = 137; $IDM_ENCRYPTION_KEYS = 172; $IDM_ADDRESS_BOOK = 147; $IDC_OPTIONS_DARK_MESSAGES = 691; $IDC_OPTIONS_APPEARANCE = 692; $BM_GETCHECK = 0x00F0; $BM_SETCHECK = 0x00F1
         # a conversation of two, to see as cards
         $topic = 'Dark trail at dusk'
         $now = [DateTime]::UtcNow
@@ -1781,11 +1781,13 @@ try {
             Check $false 'dark: a compose window opens'
         }
 
-        # Options' Reading page: tabs, headings, check boxes, Messages on a dark background on
+        # Options' General page: tabs, headings, the appearance (the system's), Messages on a dark background on
         Command $script:main $IDM_OPTIONS
         $options = WaitShown 'InboxClassicOptions' 10
         if ($options) {
-            OptionsPage $options 1
+            OptionsPage $options 0
+            $appearance = Control $options $IDC_OPTIONS_APPEARANCE
+            Check ($appearance -ne [IntPtr]::Zero -and [int][Native.Win]::SendMessage($appearance, $CB_GETCOUNT, [IntPtr]::Zero, [IntPtr]::Zero) -eq 3 -and [int][Native.Win]::SendMessage($appearance, 0x0147, [IntPtr]::Zero, [IntPtr]::Zero) -eq 0) "dark: Options' General page has the appearance, the system's chosen"
             Shot $options 'dark-win-options'
             CheckDark $options (Part $options) 'Options' -Words
             CheckDark $options (Part (Control $options 680) 0 0 1 0.1) "Options' tabs" -Words
@@ -1861,7 +1863,7 @@ try {
         Command $script:main $IDM_OPTIONS
         $options = WaitShown 'InboxClassicOptions' 10
         if ($options) {
-            OptionsPage $options 1
+            OptionsPage $options 0
             [void][Native.Win]::SendMessage((Control $options $IDC_OPTIONS_DARK_MESSAGES), $BM_SETCHECK, [IntPtr]0, [IntPtr]::Zero)
             Click $options $IDC_OPTIONS_DARK_MESSAGES
             Click $options 1
@@ -1874,7 +1876,7 @@ try {
             Command $script:main $IDM_OPTIONS
             $options = WaitShown 'InboxClassicOptions' 10
             if ($options) {
-                OptionsPage $options 1
+                OptionsPage $options 0
                 [void][Native.Win]::SendMessage((Control $options $IDC_OPTIONS_DARK_MESSAGES), $BM_SETCHECK, [IntPtr]1, [IntPtr]::Zero)
                 Click $options $IDC_OPTIONS_DARK_MESSAGES
                 Click $options 1
@@ -1896,6 +1898,31 @@ try {
         Check (LookIsDark -Refresh) 'dark: and into dark again'
         Check ([bool](WaitFor { if ((Tones $script:main (Part $script:list)).Surface -lt 70) { $true } } 10)) 'dark: the message list is dark again'
         Check ([bool](WaitFor { & $inked $true } 10)) "dark: the message's buttons show their icons, light, after the switch back to dark"
+
+        # Options > Appearance: Light while Windows is dark, then the system's again
+        $chooseAppearance = {
+            param([int]$index, [string]$shot)
+            Command $script:main $IDM_OPTIONS
+            $o = WaitShown 'InboxClassicOptions' 10
+            if (-not $o) { Check $false 'dark: Options opens for the appearance'; return }
+            OptionsPage $o 0
+            $combo = Control $o $IDC_OPTIONS_APPEARANCE
+            [void][Native.Win]::SendMessage($combo, $CB_SETCURSEL, [IntPtr]$index, [IntPtr]::Zero)
+            # as the list says a choice was made (CBN_SELCHANGE)
+            [void][Native.Win]::SendMessage($o, 0x0111, [IntPtr]((1 -shl 16) -bor $IDC_OPTIONS_APPEARANCE), $combo)
+            $enabled = [Native.Win]::IsWindowEnabled((Control $o $IDC_OPTIONS_DARK_MESSAGES))
+            Check ($enabled -eq ($index -ne 1)) "dark: messages on a dark background are $(if ($index -eq 1) { 'disabled' } else { 'enabled' }) with appearance $index"
+            if ($shot) { Shot $o $shot }
+            Click $o 1
+            [void](WaitFor { -not [Native.Win]::IsWindow($o) } 10)
+        }
+        & $chooseAppearance 1 'dark-7-light'
+        Check ([bool](WaitFor { -not (LookIsDark) } 10)) 'dark: Light in Options draws the app light while Windows is dark'
+        Check ([bool](WaitFor { if ((Tones $script:main (Part $script:list)).Surface -gt 180) { $true } } 10)) 'dark: the message list is light, as chosen'
+        Shot $script:main 'dark-7-light-main'
+        & $chooseAppearance 0 ''
+        Check ([bool](WaitFor { LookIsDark } 10)) "dark: System default follows Windows' dark app mode again"
+        Check ([bool](WaitFor { if ((Tones $script:main (Part $script:list)).Surface -lt 70) { $true } } 10)) 'dark: the message list is dark again'
         Quit $script:main 'dark mode'
         RestoreAppMode
         Remove-ItemProperty -Path $preferencesKey -Name GroupByConversation -ErrorAction SilentlyContinue

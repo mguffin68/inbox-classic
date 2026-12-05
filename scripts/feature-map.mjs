@@ -933,8 +933,20 @@ const sections = [
     },
     {
         title: 'Dark mode',
-        intro: "Messages follow the system's appearance on all three: the Mac's, Linux's dark style and Windows' app mode, where the windows themselves turn dark too. How a message looks in the dark is decided in Rust while it is sanitized.",
+        intro: "The windows and messages follow the system's appearance on all three (the Mac's, Linux's dark style and Windows' app mode), or the one chosen in Settings. How a message looks in the dark is decided in Rust while it is sanitized.",
         features: [
+            {
+                shot: 'dark-7-light',
+                name: 'Appearance: the system\'s, light or dark',
+                what: "Settings > General > Appearance chooses System default (the system's light or dark mode, as it changes), Light or Dark, whatever the system uses; under it the switch for dark messages, disabled while the appearance is Light. On Windows uxtheme's app mode is forced to match, so menus and scroll bars follow too; high contrast still comes first.",
+                how: 'On Windows Tools > Options > General, on the Mac Inbox Classic > Settings > General, on Linux Main Menu > Preferences > General: Appearance.',
+                checked: [
+                    'System default at first, with the switch for dark messages under it',
+                    'Dark draws the app dark whatever the system uses',
+                    "Light draws it light while the system is dark, and disables the switch for dark messages",
+                    'System default follows the system again'
+                ]
+            },
             {
                 shot: 'dark-7-windows',
                 name: "Windows' dark app mode",
@@ -988,8 +1000,8 @@ const sections = [
             {
                 shot: 'dark-6-switch-off',
                 name: 'Dark messages turned off',
-                what: 'The Reading page of Settings has "Show messages on a dark background when the system is in dark mode", on by default. Turned off, messages are shown light in a dark window too; the message shown changes at once.',
-                how: 'On Windows Tools > Options > Reading, on the Mac Inbox Classic > Settings > Reading, on Linux Main Menu > Preferences > Reading.',
+                what: 'The General page of Settings has "Show messages on a dark background in dark mode" under Appearance, on by default. Turned off, messages are shown light in a dark window too; the message shown changes at once.',
+                how: 'On Windows Tools > Options > General, on the Mac Inbox Classic > Settings > General, on Linux Main Menu > Preferences > General.',
                 checked: ['Turning it off keeps it off', 'The message shown is made again, light on white', 'With its colors as sent']
             }
         ]

@@ -723,7 +723,18 @@ ui-download-ahead-never = Tik atidarant
 ui-download-limit = &Saugyklos riba kiekvienai paskyrai:
 ui-send-delay = &Delsa prieš siunčiant:
 ui-send-delay-note = Kol vyksta atgalinė siuntimo atskaita, laiško siuntimą galite atšaukti komanda „Atšaukti“.
-ui-dark-messages = Rodyti &laiškus tamsiame fone, kai Inbox Classic veikia tamsiuoju režimu
+# review: new
+ui-settings-appearance = Išvaizda
+# review: new
+ui-appearance-label = &Išvaizda:
+# review: new
+ui-appearance-system = Sistemos numatytoji
+# review: new
+ui-appearance-light = Šviesi
+# review: new
+ui-appearance-dark = Tamsi
+# review: changed
+ui-dark-messages = Rodyti &laiškus tamsiame fone tamsiuoju režimu
 ui-preview-show = Rodyti prie&dus laiškuose
 ui-preview-show-note = Po laiško tekstu rodomi paveikslėliai ir pirmieji PDF failų puslapiai. Inbox Classic parengia šias peržiūras nevykdydama failuose esančių scenarijų.
 ui-preview-pdfs = Rodyti PDF &failus laiškuose

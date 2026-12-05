@@ -461,6 +461,7 @@ ui-settings-message-list = Message List
 ui-settings-messages = Messages
 ui-settings-encryption = Encryption
 ui-settings-language = Language
+ui-settings-appearance = Appearance
 # a group's title as the label before its first control, in the Mac's panes: the colon as the language writes it
 ui-settings-label = { $label }:
 ui-apply = &Apply
@@ -734,7 +735,13 @@ ui-download-ahead-never = Only when opened
 ui-download-limit = &Storage limit per account:
 ui-send-delay = Delay before &sending:
 ui-send-delay-note = During the countdown, you can cancel sending with Undo. This option ends when the countdown expires, even if the message is still in the Outbox.
-ui-dark-messages = Show messages on a &dark background when Inbox Classic uses dark mode
+# Settings > General > Appearance: light or dark windows, as the system is or always one of the two
+ui-appearance-label = A&ppearance:
+# the first of the three: light or dark as the system is set, the same words as the language's "System default"
+ui-appearance-system = System default
+ui-appearance-light = Light
+ui-appearance-dark = Dark
+ui-dark-messages = Show messages on a dark &background in dark mode
 # Reading settings: previews of the pictures and PDF files attached, after a message's text
 ui-preview-show = &Show attachments in messages
 ui-preview-show-note = Shows pictures and the first pages of PDF files after the text of a message. Inbox Classic creates these previews without running code from the files or loading their external resources.

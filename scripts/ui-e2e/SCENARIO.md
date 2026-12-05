@@ -1154,9 +1154,9 @@ With the second account still there:
 
 ## 43a. Messages in dark mode
 
-Screenshots: `dark-1-plain`, `dark-2-written`, `dark-3-newsletter`, `dark-4-cards`, `dark-5-compose`, `dark-6-switch-off`, and on Windows `dark-7-windows` (Windows takes `dark-1-plain`, `dark-3-newsletter`, `dark-5-compose` and `dark-6-switch-off` in its dark pass below; `dark-2-written`, `dark-4-cards` and `secure-13-dark` are in `notYet.windows` in `feature-map.mjs`)
+Screenshots: `dark-0-appearance` (the Mac and Linux), `dark-1-plain`, `dark-2-written`, `dark-3-newsletter`, `dark-4-cards`, `dark-5-compose`, `dark-6-switch-off`, `dark-7-light`, and on Windows `dark-7-windows` (Windows takes `dark-1-plain`, `dark-3-newsletter`, `dark-5-compose` and `dark-6-switch-off` in its dark pass below; `dark-2-written`, `dark-4-cards` and `secure-13-dark` are in `notYet.windows` in `feature-map.mjs`)
 
-Three messages added to the Inbox (read, dated before the others): a plain one, one written in a mail program (a text color too dark for a dark background, a red one, a link, a quote) and a receipt with backgrounds of its own. Settings' "Show messages on a dark background when the system is dark" is on at first; the app is switched to the dark appearance:
+Three messages added to the Inbox (read, dated before the others): a plain one, one written in a mail program (a text color too dark for a dark background, a red one, a link, a quote) and a receipt with backgrounds of its own. Settings' "Show messages on a dark background in dark mode" is on at first. On the Mac and Linux, Settings > General > Appearance offers System default, Light and Dark, the system's chosen, the switch for dark messages under it; Dark is chosen there (`dark-0-appearance`) and draws the app dark:
 
 - the plain message is shown on a dark background, its document carrying both looks (`color-scheme: light dark`), so a change of the system's appearance needs no reload
 - the written message is dark too: its two too dark text colors are marked (`data-pe-dark`) and lightened, the red one is not, and its quote is folded under the dark "..." button
@@ -1164,7 +1164,8 @@ Three messages added to the Inbox (read, dated before the others): a plain one, 
 - the newsletter of step 4 in the dark window: its banner drawn by Inbox Classic in its place (Linux, `dark-3b-pictures`)
 - the delivery report of 34f shows its card dark, Details open
 - a reply to the written message is written in a dark editor, and what is written carries no colors
-- the switch turned off in Settings, Reading pane: the written message shown is made again, light on white in the dark window, its colors as sent
+- the switch turned off in Settings, General pane: the written message shown is made again, light on white in the dark window, its colors as sent
+- Light chosen: the app light whatever the system uses, the switch for dark messages disabled (`dark-7-light`); System default again follows the system
 - the switch on again and the system's appearance back, for the steps after this one
 
 On Windows a dark pass at the end of the run (`DarkPass` in `ui-e2e.ps1`; `-Only dark-mode` runs only the account, the
@@ -1178,11 +1179,13 @@ Each check samples the screen's pixels: a dark surface has a median brightness u
 - the plain message's body dark (`dark-1-plain`), the newsletter's light (`dark-3-newsletter`), Enter opens the message
   in a dark window of its own (`dark-win-message-window`), the folder tree's menu is dark (`dark-win-menu`)
 - writing: the To and Subject fields and the editor dark (`dark-5-compose`)
-- Options' Reading page dark, its tabs and a check box too, "Show messages on a dark background" on
+- Options' General page dark, its tabs and a check box too, the appearance the system's, "Show messages on a dark background" on
   (`dark-win-options`); Add Mail Account (`dark-win-account`), the Address Book (`dark-win-address-book`), Encryption
   Keys (`dark-win-keys`) and the help, its contents and its topic (`dark-win-help`) dark
 - dark messages turned off in Options: the message's body light, the windows still dark (`dark-6-switch-off`); on again
 - the app mode back to light while the app runs: the list light at once (`dark-win-light-again`); dark again
+- Options > General > Appearance: Light while Windows is dark draws the app light, the list too, the switch for dark
+  messages disabled (`dark-7-light`, `dark-7-light-main`); System default follows Windows' dark app mode again
 
 ## 44. Accounts
 

@@ -719,7 +719,18 @@ ui-download-ahead-never = Samo pri otvaranju
 ui-download-limit = &Ograničenje pohrane po računu:
 ui-send-delay = Odgoda prije &slanja:
 ui-send-delay-note = Tijekom odbrojavanja slanje možete otkazati naredbom Poništi. Ta mogućnost prestaje kad odbrojavanje završi, čak i ako poruka još čeka na slanje.
-ui-dark-messages = Prikazuj poruke &na tamnoj pozadini kad Inbox Classic koristi tamni način
+# review: new
+ui-settings-appearance = Izgled
+# review: new
+ui-appearance-label = &Izgled:
+# review: new
+ui-appearance-system = Zadano u sustavu
+# review: new
+ui-appearance-light = Svijetli
+# review: new
+ui-appearance-dark = Tamni
+# review: changed
+ui-dark-messages = Prikazuj poruke &na tamnoj pozadini u tamnom načinu
 ui-preview-show = Prikaži pr&ivitke u porukama
 ui-preview-show-note = Prikazuje slike i prve stranice PDF datoteka nakon teksta poruke. Inbox Classic sam izrađuje preglede bez pokretanja skripti ili drugog aktivnog sadržaja iz datoteka.
 ui-preview-pdfs = Prikaži PDF &datoteke u porukama

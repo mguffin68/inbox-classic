@@ -711,7 +711,18 @@ ui-download-ahead-never = Bare når de åpnes
 ui-download-limit = Lagringsgrense &per konto:
 ui-send-delay = &Forsinkelse før sending:
 ui-send-delay-note = Du kan angre sendingen mens den valgte sendeforsinkelsen løper. Når tiden er ute, forsvinner denne muligheten; det betyr ikke at meldingen er levert.
-ui-dark-messages = Vis &meldinger på mørk bakgrunn når Inbox Classic bruker mørk modus
+# review: new
+ui-settings-appearance = Utseende
+# review: new
+ui-appearance-label = &Utseende:
+# review: new
+ui-appearance-system = Systemstandard
+# review: new
+ui-appearance-light = Lyst
+# review: new
+ui-appearance-dark = Mørkt
+# review: changed
+ui-dark-messages = Vis &meldinger på mørk bakgrunn i mørk modus
 ui-preview-show = Vis ve&dlegg i meldinger
 ui-preview-show-note = Viser bilder og de første sidene av PDF-filer etter meldingsteksten. Inbox Classic lager forhåndsvisningene uten å kjøre skript eller laste nettinnhold fra filene.
 ui-preview-pdfs = Vis &PDF-filer i meldinger

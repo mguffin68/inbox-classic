@@ -737,7 +737,18 @@ ui-download-ahead-never = Samo ob odpiranju
 ui-download-limit = &Omejitev prostora na račun:
 ui-send-delay = &Zakasnitev pred pošiljanjem:
 ui-send-delay-note = Do izteka odštevanja lahko pošiljanje prekličete z ukazom Razveljavi.
-ui-dark-messages = Pokaži sporočila &na temnem ozadju, ko Inbox Classic uporablja temni način
+# review: new
+ui-settings-appearance = Videz
+# review: new
+ui-appearance-label = V&idez:
+# review: new
+ui-appearance-system = Privzeto v sistemu
+# review: new
+ui-appearance-light = Svetlo
+# review: new
+ui-appearance-dark = Temno
+# review: changed
+ui-dark-messages = Pokaži sporočila &na temnem ozadju v temnem načinu
 ui-preview-show = Prikaži pripon&ke v sporočilih
 ui-preview-show-note = Za besedilom sporočila prikaže slike in prve strani datotek PDF. Inbox Classic predoglede izdela brez izvajanja kode iz datotek.
 ui-preview-pdfs = Prikaži datoteke PD&F v sporočilih

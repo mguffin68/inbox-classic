@@ -731,7 +731,18 @@ ui-download-ahead-never = Только при открытии
 ui-download-limit = &Лимит места для сообщений на учетную запись:
 ui-send-delay = &Задержка перед отправкой:
 ui-send-delay-note = Во время обратного отсчёта отправку можно отменить командой «Отменить». Эта возможность заканчивается вместе с отсчётом, даже если сообщение всё ещё ждёт отправки.
-ui-dark-messages = Показывать &сообщения на темном фоне, когда Inbox Classic использует темный режим
+# review: new
+ui-settings-appearance = Оформление
+# review: new
+ui-appearance-label = О&формление:
+# review: new
+ui-appearance-system = Как в системе
+# review: new
+ui-appearance-light = Светлое
+# review: new
+ui-appearance-dark = Темное
+# review: changed
+ui-dark-messages = Показывать &сообщения на темном фоне в темном режиме
 ui-preview-show = Показы&вать вложения в сообщениях
 ui-preview-show-note = Показывает изображения и первые страницы PDF-файлов после текста сообщения. Inbox Classic сама создает изображения для просмотра, не выполняя код из вложений.
 ui-preview-pdfs = Показывать PDF-&файлы в сообщениях

@@ -319,6 +319,14 @@ bool g_notify = GetPreference(kNotifyPreference, 1) != 0;
 // Tools > Options: whether a new message's notification names its sign-in code (the core does it, off unless chosen)
 const wchar_t* kCodesPreference = L"CodesInNotifications";
 const wchar_t* kTrayNotePreference = L"TrayNoteShown";
+// Tools > Options > Appearance: a PeAppearance, the system's unless chosen
+const wchar_t* kAppearancePreference = L"Appearance";
+
+// the appearance chosen (Options, an import), kept for the next start, every window in its colors at once
+void SetAppearance(PeAppearance appearance) {
+    SetPreference(kAppearancePreference, static_cast<DWORD>(appearance));
+    look::SetAppearance(appearance);
+}
 
 // the new mail notifications on or off (Tools, the tray's menu, Options), kept for the next start
 void SetNotify(bool on) {
@@ -1688,6 +1696,8 @@ void ApplySetupPrefs(HWND owner, const std::vector<SetupPref>& prefs) {
             g_mailbox.SetListPictures(on);
         } else if (name == "layout") {
             SetLayoutMode(static_cast<PeLayoutMode>(std::atoi(pref.value.c_str())));
+        } else if (name == "appearance") {
+            SetAppearance(pe_appearance_from(static_cast<uint32_t>(std::atoi(pref.value.c_str()))));
         }
     }
     if (restart) {
@@ -2030,6 +2040,7 @@ void OnCommand(WORD id, WORD code) {
         shown.previews = pe_show_previews(g_core.get());
         shown.pdfPreviews = pe_pdf_previews(g_core.get());
         shown.darkMessages = pe_dark_messages(g_core.get());
+        shown.appearance = static_cast<int>(pe_appearance_from(GetPreference(kAppearancePreference, PE_APPEARANCE_SYSTEM)));
         // OK and Apply: the main window follows at once, with Options still open after Apply
         bool restart = OptionsDialog(g_main, g_core.get(), shown, [](const WindowOptions& set) {
             g_mailbox.SetListPictures(set.listPictures);
@@ -2041,6 +2052,7 @@ void OnCommand(WORD id, WORD code) {
             pe_set_codes_in_notifications(set.codes);
             g_mailbox.SetGrouped(set.threads);
             g_mailbox.SetNewestFirst(set.newestFirst);
+            SetAppearance(pe_appearance_from(static_cast<uint32_t>(set.appearance)));
             // the messages shown with or without the previews of their files, on a dark background or not
             if (set.previews != pe_show_previews(g_core.get()) || set.pdfPreviews != pe_pdf_previews(g_core.get()) ||
                 set.darkMessages != pe_dark_messages(g_core.get())) {
@@ -2726,7 +2738,8 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
     }
     // the words of every window in the language in use, from here on
     StartLanguage(g_arguments.language);
-    // look's hooks of the window thread, before any window
+    // look's hooks of the window thread, before any window, in the appearance chosen
+    look::SetAppearance(pe_appearance_from(GetPreference(kAppearancePreference, PE_APPEARANCE_SYSTEM)));
     look::Start();
     INITCOMMONCONTROLSEX controls = {sizeof(controls), ICC_TREEVIEW_CLASSES | ICC_LISTVIEW_CLASSES | ICC_BAR_CLASSES};
     InitCommonControlsEx(&controls);

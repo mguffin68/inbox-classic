@@ -77,7 +77,23 @@ extension UITest {
         let dark = "rgb(30, 31, 34)"
         let white = "rgb(255, 255, 255)"
         check(pe_dark_messages(main.core.handle), "Settings' dark messages are on at first")
-        onMain { NSApp.appearance = NSAppearance(named: .darkAqua) }
+        // dark through Settings > General > Appearance, whatever the system uses
+        command(.options)
+        guard await waitWindow("settings", 10) != nil, let general = SettingsWindow.current else {
+            throw Failed(description: "Settings did not open")
+        }
+        await showPane(general, .general)
+        let appearances = [Text.uiAppearanceSystem.text, Text.uiAppearanceLight.text, Text.uiAppearanceDark.text]
+        check(general.appearance.itemTitles == appearances && general.appearance.indexOfSelectedItem == 0,
+              "General has the appearance, the system's at first (\(general.appearance.itemTitles))")
+        check(general.darkMessages.state == .on && general.darkMessages.isEnabled,
+              "with \"\(Text.uiDarkMessages.text)\" under it, on")
+        onMain { general.appearance.selectItem(at: 2); general.appearanceChosen() }
+        check(await waitUntil(5) { NSApp.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua },
+              "choosing Dark draws the app dark")
+        await pause(0.5)
+        await shot(general.window, "dark-0-appearance")
+        onMain { general.window.close() }
         await pause(1)
 
         check(await showDark(plain, "ridge path"), "a plain message is shown in a dark window")
@@ -133,10 +149,11 @@ extension UITest {
         _ = await showDark(written, "cabin is booked")
         command(.options)
         guard await waitWindow("settings", 10) != nil, let options = SettingsWindow.current else {
-            onMain { NSApp.appearance = before }
+            onMain { AppDelegate.shared.appearance = PE_APPEARANCE_SYSTEM; NSApp.appearance = before }
             throw Failed(description: "Settings did not open")
         }
-        await showPane(options, .reading)
+        await showPane(options, .general)
+        check(options.appearance.indexOfSelectedItem == 2, "Settings shows Dark chosen")
         check(options.darkMessages.state == .on, "Settings has \"\(Text.uiDarkMessages.text)\", on")
         await shot(options.window, "dark-6b-settings")
         press(options.darkMessages)
@@ -148,7 +165,18 @@ extension UITest {
         }, "the message shown is made again, light")
         check(await waitUntil(5) { await self.readerBackground() == white }, "on white in the dark window")
         check(await readerAsk("document.querySelectorAll('[data-pe-dark]').length") == "0", "with its colors as sent")
+        // Light: the app light whatever the system uses, dark messages then moot; the system's again
+        onMain { options.appearance.selectItem(at: 1); options.appearanceChosen() }
+        check(await waitUntil(5) { NSApp.appearance?.name == .aqua }, "choosing Light draws the app light")
+        check(!options.darkMessages.isEnabled, "dark messages are disabled while the app is always light")
+        await pause(0.5)
+        await shot(options.window, "dark-7-light")
+        onMain { options.appearance.selectItem(at: 0); options.appearanceChosen() }
+        check(await waitUntil(5) { NSApp.appearance == nil && options.darkMessages.isEnabled },
+              "System default follows the system again")
+        check(AppDelegate.shared.appearance == PE_APPEARANCE_SYSTEM, "and is kept")
         onMain { options.window.close() }
+        onMain { NSApp.appearance = NSAppearance(named: .darkAqua) }
         await pause(0.5)
         await shot(main.window, "dark-6-switch-off")
 
