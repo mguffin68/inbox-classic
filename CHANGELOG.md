@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.27.0](https://github.com/postalsys/inbox-classic/compare/v0.26.0...v0.27.0) (2026-12-06)
+
+
+### Features
+
+* choose light, dark or the system's appearance in Settings ([44126fa](https://github.com/postalsys/inbox-classic/commit/44126fa156ada2ba0a6e8bf14aaee753ae9315c3))
+* choose light, dark or the system's appearance in Settings ([632f363](https://github.com/postalsys/inbox-classic/commit/632f363c17aeffb7782b950c83582a849eb7869b))
+
+
+### Bug Fixes
+
+* **core:** a message unread only leaves out takes no other row ([d5a760b](https://github.com/postalsys/inbox-classic/commit/d5a760b388f7d8833bbbae051296ad58b8bde5c7))
+* **core:** a message unread only leaves out takes no other row ([40dbf31](https://github.com/postalsys/inbox-classic/commit/40dbf314eab197fda8e6e43d679d004aae06fe7d))
+* **i18n:** review appearance settings and help in all languages ([d8868ce](https://github.com/postalsys/inbox-classic/commit/d8868cedaa43ec5e872ff12c13959f764c0df2cb))
+* **windows:** a reused message body shows its WebView2 again ([3c1e55e](https://github.com/postalsys/inbox-classic/commit/3c1e55eba88d9e8eeeff6cac1dc2d9908dc90e67))
+* **windows:** a reused message body shows its WebView2 again ([3029050](https://github.com/postalsys/inbox-classic/commit/3029050918d687c5e26665f8c7b6f434182464c4))
+* **windows:** one WebView2 environment for every web view ([3b4fd73](https://github.com/postalsys/inbox-classic/commit/3b4fd73713c475b2e5256fb7c16dcbf2f8ad8098))
+* **windows:** show and hide the stack's WebView2s after the stack changed ([6662c3b](https://github.com/postalsys/inbox-classic/commit/6662c3b6b115f89a988787dc88b18bb4a009d8c8))
+* **windows:** show and hide the stack's WebView2s after the stack changed ([8f03e5c](https://github.com/postalsys/inbox-classic/commit/8f03e5c67e3f5b44e42068ce290c58d37f5f101c))
+
 ## [0.26.0](https://github.com/postalsys/inbox-classic/compare/v0.25.0...v0.26.0) (2026-12-02)
 
 
