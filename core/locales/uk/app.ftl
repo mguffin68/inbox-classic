@@ -731,17 +731,11 @@ ui-download-ahead-never = Лише під час відкриття
 ui-download-limit = &Ліміт кешу на обліковий запис:
 ui-send-delay = Затримка перед &надсиланням:
 ui-send-delay-note = Поки триває відлік, можна скористатися командою «Скасувати», щоб зупинити надсилання.
-# review: new
 ui-settings-appearance = Вигляд
-# review: new
 ui-appearance-label = Ви&гляд:
-# review: new
 ui-appearance-system = Як у системі
-# review: new
 ui-appearance-light = Світлий
-# review: new
 ui-appearance-dark = Темний
-# review: changed
 ui-dark-messages = Показувати повідомлення на темному т&лі в темному режимі
 ui-preview-show = Показувати вк&ладення в повідомленнях
 ui-preview-show-note = Показує зображення та перші сторінки PDF-файлів після тексту повідомлення. Inbox Classic створює їх локальні зображення без виконання сценаріїв із файлів.

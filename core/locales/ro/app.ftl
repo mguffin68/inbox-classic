@@ -723,17 +723,11 @@ ui-download-ahead-never = Doar la deschidere
 ui-download-limit = &Limită de stocare pe cont:
 ui-send-delay = Întârziere înainte &de trimitere:
 ui-send-delay-note = În timpul numărătorii inverse, puteți anula trimiterea cu Anulare. Această posibilitate încetează la sfârșitul numărătorii, chiar dacă mesajul încă așteaptă să fie trimis.
-# review: new
 ui-settings-appearance = Aspect
-# review: new
 ui-appearance-label = As&pect:
-# review: new
 ui-appearance-system = Setarea sistemului
-# review: new
 ui-appearance-light = Luminos
-# review: new
 ui-appearance-dark = Întunecat
-# review: changed
 ui-dark-messages = Afișare &mesaje pe fundal întunecat în modul întunecat
 ui-preview-show = Afișare a&tașări în mesaje
 ui-preview-show-note = Afișează imaginile și primele pagini ale fișierelor PDF după textul mesajului. Inbox Classic generează aceste previzualizări fără a rula cod din fișiere.

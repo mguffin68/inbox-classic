@@ -710,17 +710,11 @@ ui-download-ahead-never = Μόνο όταν ανοίγουν
 ui-download-limit = Όριο α&ποθήκευσης ανά λογαριασμό:
 ui-send-delay = Κ&αθυστέρηση πριν από την αποστολή:
 ui-send-delay-note = Κατά την αντίστροφη μέτρηση, μπορείτε να ακυρώσετε την αποστολή με την Αναίρεση. Η δυνατότητα αυτή λήγει μαζί με την αντίστροφη μέτρηση, ακόμη κι αν το μήνυμα περιμένει ακόμη να σταλεί.
-# review: new
 ui-settings-appearance = Εμφάνιση
-# review: new
 ui-appearance-label = Ε&μφάνιση:
-# review: new
 ui-appearance-system = Προεπιλογή συστήματος
-# review: new
 ui-appearance-light = Φωτεινή
-# review: new
 ui-appearance-dark = Σκούρα
-# review: changed
 ui-dark-messages = Εμφάνιση μηνυμάτων σε &σκούρο φόντο στη σκούρα λειτουργία
 ui-preview-show = Εμφάνιση συ&νημμένων στα μηνύματα
 ui-preview-show-note = Εμφανίζει εικόνες και τις πρώτες σελίδες αρχείων PDF μετά το κείμενο του μηνύματος. Το Inbox Classic δημιουργεί τις προεπισκοπήσεις χωρίς να εκτελεί κώδικα που περιέχεται στα αρχεία.

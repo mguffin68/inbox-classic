@@ -709,17 +709,11 @@ ui-download-ahead-never = Bara när de öppnas
 ui-download-limit = &Lagringsgräns per konto:
 ui-send-delay = &Fördröjning före sändning:
 ui-send-delay-note = Under nedräkningen kan du avbryta sändningen med Ångra. När nedräkningen är slut går det inte längre.
-# review: new
 ui-settings-appearance = Utseende
-# review: new
 ui-appearance-label = &Utseende:
-# review: new
 ui-appearance-system = Systemets standard
-# review: new
 ui-appearance-light = Ljust
-# review: new
 ui-appearance-dark = Mörkt
-# review: changed
 ui-dark-messages = Visa meddelanden på mörk &bakgrund i mörkt läge
 ui-preview-show = Visa bila&gor i meddelanden
 ui-preview-show-note = Visar bilder och de första sidorna av PDF-filer efter meddelandetexten. Bilderna bearbetas och PDF-sidorna görs om till bilder utan att bilagan öppnas i ett externt program.

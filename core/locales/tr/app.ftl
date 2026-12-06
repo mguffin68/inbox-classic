@@ -709,17 +709,11 @@ ui-download-ahead-never = Yalnızca açıldığında
 ui-download-limit = &Hesap başına depolama sınırı:
 ui-send-delay = &Göndermeden önce bekleme:
 ui-send-delay-note = Geri sayım sırasında Geri Al ile gönderimi iptal edebilirsiniz. İleti hâlâ gönderilmeyi beklese bile geri sayım bittiğinde bu olanak sona erer.
-# review: new
 ui-settings-appearance = Görünüm
-# review: new
 ui-appearance-label = Görü&nüm:
-# review: new
 ui-appearance-system = Sistem varsayılanı
-# review: new
 ui-appearance-light = Açık
-# review: new
 ui-appearance-dark = Koyu
-# review: changed
 ui-dark-messages = &Karanlık modda iletileri koyu arka planda göster
 ui-preview-show = İletilerde &ekleri göster
 ui-preview-show-note = İleti metninden sonra resimleri ve PDF dosyalarının ilk sayfalarını gösterir. Inbox Classic, önizlemeleri dosyanın betiklerini çalıştırmadan kendisi oluşturur.

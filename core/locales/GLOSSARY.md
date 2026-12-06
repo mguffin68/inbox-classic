@@ -104,10 +104,13 @@ headings for sorting. Describe the pane as showing a message or conversation, an
 independent of fixed geometry. Windows and Mac use the sidebar toolbar button and View > Go to Folder when the
 folder list is hidden. The old Windows folder caption, pushpin and three associated labels are gone.
 
-The dark-message preference follows Inbox Classic's appearance on all three platforms. Windows uses the app color
-mode, which can differ from the shell's mode; high-contrast colors take precedence. The preference is on by default
+The Appearance choice is on General: System default follows the system, while Light and Dark keep the chosen
+mode regardless of the system setting. Windows follows the system's app color mode, which can differ from its shell
+mode; high-contrast colors override Inbox Classic's appearance setting.
+The dark-message preference follows Inbox Classic's appearance on all three platforms. It is also on General,
+and is disabled when Appearance is explicitly Light. The preference is on by default
 and applies to reading and composing. Messages with authored backgrounds keep those colors unless they supply a
-dark version. Printing stays light. Choose the preference's access key against the whole Reading page, including
+dark version. Printing stays light. Choose both access keys against the whole General page, including
 the common Apply, OK and Cancel buttons. Back and Next labels no longer contain decorative arrow glyphs.
 
 Settings has four pages: General, Reading, Downloading and Sync. Sync selects types of setup data, not individual
@@ -1296,6 +1299,7 @@ Plurals: `[one]` and `*[other]`; a noun after a number stays singular ("3 üzene
 - `their-folders` = "eredeti mappáik", `transfer-another-account` = "másik fiók", both fitting "Cél: { $folder }".
 - No "a(z)" before a placeable. In the help the article before a `data-text` word follows the Hungarian catalog value
   ("az Új levél") and must change if that word's first sound changes.
+- The appearance choice `A rendszer alapértelmezése` takes `az` before its inserted label.
 - Quotes „...”; Options, Settings and Preferences are all "Beállítások".
 - The local mail store is "levéladatbázis", not the archival "levéltár". Rules "feldolgozzák" messages;
   "rendezés" is the list's sort order. Keep these terms in the remaining core and help review.
@@ -1516,6 +1520,8 @@ Review notes (round 2):
 - Preserve literal keyboard examples and explain localized Alt+K/Alt+B in surrounding Norwegian Bokmål prose.
 
 ### Polski (pl)
+
+Appearance uses `Ustawienie systemowe`; keep it distinct from the language choice `Język systemu`.
 
 Terms: Skrzynka odbiorcza; Skrzynka nadawcza; Elementy wysłane; Elementy usunięte; Wersje robocze; Wiadomości-śmieci;
 wiadomość; folder; konto; załącznik; flaga (Oznacz flagą, Usuń flagę); Odpowiedz wszystkim; Prześlij dalej; Cc / Bcc:
@@ -1860,6 +1866,8 @@ Slovenian agent permissions and activity:
 - Use prijavni podatki for secrets including tokens, not only gesla; distinguish dešifrirani predogled in pomnilniku from temporary or saved decrypted file.
 
 ### Srpski, latinica (sr-Latn)
+
+Appearance choices `Svetli` and `Tamni` agree with the masculine label `Izgled`.
 
 Terms (Outlook and Windows in Serbian Latin): Prijemno sanduče; Izlazno sanduče; Poslate stavke; Izbrisane stavke;
 Radne verzije (one draft: radna verzija); Neželjena e-pošta; Arhiva; Sva prijemna sandučad; poruka; fascikla; nalog

@@ -711,17 +711,11 @@ ui-download-ahead-never = Само при отваряне
 ui-download-limit = &Ограничение на мястото за всеки акаунт:
 ui-send-delay = Забавяне пред&и изпращане:
 ui-send-delay-note = По време на обратното броене можете да откажете изпращането с „Отмяна“. Тази възможност изтича заедно с броенето, дори съобщението още да чака изпращане.
-# review: new
 ui-settings-appearance = Външен вид
-# review: new
 ui-appearance-label = &Външен вид:
-# review: new
 ui-appearance-system = По подразбиране за системата
-# review: new
 ui-appearance-light = Светъл
-# review: new
 ui-appearance-dark = Тъмен
-# review: changed
 ui-dark-messages = Показване на съобщенията на &тъмен фон в тъмен режим
 ui-preview-show = Пока&зване на прикачените файлове в съобщенията
 ui-preview-show-note = Показва изображенията и първите страници на PDF файловете след текста на съобщението. Inbox Classic сама създава тези прегледи, без да изпълнява скриптове или друг активен код от файловете.

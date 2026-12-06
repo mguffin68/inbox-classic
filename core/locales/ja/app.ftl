@@ -670,17 +670,11 @@ ui-download-ahead-never = 開いたときのみ
 ui-download-limit = アカウントごとの保存容量の上限(&S):
 ui-send-delay = 送信までの待ち時間(&S):
 ui-send-delay-note = カウントダウン中は、［元に戻す］で送信を取り消せます。カウントダウンが終わると、メッセージが送信トレイに残っていても取り消せなくなります。
-# review: new
 ui-settings-appearance = 外観
-# review: new
 ui-appearance-label = 外観(&P):
-# review: new
 ui-appearance-system = システムの既定
-# review: new
 ui-appearance-light = ライト
-# review: new
 ui-appearance-dark = ダーク
-# review: changed
 ui-dark-messages = ダーク モードではメッセージを暗い背景で表示する(&B)
 ui-preview-show = 添付ファイルをメッセージ内に表示する(&S)
 ui-preview-show-note = メッセージの本文の後に、画像とPDFファイルの最初のページを表示します。Inbox Classicは、ファイル内のコードを実行したり外部リソースを読み込んだりせずに、これらのプレビューを作成します。
