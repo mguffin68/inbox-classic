@@ -276,7 +276,9 @@ const DARK_BACKGROUND: &str = "#1e1f22";
 /// while the window is dark and messages may be dark (Preferences), white otherwise, so nothing flashes white
 pub fn background() -> gdk::RGBA {
     let dark = pe_html::dark() && adw::StyleManager::default().is_dark();
-    gdk::RGBA::parse(if dark { DARK_BACKGROUND } else { "#ffffff" }).unwrap_or(gdk::RGBA::WHITE)
+    let own = crate::omarchy::dark_background();
+    let dark_background = own.as_deref().unwrap_or(DARK_BACKGROUND);
+    gdk::RGBA::parse(if dark { dark_background } else { "#ffffff" }).unwrap_or(gdk::RGBA::WHITE)
 }
 
 /// Every web view that shows or writes a message given the [`background`] of now
@@ -522,9 +524,10 @@ pub fn no_message(say_so: bool) -> String {
     }
     // dark in a dark window too, as the documents are, while messages may be dark
     let (scheme, dark) = if pe_html::dark() {
+        let background = crate::omarchy::dark_background().unwrap_or_else(|| DARK_BACKGROUND.to_string());
         (
             "light dark",
-            format!("@media screen and (prefers-color-scheme:dark){{html{{background:{DARK_BACKGROUND}}}}}"),
+            format!("@media screen and (prefers-color-scheme:dark){{html{{background:{background}}}}}"),
         )
     } else {
         ("light", String::new())

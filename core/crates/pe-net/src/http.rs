@@ -331,12 +331,20 @@ fn valid_header(name: &str, value: &str) -> bool {
 
 /// The request line, the headers and the body of a request
 fn request_bytes(url: &Url, method: Method, headers: &[(&str, &str)], body: &[u8]) -> Vec<u8> {
+    request_bytes_to(&url.path, url, method, headers, body)
+}
+
+/// [`request_bytes`] with `target` on the request line: the path, or the whole URL for a proxy
+pub(crate) fn request_bytes_to(
+    target: &str,
+    url: &Url,
+    method: Method,
+    headers: &[(&str, &str)],
+    body: &[u8],
+) -> Vec<u8> {
     let method_name = method.name();
     let host = url.authority();
-    let mut head = format!(
-        "{method_name} {} HTTP/1.0\r\nHost: {host}\r\nUser-Agent: InboxClassic\r\n",
-        url.path
-    );
+    let mut head = format!("{method_name} {target} HTTP/1.0\r\nHost: {host}\r\nUser-Agent: InboxClassic\r\n");
     if !headers.iter().any(|(name, _)| name.eq_ignore_ascii_case("accept")) {
         head.push_str("Accept: */*\r\n");
     }
@@ -357,6 +365,40 @@ fn request_bytes(url: &Url, method: Method, headers: &[(&str, &str)], body: &[u8
 
 fn head_complete(raw: &[u8]) -> bool {
     raw.windows(4).any(|w| w == b"\r\n\r\n")
+}
+
+/// Writes a request on `stream` and reads its response to the end (at most `max_response` bytes), then closes it
+pub(crate) async fn exchange(
+    stream: &mut Stream,
+    bytes: &[u8],
+    max_response: usize,
+    method: Method,
+) -> Result<Response, HttpError> {
+    stream
+        .write_all(bytes)
+        .await
+        .map_err(|e| HttpError::Net(crate::Error::Io(e)))?;
+    let mut raw = Vec::new();
+    let mut chunk = [0u8; 16 * 1024];
+    loop {
+        let read = match stream.read(&mut chunk).await {
+            Ok(read) => read,
+            // Some servers (dns.google) close without a TLS close_notify. Once the head is complete that is the end
+            // of the response: a body with a Content-Length is still checked against it, and one without has to be a
+            // format that shows when it was cut short (JSON, XML read to its last tag, a picture its decoder reads)
+            Err(e) if e.kind() == std::io::ErrorKind::UnexpectedEof && head_complete(&raw) => 0,
+            Err(e) => return Err(HttpError::Net(crate::Error::Io(e))),
+        };
+        if read == 0 {
+            break;
+        }
+        raw.extend_from_slice(&chunk[..read]);
+        if raw.len() > max_response {
+            return Err(HttpError::TooLarge);
+        }
+    }
+    stream.shutdown().await;
+    parse_response_to(&raw, method)
 }
 
 /// Sends a request and reads the response to its end
@@ -380,32 +422,7 @@ pub async fn send(request: Request<'_>) -> Result<Response, HttpError> {
         let mut stream = Stream::connect(&url.host, url.port, security, &Trust::Platform, timeout)
             .await
             .map_err(HttpError::Net)?;
-        stream
-            .write_all(&bytes)
-            .await
-            .map_err(|e| HttpError::Net(crate::Error::Io(e)))?;
-        let mut raw = Vec::new();
-        let mut chunk = [0u8; 16 * 1024];
-        loop {
-            let read = match stream.read(&mut chunk).await {
-                Ok(read) => read,
-                // Some servers (dns.google) close without a TLS close_notify. Once the head is complete that is
-                // the end of the response: a body with a Content-Length is still checked against it, and one
-                // without has to be a format that shows when it was cut short (JSON, XML read to its last tag).
-                Err(e) if e.kind() == std::io::ErrorKind::UnexpectedEof && head_complete(&raw) => 0,
-                Err(e) => return Err(HttpError::Net(crate::Error::Io(e))),
-            };
-            if read == 0 {
-                break;
-            }
-            raw.extend_from_slice(&chunk[..read]);
-            if raw.len() > max_response {
-                return Err(HttpError::TooLarge);
-            }
-        }
-        stream.shutdown().await;
-        let method = request.method;
-        parse_response_to(&raw, method)
+        exchange(&mut stream, &bytes, max_response, request.method).await
     };
     tokio::time::timeout(timeout, work)
         .await

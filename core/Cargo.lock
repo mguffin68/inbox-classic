@@ -2559,6 +2559,7 @@ dependencies = [
  "serde",
  "serde_json",
  "tokio",
+ "toml",
  "unicode-normalization",
  "windows-native-keyring-store",
  "zbus-secret-service-keyring-store",

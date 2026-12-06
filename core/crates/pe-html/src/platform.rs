@@ -176,9 +176,9 @@ pub fn status_page(title: &str, detail: &str, busy: bool) -> String {
         format!("<p class=\"detail\">{}</p>", crate::editor::text(detail))
     };
     let (scheme, dark) = if crate::dark::dark() {
-        ("light dark", crate::dark::PAGE_DARK)
+        ("light dark", crate::dark::toned(crate::dark::PAGE_DARK))
     } else {
-        ("light", "")
+        ("light", "".into())
     };
     format!(
         "<!doctype html><html><head><meta charset=\"utf-8\">\

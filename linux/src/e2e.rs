@@ -1330,6 +1330,7 @@ scenario_steps! {
     "about-and-help" => about_and_help;
     "printing" => printing;
     "dark" => dark::dark_messages;
+    "omarchy-theme" => dark::omarchy_theme;
     "opened-from-store" => steps::opened_from_store;
     "encrypted-list" => encrypted_list::in_the_list_and_the_search;
 }

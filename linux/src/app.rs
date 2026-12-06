@@ -108,6 +108,11 @@ pub fn shell() -> Rc<Shell> {
     SHELL.with(|shell| shell.get().cloned()).expect("the app has started")
 }
 
+/// Whether the app has started ([`shell`] is there)
+pub fn started() -> bool {
+    SHELL.with(|shell| shell.get().is_some())
+}
+
 /// Runs `future` on the window thread
 pub fn spawn(future: impl std::future::Future<Output = ()> + 'static) {
     glib::spawn_future_local(future);

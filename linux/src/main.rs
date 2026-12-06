@@ -34,6 +34,7 @@ mod message_window;
 mod messages;
 mod move_dialog;
 mod notify;
+mod omarchy;
 mod outbox;
 mod preferences;
 mod reader;
@@ -232,6 +233,8 @@ pub fn run(arguments: Arguments, argv: Vec<String>) -> glib::ExitCode {
         settings::apply_appearance(settings::appearance(&settings::Settings::load()));
         reader::set_instant_format();
         hyprland::watch();
+        // the Omarchy theme's colours, followed as it changes
+        omarchy::watch();
     });
     let first = std::cell::RefCell::new(Some(arguments));
     application.connect_command_line(move |application, command_line| {
