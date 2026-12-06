@@ -669,6 +669,8 @@ void ConversationStack::MakeBody(Frame& frame) {
         spares_.pop_back();
         SetWindowTextW(frame.host, L"");
         ShowWindow(frame.host, SW_SHOWNA);
+        // its WebView2 too, hidden when it was let go (or made hidden, if it came after)
+        frame.body->SetVisible(true);
     } else {
         frame.host = CreateChild(hwnd_, L"STATIC", nullptr, WS_CLIPCHILDREN | WS_CLIPSIBLINGS, 0, {});
         frame.body = std::make_unique<Preview>();
@@ -743,6 +745,7 @@ void ConversationStack::LetGo(Frame& frame) {
     // kept for the next body (spares_): out of sight, its document and pictures let go, nothing it says reaching the
     // frame it showed
     ShowWindow(frame.host, SW_HIDE);
+    frame.body->SetVisible(false);
     frame.body->OnFocus(nullptr);
     frame.body->OnZoom(nullptr);
     frame.body->Clear();
