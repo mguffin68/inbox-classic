@@ -297,7 +297,9 @@ void Preview::Configure() {
         view_->AddScriptToExecuteOnDocumentCreated(kNoScrollBar, nullptr);
     }
     controller_->put_Bounds(bounds_);
-    controller_->put_IsVisible(IsWindowVisible(parent_) ? TRUE : FALSE);
+    // as its own window is, not its ancestors: a body made while the main window or the stack is hidden (the app
+    // starting) is shown with them, and one let go meanwhile is shown when it is taken again (SetVisible)
+    controller_->put_IsVisible((GetWindowLongPtrW(parent_, GWL_STYLE) & WS_VISIBLE) ? TRUE : FALSE);
     if (std::exchange(focusPending_, false) && GetFocus() == parent_) {
         controller_->MoveFocus(COREWEBVIEW2_MOVE_FOCUS_REASON_PROGRAMMATIC);
     }
