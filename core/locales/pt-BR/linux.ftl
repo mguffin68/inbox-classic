@@ -78,6 +78,20 @@ gtk-sign-in-again-ask =
 gtk-default-app-not-installed = Esta cópia do Inbox Classic não foi instalada, por isso o sistema não a mostra como aplicativo de e-mail. Instale-a para poder escolhê-la.
 gtk-default-app-now = O Inbox Classic agora é seu aplicativo de e-mail padrão: os links de e-mail abrem uma nova mensagem aqui.
 gtk-default-app-failed = Não foi possível definir o Inbox Classic como aplicativo de e-mail padrão.
+# review: new
+gtk-omarchy-mail-keys = Abrir o Inbox Classic com Super+Shift+E
+# review: new
+gtk-omarchy-mail-keys-note = Super+Shift+Alt+E inicia uma nova mensagem. Desativado, valem os atalhos do Omarchy.
+# review: new
+gtk-omarchy-mail-keys-taken = Seus próprios atalhos de teclado já usam essas teclas.
+# review: new
+gtk-omarchy-mail-keys-question = Abrir o Inbox Classic com Super+Shift+E?
+# review: new
+gtk-omarchy-mail-keys-question-detail = Super+Shift+Alt+E passaria a iniciar uma nova mensagem. Você pode mudar isso depois em Preferências.
+# review: new
+gtk-omarchy-mail-keys-use = _Usar as teclas
+# review: new
+gtk-omarchy-mail-keys-failed = Não foi possível alterar os atalhos de teclado: { $error }
 
 ## Buttons and words used in many windows
 

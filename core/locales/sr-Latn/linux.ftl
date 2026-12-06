@@ -84,6 +84,20 @@ gtk-sign-in-again-ask =
 gtk-default-app-not-installed = Ova kopija programa Inbox Classic nije instalirana. Instalirajte program da biste mogli da ga izaberete kao podrazumevanu aplikaciju za e-poštu.
 gtk-default-app-now = Inbox Classic je sada podrazumevana aplikacija za e-poštu. Veze ka adresama e-pošte otvaraju novu poruku u ovom programu.
 gtk-default-app-failed = Inbox Classic nije moguće postaviti kao podrazumevanu aplikaciju za poštu.
+# review: new
+gtk-omarchy-mail-keys = Otvaraj Inbox Classic tasterima Super+Shift+E
+# review: new
+gtk-omarchy-mail-keys-note = Super+Shift+Alt+E započinje novu poruku. Kada je isključeno, važe prečice Omarchyja.
+# review: new
+gtk-omarchy-mail-keys-taken = Vaše sopstvene prečice već koriste ove tastere.
+# review: new
+gtk-omarchy-mail-keys-question = Otvarati Inbox Classic tasterima Super+Shift+E?
+# review: new
+gtk-omarchy-mail-keys-question-detail = Super+Shift+Alt+E bi tada započinjao novu poruku. To možete kasnije promeniti u Podešavanjima.
+# review: new
+gtk-omarchy-mail-keys-use = _Koristi tastere
+# review: new
+gtk-omarchy-mail-keys-failed = Prečice nije bilo moguće promeniti: { $error }
 
 ## Buttons and words used in many windows
 

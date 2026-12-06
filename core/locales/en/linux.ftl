@@ -78,6 +78,13 @@ gtk-sign-in-again-ask =
 gtk-default-app-not-installed = This copy of Inbox Classic was not installed, so the system does not list it as a mail app. Install it to choose it.
 gtk-default-app-now = Inbox Classic is now your default mail app: e-mail links open a new message here.
 gtk-default-app-failed = Inbox Classic could not be made the default mail app.
+gtk-omarchy-mail-keys = Open Inbox Classic with Super+Shift+E
+gtk-omarchy-mail-keys-note = Super+Shift+Alt+E starts a new message. When off, Omarchy’s own key bindings apply.
+gtk-omarchy-mail-keys-taken = Your own key bindings already use these keys.
+gtk-omarchy-mail-keys-question = Open Inbox Classic with Super+Shift+E?
+gtk-omarchy-mail-keys-question-detail = Super+Shift+Alt+E would then start a new message. You can change this later in Preferences.
+gtk-omarchy-mail-keys-use = _Use the Keys
+gtk-omarchy-mail-keys-failed = The key bindings could not be changed: { $error }
 
 ## Buttons and words used in many windows
 

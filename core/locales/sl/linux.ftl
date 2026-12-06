@@ -81,6 +81,20 @@ gtk-sign-in-again-ask = Prijava v račun »{ $account }« je bila zavrnjena ali 
 gtk-default-app-not-installed = Ta kopija programa Inbox Classic ni bila nameščena, zato je sistem ne navaja kot poštni program. Namestite jo, da jo lahko izberete.
 gtk-default-app-now = Inbox Classic je zdaj vaš privzeti poštni program: e-poštne povezave tukaj odprejo novo sporočilo.
 gtk-default-app-failed = Inbox Classic ni bilo mogoče nastaviti kot privzeti poštni program.
+# review: new
+gtk-omarchy-mail-keys = Odpri Inbox Classic s tipkami Super+Shift+E
+# review: new
+gtk-omarchy-mail-keys-note = Super+Shift+Alt+E začne novo sporočilo. Ko je izklopljeno, veljajo bližnjice Omarchyja.
+# review: new
+gtk-omarchy-mail-keys-taken = Te tipke že uporabljajo vaše lastne bližnjice.
+# review: new
+gtk-omarchy-mail-keys-question = Želite odpirati Inbox Classic s tipkami Super+Shift+E?
+# review: new
+gtk-omarchy-mail-keys-question-detail = Super+Shift+Alt+E bi potem začelo novo sporočilo. To lahko pozneje spremenite v Nastavitvah.
+# review: new
+gtk-omarchy-mail-keys-use = _Uporabi tipke
+# review: new
+gtk-omarchy-mail-keys-failed = Bližnjic ni bilo mogoče spremeniti: { $error }
 
 ## Buttons and words used in many windows
 

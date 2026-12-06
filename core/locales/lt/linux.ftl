@@ -76,6 +76,20 @@ gtk-sign-in-again-ask = Prisijungimas prie paskyros „{ $account }“ atmestas 
 gtk-default-app-not-installed = Ši Inbox Classic kopija nebuvo įdiegta, todėl sistema jos nerodo tarp pašto programų. Įdiekite ją, kad galėtumėte ją pasirinkti.
 gtk-default-app-now = Inbox Classic dabar yra jūsų numatytoji pašto programa. El. pašto nuorodos atvers naujo laiško langą šioje programoje.
 gtk-default-app-failed = Nepavyko nustatyti Inbox Classic kaip numatytosios pašto programos.
+# review: new
+gtk-omarchy-mail-keys = Atverti „Inbox Classic“ klavišais Super+Shift+E
+# review: new
+gtk-omarchy-mail-keys-note = Super+Shift+Alt+E pradeda naują laišką. Išjungus galioja „Omarchy“ spartieji klavišai.
+# review: new
+gtk-omarchy-mail-keys-taken = Jūsų pačių sparčiieji klavišai jau naudoja šiuos klavišus.
+# review: new
+gtk-omarchy-mail-keys-question = Atverti „Inbox Classic“ klavišais Super+Shift+E?
+# review: new
+gtk-omarchy-mail-keys-question-detail = Tada Super+Shift+Alt+E pradėtų naują laišką. Vėliau tai galėsite pakeisti nuostatose.
+# review: new
+gtk-omarchy-mail-keys-use = _Naudoti klavišus
+# review: new
+gtk-omarchy-mail-keys-failed = Sparčiųjų klavišų pakeisti nepavyko: { $error }
 
 ## Buttons and words used in many windows
 
