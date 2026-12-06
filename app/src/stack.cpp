@@ -44,6 +44,7 @@ constexpr int kEdge = 2;
 constexpr UINT kWheel = WM_APP + 41;
 constexpr UINT kClicked = WM_APP + 42;
 constexpr UINT kPlace = WM_APP + 43;
+constexpr UINT kShowBodies = WM_APP + 44;
 constexpr UINT_PTR kMeasureTimer = 1;
 // a body measured every tick (400 ms) while its pictures arrive, then every 5th; settled after 5 slow readings in a row
 // found the same height, or after a minute of them in any case
@@ -669,8 +670,8 @@ void ConversationStack::MakeBody(Frame& frame) {
         spares_.pop_back();
         SetWindowTextW(frame.host, L"");
         ShowWindow(frame.host, SW_SHOWNA);
-        // its WebView2 too, hidden when it was let go (or made hidden, if it came after)
-        frame.body->SetVisible(true);
+        // its WebView2 too, hidden when it was let go (or made hidden, if it came after): once the stack is done
+        ShowBodiesLater();
     } else {
         frame.host = CreateChild(hwnd_, L"STATIC", nullptr, WS_CLIPCHILDREN | WS_CLIPSIBLINGS, 0, {});
         frame.body = std::make_unique<Preview>();
@@ -745,11 +746,39 @@ void ConversationStack::LetGo(Frame& frame) {
     // kept for the next body (spares_): out of sight, its document and pictures let go, nothing it says reaching the
     // frame it showed
     ShowWindow(frame.host, SW_HIDE);
-    frame.body->SetVisible(false);
     frame.body->OnFocus(nullptr);
     frame.body->OnZoom(nullptr);
     frame.body->Clear();
     spares_.push_back({std::exchange(frame.host, nullptr), std::move(frame.body)});
+    ShowBodiesLater();
+}
+
+void ConversationStack::ShowBodiesLater() {
+    // a WebView2 told to show or hide may run messages before it returns (WM_SIZE, a click, the list's next message),
+    // which make and let go bodies and change frames_: never from inside Live's loop or MakeBody, once after them
+    if (!showBodiesPosted_) {
+        showBodiesPosted_ = PostMessageW(hwnd_, kShowBodies, 0, 0) != FALSE;
+    }
+}
+
+void ConversationStack::ShowBodies() {
+    showBodiesPosted_ = false;
+    // each body's WebView2 shown as its window is: the frames' shown, the spares' hidden. The bodies are never freed
+    // while the stack lives, so the list taken first stays good while each is told; a change meanwhile posts again
+    std::vector<std::pair<Preview*, bool>> bodies;
+    for (auto& [key, frame] : frames_) {
+        if (frame.body) {
+            bodies.emplace_back(frame.body.get(), true);
+        }
+    }
+    for (auto& spare : spares_) {
+        if (spare.body) {
+            bodies.emplace_back(spare.body.get(), false);
+        }
+    }
+    for (auto [body, visible] : bodies) {
+        body->SetVisible(visible);
+    }
 }
 
 void ConversationStack::MeasureBodies() {
@@ -1347,6 +1376,9 @@ LRESULT ConversationStack::Handle(UINT message, WPARAM wParam, LPARAM lParam) {
                 Unsettle(frame);
             }
         }
+        return 0;
+    case kShowBodies:
+        ShowBodies();
         return 0;
     case WM_COMMAND: {
         // a body took the keyboard (MakeBody posts it): its message selected

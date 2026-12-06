@@ -183,6 +183,9 @@ private:
     // the frame's document (frame.document) shown in its body, `info` the frame's view's
     void LoadBody(Frame& frame, const PeMessageInfo* info);
     void LetGo(Frame& frame);
+    // the bodies' WebView2s shown or hidden as their windows are (ShowBodies), once the stack is done changing them
+    void ShowBodiesLater();
+    void ShowBodies();
     // its buttons destroyed and taken out of the tooltip
     void DropButtons(Frame& frame);
     // the bodies not settled measured (the measuring timer), their heights changed laid out once after
@@ -238,6 +241,8 @@ private:
         std::unique_ptr<Preview> body;
     };
     std::vector<Spare> spares_;
+    // ShowBodies is posted and not run yet
+    bool showBodiesPosted_ = false;
     std::vector<Row> rows_;
     std::vector<Gap> gaps_;
     // the order of what is shown: a frame's key, or a row's or gap's place in rows_ or gaps_
