@@ -1663,6 +1663,23 @@ try {
         $alone = 'Lantern checklist'
         AddMessage ("From: Carol <carol@example.com>`r`nTo: testuser@inboxclassic.test`r`nSubject: $alone`r`n" +
             "Message-ID: <lantern@example.com>`r`nDate: $($now.AddMinutes(-3).ToString('r'))`r`n`r`nSpare batteries, a map and the thermos.`r`n")
+        # written in a mail program, as Gmail writes it: no backgrounds, one text color too dark for a dark window
+        $written = 'Notes from Tuesday'
+        AddMessage ("From: Sam Rivera <sam@example.com>`r`nTo: testuser@inboxclassic.test`r`nSubject: $written`r`n" +
+            "Message-ID: <dark-written@example.com>`r`nDate: $($now.AddMinutes(-5).ToString('r'))`r`nMIME-Version: 1.0`r`n" +
+            "Content-Type: text/html; charset=utf-8`r`n`r`n<div dir=`"ltr`"><div>Hi Alex,</div><div><br></div>" +
+            "<div><span style=`"color:#222222`">Here are the notes from Tuesday. The <b>budget</b> is on the second page.</span></div>" +
+            "<div><br></div><div><a href=`"https://example.com/notes`">Open the notes</a></div><div><br></div><div>Sam</div></div>`r`n")
+        # a sign-in code the provider confirms the domain of: its card above the message
+        $codeSubject = 'Your sign-in code'
+        AddMessage ("Authentication-Results: mx.inboxclassic.test; dkim=pass header.d=example.com`r`n" +
+            "From: Example Accounts <no-reply@accounts.example.com>`r`nTo: testuser@inboxclassic.test`r`nSubject: $codeSubject`r`n" +
+            "Message-ID: <dark-code@example.com>`r`nDate: $($now.AddMinutes(-6).ToString('r'))`r`nMIME-Version: 1.0`r`n" +
+            "Content-Type: text/plain; charset=utf-8`r`n`r`nHello,`r`n`r`nYour verification code is 582914.`r`n`r`n" +
+            "It expires in 10 minutes. If you did not ask for it, ignore this email.`r`n")
+        # a signed message: its security bar and its part's label
+        $signedSubject = 'Signed by Alice'
+        AddMessage ([IO.File]::ReadAllText((Join-Path (Resolve-Path (Join-Path $scripts 'ui-e2e\pgp')) 'secure-signed.eml')))
         if (-not $script:app.HasExited) { Quit $script:main 'before dark mode' }
         SetAppMode 0
         if (-not (Test-Path $preferencesKey)) { New-Item -Path $preferencesKey -Force | Out-Null }
@@ -1706,7 +1723,7 @@ try {
         }
         # the messages added, once the sync after the sign-ins has brought them (at the end of a whole run, with two
         # accounts to sign in again, that can take a while on a busy runner); a prompt that comes meanwhile answered
-        $listed = WaitFor { $null = AnswerSignIns; @(SubjectRows $topic).Count -and @(SubjectRows $alone).Count -and @(SubjectRows $letterSubject).Count } 120
+        $listed = WaitFor { $null = AnswerSignIns; @(SubjectRows $topic).Count -and @(SubjectRows $alone).Count -and @(SubjectRows $letterSubject).Count -and @(SubjectRows $written).Count -and @(SubjectRows $codeSubject).Count -and @(SubjectRows $signedSubject).Count } 120
         Check ([bool]$listed) 'dark: the messages added are listed'
 
         # the main window with a conversation, its cards in the reading pane
@@ -1732,6 +1749,27 @@ try {
         $body = { $s = FirstOf $script:main 'InboxClassicStack'; if ($s) { FirstOf $s 'Chrome_WidgetWin_0' } }
         $shownBody = & $body
         if ($shownBody) { CheckDark $script:main (Part $shownBody) "the message's body" -Words } else { Check $false "dark: the message's body is shown" }
+
+        # written mail, its too dark text lightened on the dark background
+        Check (SelectSubject $written) 'dark: the written message is shown'
+        Start-Sleep -Seconds 1
+        Shot $script:main 'dark-2-written'
+        $writtenBody = & $body
+        if ($writtenBody) { CheckDark $script:main (Part $writtenBody) 'the written message' -Words } else { Check $false 'dark: the written message has a body' }
+
+        # the card of a sign-in code, dark with the message
+        Check (SelectSubject $codeSubject) 'dark: the message with a sign-in code is shown'
+        Start-Sleep -Seconds 2
+        Shot $script:main 'dark-4-cards'
+        $codeBody = & $body
+        if ($codeBody) { CheckDark $script:main (Part $codeBody 0 0 1 0.4) 'the sign-in code card' -Words } else { Check $false 'dark: the code message has a body' }
+
+        # a signed message: the security bar and the part's label keep their colors readable
+        Check (SelectSubject $signedSubject) 'dark: the signed message is shown'
+        Start-Sleep -Seconds 2
+        Shot $script:main 'secure-13-dark'
+        $securityBar = [Native.Win]::GetDlgItem($script:main, 240)
+        if ([Native.Win]::IsWindowVisible($securityBar)) { CheckDark $script:main (Part $securityBar) 'the security bar' -Words } else { Check $false 'dark: the signed message has its security bar' }
 
         # a newsletter, with backgrounds of its own: left light, as it was designed
         if (SelectSubject $letterSubject) {

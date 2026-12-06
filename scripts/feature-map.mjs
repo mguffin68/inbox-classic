@@ -2175,12 +2175,7 @@ const notYet = {
         // Linux only: the Omarchy theme
         'omarchy-1-theme',
         // Linux only: Omarchy's mail keys
-        'omarchy-3-mail-keys',
-        // steps of the Mac's and Linux's dark mode test the Windows one does not take yet (its dark pass shows the
-        // windows, a plain message, a newsletter, writing and the switch)
-        'dark-2-written',
-        'dark-4-cards',
-        'secure-13-dark'
+        'omarchy-3-mail-keys'
     ],
     mac: [
         // Linux only: the Omarchy theme
