@@ -2,11 +2,12 @@
 
 ## Resume here
 
-All content reviewed and statically validated in `/Users/andris/Projects/PostalExpress`, branch `master`.
-Pending and english_pending are empty. Next: commit this reviewed content with hooks disabled, then set REVIEWED to that concrete commit, verify exact zero review counts, regenerate ignored HTML, archive round 18 and commit the baseline/records separately. Do not mark the round complete before those steps.
-REVIEWED remains `d8868cedaa43ec5e872ff12c13959f764c0df2cb` until the reviewed content commit exists.
+**Complete.** Authoritative checkout: `/Users/andris/Projects/PostalExpress`, branch `master`.
+No pending catalog entries, help topics or English passages remain.
+REVIEWED, reviewed_content_commit and reviewed_baseline all identify `fece2c07cd7446830a0e1ccfe5c071705e830e74`.
+The baseline, active records and round 18 archives are committed separately from that reviewed content.
 
-This invocation began at `01dd68169ff770ee58c6cf99af5d1255c2dd8565`. Completed round 17 archives were verified byte-for-byte and preserved. Exact initial inventory, text, hashes and source tips are in `build/i18n-round18-20261206/before.json` and `refs.txt`. Current catalog/help directories and the registered list agree on 35 languages.
+This invocation began at `01dd68169ff770ee58c6cf99af5d1255c2dd8565`, with REVIEWED at `d8868cedaa43ec5e872ff12c13959f764c0df2cb`. Completed round 17 archives were verified byte-for-byte and preserved. Exact initial inventory, text, hashes and source tips are in `build/i18n-round18-20261206/before.json` and `refs.txt`. Current catalog/help directories and the registered list agree on 35 languages.
 
 ## Work in this invocation
 
@@ -16,10 +17,12 @@ The heading covers Appearance and Dark Messages on General, displayed as a Windo
 
 ## Static validation and reconciliation
 
-Passed completeness for 210 catalogs (58,765 entries), 1,925 help topics, 5,775 platform-filtered documents and 2,765 access-key scopes. Node check-language diagnostics were exactly 58,956 expected missing-draft-mark notices; there were no structural diagnostics. IDs, variables, native selector branches/defaults, markup/references, dynamic controls, literal shortcuts and diff whitespace checks passed. All 563 previously recorded help source/reference differences are unchanged.
+Passed completeness for 210 catalogs (58,765 entries), 1,925 help topics, 5,775 platform-filtered documents and 2,765 access-key scopes. All 58,956 Node check-language diagnostics were exactly the expected missing-draft-mark notices; there were no structural diagnostics. IDs, variables, native selector branches/defaults, markup/references, dynamic controls, literal shortcuts and diff whitespace checks passed. All 563 previously recorded help source/reference differences are unchanged.
 
 The earlier ephemeral Fluent parser is absent and was not rebuilt. Static syntax proof preserves the exact previously validated baseline syntax for unchanged lines and verifies all 70 added/removed noncomment lines as complete simple Fluent declarations. All 5,000 selectors and numeric exceptions remain unchanged. The reused mnemonic helper was checked against current callers and corrected for the renamed Agents help control plus shared Close; all active scoped catalog values equal the reviewed baseline.
 
-Before advancing REVIEWED, the Node review check reports zero waiting messages, zero waiting help passages and 34 unmarked changed entries. Every diagnostic maps exactly to a reviewed target heading. The late audit found no file, English or caller hash drift, missing language/topic or unrelated change. Read-only `git ls-remote origin refs/heads/master` returned `01dd68169ff770ee58c6cf99af5d1255c2dd8565`, matching the tracking ref and contained in this checkout.
+The prebaseline check's 34 diagnostics map exactly to the reviewed target headings. After REVIEWED was set to the content commit, `node scripts/i18n-review.mjs --check` exited zero and reported exactly **0 waiting messages, 0 waiting help passages and 0 unmarked changes**. The ignored review HTML was regenerated. The late audit found no file, English or caller hash drift, missing language/topic or unrelated change. Final read-only `git ls-remote origin refs/heads/master` returned `01dd68169ff770ee58c6cf99af5d1255c2dd8565`, matching the tracking ref and contained in this checkout.
 
-Evidence is in `build/i18n-round18-20261206`; active state links all worker manifests and static reports. No tests, builds, GUI sessions, CI queries/workflows, release scripts, fetches, pushes or publication were run. Static review does not claim native-speaker approval or runtime verification.
+Evidence: `build/i18n-round18-20261206`. Exact IDs/topics, before/after hashes, English hashes, changed-value counts, decisions and checks are in the active state and worker manifests. Archived records: `docs/translation-review-round18-state.json` and `docs/translation-review-round18-progress.md`.
+
+No tests, builds, GUI sessions, CI queries/workflows, release scripts, fetches, pushes or publication were run. Both Git commits disable hooks. Static review does not claim native-speaker approval or runtime verification. For future changes, start a new round; do not overwrite these archives.
