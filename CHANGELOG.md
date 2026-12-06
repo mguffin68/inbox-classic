@@ -1,5 +1,26 @@
 # Changelog
 
+## [0.28.0](https://github.com/postalsys/inbox-classic/compare/v0.27.1...v0.28.0) (2026-12-06)
+
+
+### Features
+
+* **linux:** follow the Omarchy theme ([91a7558](https://github.com/postalsys/inbox-classic/commit/91a755869a192e8f1bee8071b00fccd233f5a830))
+* **linux:** follow the Omarchy theme ([70a6cc0](https://github.com/postalsys/inbox-classic/commit/70a6cc022938ee4230ca07f0beb822367a976e69))
+* **linux:** Omarchy's mail keys open Inbox Classic ([c985ed5](https://github.com/postalsys/inbox-classic/commit/c985ed58b1513b578f30b3845f6934d522cd4bd8))
+* **linux:** Omarchy's mail keys open Inbox Classic ([33ebac9](https://github.com/postalsys/inbox-classic/commit/33ebac9e90aad67640303277a0273bf0fbee94f8))
+* **net:** reach only public addresses for pictures ([afb6d96](https://github.com/postalsys/inbox-classic/commit/afb6d963b525c01109bf13132a1396c7b32cc426))
+* **net:** reach only public addresses for pictures ([9a86595](https://github.com/postalsys/inbox-classic/commit/9a86595067b703b912b57aeb4717f0288aa92c98))
+* remote pictures through the core on all three ([8feb1c1](https://github.com/postalsys/inbox-classic/commit/8feb1c18b5b09f30aefa090247198bdb0d1def4f))
+* remote pictures through the core on all three ([778cf42](https://github.com/postalsys/inbox-classic/commit/778cf42897ad60d066cd99cd7e42d99b4e4ecc77))
+
+
+### Bug Fixes
+
+* **i18n:** review Omarchy controls and picture help in all languages ([29e4b1e](https://github.com/postalsys/inbox-classic/commit/29e4b1efd454944a59d26733bfefe8711c4644c3))
+* **net:** a host name's check as one expression, as clippy 1.100 asks ([d98482a](https://github.com/postalsys/inbox-classic/commit/d98482ab67529ea1dd7b38607669cd15f121cad6))
+* **net:** the review's findings on picture addresses and proxies ([35b492c](https://github.com/postalsys/inbox-classic/commit/35b492cc699539cb0437338089a5e080248d6490))
+
 ## [0.27.1](https://github.com/postalsys/inbox-classic/compare/v0.27.0...v0.27.1) (2026-12-06)
 
 
