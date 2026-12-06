@@ -105,6 +105,9 @@ type SeenCertificate = Arc<Mutex<Option<Vec<u8>>>>;
 /// connections resume
 fn provider() -> &'static Arc<CryptoProvider> {
     static PROVIDER: OnceLock<Arc<CryptoProvider>> = OnceLock::new();
+    // ring, not aws-lc-rs: the Windows build needs no C toolchain (cmake, nasm). rustls 0.23.48 deprecates it for
+    // having no post-quantum key exchange; the choice stands until ring has one or rustls drops ring
+    #[allow(deprecated)]
     PROVIDER.get_or_init(|| Arc::new(rustls::crypto::ring::default_provider()))
 }
 
