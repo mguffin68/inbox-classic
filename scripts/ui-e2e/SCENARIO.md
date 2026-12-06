@@ -1108,6 +1108,7 @@ Appearance at System default:
   (`omarchy-2-theme-switched`)
 - Dark in Preferences: Adwaita's dark, the theme let go; System default again: the theme again
 - the file gone: the windows are the system's and the messages the core's own colours again
+
 ## 42b2. Omarchy's mail keys (Linux)
 
 Screenshots: `omarchy-3-mail-keys`, `omarchy-4-mail-keys-question`

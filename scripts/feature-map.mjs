@@ -969,6 +969,9 @@ const sections = [
                     'Switched to a light theme while the app runs, the windows follow within moments (omarchy-2-theme-switched)',
                     "Dark in Preferences is Adwaita's dark; back to the system's, the theme again",
                     "Without the theme's file, the windows and messages are the usual ones"
+                ]
+            },
+            {
                 shot: 'omarchy-3-mail-keys',
                 name: "Omarchy's mail keys",
                 what: "On Omarchy, Super+Shift+E opens the mail app the desktop sets up and Super+Shift+Alt+E starts a new message there. Once Inbox Classic is the default mail app it offers to take these keys, and Preferences turns them on or off: one marked block at the end of the user's Hyprland key bindings, removed again byte for byte. Lines of the user's own that use the keys are left alone. Linux on Omarchy 4 only.",
