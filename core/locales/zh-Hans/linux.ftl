@@ -71,19 +71,12 @@ gtk-sign-in-again-ask =
 gtk-default-app-not-installed = 此 Inbox Classic 副本未经安装，因此系统不会将其列为邮件应用。请先安装，然后再选择它。
 gtk-default-app-now = Inbox Classic 现在是您的默认邮件应用：电子邮件链接会在这里打开新邮件。
 gtk-default-app-failed = 无法将 Inbox Classic 设为默认邮件应用。
-# review: new
 gtk-omarchy-mail-keys = 用 Super+Shift+E 打开 Inbox Classic
-# review: new
 gtk-omarchy-mail-keys-note = Super+Shift+Alt+E 新建一封邮件。关闭时，使用 Omarchy 自己的快捷键。
-# review: new
 gtk-omarchy-mail-keys-taken = 您自己的快捷键已在使用这些按键。
-# review: new
-gtk-omarchy-mail-keys-question = 用 Super+Shift+E 打开 Inbox Classic？
-# review: new
+gtk-omarchy-mail-keys-question = 要用 Super+Shift+E 打开 Inbox Classic 吗？
 gtk-omarchy-mail-keys-question-detail = 这样 Super+Shift+Alt+E 会新建一封邮件。您以后可以在首选项中更改。
-# review: new
-gtk-omarchy-mail-keys-use = 使用这些按键(_U)
-# review: new
+gtk-omarchy-mail-keys-use = 使用快捷键(_U)
 gtk-omarchy-mail-keys-failed = 无法更改快捷键：{ $error }
 
 ## 多个窗口使用的按钮和文字

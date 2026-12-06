@@ -83,19 +83,12 @@ gtk-sign-in-again-ask =
 gtk-default-app-not-installed = Această copie a aplicației Inbox Classic nu a fost instalată, așa că sistemul nu o afișează în lista aplicațiilor de e-mail. Instalați-o pentru a o putea alege.
 gtk-default-app-now = Inbox Classic este acum aplicația dvs. de e-mail implicită: linkurile de e-mail deschid aici un mesaj nou.
 gtk-default-app-failed = Inbox Classic nu a putut fi setat ca aplicație de e-mail implicită.
-# review: new
-gtk-omarchy-mail-keys = Deschide Inbox Classic cu Super+Shift+E
-# review: new
-gtk-omarchy-mail-keys-note = Super+Shift+Alt+E începe un mesaj nou. Dezactivat, se aplică scurtăturile Omarchy.
-# review: new
+gtk-omarchy-mail-keys = Deschidere Inbox Classic cu Super+Shift+E
+gtk-omarchy-mail-keys-note = Super+Shift+Alt+E începe un mesaj nou. Când această opțiune este dezactivată, se aplică comenzile rapide Omarchy.
 gtk-omarchy-mail-keys-taken = Propriile comenzi rapide folosesc deja aceste taste.
-# review: new
 gtk-omarchy-mail-keys-question = Deschideți Inbox Classic cu Super+Shift+E?
-# review: new
-gtk-omarchy-mail-keys-question-detail = Atunci Super+Shift+Alt+E ar începe un mesaj nou. Puteți schimba asta mai târziu în Preferințe.
-# review: new
-gtk-omarchy-mail-keys-use = _Folosește tastele
-# review: new
+gtk-omarchy-mail-keys-question-detail = Atunci Super+Shift+Alt+E ar începe un mesaj nou. Puteți schimba această opțiune mai târziu în Preferințe.
+gtk-omarchy-mail-keys-use = _Utilizare comenzi rapide
 gtk-omarchy-mail-keys-failed = Comenzile rapide nu au putut fi schimbate: { $error }
 
 ## Buttons and words used in many windows

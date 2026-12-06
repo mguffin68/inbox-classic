@@ -70,19 +70,12 @@ gtk-sign-in-again-ask =
 gtk-default-app-not-installed = Salinan Inbox Classic ini tidak diinstal, jadi sistem tidak mencantumkannya sebagai aplikasi email. Instal terlebih dahulu agar dapat memilihnya.
 gtk-default-app-now = Inbox Classic kini menjadi aplikasi email default Anda: tautan email membuka pesan baru di sini.
 gtk-default-app-failed = Inbox Classic tidak dapat dijadikan aplikasi email default.
-# review: new
 gtk-omarchy-mail-keys = Buka Inbox Classic dengan Super+Shift+E
-# review: new
 gtk-omarchy-mail-keys-note = Super+Shift+Alt+E memulai pesan baru. Saat nonaktif, pintasan bawaan Omarchy yang berlaku.
-# review: new
 gtk-omarchy-mail-keys-taken = Pintasan keyboard Anda sendiri sudah memakai tombol ini.
-# review: new
 gtk-omarchy-mail-keys-question = Buka Inbox Classic dengan Super+Shift+E?
-# review: new
 gtk-omarchy-mail-keys-question-detail = Super+Shift+Alt+E lalu akan memulai pesan baru. Anda dapat mengubahnya nanti di Pengaturan.
-# review: new
-gtk-omarchy-mail-keys-use = _Gunakan Tombol
-# review: new
+gtk-omarchy-mail-keys-use = _Gunakan Pintasan
 gtk-omarchy-mail-keys-failed = Pintasan keyboard tidak dapat diubah: { $error }
 
 ## Buttons and words used in many windows

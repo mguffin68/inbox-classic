@@ -79,19 +79,12 @@ gtk-sign-in-again-ask =
 gtk-default-app-not-installed = Aquesta còpia d’Inbox Classic no s’ha instal·lat, per això el sistema no la mostra com a aplicació de correu. Instal·leu-la per poder-la triar.
 gtk-default-app-now = Ara Inbox Classic és la vostra aplicació de correu predeterminada: els enllaços de correu electrònic obren aquí un missatge nou.
 gtk-default-app-failed = No s’ha pogut definir Inbox Classic com a aplicació de correu predeterminada.
-# review: new
-gtk-omarchy-mail-keys = Obre l’Inbox Classic amb Super+Maj+E
-# review: new
-gtk-omarchy-mail-keys-note = Super+Maj+Alt+E comença un missatge nou. Quan està desactivat, s’apliquen les dreceres pròpies de l’Omarchy.
-# review: new
+gtk-omarchy-mail-keys = Obre Inbox Classic amb Super+Maj+E
+gtk-omarchy-mail-keys-note = Super+Maj+Alt+E inicia un missatge nou. Si l’opció està desactivada, s’apliquen les dreceres pròpies d’Omarchy.
 gtk-omarchy-mail-keys-taken = Les vostres pròpies dreceres ja fan servir aquestes tecles.
-# review: new
-gtk-omarchy-mail-keys-question = Voleu obrir l’Inbox Classic amb Super+Maj+E?
-# review: new
+gtk-omarchy-mail-keys-question = Voleu obrir Inbox Classic amb Super+Maj+E?
 gtk-omarchy-mail-keys-question-detail = Aleshores Super+Maj+Alt+E començaria un missatge nou. Podeu canviar-ho més tard a Preferències.
-# review: new
-gtk-omarchy-mail-keys-use = _Fes servir les tecles
-# review: new
+gtk-omarchy-mail-keys-use = _Fes servir les dreceres
 gtk-omarchy-mail-keys-failed = No s’han pogut canviar les dreceres de teclat: { $error }
 
 ## Botons i paraules de moltes finestres

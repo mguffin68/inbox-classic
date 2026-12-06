@@ -1,28 +1,25 @@
-# Translation review, round 18
+# Translation review, round 19
 
 ## Resume here
 
-**Complete.** Authoritative checkout: `/Users/andris/Projects/PostalExpress`, branch `master`.
-No pending catalog entries, help topics or English passages remain.
-REVIEWED, reviewed_content_commit and reviewed_baseline all identify `fece2c07cd7446830a0e1ccfe5c071705e830e74`.
-The baseline, active records and round 18 archives are committed separately from that reviewed content.
+All content reviewed and statically validated in `/Users/andris/Projects/PostalExpress`, branch `master`.
+Pending and english_pending are empty. Next: commit this reviewed content with hooks disabled, then set REVIEWED to that concrete commit, verify exact zero review counts, regenerate ignored HTML, archive round 19 and commit baseline/records separately. Do not mark the round complete before those steps.
+REVIEWED remains `fece2c07cd7446830a0e1ccfe5c071705e830e74` until the reviewed content commit exists.
 
-This invocation began at `01dd68169ff770ee58c6cf99af5d1255c2dd8565`, with REVIEWED at `d8868cedaa43ec5e872ff12c13959f764c0df2cb`. Completed round 17 archives were verified byte-for-byte and preserved. Exact initial inventory, text, hashes and source tips are in `build/i18n-round18-20261206/before.json` and `refs.txt`. Current catalog/help directories and the registered list agree on 35 languages.
+This invocation began at `c985ed58b1513b578f30b3845f6934d522cd4bd8`. Completed round 18 archives were verified byte-for-byte and preserved. Exact initial inventory, text, hashes and source tips are in `build/i18n-round19-20261207/before.json` and `refs.txt`. Current catalog/help directories and the registered list agree on 35 languages.
 
 ## Work in this invocation
 
-Reviewed **35 catalog entries across all 35 current languages**, plus **4 full English help topics** in changed implementation context: Settings, Read Messages, Conversations and Find Messages. Retained the English heading **Light and Dark Mode** and 32 target values. Russian now uses `Светлый и темный режимы`; Ukrainian uses `Світлий і темний режими`, naming both modes with a plural noun. Exactly 34 target review marks were removed after language review. No help text changed. All three parallel worker manifests match the final English revision 1 hashes; the state records exact IDs/topics, per-value/file before/after hashes, changed-value counts and decisions.
+Reviewed **245 catalog entries** across all 35 current languages and **144 full help topics**. English: seven new Linux messages and eight full topics, including implementation-only context. Each target: seven new messages and four full topics (Default mail app, Pictures and tracking, Read messages, Links/scripts/attachments). The latter was reopened from changed caller meaning despite lacking an initial review mark.
 
-The heading covers Appearance and Dark Messages on General, displayed as a Windows group box or Linux preferences group. Mac uses the Appearance choice's own label. Shared guidance and Russian/Ukrainian notes record this distinction. The filtered-list reselection and Windows message-body visibility fixes preserve existing documented actions, states and filter behavior. No sign-in images, installer or desktop metadata need regeneration.
+Changed 57 catalog values and content in 121 help files, retaining good wording. All marks were cleared only after review. Corrected remote-image conversion and qualified local-address/proxy claims; automatic proxy scripts and password proxies are unsupported. Omarchy instructions now identify version 4, format literal shortcuts and describe the removable bindings block. Full-topic review also repaired older platform caveats, image-processing exceptions and other meaning gaps. The state and worker manifests record exact decisions, IDs/topics, per-value/file hashes and changed-value counts. All workers reconcile against final English revision 2.
 
 ## Static validation and reconciliation
 
-Passed completeness for 210 catalogs (58,765 entries), 1,925 help topics, 5,775 platform-filtered documents and 2,765 access-key scopes. All 58,956 Node check-language diagnostics were exactly the expected missing-draft-mark notices; there were no structural diagnostics. IDs, variables, native selector branches/defaults, markup/references, dynamic controls, literal shortcuts and diff whitespace checks passed. All 563 previously recorded help source/reference differences are unchanged.
+Passed completeness for 210 catalogs (59,010 entries), 1,925 help topics and 5,775 platform-filtered documents. Checked 2,800 actual access-key scopes, including the Omarchy question and stripped shared Not Now response. All 59,194 Node language diagnostics are exact expected missing-draft-mark notices; no structural diagnostic was ignored.
 
-The earlier ephemeral Fluent parser is absent and was not rebuilt. Static syntax proof preserves the exact previously validated baseline syntax for unchanged lines and verifies all 70 added/removed noncomment lines as complete simple Fluent declarations. All 5,000 selectors and numeric exceptions remain unchanged. The reused mnemonic helper was checked against current callers and corrected for the renamed Agents help control plus shared Close; all active scoped catalog values equal the reviewed baseline.
+The previous ephemeral Fluent parser is absent and was not rebuilt. Incremental static syntax proof retains the exact validated baseline syntax and verifies every changed declaration as plain text with optional variable placeables. All 5,000 selectors and numeric exceptions remain unchanged. Markup, dynamic controls, literal shortcuts, references and diff whitespace passed. Historical help-reference differences remain explicitly compared with the prior audit; no new unexplained difference is accepted. No sign-in image, installer or desktop metadata inputs changed, so no generated asset refresh is required.
 
-The prebaseline check's 34 diagnostics map exactly to the reviewed target headings. After REVIEWED was set to the content commit, `node scripts/i18n-review.mjs --check` exited zero and reported exactly **0 waiting messages, 0 waiting help passages and 0 unmarked changes**. The ignored review HTML was regenerated. The late audit found no file, English or caller hash drift, missing language/topic or unrelated change. Final read-only `git ls-remote origin refs/heads/master` returned `01dd68169ff770ee58c6cf99af5d1255c2dd8565`, matching the tracking ref and contained in this checkout.
+Before advancing REVIEWED, the Node review check reports zero waiting messages, zero waiting help passages and 537 unmarked changes. Every diagnostic maps to exact reviewed catalog IDs or help lines. The late audit found no file/English/caller hash drift, missing language/topic or unrelated change. Read-only `git ls-remote origin refs/heads/master` returned `c985ed58b1513b578f30b3845f6934d522cd4bd8`, contained in this checkout; its relation to the tracking ref is recorded.
 
-Evidence: `build/i18n-round18-20261206`. Exact IDs/topics, before/after hashes, English hashes, changed-value counts, decisions and checks are in the active state and worker manifests. Archived records: `docs/translation-review-round18-state.json` and `docs/translation-review-round18-progress.md`.
-
-No tests, builds, GUI sessions, CI queries/workflows, release scripts, fetches, pushes or publication were run. Both Git commits disable hooks. Static review does not claim native-speaker approval or runtime verification. For future changes, start a new round; do not overwrite these archives.
+Evidence: `build/i18n-round19-20261207`. No tests, builds, GUI sessions, CI queries/workflows, release scripts, fetches, pushes or publication were run. Commits must disable hooks. Static review does not claim native-speaker approval or runtime verification.

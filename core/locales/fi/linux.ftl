@@ -78,19 +78,12 @@ gtk-sign-in-again-ask =
 gtk-default-app-not-installed = Inbox Classicia käytetään ilman asennusta, joten järjestelmä ei näytä sitä sähköpostisovellusten joukossa. Asenna ohjelma, jotta voit valita sen oletussovellukseksi.
 gtk-default-app-now = Inbox Classic on nyt oletussähköpostisovelluksesi. Sähköpostilinkin avaaminen aloittaa uuden viestin Inbox Classicissa.
 gtk-default-app-failed = Inbox Classicia ei voitu asettaa oletussähköpostisovellukseksi.
-# review: new
 gtk-omarchy-mail-keys = Avaa Inbox Classic näppäimillä Super+Vaihto+E
-# review: new
 gtk-omarchy-mail-keys-note = Super+Vaihto+Alt+E aloittaa uuden viestin. Kun asetus on pois päältä, Omarchyn omat pikanäppäimet ovat käytössä.
-# review: new
 gtk-omarchy-mail-keys-taken = Omat pikanäppäimesi käyttävät jo näitä näppäimiä.
-# review: new
 gtk-omarchy-mail-keys-question = Avataanko Inbox Classic näppäimillä Super+Vaihto+E?
-# review: new
 gtk-omarchy-mail-keys-question-detail = Super+Vaihto+Alt+E aloittaisi silloin uuden viestin. Voit muuttaa tämän myöhemmin asetuksista.
-# review: new
 gtk-omarchy-mail-keys-use = _Käytä näppäimiä
-# review: new
 gtk-omarchy-mail-keys-failed = Pikanäppäimiä ei voitu muuttaa: { $error }
 
 ## Buttons and words used in many windows

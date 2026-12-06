@@ -70,6 +70,21 @@ placeholder identifies the source message, not a list name; introduce it with th
 Use the language's normal form of address. Polish uses an impersonal approval to avoid gendered user forms;
 Slovenian addresses the approving user here, rather than using the masculine participle for an agent action.
 
+## Omarchy and downloaded pictures
+
+Omarchy 4’s mail shortcuts are Super+Shift+E (open/focus Inbox Classic) and Super+Shift+Alt+E (new message).
+The General preference adds a removable block to the user’s Hyprland bindings file; existing personal bindings
+for either shortcut prevent enabling it. The offer appears after making Inbox Classic the default mail app.
+The confirmation pairs `gtk-omarchy-mail-keys-use` with the shared `ui-keys-not-now`, whose mnemonic is stripped
+by the caller. Preserve the literal shortcut names and distinguish keyboard shortcuts from encryption keys.
+With Appearance set to System default, Omarchy theme colors apply to windows and dark message backgrounds.
+Explicit Light or Dark uses the usual colors.
+
+Allowed remote pictures are downloaded by Inbox Classic and rendered as static images. Describe blocking of
+addresses identified as local, not an absolute guarantee that a proxy cannot reach a local device. Supported
+web proxy settings include bypass exceptions; automatic proxy scripts and proxies requiring a password are
+unsupported. Do not promise that every system proxy configuration is used.
+
 ## Requests, completion and identity
 
 Keep a request, a queued operation and a confirmed result distinct. Server changes may still fail after a local
@@ -1694,6 +1709,8 @@ Plurals: the catalog's plurals follow pt-PT (pe-i18n gives the bundle that local
 - “Cache de conteúdos” is the body cache, with draft/current-session exceptions; decrypted indexing stores local plaintext. Key recovery first checks whether system credential storage is available.
 
 ### Română (ro)
+
+Omarchy shortcut controls use nominal **Deschidere** / **Utilizare** and **comenzi rapide** for keyboard shortcuts.
 
 Terms: Mesaje primite; Mesaje de trimis; Elemente trimise; Elemente șterse; Schițe; E-mail nedorit; mesaj; folder;
 cont; atașare (as Microsoft says); semnalizare (a semnaliza); Răspuns la toți; Redirecționare; Address Book: Agendă.

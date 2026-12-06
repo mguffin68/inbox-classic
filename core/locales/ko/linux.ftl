@@ -71,19 +71,12 @@ gtk-sign-in-again-ask =
 gtk-default-app-not-installed = 이 Inbox Classic은 설치된 것이 아니므로 시스템의 메일 앱 목록에 나타나지 않습니다. 선택하려면 먼저 설치하십시오.
 gtk-default-app-now = 이제 Inbox Classic이 기본 메일 앱입니다. 전자 메일 링크를 누르면 여기에서 새 메시지가 열립니다.
 gtk-default-app-failed = Inbox Classic을 기본 메일 앱으로 지정할 수 없습니다.
-# review: new
 gtk-omarchy-mail-keys = Super+Shift+E로 Inbox Classic 열기
-# review: new
 gtk-omarchy-mail-keys-note = Super+Shift+Alt+E로 새 메시지를 작성합니다. 끄면 Omarchy의 단축키가 적용됩니다.
-# review: new
 gtk-omarchy-mail-keys-taken = 이 키는 이미 사용자 지정 단축키에서 사용 중입니다.
-# review: new
-gtk-omarchy-mail-keys-question = Super+Shift+E로 Inbox Classic을 열까요?
-# review: new
+gtk-omarchy-mail-keys-question = Super+Shift+E로 Inbox Classic을 여시겠습니까?
 gtk-omarchy-mail-keys-question-detail = 그러면 Super+Shift+Alt+E로 새 메시지를 작성하게 됩니다. 나중에 기본 설정에서 바꿀 수 있습니다.
-# review: new
-gtk-omarchy-mail-keys-use = 키 사용(_U)
-# review: new
+gtk-omarchy-mail-keys-use = 단축키 사용(_U)
 gtk-omarchy-mail-keys-failed = 단축키를 변경할 수 없습니다: { $error }
 
 ## 여러 창에서 쓰는 단추와 단어

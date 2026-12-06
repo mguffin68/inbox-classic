@@ -76,20 +76,13 @@ gtk-sign-in-again-ask =
 gtk-default-app-not-installed = Ova kopija programa Inbox Classic nije instalirana, pa je sustav ne navodi kao aplikaciju za poštu. Instalirajte je da biste je mogli odabrati.
 gtk-default-app-now = Inbox Classic sada je vaša zadana aplikacija za poštu: poveznice e-pošte ovdje otvaraju novu poruku.
 gtk-default-app-failed = Inbox Classic nije moguće postaviti kao zadanu aplikaciju za poštu.
-# review: new
 gtk-omarchy-mail-keys = Otvaraj Inbox Classic tipkama Super+Shift+E
-# review: new
-gtk-omarchy-mail-keys-note = Super+Shift+Alt+E započinje novu poruku. Kad je isključeno, vrijede Omarchyjevi prečaci.
-# review: new
+gtk-omarchy-mail-keys-note = Super+Shift+Alt+E započinje novu poruku. Kad je ova mogućnost isključena, vrijede Omarchyjevi prečaci.
 gtk-omarchy-mail-keys-taken = Vaši vlastiti tipkovnički prečaci već koriste te tipke.
-# review: new
 gtk-omarchy-mail-keys-question = Otvarati Inbox Classic tipkama Super+Shift+E?
-# review: new
 gtk-omarchy-mail-keys-question-detail = Super+Shift+Alt+E tada bi započinjao novu poruku. To možete poslije promijeniti u Postavkama.
-# review: new
-gtk-omarchy-mail-keys-use = _Koristi tipke
-# review: new
-gtk-omarchy-mail-keys-failed = Tipkovnički prečaci nisu mogli biti promijenjeni: { $error }
+gtk-omarchy-mail-keys-use = _Koristi prečace
+gtk-omarchy-mail-keys-failed = Nije moguće promijeniti tipkovničke prečace: { $error }
 
 ## The reading pane
 

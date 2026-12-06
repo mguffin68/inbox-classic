@@ -76,19 +76,12 @@ gtk-sign-in-again-ask =
 gtk-default-app-not-installed = Inbox Classic pole paigaldatud, mistõttu ei kuvata seda süsteemi meilirakenduste loendis. Vaikerakenduseks valimiseks paigaldage Inbox Classic.
 gtk-default-app-now = Inbox Classic on nüüd teie vaikimisi meilirakendus: e-posti lingid avavad siin uue kirja.
 gtk-default-app-failed = Inbox Classicut ei õnnestunud vaikimisi meilirakenduseks määrata.
-# review: new
 gtk-omarchy-mail-keys = Ava Inbox Classic klahvidega Super+Shift+E
-# review: new
-gtk-omarchy-mail-keys-note = Super+Shift+Alt+E alustab uut kirja. Kui see on väljas, kehtivad Omarchy enda kiirklahvid.
-# review: new
+gtk-omarchy-mail-keys-note = Super+Shift+Alt+E alustab uut kirja. Kui see valik on välja lülitatud, kehtivad Omarchy enda kiirklahvid.
 gtk-omarchy-mail-keys-taken = Teie enda kiirklahvid kasutavad neid klahve juba.
-# review: new
 gtk-omarchy-mail-keys-question = Kas avada Inbox Classic klahvidega Super+Shift+E?
-# review: new
 gtk-omarchy-mail-keys-question-detail = Siis alustaks Super+Shift+Alt+E uut kirja. Saate seda hiljem eelistustes muuta.
-# review: new
-gtk-omarchy-mail-keys-use = _Kasuta klahve
-# review: new
+gtk-omarchy-mail-keys-use = _Kasuta kiirklahve
 gtk-omarchy-mail-keys-failed = Kiirklahve ei saanud muuta: { $error }
 
 ## Buttons and words used in many windows
