@@ -2142,11 +2142,6 @@ const behind = [
 // the screenshots a platform's UI test does not take yet, each a gap to close, or of a feature it does not have
 const notYet = {
     windows: [
-        // steps of the Mac's and Linux's dark mode test the Windows one does not take yet (its dark pass shows the
-        // windows, a plain message, a newsletter, writing and the switch)
-        'dark-2-written',
-        'dark-4-cards',
-        'secure-13-dark'
     ],
     mac: [
         // Windows only: the Mac's windows are drawn dark by the system

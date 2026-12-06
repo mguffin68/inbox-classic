@@ -395,7 +395,7 @@ The key files are `scripts/ui-e2e/keys/`: `bob.pub.asc` (Bob Example, bob@exampl
 
 ## 19i. Signed and encrypted mail
 
-Screenshots: `secure-1-verified`, `secure-2-signed-unverified`, `secure-3-encrypted`, `secure-4-mixed-parts`, `secure-5-bad-signature`, `secure-6-wrong-signer`, `secure-7-no-key`, `secure-8-fake-frame`, `secure-9-details`, `secure-10-inline`, `secure-11-pictures-in-decrypted`, `secure-12-resized`, `secure-14-attachment-previews`, `secure-15-strip-parts`, and on the Mac and Linux `secure-13-dark`
+Screenshots: `secure-1-verified`, `secure-2-signed-unverified`, `secure-3-encrypted`, `secure-4-mixed-parts`, `secure-5-bad-signature`, `secure-6-wrong-signer`, `secure-7-no-key`, `secure-8-fake-frame`, `secure-9-details`, `secure-10-inline`, `secure-11-pictures-in-decrypted`, `secure-12-resized`, `secure-13-dark` (Windows in its dark pass), `secure-14-attachment-previews`, `secure-15-strip-parts`
 
 The keys and messages are `scripts/ui-e2e/pgp/` (made by pe-pgp's `ui_fixtures` example; `pe-core/tests/ui_fixtures.rs` checks what each reads as): `me.asc`, a private key of testuser@inboxclassic.test protected by the passphrase in `me.passphrase`; `alice.asc` and `mallory.asc`, public keys; Dave's key (`dave.asc`) is imported by no step, so his signature's key is not known (19k puts it on the harness for Find Key). Each `secure-*.eml` is put in the Inbox over ImapKit's API, and taken away after.
 
@@ -409,7 +409,7 @@ The keys and messages are `scripts/ui-e2e/pgp/` (made by pe-pgp's `ui_fixtures` 
 - `secure-inline.eml`: the inline encrypted block is a part of its own, "4711" shown, the text around it in frames of their own (`secure-10-inline`)
 - `secure-pictures.eml`: the pictures bar shows without the "always" choices; nothing was asked of the internet; after its click the label says pictures were loaded (`secure-11-pictures-in-decrypted`)
 - `secure-long.eml`: the frame is as tall as its part (its last line shown without a scroll bar inside the frame), and grows when "..." is unfolded and when the window is made narrower (`secure-12-resized`)
-- in dark mode, the bar and the labels keep their colours readable (`secure-13-dark`, the Mac and Linux)
+- in dark mode, the bar and the labels keep their colours readable (`secure-13-dark`; Windows in its dark pass, with a signed message)
 - `secure-previews.eml` (made by pe-pgp's `ui_fixture_previews` example): the bar says "This message has 2 parts: 1 encrypted, 1 without a confirmed signature"; in the strip `floor-plan.png` has a small lock (it came from the encrypted part, in the colour of that part's label) and its tooltip and accessible description end "From part 2: Encrypted. Not signed", `harbour.png` has no lock and ends "From part 1: Not signed" (`secure-15-strip-parts`); the page itself has no preview; frame 1 (the plain part) shows `harbour.png` and frame 2 (the encrypted part) `floor-plan.png`, each frame as tall as its part, no scroll bar inside it after the pictures load; clicking the floor plan in frame 2 opens it (with the decrypted-file note the first time); opened in a window of its own, dark messages turned off and on leave both the window and the reading pane showing it (neither says "The message could not be shown"; Windows, which has no dark messages, checks this in 8b's Options with the photo message in a window of its own, Show attachments in messages turned off and on); Print gives each part's picture right after that part's text, captioned "Part 1: harbour.png" (before part 2's text) and "Part 2: floor-plan.png" (`secure-14-attachment-previews`)
 
 Encrypted mail in the list and the search (screenshots `main-12-lock-in-list`, `search-9-encrypted`), with
@@ -1154,7 +1154,7 @@ With the second account still there:
 
 ## 43a. Messages in dark mode
 
-Screenshots: `dark-0-appearance` (the Mac and Linux), `dark-1-plain`, `dark-2-written`, `dark-3-newsletter`, `dark-4-cards`, `dark-5-compose`, `dark-6-switch-off`, `dark-7-light`, and on Windows `dark-7-windows` (Windows takes `dark-1-plain`, `dark-3-newsletter`, `dark-5-compose` and `dark-6-switch-off` in its dark pass below; `dark-2-written`, `dark-4-cards` and `secure-13-dark` are in `notYet.windows` in `feature-map.mjs`)
+Screenshots: `dark-0-appearance` (the Mac and Linux), `dark-1-plain`, `dark-2-written`, `dark-3-newsletter`, `dark-4-cards`, `dark-5-compose`, `dark-6-switch-off`, `dark-7-light`, and on Windows `dark-7-windows` (Windows takes `dark-1-plain`, `dark-2-written`, `dark-3-newsletter`, `dark-4-cards`, `dark-5-compose`, `dark-6-switch-off` and `secure-13-dark` in its dark pass below)
 
 Three messages added to the Inbox (read, dated before the others): a plain one, one written in a mail program (a text color too dark for a dark background, a red one, a link, a quote) and a receipt with backgrounds of its own. Settings' "Show messages on a dark background in dark mode" is on at first. On the Mac and Linux, Settings > General > Appearance offers System default, Light and Dark, the system's chosen, the switch for dark messages under it; Dark is chosen there (`dark-0-appearance`) and draws the app dark:
 
@@ -1171,7 +1171,8 @@ Three messages added to the Inbox (read, dated before the others): a plain one, 
 On Windows a dark pass at the end of the run (`DarkPass` in `ui-e2e.ps1`; `-Only dark-mode` runs only the account, the
 first sync and it): the app mode of whoever runs the test is kept, set to dark with `reg.exe` (`AppsUseLightTheme` 0) and put
 back at the end, also after a run stopped midway. The app started again in dark mode, the passwords asked for again
-(`dark-win-logon`, dark), a conversation of two, a newsletter with backgrounds of its own and a plain message added.
+(`dark-win-logon`, dark), a conversation of two, a newsletter with backgrounds of its own, a plain message, the written
+message and the sign-in code of the steps above, and a signed message (`secure-signed.eml`) added.
 Each check samples the screen's pixels: a dark surface has a median brightness under 70, its words a pixel over 170.
 
 - the main window with the conversation's cards (`dark-7-windows`): the title bar, the menu bar, the command bar, the
