@@ -710,7 +710,8 @@ ui-download-ahead-never = Solo quando vengono aperti
 ui-download-limit = &Limite di spazio per account:
 ui-send-delay = Attesa pr&ima dell’invio:
 ui-send-delay-note = Durante il conto alla rovescia puoi annullare l’invio con Annulla. Questa possibilità termina alla fine del conto alla rovescia, anche se il messaggio è ancora in attesa di invio.
-ui-settings-appearance = Aspetto
+# review: changed
+ui-settings-appearance = Modalità chiara e scura
 ui-appearance-label = A&spetto:
 ui-appearance-system = Predefinito del sistema
 ui-appearance-light = Chiaro

@@ -685,7 +685,8 @@ ui-download-ahead-never = Hanya saat dibuka
 ui-download-limit = &Batas penyimpanan per akun:
 ui-send-delay = &Jeda sebelum mengirim:
 ui-send-delay-note = Selama hitung mundur, Anda dapat membatalkan pengiriman dengan Batalkan. Opsi ini berakhir saat hitung mundur selesai, meskipun pesan masih ada di Kotak Keluar.
-ui-settings-appearance = Tampilan
+# review: changed
+ui-settings-appearance = Mode Terang dan Gelap
 ui-appearance-label = Tam&pilan:
 ui-appearance-system = Default sistem
 ui-appearance-light = Terang

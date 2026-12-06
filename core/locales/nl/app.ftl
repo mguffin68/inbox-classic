@@ -709,7 +709,8 @@ ui-download-ahead-never = Alleen bij openen
 ui-download-limit = &Opslaglimiet per account:
 ui-send-delay = Wachttijd &voor verzenden:
 ui-send-delay-note = Tijdens het aftellen kun je het verzenden annuleren met Ongedaan maken. Deze mogelijkheid eindigt zodra het aftellen stopt, ook als het bericht nog op verzending wacht.
-ui-settings-appearance = Weergave
+# review: changed
+ui-settings-appearance = Lichte en donkere modus
 ui-appearance-label = &Weergave:
 ui-appearance-system = Systeemstandaard
 ui-appearance-light = Licht

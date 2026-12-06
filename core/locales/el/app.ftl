@@ -710,7 +710,8 @@ ui-download-ahead-never = Μόνο όταν ανοίγουν
 ui-download-limit = Όριο α&ποθήκευσης ανά λογαριασμό:
 ui-send-delay = Κ&αθυστέρηση πριν από την αποστολή:
 ui-send-delay-note = Κατά την αντίστροφη μέτρηση, μπορείτε να ακυρώσετε την αποστολή με την Αναίρεση. Η δυνατότητα αυτή λήγει μαζί με την αντίστροφη μέτρηση, ακόμη κι αν το μήνυμα περιμένει ακόμη να σταλεί.
-ui-settings-appearance = Εμφάνιση
+# review: changed
+ui-settings-appearance = Φωτεινή και σκούρα λειτουργία
 ui-appearance-label = Ε&μφάνιση:
 ui-appearance-system = Προεπιλογή συστήματος
 ui-appearance-light = Φωτεινή

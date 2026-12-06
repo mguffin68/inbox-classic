@@ -722,7 +722,8 @@ ui-download-ahead-never = Iba pri otvorení
 ui-download-limit = &Limit úložiska na konto:
 ui-send-delay = &Oneskorenie pred odoslaním:
 ui-send-delay-note = Počas odpočítavania môžete odoslanie správy zrušiť príkazom Späť.
-ui-settings-appearance = Vzhľad
+# review: changed
+ui-settings-appearance = Svetlý a tmavý režim
 ui-appearance-label = &Vzhľad:
 ui-appearance-system = Podľa systému
 ui-appearance-light = Svetlý

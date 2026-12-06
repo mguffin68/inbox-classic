@@ -737,7 +737,8 @@ ui-download-ahead-never = Samo ob odpiranju
 ui-download-limit = &Omejitev prostora na račun:
 ui-send-delay = &Zakasnitev pred pošiljanjem:
 ui-send-delay-note = Do izteka odštevanja lahko pošiljanje prekličete z ukazom Razveljavi.
-ui-settings-appearance = Videz
+# review: changed
+ui-settings-appearance = Svetli in temni način
 ui-appearance-label = V&idez:
 ui-appearance-system = Privzeto v sistemu
 ui-appearance-light = Svetlo

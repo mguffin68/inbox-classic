@@ -461,7 +461,7 @@ ui-settings-message-list = Message List
 ui-settings-messages = Messages
 ui-settings-encryption = Encryption
 ui-settings-language = Language
-ui-settings-appearance = Appearance
+ui-settings-appearance = Light and Dark Mode
 # a group's title as the label before its first control, in the Mac's panes: the colon as the language writes it
 ui-settings-label = { $label }:
 ui-apply = &Apply

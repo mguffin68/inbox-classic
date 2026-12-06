@@ -716,7 +716,8 @@ ui-download-ahead-never = Só quando são abertas
 ui-download-limit = &Limite de armazenamento por conta:
 ui-send-delay = Tempo &de espera antes do envio:
 ui-send-delay-note = Durante a contagem decrescente, pode cancelar o envio com Anular.
-ui-settings-appearance = Aspeto
+# review: changed
+ui-settings-appearance = Modo claro e escuro
 ui-appearance-label = A&speto:
 ui-appearance-system = Predefinição do sistema
 ui-appearance-light = Claro

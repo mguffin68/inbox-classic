@@ -711,7 +711,8 @@ ui-download-ahead-never = Само при отваряне
 ui-download-limit = &Ограничение на мястото за всеки акаунт:
 ui-send-delay = Забавяне пред&и изпращане:
 ui-send-delay-note = По време на обратното броене можете да откажете изпращането с „Отмяна“. Тази възможност изтича заедно с броенето, дори съобщението още да чака изпращане.
-ui-settings-appearance = Външен вид
+# review: changed
+ui-settings-appearance = Светъл и тъмен режим
 ui-appearance-label = &Външен вид:
 ui-appearance-system = По подразбиране за системата
 ui-appearance-light = Светъл

@@ -718,7 +718,8 @@ ui-download-ahead-never = Jen při otevření
 ui-download-limit = &Limit místa pro každý účet:
 ui-send-delay = Pr&odleva před odesláním:
 ui-send-delay-note = Během odpočítávání můžete odeslání zrušit příkazem Zpět. Tato možnost končí po uplynutí odpočítávání, i když zpráva stále čeká na odeslání.
-ui-settings-appearance = Vzhled
+# review: changed
+ui-settings-appearance = Světlý a tmavý režim
 ui-appearance-label = Vz&hled:
 ui-appearance-system = Výchozí podle systému
 ui-appearance-light = Světlý

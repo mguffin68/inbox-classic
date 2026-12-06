@@ -711,7 +711,8 @@ ui-download-ahead-never = Vain avattaessa
 ui-download-limit = &Tallennustilan raja tiliä kohden:
 ui-send-delay = &Viive ennen lähettämistä:
 ui-send-delay-note = Voit perua lähetyksen Kumoa-toiminnolla määritetyn viiveen aikana. Viiveen päättyminen ei vahvista viestin perillemenoa.
-ui-settings-appearance = Ulkoasu
+# review: changed
+ui-settings-appearance = Vaalea ja tumma tila
 ui-appearance-label = &Ulkoasu:
 ui-appearance-system = Järjestelmän oletus
 ui-appearance-light = Vaalea

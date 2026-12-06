@@ -706,7 +706,8 @@ ui-download-ahead-never = Ainult avamisel
 ui-download-limit = &Kettaruumi piir konto kohta:
 ui-send-delay = Viivitus &enne saatmist:
 ui-send-delay-note = Määratud ooteaja jooksul saate saatmise tühistada nupuga „Võta tagasi“. Ooteaja lõpp ei kinnita kirja kättetoimetamist.
-ui-settings-appearance = Välimus
+# review: changed
+ui-settings-appearance = Hele ja tume režiim
 ui-appearance-label = Väli&mus:
 ui-appearance-system = Süsteemi vaikeväärtus
 ui-appearance-light = Hele
