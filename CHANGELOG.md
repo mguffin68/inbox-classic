@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.27.1](https://github.com/postalsys/inbox-classic/compare/v0.27.0...v0.27.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **i18n:** review light and dark mode headings ([fece2c0](https://github.com/postalsys/inbox-classic/commit/fece2c07cd7446830a0e1ccfe5c071705e830e74))
+* **i18n:** the Appearance group is headed Light and Dark Mode ([01dd681](https://github.com/postalsys/inbox-classic/commit/01dd68169ff770ee58c6cf99af5d1255c2dd8565))
+* **i18n:** the Appearance group is headed Light and Dark Mode ([1783e77](https://github.com/postalsys/inbox-classic/commit/1783e77b53fcbade186433c853ce7ebd13c424e8))
+
 ## [0.27.0](https://github.com/postalsys/inbox-classic/compare/v0.26.0...v0.27.0) (2026-12-06)
 
 
