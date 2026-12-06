@@ -48,14 +48,10 @@ fn public_v6(ip: Ipv6Addr) -> bool {
     let segments = ip.segments();
     // the IPv4 address inside, where the IPv6 address only carries one
     let carried = match segments {
-        // IPv4-mapped (::ffff:a.b.c.d) and IPv4-compatible (::a.b.c.d, deprecated)
-        [0, 0, 0, 0, 0, 0xffff, high, low] | [0, 0, 0, 0, 0, 0, high, low]
-            if (high, low) != (0, 0) && (high, low) != (0, 1) =>
-        {
-            Some((high, low))
-        }
-        // NAT64, the well-known prefix (RFC 6052) and the local-use one (RFC 8215)
-        [0x64, 0xff9b, 0, 0, 0, 0, high, low] | [0x64, 0xff9b, 1, _, _, _, high, low] => Some((high, low)),
+        // IPv4-mapped (::ffff:a.b.c.d), always judged as the IPv4 address (::ffff:0.0.0.0 reaches this computer)
+        [0, 0, 0, 0, 0, 0xffff, high, low] => Some((high, low)),
+        // NAT64, the well-known prefix (RFC 6052)
+        [0x64, 0xff9b, 0, 0, 0, 0, high, low] => Some((high, low)),
         // 6to4 (RFC 3056): 2002:aabb:ccdd::/48
         [0x2002, high, low, ..] => Some((high, low)),
         _ => None,
@@ -75,7 +71,9 @@ fn public_v6(ip: Ipv6Addr) -> bool {
         || (first == 0x3fff && segments[1] < 0x1000) // documentation (3fff::/20, RFC 9637)
         || (first == 0x2001 && segments[1] < 0x0200) // IETF protocol assignments, Teredo, benchmarking (2001::/23)
         || first == 0x0100 && segments[1..4] == [0, 0, 0] // discard-only (100::/64)
-        || segments[..6] == [0, 0, 0, 0, 0, 0]; // what is left of ::/96
+        || first < 0x0100 // the rest of ::/8: reserved, SIIT (::ffff:0:0:0/96), IPv4-compatible (::a.b.c.d)
+        || (first == 0x64 && segments[1] == 0xff9b && segments[2] == 1); // NAT64 for local use (RFC 8215), the IPv4
+    // address anywhere in it
     !refused
 }
 
@@ -204,6 +202,14 @@ mod tests {
             "64:ff9b:1::c0a8:101",
             "2002:c0a8:0101::1",
             "2002:7f00:0001::",
+            // the mapped forms of this network and of addresses nobody routes
+            "::ffff:0.0.0.0",
+            "::ffff:0.0.0.1",
+            "::ffff:0:0",
+            "::ffff:0:0:1",
+            "64:ff9b:1::808:808",
+            "64:ff9b:1:c0a8:101::",
+            "::808:808",
         ] {
             assert!(!public_ip(ip(address)), "{address}");
         }

@@ -130,7 +130,12 @@ pub async fn fetch_picture(request: PictureRequest<'_>) -> Result<Vec<u8>, Pictu
                     let location = response
                         .header("location")
                         .ok_or(PictureError::Status(response.status))?;
-                    url = redirected(&url, location).ok_or(PictureError::BadUrl)?;
+                    let next = redirected(&url, location).ok_or(PictureError::BadUrl)?;
+                    // never from an encrypted address down to a plain one
+                    if url.https && !next.https {
+                        return Err(PictureError::Refused);
+                    }
+                    url = next;
                 }
                 status => return Err(PictureError::Status(status)),
             }
@@ -160,6 +165,11 @@ async fn fetch_once(url: &Url, request: &PictureRequest<'_>) -> Result<http::Res
     let proxy = (!test_server)
         .then(|| request.proxy.for_host(&url.host, url.https))
         .flatten();
+    // a SOCKS proxy this client can not use: nothing goes around it (whoever set one would not want their address
+    // given away by a picture)
+    if proxy.is_none() && !test_server && request.proxy.socks {
+        return Err(PictureError::Refused);
+    }
     let mut stream = match proxy {
         None => {
             let addresses = stream::resolve(&url.host, url.port)
@@ -171,13 +181,17 @@ async fn fetch_once(url: &Url, request: &PictureRequest<'_>) -> Result<http::Res
             connect(addresses, url, request.trust).await?
         }
         Some(proxy) => {
-            // where this computer can resolve the name, its addresses are judged too
-            if let Ok(addresses) = stream::resolve(&url.host, url.port).await
-                && !addresses.iter().all(|address| public_ip(address.ip()))
-            {
-                return Err(PictureError::Refused);
-            }
-            through(proxy, url, request.trust).await?
+            // where this computer can resolve the name, its addresses are judged too, and the proxy is sent to the
+            // address judged (it never resolves the name to another); where only the proxy can, the name's checks
+            // above are all there is, as for the web view before
+            let checked = match stream::resolve(&url.host, url.port).await {
+                Ok(addresses) if !addresses.iter().all(|address| public_ip(address.ip())) => {
+                    return Err(PictureError::Refused);
+                }
+                Ok(addresses) => addresses.first().copied(),
+                Err(_) => None,
+            };
+            through(proxy, url, checked, request.trust).await?
         }
     };
     let target = match (proxy, url.https) {
@@ -209,8 +223,14 @@ async fn secure(socket: TcpStream, url: &Url, trust: &Trust) -> Result<Stream, P
     Ok(Stream::Tls(Box::new(tls)))
 }
 
-/// A connection to `url` through `proxy`: a `CONNECT` tunnel for https, the proxy itself for plain http
-async fn through(proxy: &Endpoint, url: &Url, trust: &Trust) -> Result<Stream, PictureError> {
+/// A connection to `url` through `proxy`: a `CONNECT` tunnel for https (to the address `checked` when there is one,
+/// the name kept for TLS), the proxy itself for plain http
+async fn through(
+    proxy: &Endpoint,
+    url: &Url,
+    checked: Option<SocketAddr>,
+    trust: &Trust,
+) -> Result<Stream, PictureError> {
     let addresses = stream::resolve(&proxy.host, proxy.port)
         .await
         .map_err(|e| PictureError::Net(e.into()))?;
@@ -221,7 +241,10 @@ async fn through(proxy: &Endpoint, url: &Url, trust: &Trust) -> Result<Stream, P
     if !url.https {
         return Ok(Stream::Plain(socket));
     }
-    let authority = format!("{}:{}", url.host, url.port);
+    let authority = match checked {
+        Some(address) => address.to_string(),
+        None => format!("{}:{}", url.host, url.port),
+    };
     let connect = format!("CONNECT {authority} HTTP/1.1\r\nHost: {authority}\r\nUser-Agent: InboxClassic\r\n\r\n");
     let io = |e: std::io::Error| PictureError::Net(crate::Error::Io(e));
     socket.write_all(connect.as_bytes()).await.map_err(io)?;
@@ -236,6 +259,7 @@ async fn through(proxy: &Endpoint, url: &Url, trust: &Trust) -> Result<Stream, P
     }
     let status = std::str::from_utf8(&head)
         .ok()
+        .filter(|head| head.starts_with("HTTP/1."))
         .and_then(|head| head.split(' ').nth(1))
         .and_then(|status| status.parse::<u16>().ok())
         .ok_or(PictureError::Malformed)?;
@@ -445,6 +469,7 @@ mod tests {
             http: Some(local(port)),
             https: Some(local(port)),
             bypass: Vec::new(),
+            socks: false,
         };
         let bytes = fetch_picture(request("http://images.example.com/a.png", &proxy, None))
             .await
@@ -471,11 +496,27 @@ mod tests {
         };
         let result = fetch_picture(request("https://images.example.com/a.png", &proxy, None)).await;
         assert!(matches!(result, Err(PictureError::Status(403))), "{result:?}");
+        // to the address this computer resolved and judged, or to the name where it can not resolve it
         let head = seen.lock().unwrap()[0].clone();
+        let first = head.lines().next().unwrap_or_default().to_string();
         assert!(
-            head.starts_with("CONNECT images.example.com:443 HTTP/1.1\r\nHost: images.example.com:443\r\n"),
+            first.starts_with("CONNECT ") && first.ends_with(":443 HTTP/1.1"),
             "{head}"
         );
+        assert!(
+            !first.contains("images.example.com") || head.contains("Host: images.example.com:443\r\n"),
+            "{head}"
+        );
+    }
+
+    #[tokio::test]
+    async fn a_socks_proxy_is_not_gone_around() {
+        let proxy = Proxy {
+            socks: true,
+            ..Proxy::none()
+        };
+        let result = fetch_picture(request("https://images.example.com/a.png", &proxy, None)).await;
+        assert!(matches!(result, Err(PictureError::Refused)), "{result:?}");
     }
 
     #[test]

@@ -25,6 +25,9 @@ pub struct Proxy {
     pub https: Option<Endpoint>,
     /// Host names or their endings (`.example.com`, `*.example.com`), and `<local>` for names without a dot
     pub bypass: Vec<String>,
+    /// A SOCKS proxy is set, which this client can not use: where no HTTP proxy serves an address, nothing is fetched
+    /// (rather than give away the address the proxy hides)
+    pub socks: bool,
 }
 
 impl Proxy {
@@ -112,6 +115,11 @@ pub fn from_environment(get: &dyn Fn(&str) -> Option<String>) -> Option<Proxy> {
     if https.is_none() && http.is_none() {
         return None;
     }
+    let socks = [&https, &http].iter().any(|value| {
+        value
+            .as_deref()
+            .is_some_and(|value| value.trim().to_ascii_lowercase().starts_with("socks"))
+    });
     let bypass = var("no_proxy")
         .map(|list| list.split(',').map(|rule| rule.trim().to_string()).collect())
         .unwrap_or_default();
@@ -119,6 +127,7 @@ pub fn from_environment(get: &dyn Fn(&str) -> Option<String>) -> Option<Proxy> {
         http: http.and_then(|value| parse_endpoint(&value, 80)),
         https: https.and_then(|value| parse_endpoint(&value, 80)),
         bypass,
+        socks,
     })
 }
 
@@ -137,6 +146,7 @@ pub fn from_windows(enabled: bool, server: &str, overrides: &str) -> Proxy {
             match scheme.trim().to_ascii_lowercase().as_str() {
                 "http" => proxy.http = parse_endpoint(value, 80),
                 "https" => proxy.https = parse_endpoint(value, 80),
+                "socks" => proxy.socks = !value.trim().is_empty(),
                 _ => {}
             }
         }
@@ -191,12 +201,13 @@ pub fn from_scutil(output: &str) -> Proxy {
         http: endpoint("HTTP"),
         https: endpoint("HTTPS"),
         bypass,
+        socks: value("SOCKSEnable").as_deref() == Some("1"),
     }
 }
 
 /// GNOME's proxy settings, each `gsettings get` answer as it prints it: the `mode` (`'manual'` is the only one used),
-/// the HTTP and HTTPS hosts and ports, and the `ignore-hosts` list
-pub fn from_gnome(mode: &str, http: (&str, &str), https: (&str, &str), ignore: &str) -> Proxy {
+/// the HTTP, HTTPS and SOCKS hosts and ports, and the `ignore-hosts` list
+pub fn from_gnome(mode: &str, http: (&str, &str), https: (&str, &str), socks: (&str, &str), ignore: &str) -> Proxy {
     if unquote(mode) != "manual" {
         return Proxy::none();
     }
@@ -219,6 +230,7 @@ pub fn from_gnome(mode: &str, http: (&str, &str), https: (&str, &str), ignore: &
         http: endpoint(http),
         https: endpoint(https),
         bypass,
+        socks: endpoint(socks).is_some(),
     }
 }
 
@@ -295,8 +307,18 @@ fn read_system() -> Proxy {
         get("org.gnome.system.proxy.https", "host"),
         get("org.gnome.system.proxy.https", "port"),
     );
+    let (socks_host, socks_port) = (
+        get("org.gnome.system.proxy.socks", "host"),
+        get("org.gnome.system.proxy.socks", "port"),
+    );
     let ignore = get("org.gnome.system.proxy", "ignore-hosts");
-    from_gnome(&mode, (&http_host, &http_port), (&https_host, &https_port), &ignore)
+    from_gnome(
+        &mode,
+        (&http_host, &http_port),
+        (&https_host, &https_port),
+        (&socks_host, &socks_port),
+        &ignore,
+    )
 }
 
 #[cfg(test)]
@@ -352,6 +374,13 @@ mod tests {
         // lowercase first, as curl reads them
         let both = from_environment(&vars(&[("https_proxy", "a:1"), ("HTTPS_PROXY", "b:2")])).unwrap();
         assert_eq!(both.https, endpoint("a", 1));
+        assert!(!both.socks);
+        // a SOCKS proxy is no proxy this client uses, and it is noted so nothing goes around it
+        let socks = from_environment(&vars(&[("all_proxy", "socks5h://127.0.0.1:9050")])).unwrap();
+        assert_eq!(
+            (socks.http.clone(), socks.https.clone(), socks.socks),
+            (None, None, true)
+        );
     }
 
     #[test]
@@ -379,6 +408,7 @@ mod tests {
         assert_eq!(proxy.bypass, ["*.local", "169.254/16", "example.org", "<local>"]);
         let off = from_scutil("<dictionary> {\n  HTTPEnable : 0\n  HTTPSEnable : 0\n}\n");
         assert_eq!(off, Proxy::none());
+        assert!(from_scutil("<dictionary> {\n  SOCKSEnable : 1\n  SOCKSProxy : tor\n  SOCKSPort : 9050\n}\n").socks);
     }
 
     #[test]
@@ -387,21 +417,25 @@ mod tests {
             "'manual'\n",
             ("'proxy.example.com'\n", "3128\n"),
             ("'proxy.example.com'\n", "3129\n"),
+            ("''\n", "0\n"),
             "['localhost', '127.0.0.0/8', '*.example.org']\n",
         );
         assert_eq!(proxy.http, endpoint("proxy.example.com", 3128));
         assert_eq!(proxy.https, endpoint("proxy.example.com", 3129));
         assert_eq!(proxy.bypass, ["localhost", "127.0.0.0/8", "*.example.org"]);
         assert_eq!(
-            from_gnome("'none'", ("'p'", "1"), ("'p'", "1"), "@as []"),
+            from_gnome("'none'", ("'p'", "1"), ("'p'", "1"), ("''", "0"), "@as []"),
             Proxy::none()
         );
         assert_eq!(
-            from_gnome("'auto'", ("'p'", "1"), ("'p'", "1"), "@as []"),
+            from_gnome("'auto'", ("'p'", "1"), ("'p'", "1"), ("''", "0"), "@as []"),
             Proxy::none()
         );
         // a host with port 0 is no proxy
-        assert_eq!(from_gnome("'manual'", ("''", "0"), ("'p'", "0"), "@as []").https, None);
+        assert_eq!(
+            from_gnome("'manual'", ("''", "0"), ("'p'", "0"), ("''", "0"), "@as []").https,
+            None
+        );
     }
 
     #[test]
@@ -415,6 +449,7 @@ mod tests {
                 "*.example.org".into(),
                 "exact.net".into(),
             ],
+            socks: false,
         };
         assert!(proxy.for_host("images.cdn.net", true).is_some());
         assert!(proxy.for_host("intranet", true).is_none());
