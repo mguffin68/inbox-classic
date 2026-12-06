@@ -45,9 +45,9 @@ pub fn editor_document(quote: Option<&str>, folded: bool, body: &str) -> String 
     });
     // the page dark in a dark window: only how it is shown, nothing of it goes into what is sent
     let (scheme, dark) = if crate::dark::dark() {
-        ("light dark", EDITOR_DARK)
+        ("light dark", crate::dark::toned(EDITOR_DARK))
     } else {
-        ("light", "")
+        ("light", "".into())
     };
     format!(
         "<!doctype html><html><head><meta charset=\"utf-8\">\

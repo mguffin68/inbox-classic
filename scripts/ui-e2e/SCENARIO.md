@@ -1095,6 +1095,20 @@ A Hyprland of the test's own (its two sockets, the main window in its list of wi
 - with the main window tagged as Omarchy tags a window on a floating workspace, whose title bar has its own close, maximize and minimize buttons, the header bar shows no window buttons of its own
 - told the window was tiled again (an event, then a list without the tag), the header bar has its buttons back
 
+## 42b1. The Omarchy theme (Linux)
+
+Screenshots: `omarchy-1-theme`, `omarchy-2-theme-switched`
+
+A theme file of the test's own in place of Omarchy's `~/.local/state/omarchy/current/theme/colors.toml`, with
+Appearance at System default:
+
+- Catppuccin (dark): the windows are dark in its colours, and a written message shown dark takes its background, text
+  and link colours (`omarchy-1-theme`)
+- the file switched to Catppuccin Latte while the app runs: within moments the windows are light in its colours
+  (`omarchy-2-theme-switched`)
+- Dark in Preferences: Adwaita's dark, the theme let go; System default again: the theme again
+- the file gone: the windows are the system's and the messages the core's own colours again
+
 ## 42c. The accounts' order
 
 Screenshot: `all-inboxes-4-reorder`

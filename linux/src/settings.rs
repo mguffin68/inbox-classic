@@ -123,12 +123,8 @@ pub fn appearance(settings: &Settings) -> pe_core::appearance::Appearance {
     pe_core::appearance::Appearance::from_number(u32::try_from(settings.int(APPEARANCE, 0)).unwrap_or(0))
 }
 
-/// The windows drawn in `appearance`: libadwaita's style manager follows the system's for the system's choice
+/// The windows drawn in `appearance`: libadwaita's style manager follows the system's for the system's choice, and
+/// on Omarchy the desktop's theme ([`crate::omarchy`])
 pub fn apply_appearance(appearance: pe_core::appearance::Appearance) {
-    use pe_core::appearance::Appearance;
-    adw::StyleManager::default().set_color_scheme(match appearance {
-        Appearance::System => adw::ColorScheme::Default,
-        Appearance::Light => adw::ColorScheme::ForceLight,
-        Appearance::Dark => adw::ColorScheme::ForceDark,
-    });
+    crate::omarchy::apply(appearance);
 }

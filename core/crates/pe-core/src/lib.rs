@@ -36,6 +36,7 @@ mod list_view;
 pub mod log;
 mod lookup;
 pub mod mailto;
+pub mod omarchy;
 pub mod opening;
 pub mod otp;
 pub mod pictures;

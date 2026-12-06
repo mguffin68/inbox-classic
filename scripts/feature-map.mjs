@@ -959,6 +959,19 @@ const sections = [
                 ]
             },
             {
+                shot: 'omarchy-1-theme',
+                name: 'The Omarchy theme',
+                what: "On Omarchy, with Appearance at the system's, the windows take the colours of the desktop's theme (Omarchy themes GTK only as light or dark Adwaita): the accent, the window, list and header colours, the selection. In a dark theme the messages shown on a dark background, the core's own pages and cards take its background, text and link colours too. Picking another theme in Omarchy changes the app within moments. Light and Dark in Preferences are plain Adwaita. Linux on Omarchy only.",
+                how: "Automatic on Omarchy, with Main Menu > Preferences > General > Appearance at System default.",
+                checked: [
+                    "With a dark Omarchy theme, the windows are dark in its colours",
+                    "A message shown dark takes the theme's background, text and links",
+                    'Switched to a light theme while the app runs, the windows follow within moments (omarchy-2-theme-switched)',
+                    "Dark in Preferences is Adwaita's dark; back to the system's, the theme again",
+                    "Without the theme's file, the windows and messages are the usual ones"
+                ]
+            },
+            {
                 shot: 'dark-1-plain',
                 name: 'A plain text message in the dark',
                 what: "A plain text message is shown light on a dark background when the system is dark. The document carries both looks, so a change of the system's appearance needs no reload.",
@@ -2142,6 +2155,8 @@ const behind = [
 // the screenshots a platform's UI test does not take yet, each a gap to close, or of a feature it does not have
 const notYet = {
     windows: [
+        // Linux only: the Omarchy theme
+        'omarchy-1-theme',
         // steps of the Mac's and Linux's dark mode test the Windows one does not take yet (its dark pass shows the
         // windows, a plain message, a newsletter, writing and the switch)
         'dark-2-written',
@@ -2149,6 +2164,8 @@ const notYet = {
         'secure-13-dark'
     ],
     mac: [
+        // Linux only: the Omarchy theme
+        'omarchy-1-theme',
         // Windows only: the Mac's windows are drawn dark by the system
         'dark-7-windows',
         // the system's own file panels and the Dock or the top bar run in processes of their own: their pictures can

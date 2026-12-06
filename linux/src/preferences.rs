@@ -427,7 +427,7 @@ pub fn dark_messages_changed() {
 }
 
 /// The message of the reading pane and those of the message windows made again, for a change in how they look
-fn reload_messages() {
+pub fn reload_messages() {
     shell().main().reader.reload();
     for window in crate::message_window::windows() {
         window.reader.reload();
