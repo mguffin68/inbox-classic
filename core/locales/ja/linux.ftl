@@ -62,6 +62,20 @@ gtk-sign-in-again-ask =
 gtk-default-app-not-installed = このInbox Classicはインストールされていないため、システムのメール アプリの一覧に表示されません。選択するには、インストールしてください。
 gtk-default-app-now = Inbox Classicが既定のメール アプリになりました。メールのリンクをクリックすると、ここで新しいメッセージが開きます。
 gtk-default-app-failed = Inbox Classicを既定のメール アプリにできませんでした。
+# review: new
+gtk-omarchy-mail-keys = Super+Shift+E で Inbox Classic を開く
+# review: new
+gtk-omarchy-mail-keys-note = Super+Shift+Alt+E で新しいメッセージを作成します。オフのときは Omarchy のキー割り当てが使われます。
+# review: new
+gtk-omarchy-mail-keys-taken = これらのキーは、ご自身のキー割り当てですでに使われています。
+# review: new
+gtk-omarchy-mail-keys-question = Super+Shift+E で Inbox Classic を開きますか?
+# review: new
+gtk-omarchy-mail-keys-question-detail = Super+Shift+Alt+E で新しいメッセージを作成するようになります。この設定はあとで[設定]で変更できます。
+# review: new
+gtk-omarchy-mail-keys-use = キーを使う(_U)
+# review: new
+gtk-omarchy-mail-keys-failed = キー割り当てを変更できませんでした: { $error }
 
 ## The reading pane
 

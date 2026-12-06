@@ -977,6 +977,18 @@ const sections = [
                 ]
             },
             {
+                shot: 'omarchy-3-mail-keys',
+                name: "Omarchy's mail keys",
+                what: "On Omarchy, Super+Shift+E opens the mail app the desktop sets up and Super+Shift+Alt+E starts a new message there. Once Inbox Classic is the default mail app it offers to take these keys, and Preferences turns them on or off: one marked block at the end of the user's Hyprland key bindings, removed again byte for byte. Lines of the user's own that use the keys are left alone. Linux on Omarchy 4 only.",
+                how: 'Main Menu > Preferences > General > Open Inbox Classic with Super+Shift+E, or the question after Make Default Mail App.',
+                checked: [
+                    'On Omarchy, General has the switch, off',
+                    "On, the keys open Inbox Classic and a new message, the user's own line kept and the file as it was kept beside it",
+                    'Off, the file is byte for byte as it was',
+                    "With the user's own binding of the keys, the switch is greyed and says why; off Omarchy there is no switch"
+                ]
+            },
+            {
                 shot: 'dark-1-plain',
                 name: 'A plain text message in the dark',
                 what: "A plain text message is shown light on a dark background when the system is dark. The document carries both looks, so a change of the system's appearance needs no reload.",
@@ -2161,11 +2173,15 @@ const behind = [
 const notYet = {
     windows: [
         // Linux only: the Omarchy theme
-        'omarchy-1-theme'
+        'omarchy-1-theme',
+        // Linux only: Omarchy's mail keys
+        'omarchy-3-mail-keys'
     ],
     mac: [
         // Linux only: the Omarchy theme
         'omarchy-1-theme',
+        // Linux only: Omarchy's mail keys
+        'omarchy-3-mail-keys',
         // Windows only: the Mac's windows are drawn dark by the system
         'dark-7-windows',
         // the system's own file panels and the Dock or the top bar run in processes of their own: their pictures can

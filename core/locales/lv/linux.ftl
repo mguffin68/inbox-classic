@@ -84,6 +84,20 @@ gtk-sign-in-again-ask =
 gtk-default-app-not-installed = Šī Inbox Classic kopija nav instalēta, tāpēc sistēma to nerāda pasta lietotņu sarakstā. Instalējiet to, lai varētu to izvēlēties.
 gtk-default-app-now = Inbox Classic tagad ir jūsu noklusējuma pasta lietotne: e-pasta saites atver šeit jaunu ziņojumu.
 gtk-default-app-failed = Inbox Classic nevarēja iestatīt kā noklusējuma pasta lietotni.
+# review: new
+gtk-omarchy-mail-keys = Atvērt Inbox Classic ar Super+Shift+E
+# review: new
+gtk-omarchy-mail-keys-note = Super+Shift+Alt+E sāk jaunu ziņojumu. Ja izslēgts, darbojas Omarchy īsinājumtaustiņi.
+# review: new
+gtk-omarchy-mail-keys-taken = Jūsu pašu īsinājumtaustiņi jau izmanto šos taustiņus.
+# review: new
+gtk-omarchy-mail-keys-question = Vai atvērt Inbox Classic ar Super+Shift+E?
+# review: new
+gtk-omarchy-mail-keys-question-detail = Tad Super+Shift+Alt+E sāktu jaunu ziņojumu. To vēlāk varat mainīt iestatījumos.
+# review: new
+gtk-omarchy-mail-keys-use = _Izmantot taustiņus
+# review: new
+gtk-omarchy-mail-keys-failed = Īsinājumtaustiņus neizdevās mainīt: { $error }
 
 ## Buttons and words used in many windows
 

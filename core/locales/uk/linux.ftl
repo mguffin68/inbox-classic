@@ -86,6 +86,20 @@ gtk-sign-in-again-ask = Вхід в обліковий запис «{ $account }
 gtk-default-app-not-installed = Цю копію Inbox Classic не встановлено, тому система не показує її серед поштових програм. Установіть її, щоб вибрати.
 gtk-default-app-now = Тепер Inbox Classic є вашою типовою поштовою програмою: посилання електронної пошти відкривають тут нове повідомлення.
 gtk-default-app-failed = Не вдалося зробити Inbox Classic типовою поштовою програмою.
+# review: new
+gtk-omarchy-mail-keys = Відкривати Inbox Classic клавішами Super+Shift+E
+# review: new
+gtk-omarchy-mail-keys-note = Super+Shift+Alt+E починає нове повідомлення. Якщо вимкнено, діють сполучення клавіш Omarchy.
+# review: new
+gtk-omarchy-mail-keys-taken = Ці клавіші вже використовують ваші власні сполучення.
+# review: new
+gtk-omarchy-mail-keys-question = Відкривати Inbox Classic клавішами Super+Shift+E?
+# review: new
+gtk-omarchy-mail-keys-question-detail = Тоді Super+Shift+Alt+E починатиме нове повідомлення. Згодом це можна змінити в налаштуваннях.
+# review: new
+gtk-omarchy-mail-keys-use = _Використовувати клавіші
+# review: new
+gtk-omarchy-mail-keys-failed = Не вдалося змінити сполучення клавіш: { $error }
 
 ## Buttons and words used in many windows
 

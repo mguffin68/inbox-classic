@@ -41,6 +41,8 @@ mod layout;
 
 /// Pictures from trusted senders, and in every message
 mod pictures;
+// Omarchy's mail keys in Preferences
+mod omarchy;
 mod sync;
 
 /// Step 19g: Message Rules
@@ -1321,6 +1323,7 @@ scenario_steps! {
     "all-inboxes" => steps::all_inboxes;
     "all-inboxes-by-account" => steps::all_inboxes_by_account;
     "omarchy-title-bar" => steps::omarchy_title_bar;
+    "omarchy-mail-keys" => omarchy::mail_keys;
     "reorder-accounts" => steps::reorder_accounts;
     "all-sent-and-drafts" => steps::all_sent_and_drafts;
     "new-account" => new_account::large_new_account;

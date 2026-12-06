@@ -78,6 +78,20 @@ gtk-sign-in-again-ask =
 gtk-default-app-not-installed = Inbox Classic is nog niet op deze computer geïnstalleerd. Installeer het programma om het als e-mailapp te kunnen kiezen.
 gtk-default-app-now = Inbox Classic is nu je standaard-e-mailapp: e-maillinks openen hier een nieuw bericht.
 gtk-default-app-failed = Inbox Classic kon niet als standaardapp voor e-mail worden ingesteld.
+# review: new
+gtk-omarchy-mail-keys = Inbox Classic openen met Super+Shift+E
+# review: new
+gtk-omarchy-mail-keys-note = Super+Shift+Alt+E begint een nieuw bericht. Uitgeschakeld gelden de sneltoetsen van Omarchy.
+# review: new
+gtk-omarchy-mail-keys-taken = Je eigen sneltoetsen gebruiken deze toetsen al.
+# review: new
+gtk-omarchy-mail-keys-question = Inbox Classic openen met Super+Shift+E?
+# review: new
+gtk-omarchy-mail-keys-question-detail = Super+Shift+Alt+E begint dan een nieuw bericht. Je kunt dit later wijzigen in Voorkeuren.
+# review: new
+gtk-omarchy-mail-keys-use = Toetsen _gebruiken
+# review: new
+gtk-omarchy-mail-keys-failed = De sneltoetsen konden niet worden gewijzigd: { $error }
 
 ## Buttons and words used in many windows
 

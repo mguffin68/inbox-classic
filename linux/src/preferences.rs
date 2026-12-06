@@ -116,6 +116,7 @@ fn row_of(setting: Setting) -> gtk::Widget {
         Setting::Appearance => appearance_row(setting).upcast(),
         Setting::DefaultMailApp => default_app_row(setting).upcast(),
         Setting::EmlDefault => eml_default_row(setting).upcast(),
+        Setting::OmarchyMailKeys => mail_keys_row(setting).upcast(),
         Setting::Layout => layout_row(setting).upcast(),
         Setting::GroupByConversation => group_row(setting).upcast(),
         Setting::ConversationOrder => conversation_order_row(setting).upcast(),
@@ -185,6 +186,49 @@ fn default_app_row(setting: Setting) -> adw::ButtonRow {
     button_row(setting, |dialog| {
         spawn(crate::app::make_default_mail_app(dialog.upcast()));
     })
+}
+
+thread_local! {
+    /// The switch of Omarchy's mail keys in the Preferences open, which the question after Make Default Mail App sets
+    static MAIL_KEYS_ROW: glib::WeakRef<adw::SwitchRow> = glib::WeakRef::new();
+}
+
+/// Omarchy's Super+Shift+E for Inbox Classic: shown on Omarchy 4 only, greyed with why when the user's own key
+/// bindings use the keys
+fn mail_keys_row(setting: Setting) -> adw::SwitchRow {
+    use crate::mail_keys::KeysState;
+    let state = crate::mail_keys::current();
+    let row = switch_row(setting, state == Some(KeysState::Ours), |on| {
+        if (crate::mail_keys::current() == Some(KeysState::Ours)) == on {
+            return;
+        }
+        if let Err(error) = crate::mail_keys::set(on) {
+            let error = error.to_string();
+            spawn(async move {
+                let window = shell().main().window().clone();
+                ui::alert(&window, TITLE, &t!(GtkOmarchyMailKeysFailed, error = error.as_str())).await;
+            });
+            refresh_mail_keys();
+        }
+    });
+    row.set_visible(state.is_some());
+    if state == Some(KeysState::Taken) {
+        row.set_sensitive(false);
+        row.set_subtitle(&t!(GtkOmarchyMailKeysTaken));
+    }
+    MAIL_KEYS_ROW.with(|weak| weak.set(Some(&row)));
+    row
+}
+
+/// The switch of the mail keys, if Preferences are open, as the file says now
+pub fn refresh_mail_keys() {
+    let Some(row) = MAIL_KEYS_ROW.with(glib::WeakRef::upgrade) else {
+        return;
+    };
+    let ours = crate::mail_keys::current() == Some(crate::mail_keys::KeysState::Ours);
+    if row.is_active() != ours {
+        row.set_active(ours);
+    }
 }
 
 /// The app as the opener of .eml files

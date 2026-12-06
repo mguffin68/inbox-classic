@@ -79,6 +79,20 @@ gtk-sign-in-again-ask =
 gtk-default-app-not-installed = Αυτό το αντίγραφο του Inbox Classic δεν εγκαταστάθηκε, οπότε το σύστημα δεν το εμφανίζει ως εφαρμογή αλληλογραφίας. Εγκαταστήστε το για να μπορείτε να το επιλέξετε.
 gtk-default-app-now = Το Inbox Classic είναι πλέον η προεπιλεγμένη εφαρμογή αλληλογραφίας σας: οι σύνδεσμοι ηλεκτρονικού ταχυδρομείου ανοίγουν νέο μήνυμα εδώ.
 gtk-default-app-failed = Δεν ήταν δυνατό να οριστεί το Inbox Classic ως προεπιλεγμένη εφαρμογή αλληλογραφίας.
+# review: new
+gtk-omarchy-mail-keys = Άνοιγμα του Inbox Classic με Super+Shift+E
+# review: new
+gtk-omarchy-mail-keys-note = Το Super+Shift+Alt+E ξεκινά νέο μήνυμα. Όταν είναι ανενεργό, ισχύουν οι συντομεύσεις του Omarchy.
+# review: new
+gtk-omarchy-mail-keys-taken = Οι δικές σας συντομεύσεις πληκτρολογίου χρησιμοποιούν ήδη αυτά τα πλήκτρα.
+# review: new
+gtk-omarchy-mail-keys-question = Να ανοίγει το Inbox Classic με Super+Shift+E;
+# review: new
+gtk-omarchy-mail-keys-question-detail = Τότε το Super+Shift+Alt+E θα ξεκινά νέο μήνυμα. Μπορείτε να το αλλάξετε αργότερα στις Προτιμήσεις.
+# review: new
+gtk-omarchy-mail-keys-use = _Χρήση των πλήκτρων
+# review: new
+gtk-omarchy-mail-keys-failed = Δεν ήταν δυνατή η αλλαγή των συντομεύσεων πληκτρολογίου: { $error }
 
 ## Buttons and words used in many windows
 
