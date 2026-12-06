@@ -32,8 +32,8 @@ if ($PaintOnly) { $Only += 'painting' }
 
 # -Only: the statements of the run's try block (below) that run, as text. The ones before the first step after the
 # account (the start, the account, the first sync and the helpers they define) always run; after them a statement runs
-# when its step is named, or when it defines something (a function, an Add-Type, a constant) a named step may use. A
-# name that is no step fails the run here, before anything is started or changed
+# when its step is named, or when it defines something (a function, an Add-Type, a variable's constant) a named step may
+# use. A name that is no step fails the run here, before anything is started or changed
 function StepId([string]$text) { ($text.ToLowerInvariant() -replace '[^a-z0-9]+', '-').Trim('-') }
 function OnlyPlan([string[]]$names) {
     $tokens = $null; $errors = $null
@@ -54,6 +54,7 @@ function OnlyPlan([string[]]$names) {
         $defines = $statement -is [System.Management.Automation.Language.FunctionDefinitionAst] -or
             ($command -is [System.Management.Automation.Language.CommandAst] -and $command.GetCommandName() -eq 'Add-Type') -or
             ($statement -is [System.Management.Automation.Language.AssignmentStatementAst] -and
+                $statement.Left -is [System.Management.Automation.Language.VariableExpressionAst] -and
                 $statement.Right -is [System.Management.Automation.Language.CommandExpressionAst] -and
                 $statement.Right.Expression -is [System.Management.Automation.Language.ConstantExpressionAst])
         if ($prelude -or $defines -or $names -contains $step) { $plan += $statement.Extent.Text }

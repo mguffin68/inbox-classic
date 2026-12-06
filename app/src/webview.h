@@ -16,7 +16,8 @@ namespace webview {
 
 bool StartsWith(const wchar_t* text, const wchar_t* prefix);
 
-// creates the environment and a controller in `parent`; `ready` gets both, `failed` a message for the user
+// a controller in `parent` from the app's one environment, made by the first call (later ones wait for it); `ready`
+// gets both, `failed` a message for the user
 void Create(HWND parent, std::function<void(ICoreWebView2Environment*, ICoreWebView2Controller*)> ready,
             std::function<void(const std::wstring&)> failed);
 
