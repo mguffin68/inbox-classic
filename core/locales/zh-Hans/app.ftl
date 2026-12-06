@@ -685,7 +685,6 @@ ui-download-ahead-never = 仅在打开时
 ui-download-limit = 每个帐户的存储上限(&S)：
 ui-send-delay = 发送前延迟(&S)：
 ui-send-delay-note = 倒计时期间，您可以使用“撤消”取消发送。倒计时结束后，即使邮件仍在发件箱中，也无法再撤消。
-# review: changed
 ui-settings-appearance = 浅色和深色模式
 ui-appearance-label = 外观(&P)：
 ui-appearance-system = 系统默认

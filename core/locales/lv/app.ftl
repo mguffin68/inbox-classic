@@ -722,7 +722,6 @@ ui-download-ahead-never = Tikai atverot
 ui-download-limit = &Krātuves ierobežojums kontam:
 ui-send-delay = &Aizture pirms sūtīšanas:
 ui-send-delay-note = Atpakaļskaitīšanas laikā sūtīšanu var atcelt ar Atsaukt. Šī iespēja beidzas līdz ar atpakaļskaitīšanu, pat ja ziņojums vēl gaida nosūtīšanu.
-# review: changed
 ui-settings-appearance = Gaišais un tumšais režīms
 ui-appearance-label = &Izskats:
 ui-appearance-system = Sistēmas noklusējums

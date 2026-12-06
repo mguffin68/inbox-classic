@@ -731,8 +731,7 @@ ui-download-ahead-never = Лише під час відкриття
 ui-download-limit = &Ліміт кешу на обліковий запис:
 ui-send-delay = Затримка перед &надсиланням:
 ui-send-delay-note = Поки триває відлік, можна скористатися командою «Скасувати», щоб зупинити надсилання.
-# review: changed
-ui-settings-appearance = Світлий і темний режим
+ui-settings-appearance = Світлий і темний режими
 ui-appearance-label = Ви&гляд:
 ui-appearance-system = Як у системі
 ui-appearance-light = Світлий

@@ -1,30 +1,25 @@
-# Translation review, round 17
+# Translation review, round 18
 
 ## Resume here
 
-**Complete.** Authoritative checkout: `/Users/andris/Projects/PostalExpress`, branch `master`.
-No pending catalog entries, help topics or English passages remain.
-REVIEWED, reviewed_content_commit and reviewed_baseline all identify `d8868cedaa43ec5e872ff12c13959f764c0df2cb`.
-The baseline, active records and round 17 archives are committed separately from that reviewed content.
+All content reviewed and statically validated in `/Users/andris/Projects/PostalExpress`, branch `master`.
+Pending and english_pending are empty. Next: commit this reviewed content with hooks disabled, then set REVIEWED to that concrete commit, verify exact zero review counts, regenerate ignored HTML, archive round 18 and commit the baseline/records separately. Do not mark the round complete before those steps.
+REVIEWED remains `d8868cedaa43ec5e872ff12c13959f764c0df2cb` until the reviewed content commit exists.
 
-This invocation began at `44126fa156ada2ba0a6e8bf14aaee753ae9315c3`, with REVIEWED at `9239ccb56c2b65762e266772c59b3259056fc188`. Completed round 16 archives remain unchanged. Exact initial inventory, text and hashes are preserved in `build/i18n-round17-20261206/before.json`.
+This invocation began at `01dd68169ff770ee58c6cf99af5d1255c2dd8565`. Completed round 17 archives were verified byte-for-byte and preserved. Exact initial inventory, text, hashes and source tips are in `build/i18n-round18-20261206/before.json` and `refs.txt`. Current catalog/help directories and the registered list agree on 35 languages.
 
-## Work completed in this invocation
+## Work in this invocation
 
-Reviewed **213 catalog entries and 70 full help topics across all 35 current languages**. This includes 8 English catalog entries (6 changed source values and 2 retained WebView2 failure labels), both full English help topics, and 205 translated catalog entries. All 34 target batches match the exact final English revision 1 hashes. Changed **3 catalog values** and prose in **62 help files**, excluding review-mark removal. All 204 initial target catalog entries and 68 full target help topics are covered, plus the Russian send-delay note reviewed in the actual dialog.
+Reviewed **35 catalog entries across all 35 current languages**, plus **4 full English help topics** in changed implementation context: Settings, Read Messages, Conversations and Find Messages. Retained the English heading **Light and Dark Mode** and 32 target values. Russian now uses `Светлый и темный режимы`; Ukrainian uses `Світлий і темний режими`, naming both modes with a plural noun. Exactly 34 target review marks were removed after language review. No help text changed. All three parallel worker manifests match the final English revision 1 hashes; the state records exact IDs/topics, per-value/file before/after hashes, changed-value counts and decisions.
 
-Appearance and Dark Messages are now described on General. Help distinguishes the system default from forced Light/Dark, unavailable controls from unchecked controls, and Windows high-contrast precedence from app appearance. The whole Settings and Read Messages topics were reviewed, including older prose and each platform branch. Additional edits clarify Undo during the send countdown, one-row conversations, option-label grammar and controls shared by checkboxes and switches. Serbian Light/Dark choices agree with Izgled; the Russian note follows the glossary's е convention. Good wording was retained. Updated shared and language guidance records these decisions and the full General mnemonic scope, including Apply, OK and Cancel.
+The heading covers Appearance and Dark Messages on General, displayed as a Windows group box or Linux preferences group. Mac uses the Appearance choice's own label. Shared guidance and Russian/Ukrainian notes record this distinction. The filtered-list reselection and Windows message-body visibility fixes preserve existing documented actions, states and filter behavior. No sign-in images, installer or desktop metadata need regeneration.
 
-## Validation and source reconciliation
+## Static validation and reconciliation
 
-Static validation passed for 210 catalog files (58,765 entries), 1,925 help topics, 5,775 platform-filtered documents and 2,765 menu/dialog access-key scopes. All 58,956 Node check-language diagnostics were exactly the expected missing-draft-mark notices. Placeholder, selector, registry, markup/reference, dynamic-control, literal-shortcut, changed-ID coverage and git diff checks passed. Native plural branches and numeric exceptions remain unchanged.
+Passed completeness for 210 catalogs (58,765 entries), 1,925 help topics, 5,775 platform-filtered documents and 2,765 access-key scopes. Node check-language diagnostics were exactly 58,956 expected missing-draft-mark notices; there were no structural diagnostics. IDs, variables, native selector branches/defaults, markup/references, dynamic controls, literal shortcuts and diff whitespace checks passed. All 563 previously recorded help source/reference differences are unchanged.
 
-The earlier ephemeral standalone Fluent parser is absent and was not rebuilt. Static syntax verification ties every unchanged declaration/continuation to the exact previously parsed baseline; every changed or new noncomment line is a complete simple Fluent declaration. The proof covers all 210 catalogs, with 247 changed simple lines, alongside the repository Node checker. No test or build was needed.
+The earlier ephemeral Fluent parser is absent and was not rebuilt. Static syntax proof preserves the exact previously validated baseline syntax for unchanged lines and verifies all 70 added/removed noncomment lines as complete simple Fluent declarations. All 5,000 selectors and numeric exceptions remain unchanged. The reused mnemonic helper was checked against current callers and corrected for the renamed Agents help control plus shared Close; all active scoped catalog values equal the reviewed baseline.
 
-The 560 historical reference/example differences remain recorded. The only new source multiplicity difference is the reviewed Korean explanation repeating the Appearance control name, once on each platform; all references are valid. Two final Chinese Cancel wording edits were reconciled and the static audit rerun against their final hashes. No file or caller hash drift remains. No generated sign-in, installer or desktop assets need updating.
+Before advancing REVIEWED, the Node review check reports zero waiting messages, zero waiting help passages and 34 unmarked changed entries. Every diagnostic maps exactly to a reviewed target heading. The late audit found no file, English or caller hash drift, missing language/topic or unrelated change. Read-only `git ls-remote origin refs/heads/master` returned `01dd68169ff770ee58c6cf99af5d1255c2dd8565`, matching the tracking ref and contained in this checkout.
 
-The prebaseline check's 507 diagnostics map exactly to 205 reviewed catalog entries and 302 lines in 68 reviewed target topics. After REVIEWED was set to the content commit, `node scripts/i18n-review.mjs --check` exited zero and reported exactly **0 waiting messages, 0 waiting help passages and 0 unmarked changes**. The ignored review HTML was regenerated. Final read-only `git ls-remote origin refs/heads/master` returned `44126fa156ada2ba0a6e8bf14aaee753ae9315c3`, matching the local tracking ref and contained in this checkout. No unrelated changes were found.
-
-Evidence: `build/i18n-round17-20261206`. Exact IDs/topics, before/after hashes, English hashes, changed-value counts, decisions and checks are in the active state and per-worker manifests. Archived records: `docs/translation-review-round17-state.json` and `docs/translation-review-round17-progress.md`.
-
-No tests, builds, GUI sessions, CI queries/workflows, release scripts, fetches, pushes or publication were run. Git commits disable hooks. Static review does not claim native-speaker approval or runtime verification. For future changes, start a new round; do not overwrite these archives.
+Evidence is in `build/i18n-round18-20261206`; active state links all worker manifests and static reports. No tests, builds, GUI sessions, CI queries/workflows, release scripts, fetches, pushes or publication were run. Static review does not claim native-speaker approval or runtime verification.

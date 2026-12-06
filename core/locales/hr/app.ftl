@@ -719,7 +719,6 @@ ui-download-ahead-never = Samo pri otvaranju
 ui-download-limit = &Ograničenje pohrane po računu:
 ui-send-delay = Odgoda prije &slanja:
 ui-send-delay-note = Tijekom odbrojavanja slanje možete otkazati naredbom Poništi. Ta mogućnost prestaje kad odbrojavanje završi, čak i ako poruka još čeka na slanje.
-# review: changed
 ui-settings-appearance = Svijetli i tamni način
 ui-appearance-label = &Izgled:
 ui-appearance-system = Zadano u sustavu

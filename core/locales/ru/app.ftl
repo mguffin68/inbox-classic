@@ -731,8 +731,7 @@ ui-download-ahead-never = Только при открытии
 ui-download-limit = &Лимит места для сообщений на учетную запись:
 ui-send-delay = &Задержка перед отправкой:
 ui-send-delay-note = Во время обратного отсчета отправку можно отменить командой «Отменить». Эта возможность заканчивается вместе с отсчетом, даже если сообщение все еще ждет отправки.
-# review: changed
-ui-settings-appearance = Светлый и темный режим
+ui-settings-appearance = Светлый и темный режимы
 ui-appearance-label = О&формление:
 ui-appearance-system = Как в системе
 ui-appearance-light = Светлое

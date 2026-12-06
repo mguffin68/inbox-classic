@@ -716,7 +716,6 @@ ui-download-ahead-never = Só quando são abertas
 ui-download-limit = &Limite de armazenamento por conta:
 ui-send-delay = Tempo &de espera antes do envio:
 ui-send-delay-note = Durante o tempo de espera configurado, você pode cancelar o envio com Desfazer.
-# review: changed
 ui-settings-appearance = Modo claro e escuro
 ui-appearance-label = Apa&rência:
 ui-appearance-system = Padrão do sistema

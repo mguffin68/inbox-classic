@@ -685,7 +685,6 @@ ui-download-ahead-never = Chỉ khi mở
 ui-download-limit = &Giới hạn dung lượng cho mỗi tài khoản:
 ui-send-delay = Thời gian chờ trước khi &gửi:
 ui-send-delay-note = Trong lúc đếm ngược, bạn có thể hủy gửi bằng Hoàn tác. Khi hết thời gian đếm ngược, bạn không thể dùng Hoàn tác để hủy gửi nữa, kể cả khi thư vẫn còn trong Hộp thư đi.
-# review: changed
 ui-settings-appearance = Chế độ sáng và tối
 ui-appearance-label = Giao d&iện:
 ui-appearance-system = Mặc định của hệ thống

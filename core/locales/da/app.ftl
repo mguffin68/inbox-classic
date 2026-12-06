@@ -710,7 +710,6 @@ ui-download-ahead-never = Kun når de åbnes
 ui-download-limit = &Lagergrænse pr. konto:
 ui-send-delay = &Forsinkelse før afsendelse:
 ui-send-delay-note = Under nedtællingen kan du annullere afsendelsen med Fortryd. Muligheden ophører, når nedtællingen udløber, også hvis meddelelsen stadig venter på at blive sendt.
-# review: changed
 ui-settings-appearance = Lys og mørk tilstand
 ui-appearance-label = &Udseende:
 ui-appearance-system = Systemstandard

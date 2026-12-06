@@ -708,7 +708,6 @@ ui-download-ahead-never = Csak megnyitáskor
 ui-download-limit = &Tárhelykorlát fiókonként:
 ui-send-delay = &Várakozás küldés előtt:
 ui-send-delay-note = A küldés előtti visszaszámlálás alatt a Visszavonás paranccsal leállíthatja a küldést.
-# review: changed
 ui-settings-appearance = Világos és sötét mód
 ui-appearance-label = &Megjelenés:
 ui-appearance-system = A rendszer alapértelmezése

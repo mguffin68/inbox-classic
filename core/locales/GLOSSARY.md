@@ -104,6 +104,9 @@ headings for sorting. Describe the pane as showing a message or conversation, an
 independent of fixed geometry. Windows and Mac use the sidebar toolbar button and View > Go to Folder when the
 folder list is hidden. The old Windows folder caption, pushpin and three associated labels are gone.
 
+The General page's `ui-settings-appearance` group heading is Light and Dark Mode. It covers both the Appearance
+choice and the dark-message switch; translate it as a heading about both modes, without an access key.
+Windows and Linux display this group heading. Mac uses the Appearance choice's own label instead.
 The Appearance choice is on General: System default follows the system, while Light and Dark keep the chosen
 mode regardless of the system setting. Windows follows the system's app color mode, which can differ from its shell
 mode; high-contrast colors override Inbox Classic's appearance setting.
@@ -2265,6 +2268,7 @@ Plurals: `[one]` 1, 21, 31...; `[few]` 2 to 4, 22 to 24...; `[many]` 0, 5 to 20,
 `[one]` uses `{ $count }`; a `[1]` branch comes first where Russian says "Каждый день" or "один раз" for exactly one.
 
 - "вы", lowercase; no "ё" (Microsoft style: Удаленные, Желтый); sentence case.
+- The General group heading names both modes: `Светлый и темный режимы`. Keep the plural noun and no access key.
 - Quotes «ёлочки»; the app's “…” placeables (`ui-quoted`) become «…».
 - `$messages` takes plain agreement ("{ $messages } перемещены в { $folder }"), `[one]` singular verb, `*[other]`
   plural; `$folder` after "в" stays uninflected ("их папки", "другую учетную запись").
@@ -2345,6 +2349,7 @@ Plurals: `[one]`, `[few]`, `[many]`, `*[other]`. `[one]` covers 21, 31, 101..., 
 `[1]` branch first where English has no number. "повідомлення" serves one, few and other, "повідомлень" many.
 
 - "ви", lowercase; quotes «…», apostrophe ’ (U+2019).
+- The General group heading names both modes: `Світлий і темний режими`. Keep the plural noun and no access key.
 - `$messages` follows impersonal past participles ("Переміщено { $messages } у …", "Позначено як прочитані:
   { $messages }").
 - Destinations after "у" are accusative: `their-folders` = "свої папки", `transfer-another-account` = "інший обліковий

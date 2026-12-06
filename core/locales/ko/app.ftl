@@ -685,7 +685,6 @@ ui-download-ahead-never = 열 때만
 ui-download-limit = 계정당 저장 공간 한도(&S):
 ui-send-delay = 보내기 전 지연 시간(&S):
 ui-send-delay-note = 카운트다운 중에는 실행 취소로 보내기를 취소할 수 있습니다. 카운트다운이 끝나면 메시지가 아직 보낼 편지함에 있더라도 이 기능을 사용할 수 없습니다.
-# review: changed
 ui-settings-appearance = 라이트 모드 및 다크 모드
 ui-appearance-label = 모양(&P):
 ui-appearance-system = 시스템 기본값

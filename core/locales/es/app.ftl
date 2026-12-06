@@ -706,7 +706,6 @@ ui-download-ahead-never = Solo al abrirlos
 ui-download-limit = &Espacio máximo por cuenta:
 ui-send-delay = &Retraso antes de enviar:
 ui-send-delay-note = Durante la cuenta atrás puede cancelar el envío con Deshacer. Esta opción termina cuando acaba la cuenta atrás, aunque el mensaje siga pendiente de envío.
-# review: changed
 ui-settings-appearance = Modo claro y oscuro
 ui-appearance-label = Aparie&ncia:
 ui-appearance-system = Predeterminado del sistema

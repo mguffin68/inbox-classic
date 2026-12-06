@@ -723,7 +723,6 @@ ui-download-ahead-never = Tik atidarant
 ui-download-limit = &Saugyklos riba kiekvienai paskyrai:
 ui-send-delay = &Delsa prieš siunčiant:
 ui-send-delay-note = Kol vyksta atgalinė siuntimo atskaita, laiško siuntimą galite atšaukti komanda „Atšaukti“.
-# review: changed
 ui-settings-appearance = Šviesusis ir tamsusis režimas
 ui-appearance-label = &Išvaizda:
 ui-appearance-system = Sistemos numatytoji

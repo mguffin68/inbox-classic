@@ -726,7 +726,6 @@ ui-download-ahead-never = Samo pri otvaranju
 ui-download-limit = Ograničenje pr&ostora po nalogu:
 ui-send-delay = Odlaganje pre &slanja:
 ui-send-delay-note = Slanje možete da otkažete komandom Opozovi dok traje izabrano odlaganje. Kada ono istekne, ova mogućnost nestaje, što ne potvrđuje da je poruka isporučena.
-# review: changed
 ui-settings-appearance = Svetli i tamni režim
 ui-appearance-label = &Izgled:
 ui-appearance-system = Podrazumevano u sistemu

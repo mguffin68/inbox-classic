@@ -735,7 +735,6 @@ ui-download-ahead-never = Tylko po otwarciu
 ui-download-limit = &Limit miejsca na konto:
 ui-send-delay = &Opóźnienie przed wysłaniem:
 ui-send-delay-note = Podczas odliczania możesz anulować wysyłkę poleceniem Cofnij. Ta możliwość kończy się wraz z odliczaniem, nawet jeśli wiadomość nadal czeka na wysłanie.
-# review: changed
 ui-settings-appearance = Tryb jasny i ciemny
 ui-appearance-label = &Wygląd:
 ui-appearance-system = Ustawienie systemowe

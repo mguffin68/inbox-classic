@@ -723,7 +723,6 @@ ui-download-ahead-never = Doar la deschidere
 ui-download-limit = &Limită de stocare pe cont:
 ui-send-delay = Întârziere înainte &de trimitere:
 ui-send-delay-note = În timpul numărătorii inverse, puteți anula trimiterea cu Anulare. Această posibilitate încetează la sfârșitul numărătorii, chiar dacă mesajul încă așteaptă să fie trimis.
-# review: changed
 ui-settings-appearance = Mod luminos și întunecat
 ui-appearance-label = As&pect:
 ui-appearance-system = Setarea sistemului

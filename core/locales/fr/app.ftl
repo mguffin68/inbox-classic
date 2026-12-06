@@ -705,7 +705,6 @@ ui-download-ahead-never = Seulement à l’ouverture
 ui-download-limit = &Espace maximal par compte :
 ui-send-delay = &Délai avant l’envoi :
 ui-send-delay-note = Pendant le compte à rebours, vous pouvez annuler l’envoi avec le bouton Annuler. Cette possibilité prend fin avec le compte à rebours, même si le message attend encore d’être envoyé.
-# review: changed
 ui-settings-appearance = Mode clair et sombre
 ui-appearance-label = Appa&rence :
 ui-appearance-system = Paramètre du système
