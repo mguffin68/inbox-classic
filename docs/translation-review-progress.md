@@ -2,9 +2,10 @@
 
 ## Resume here
 
-All content reviewed and statically validated in `/Users/andris/Projects/PostalExpress`, branch `master`.
-Pending and english_pending are empty. Next: commit this reviewed content with hooks disabled, then set REVIEWED to that concrete commit, verify exact zero review counts, regenerate ignored HTML, archive round 19 and commit baseline/records separately. Do not mark the round complete before those steps.
-REVIEWED remains `fece2c07cd7446830a0e1ccfe5c071705e830e74` until the reviewed content commit exists.
+**Complete.** Authoritative checkout: `/Users/andris/Projects/PostalExpress`, branch `master`.
+No pending catalog entries, help topics or English passages remain.
+REVIEWED, reviewed_content_commit and reviewed_baseline all identify `29e4b1efd454944a59d26733bfefe8711c4644c3`.
+The baseline, active records and round 19 archives are committed separately from that reviewed content.
 
 This invocation began at `c985ed58b1513b578f30b3845f6934d522cd4bd8`. Completed round 18 archives were verified byte-for-byte and preserved. Exact initial inventory, text, hashes and source tips are in `build/i18n-round19-20261207/before.json` and `refs.txt`. Current catalog/help directories and the registered list agree on 35 languages.
 
@@ -22,4 +23,7 @@ The previous ephemeral Fluent parser is absent and was not rebuilt. Incremental 
 
 Before advancing REVIEWED, the Node review check reports zero waiting messages, zero waiting help passages and 537 unmarked changes. Every diagnostic maps to exact reviewed catalog IDs or help lines. The late audit found no file/English/caller hash drift, missing language/topic or unrelated change. Read-only `git ls-remote origin refs/heads/master` returned `c985ed58b1513b578f30b3845f6934d522cd4bd8`, contained in this checkout; its relation to the tracking ref is recorded.
 
-Evidence: `build/i18n-round19-20261207`. No tests, builds, GUI sessions, CI queries/workflows, release scripts, fetches, pushes or publication were run. Commits must disable hooks. Static review does not claim native-speaker approval or runtime verification.
+Evidence: `build/i18n-round19-20261207`. No tests, builds, GUI sessions, CI queries/workflows, release scripts, fetches, pushes or publication were run. Both local commits disable all Git hooks. Static review does not claim native-speaker approval or runtime verification.
+
+
+After REVIEWED was set to the content commit, `node scripts/i18n-review.mjs --check` exited zero and reported exactly **0 waiting messages, 0 waiting help passages and 0 unmarked changes**. The ignored review HTML was regenerated. Final read-only upstream check returned `c985ed58b1513b578f30b3845f6934d522cd4bd8`, contained in the checkout. All source, English, translation, guidance and worker-manifest hashes still match the completed audit. Round 19 archives preserve these exact records.
