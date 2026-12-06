@@ -338,3 +338,94 @@ async fn switch_off(d: &Driver, inbox: i64) {
     );
     d.shot(main.window(), "dark-6-switch-off").await;
 }
+
+/// Catppuccin's colors.toml, as Omarchy writes it
+const CATPPUCCIN: &str = "mode = \"dark\"\naccent = \"#89b4fa\"\nselection = \"#45475a\"\nmuted = \"#585b70\"\n\
+                          background = \"#1e1e2e\"\nforeground = \"#cdd6f4\"\nred = \"#f38ba8\"\ngreen = \"#a6e3a1\"\n\
+                          yellow = \"#f9e2af\"\nblue = \"#89b4fa\"\n";
+/// Catppuccin Latte's, the light one
+const LATTE: &str = "mode = \"light\"\naccent = \"#1e66f5\"\nselection = \"#ccd0da\"\nmuted = \"#acb0be\"\n\
+                     background = \"#eff1f5\"\nforeground = \"#4c4f69\"\nred = \"#d20f39\"\ngreen = \"#40a02b\"\n\
+                     yellow = \"#df8e1d\"\nblue = \"#1e66f5\"\n";
+
+/// On Omarchy (SCENARIO.md, the Omarchy theme): with Appearance at the system's, the windows take the colours of the
+/// desktop's theme and follow it when it changes; a dark theme's colours are the dark messages' too. Light and Dark
+/// in Preferences are plain Adwaita. A theme file of the test's own stands for Omarchy's
+pub(super) async fn omarchy_theme(d: &Driver) {
+    d.step("the Omarchy theme");
+    let main = shell().main();
+    let Some(inbox) = folder_id("Inbox") else {
+        d.check(false, "the tree has the Inbox");
+        return;
+    };
+    if !listed_in_folder(inbox, 0, 500)
+        .iter()
+        .any(|m| m.info.subject == WRITTEN)
+    {
+        add_messages(d);
+        run_command(Command::Sync);
+        wait_until(30, || {
+            listed_in_folder(inbox, 0, 500)
+                .iter()
+                .any(|m| m.info.subject == WRITTEN)
+        })
+        .await;
+    }
+    select_folder("Inbox");
+    wait_until(10, || main.selected_name() == "Inbox").await;
+    crate::preferences::set_appearance(Appearance::System);
+    let styles = adw::StyleManager::default();
+    let dir = d.out.join("omarchy-theme");
+    let _ = std::fs::remove_dir_all(&dir);
+    let _ = std::fs::create_dir_all(&dir);
+    let file = dir.join("colors.toml");
+    let _ = std::fs::write(&file, CATPPUCCIN);
+    crate::omarchy::use_test_path(Some(file.clone()));
+    let followed = |dark: bool, background: &str| {
+        crate::omarchy::followed().is_some_and(|theme| theme.dark == dark && theme.background.hex() == background)
+    };
+    d.check(
+        wait_until(10, || followed(true, "#1e1e2e")).await && wait_until(5, || styles.is_dark()).await,
+        "with a dark Omarchy theme, the windows are dark in its colours",
+    );
+    let written = open_shown(inbox, WRITTEN).await;
+    d.check(
+        written.contains("html{background:#1e1e2e;color:#cdd6f4}") && written.contains("a{color:#89b4fa}"),
+        "a message shown dark takes the theme's background, text and links",
+    );
+    d.shot(main.window(), "omarchy-1-theme").await;
+
+    // the theme switched while the app runs: within moments, light in its colours
+    let _ = std::fs::write(&file, LATTE);
+    d.check(
+        wait_until(10, || followed(false, "#eff1f5")).await && wait_until(5, || !styles.is_dark()).await,
+        "switched to a light theme, the windows follow at once, light in its colours",
+    );
+    open_shown(inbox, WRITTEN).await;
+    d.shot(main.window(), "omarchy-2-theme-switched").await;
+
+    // Dark in Preferences is plain Adwaita, the theme let go
+    crate::preferences::set_appearance(Appearance::Dark);
+    d.check(
+        crate::omarchy::followed().is_none() && wait_until(5, || styles.is_dark()).await,
+        "Dark in Preferences draws the windows in Adwaita's dark, not the theme's",
+    );
+    crate::preferences::set_appearance(Appearance::System);
+    d.check(
+        wait_until(5, || followed(false, "#eff1f5")).await,
+        "back to the system's, the theme again",
+    );
+
+    // the theme gone (off Omarchy): Adwaita as the system says
+    let _ = std::fs::remove_file(&file);
+    d.check(
+        wait_until(10, || crate::omarchy::followed().is_none()).await,
+        "without the theme's file, the windows are the system's again",
+    );
+    crate::omarchy::use_test_path(None);
+    let written = open_shown(inbox, WRITTEN).await;
+    d.check(
+        !written.contains("#1e1e2e") && !written.contains("#eff1f5"),
+        "and the messages the core's own",
+    );
+}

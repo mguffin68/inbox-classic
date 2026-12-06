@@ -29,7 +29,7 @@ mod visible;
 pub use bounce::{
     BOUNCED_MESSAGE_LINK, BounceCard, CardDetail, CardPicture, CardReason, bounce_card, is_bounced_message_link,
 };
-pub use dark::{dark, set_dark};
+pub use dark::{DarkTones, dark, set_dark, set_dark_tones};
 pub use editor::{
     PICTURE_FILE_LIMIT, PICTURE_HEAD, Picture, draft_body, editor_document, is_plain, outgoing_html, picture_type,
     picture_uri, quote_html, quote_parts, signature_block, signature_html, written_part,
@@ -670,8 +670,8 @@ fn wrap_as(
         _ => body,
     };
     let (scheme, dark_style) = match look {
-        dark::Look::Light => ("light", ""),
-        dark::Look::Dark { .. } => ("light dark", dark::DOCUMENT_DARK),
+        dark::Look::Light => ("light", "".into()),
+        dark::Look::Dark { .. } => ("light dark", dark::toned(dark::DOCUMENT_DARK)),
     };
     // the previews after the text, their pictures from the preview path of the page's own origin and nowhere else
     let ours = match after {

@@ -274,7 +274,7 @@ pub(crate) fn section(previews: &PreviewSection, embedded: &dyn Fn(&str) -> bool
     if dark {
         css.push_str(&format!(
             "@media screen and (prefers-color-scheme:dark){{{}}}",
-            rules(&class, DARK_RULES)
+            crate::dark::toned(&rules(&class, DARK_RULES))
         ));
     }
     css.push_str("}</style>");
