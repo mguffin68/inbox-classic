@@ -844,6 +844,7 @@ impl ListView {
                 Some(row) => vec![row],
                 None => match core.search_index(search, self.sort, one.folder, one.uid)? {
                     Some(row) => vec![row],
+                    None if self.filtered_out(core, search, *one)? => Vec::new(),
                     None => self
                         .conversation_row(core, search, *one, reselect.hint)?
                         .into_iter()
@@ -862,6 +863,25 @@ impl ListView {
             rows,
             selection: Selected::Listed(refs),
         }))
+    }
+
+    /// A message one row a message would list but for what the list leaves out (unread only, the words searched for,
+    /// ignored conversations): it left the list, and the row of another message of its conversation would select one
+    /// that is not shown. Grouped, the conversation's row stands for it still.
+    fn filtered_out(&self, core: &Core, search: &Search, message: MessageRef) -> Result<bool> {
+        if search.grouped {
+            return Ok(false);
+        }
+        let unfiltered = Search {
+            show: Show::All,
+            text: String::new(),
+            hide_ignored: false,
+            read_since: None,
+            ..search.clone()
+        };
+        Ok(core
+            .search_index(&unfiltered, self.sort, message.folder, message.uid)?
+            .is_some())
     }
 
     /// For a message shown that no row of the list has, the row by `hint` (the one it had) of the conversation it is
