@@ -6,6 +6,7 @@
 
 use super::steps::{date_now, document_text, folder_id, open_by_subject};
 use super::*;
+use pe_core::appearance::Appearance;
 
 const PLAIN: &str = "Dark mode: plain text";
 const WRITTEN: &str = "Dark mode: written mail";
@@ -121,10 +122,10 @@ pub(super) async fn dark_messages(d: &Driver) {
     wait_until(10, || main.selected_name() == "Inbox").await;
 
     let styles = adw::StyleManager::default();
-    styles.set_color_scheme(adw::ColorScheme::ForceDark);
+    choose_dark(d).await;
     d.check(
         wait_until(5, || styles.is_dark()).await,
-        "the windows are dark, as the system's dark style makes them",
+        "the windows are dark, as Preferences chose",
     );
     d.check(
         dark_background(&main.reader.preview().view),
@@ -185,7 +186,7 @@ pub(super) async fn dark_messages(d: &Driver) {
 
     // as before for the steps after
     crate::preferences::set_dark_messages(true);
-    styles.set_color_scheme(adw::ColorScheme::Default);
+    crate::preferences::set_appearance(Appearance::System);
     d.check(
         shell().core.dark_messages() && wait_until(5, || !styles.is_dark()).await,
         "the setting and the style are as they were",
@@ -194,6 +195,52 @@ pub(super) async fn dark_messages(d: &Driver) {
         !dark_background(&main.reader.preview().view),
         "and the reading pane paints white again",
     );
+}
+
+/// Preferences > General > Appearance: the system's at first, Dark chosen draws the windows dark whatever the
+/// system's style
+async fn choose_dark(d: &Driver) {
+    command(Command::Options);
+    let Some(dialog) = wait_dialog(10, "preferences-dialog").await else {
+        d.check(false, "Preferences opens");
+        return;
+    };
+    preferences_page(&dialog, SettingsPage::General);
+    let root: gtk::Widget = dialog.clone().upcast();
+    let row = setting_row(&root, Setting::Appearance).and_downcast::<adw::ComboRow>();
+    let names: Vec<String> = row
+        .as_ref()
+        .and_then(|row| row.model())
+        .and_downcast::<gtk::StringList>()
+        .map(|list| {
+            (0..list.n_items())
+                .filter_map(|at| list.string(at))
+                .map(String::from)
+                .collect()
+        })
+        .unwrap_or_default();
+    let wanted: Vec<String> = pe_core::appearance::ALL.iter().map(|a| a.name()).collect();
+    d.check(
+        names == wanted && row.as_ref().is_some_and(|row| row.selected() == 0),
+        &format!("General has the appearance, the system's at first ({names:?})"),
+    );
+    let dark = setting_row(&root, Setting::DarkMessages);
+    d.check(
+        dark.as_ref().is_some_and(|row| row.is_sensitive()),
+        "with the switch for dark messages under it",
+    );
+    if let Some(row) = row {
+        row.set_selected(Appearance::Dark.number());
+    }
+    d.check(
+        wait_until(5, || adw::StyleManager::default().is_dark()).await
+            && crate::settings::appearance(&shell().settings) == Appearance::Dark,
+        "choosing Dark draws the windows dark, and is kept",
+    );
+    pause(300).await;
+    d.shot(&dialog, "dark-0-appearance").await;
+    dialog.close();
+    wait_gone(10, "preferences-dialog").await;
 }
 
 /// A message written in the dark window: the editor dark, nothing of that in what is sent
@@ -239,11 +286,11 @@ async fn switch_off(d: &Driver, inbox: i64) {
         d.check(false, "Preferences opens");
         return;
     };
-    // each page dark, for a look at them; Reading, with the switch, last
+    // each page dark, for a look at them; General, with the switch, last
     for (page, shot) in [
-        (SettingsPage::General, "dark-6c-settings-general"),
+        (SettingsPage::Reading, "dark-6c-settings-reading"),
         (SettingsPage::Downloading, "dark-6d-settings-downloading"),
-        (SettingsPage::Reading, "dark-6b-settings"),
+        (SettingsPage::General, "dark-6b-settings"),
     ] {
         preferences_page(&dialog, page);
         pause(300).await;
@@ -252,10 +299,25 @@ async fn switch_off(d: &Driver, inbox: i64) {
     let row = setting_row(dialog.upcast_ref(), Setting::DarkMessages).and_downcast::<adw::SwitchRow>();
     d.check(
         row.as_ref().is_some_and(|r| r.is_active()),
-        "Preferences has the switch for dark messages on its Reading page, on",
+        "Preferences has the switch for dark messages on its General page, on",
     );
-    if let Some(row) = row {
+    if let Some(row) = row.as_ref() {
         row.set_active(false);
+    }
+    // Light: the windows light whatever the system's style, the switch then moot; Dark again for the shot below
+    let appearance = setting_row(dialog.upcast_ref(), Setting::Appearance).and_downcast::<adw::ComboRow>();
+    if let Some(appearance) = appearance.as_ref() {
+        appearance.set_selected(Appearance::Light.number());
+    }
+    d.check(
+        wait_until(5, || !adw::StyleManager::default().is_dark()).await
+            && row.as_ref().is_some_and(|row| !row.is_sensitive()),
+        "choosing Light draws the windows light and disables the switch for dark messages",
+    );
+    pause(300).await;
+    d.shot(&dialog, "dark-7-light").await;
+    if let Some(appearance) = appearance.as_ref() {
+        appearance.set_selected(Appearance::Dark.number());
     }
     dialog.close();
     wait_gone(10, "preferences-dialog").await;

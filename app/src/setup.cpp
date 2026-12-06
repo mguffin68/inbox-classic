@@ -50,6 +50,7 @@ const Pref kPrefs[] = {
     {"folder_list", L"FolderList", 1},
     {"list_pictures", L"ListPictures", 1},
     {"layout", L"Layout", PE_LAYOUT_MODE_AUTOMATIC},
+    {"appearance", L"Appearance", PE_APPEARANCE_SYSTEM},
 };
 const wchar_t* kLanguageValue = L"Language";
 

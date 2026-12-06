@@ -1,7 +1,7 @@
 // The colors, edges and Windows 11 conventions of what the app draws itself, named by what they are for: every
 // self-drawn part asks here instead of calling GetSysColor, GetSysColorBrush or DrawEdge itself, so that the look
-// follows Windows' light or dark app mode from look.cpp alone. The common controls are version 6 (app.manifest), themed
-// as Windows 11 draws its own apps, dark ones through uxtheme's unnamed exports (look.cpp, behind a check of Windows'
+// follows the appearance chosen in Options (or Windows' app mode) from look.cpp alone. The common controls are version
+// 6 (app.manifest), themed as Windows 11 draws its own apps, dark ones through uxtheme's unnamed exports (look.cpp, behind a check of Windows'
 // build); the parts the app draws match them.
 #pragma once
 
@@ -9,6 +9,7 @@
 
 #include <commctrl.h>
 
+#include "inbox_classic.h"
 #include "lookrules.h"
 
 namespace look {
@@ -66,9 +67,12 @@ enum class Edge {
 // backgrounds that follow the colors, flat client edges, group boxes as headings, etched lines, status bars, toolbars'
 // hover, and in dark mode the controls' dark themes, the menu bar, check boxes, tabs and the colors of dialogs)
 void Start();
-// whether the app is drawn dark now: Windows' app mode is dark, high contrast is off and this Windows has the dark
-// themes of the controls
+// whether the app is drawn dark now: the appearance chosen (or, for the system's, Windows' app mode) is dark, high
+// contrast is off and this Windows has the dark themes of the controls
 bool Dark();
+// Options > General > Appearance: the system's app mode, or always light or dark; set before Start and whenever it
+// changes, when every window takes the colors of it (Refresh). High contrast still comes first.
+void SetAppearance(PeAppearance appearance);
 // called after the colors changed (Refresh), before every window is drawn again: what keeps pictures or documents in the
 // colors of the moment (the icon strips, the web views)
 void OnChange(void (*listener)());

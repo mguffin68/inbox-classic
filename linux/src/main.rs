@@ -228,6 +228,7 @@ pub fn run(arguments: Arguments, argv: Vec<String>) -> glib::ExitCode {
     application.connect_startup(|_| {
         gio::resources_register_include!("inbox-classic.gresource").expect("the app's resources");
         ui::load_style();
+        settings::apply_appearance(settings::appearance(&settings::Settings::load()));
         reader::set_instant_format();
         hyprland::watch();
     });

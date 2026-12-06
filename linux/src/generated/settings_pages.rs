@@ -47,7 +47,7 @@ impl SettingsPage {
     /// Its groups in order
     pub fn groups(self) -> &'static [SettingsGroup] {
         match self {
-            SettingsPage::General => &[SettingsGroup::Language, SettingsGroup::NewMail, SettingsGroup::Sending, SettingsGroup::DefaultApps],
+            SettingsPage::General => &[SettingsGroup::Language, SettingsGroup::Appearance, SettingsGroup::NewMail, SettingsGroup::Sending, SettingsGroup::DefaultApps],
             SettingsPage::Reading => &[SettingsGroup::MessageList, SettingsGroup::Messages, SettingsGroup::Encryption],
             SettingsPage::Downloading => &[SettingsGroup::Downloading],
             SettingsPage::Sync => &[SettingsGroup::Sync, SettingsGroup::SyncWhat],
@@ -59,6 +59,7 @@ impl SettingsPage {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum SettingsGroup {
     Language,
+    Appearance,
     NewMail,
     Sending,
     DefaultApps,
@@ -75,6 +76,7 @@ impl SettingsGroup {
     pub fn title(self) -> Option<Text> {
         match self {
             SettingsGroup::Language => Some(Text::UiSettingsLanguage),
+            SettingsGroup::Appearance => Some(Text::UiSettingsAppearance),
             SettingsGroup::NewMail => Some(Text::UiSettingsNewMail),
             SettingsGroup::Sending => Some(Text::UiSettingsSending),
             SettingsGroup::DefaultApps => Some(Text::UiSettingsDefaultApps),
@@ -91,6 +93,7 @@ impl SettingsGroup {
     pub fn note(self) -> Option<Text> {
         match self {
             SettingsGroup::Language => None,
+            SettingsGroup::Appearance => None,
             SettingsGroup::NewMail => None,
             SettingsGroup::Sending => None,
             SettingsGroup::DefaultApps => None,
@@ -107,11 +110,12 @@ impl SettingsGroup {
     pub fn settings(self) -> &'static [Setting] {
         match self {
             SettingsGroup::Language => &[Setting::Language],
+            SettingsGroup::Appearance => &[Setting::Appearance, Setting::DarkMessages],
             SettingsGroup::NewMail => &[Setting::NotifyNewMail, Setting::CodesInNotifications],
             SettingsGroup::Sending => &[Setting::SendDelay],
             SettingsGroup::DefaultApps => &[Setting::DefaultMailApp, Setting::EmlDefault],
             SettingsGroup::MessageList => &[Setting::Layout, Setting::GroupByConversation, Setting::ConversationOrder, Setting::ListPictures],
-            SettingsGroup::Messages => &[Setting::DarkMessages, Setting::ShowPreviews, Setting::PdfPreviews, Setting::PicturesAlways, Setting::TrustedSenders],
+            SettingsGroup::Messages => &[Setting::ShowPreviews, Setting::PdfPreviews, Setting::PicturesAlways, Setting::TrustedSenders],
             SettingsGroup::Encryption => &[Setting::SearchEncrypted, Setting::Keyserver],
             SettingsGroup::Downloading => &[Setting::DownloadAhead, Setting::DownloadLimit],
             SettingsGroup::Sync => &[Setting::SyncPlace, Setting::SyncStatus, Setting::SyncSetUp, Setting::SyncNow, Setting::SyncComputers, Setting::SyncHistory, Setting::SyncTurnOff],
@@ -133,6 +137,8 @@ pub enum SettingKind {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Setting {
     Language,
+    Appearance,
+    DarkMessages,
     NotifyNewMail,
     CodesInNotifications,
     SendDelay,
@@ -142,7 +148,6 @@ pub enum Setting {
     GroupByConversation,
     ConversationOrder,
     ListPictures,
-    DarkMessages,
     ShowPreviews,
     PdfPreviews,
     PicturesAlways,
@@ -177,6 +182,8 @@ impl Setting {
     pub fn name(self) -> &'static str {
         match self {
             Setting::Language => "language",
+            Setting::Appearance => "appearance",
+            Setting::DarkMessages => "dark_messages",
             Setting::NotifyNewMail => "notify_new_mail",
             Setting::CodesInNotifications => "codes_in_notifications",
             Setting::SendDelay => "send_delay",
@@ -186,7 +193,6 @@ impl Setting {
             Setting::GroupByConversation => "group_by_conversation",
             Setting::ConversationOrder => "conversation_order",
             Setting::ListPictures => "list_pictures",
-            Setting::DarkMessages => "dark_messages",
             Setting::ShowPreviews => "show_previews",
             Setting::PdfPreviews => "pdf_previews",
             Setting::PicturesAlways => "pictures_always",
@@ -220,6 +226,8 @@ impl Setting {
     pub fn kind(self) -> SettingKind {
         match self {
             Setting::Language => SettingKind::Choice,
+            Setting::Appearance => SettingKind::Choice,
+            Setting::DarkMessages => SettingKind::Switch,
             Setting::NotifyNewMail => SettingKind::Switch,
             Setting::CodesInNotifications => SettingKind::Switch,
             Setting::SendDelay => SettingKind::Choice,
@@ -229,7 +237,6 @@ impl Setting {
             Setting::GroupByConversation => SettingKind::Switch,
             Setting::ConversationOrder => SettingKind::Choice,
             Setting::ListPictures => SettingKind::Switch,
-            Setting::DarkMessages => SettingKind::Switch,
             Setting::ShowPreviews => SettingKind::Switch,
             Setting::PdfPreviews => SettingKind::Switch,
             Setting::PicturesAlways => SettingKind::Switch,
@@ -264,6 +271,8 @@ impl Setting {
     pub fn text(self) -> Text {
         match self {
             Setting::Language => Text::UiLanguageLabel,
+            Setting::Appearance => Text::UiAppearanceLabel,
+            Setting::DarkMessages => Text::UiDarkMessages,
             Setting::NotifyNewMail => Text::UiNotifyNewMail,
             Setting::CodesInNotifications => Text::UiCodesInNotifications,
             Setting::SendDelay => Text::UiSendDelay,
@@ -273,7 +282,6 @@ impl Setting {
             Setting::GroupByConversation => Text::UiGroupByConversation,
             Setting::ConversationOrder => Text::UiConversationOrder,
             Setting::ListPictures => Text::UiListPictures,
-            Setting::DarkMessages => Text::UiDarkMessages,
             Setting::ShowPreviews => Text::UiPreviewShow,
             Setting::PdfPreviews => Text::UiPreviewPdfs,
             Setting::PicturesAlways => Text::UiPicturesAlwaysOption,
@@ -308,6 +316,8 @@ impl Setting {
     pub fn note(self) -> Option<Text> {
         match self {
             Setting::Language => Some(Text::UiRestartNote),
+            Setting::Appearance => None,
+            Setting::DarkMessages => None,
             Setting::NotifyNewMail => None,
             Setting::CodesInNotifications => None,
             Setting::SendDelay => Some(Text::UiSendDelayNote),
@@ -317,7 +327,6 @@ impl Setting {
             Setting::GroupByConversation => None,
             Setting::ConversationOrder => None,
             Setting::ListPictures => Some(Text::UiListPicturesNote),
-            Setting::DarkMessages => None,
             Setting::ShowPreviews => Some(Text::UiPreviewShowNote),
             Setting::PdfPreviews => None,
             Setting::PicturesAlways => Some(Text::UiPicturesAlwaysWarning),
@@ -352,6 +361,8 @@ impl Setting {
     pub fn depends_on(self) -> Option<Setting> {
         match self {
             Setting::Language => None,
+            Setting::Appearance => None,
+            Setting::DarkMessages => None,
             Setting::NotifyNewMail => None,
             Setting::CodesInNotifications => Some(Setting::NotifyNewMail),
             Setting::SendDelay => None,
@@ -361,7 +372,6 @@ impl Setting {
             Setting::GroupByConversation => None,
             Setting::ConversationOrder => Some(Setting::GroupByConversation),
             Setting::ListPictures => None,
-            Setting::DarkMessages => None,
             Setting::ShowPreviews => None,
             Setting::PdfPreviews => Some(Setting::ShowPreviews),
             Setting::PicturesAlways => None,

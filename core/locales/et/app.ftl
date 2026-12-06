@@ -706,7 +706,18 @@ ui-download-ahead-never = Ainult avamisel
 ui-download-limit = &Kettaruumi piir konto kohta:
 ui-send-delay = Viivitus &enne saatmist:
 ui-send-delay-note = Määratud ooteaja jooksul saate saatmise tühistada nupuga „Võta tagasi“. Ooteaja lõpp ei kinnita kirja kättetoimetamist.
-ui-dark-messages = Kuva kirju &tumedal taustal, kui Inbox Classic kasutab tumedat režiimi
+# review: new
+ui-settings-appearance = Välimus
+# review: new
+ui-appearance-label = Väli&mus:
+# review: new
+ui-appearance-system = Süsteemi vaikeväärtus
+# review: new
+ui-appearance-light = Hele
+# review: new
+ui-appearance-dark = Tume
+# review: changed
+ui-dark-messages = Kuva kirju tumedal tau&stal tumedas režiimis
 ui-preview-show = Näita &manuseid kirjades
 ui-preview-show-note = Näitab pilte ja PDF-manuste esimesi lehekülgi kirja teksti järel. Inbox Classic loob neist pildieelvaated, käivitamata failides olevaid skripte.
 ui-preview-pdfs = Näita PDF-&faile kirjades

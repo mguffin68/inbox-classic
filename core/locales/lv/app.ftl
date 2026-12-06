@@ -722,7 +722,18 @@ ui-download-ahead-never = Tikai atverot
 ui-download-limit = &Krātuves ierobežojums kontam:
 ui-send-delay = &Aizture pirms sūtīšanas:
 ui-send-delay-note = Atpakaļskaitīšanas laikā sūtīšanu var atcelt ar Atsaukt. Šī iespēja beidzas līdz ar atpakaļskaitīšanu, pat ja ziņojums vēl gaida nosūtīšanu.
-ui-dark-messages = Rādīt &ziņojumus uz tumša fona, kad Inbox Classic izmanto tumšo režīmu
+# review: new
+ui-settings-appearance = Izskats
+# review: new
+ui-appearance-label = &Izskats:
+# review: new
+ui-appearance-system = Sistēmas noklusējums
+# review: new
+ui-appearance-light = Gaišs
+# review: new
+ui-appearance-dark = Tumšs
+# review: changed
+ui-dark-messages = Rādīt &ziņojumus uz tumša fona tumšajā režīmā
 ui-preview-show = Rādīt &pielikumus ziņojumos
 ui-preview-show-note = Pēc ziņojuma teksta rāda attēlus un PDF failu pirmās lappuses. Inbox Classic pati izveido šos priekšskatījumus, neizpildot failos esošos skriptus.
 ui-preview-pdfs = Rādīt PDF &failus ziņojumos

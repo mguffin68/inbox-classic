@@ -173,6 +173,9 @@ enum SetupPrefs {
             "layout": ({ String($0.layoutMode.rawValue) }, { app, value in
                 app.layoutMode = PeLayoutMode(rawValue: UInt32(value) ?? 0)
             }),
+            "appearance": ({ String($0.appearance.rawValue) }, { app, value in
+                app.appearance = PeAppearance(rawValue: UInt32(value) ?? 0)
+            }),
             "language": ({ _ in Languages.chosen ?? "" }, { _, value in Languages.chosen = value.isEmpty ? nil : value }),
         ]
     }

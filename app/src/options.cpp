@@ -354,6 +354,8 @@ int CurrentValue(const OptionsState& state, PeSetting setting, const WindowOptio
         return window.listPictures;
     case PE_SETTING_DARK_MESSAGES:
         return window.darkMessages;
+    case PE_SETTING_APPEARANCE:
+        return std::clamp(window.appearance, 0, 2);
     case PE_SETTING_SHOW_PREVIEWS:
         return window.previews;
     case PE_SETTING_PDF_PREVIEWS:
@@ -423,6 +425,9 @@ void StoreValue(PeCore* core, PeSetting setting, int value, WindowOptions& windo
         return;
     case PE_SETTING_DARK_MESSAGES:
         window.darkMessages = value != 0;
+        return;
+    case PE_SETTING_APPEARANCE:
+        window.appearance = value;
         return;
     case PE_SETTING_SHOW_PREVIEWS:
         window.previews = value != 0;
@@ -519,6 +524,9 @@ void UpdateOptions(const OptionsState& state) {
             EnableWindow(state.controls[info.setting], Checked(state.controls[info.dependsOn]));
         }
     }
+    // dark messages are moot while the app is always light
+    EnableWindow(state.controls[PE_SETTING_DARK_MESSAGES],
+                 SendMessageW(state.controls[PE_SETTING_APPEARANCE], CB_GETCURSEL, 0, 0) != PE_APPEARANCE_LIGHT);
     bool changed = ShownValues(state) != state.applied || !state.untrusted.empty();
     HWND apply = GetDlgItem(state.dialog, IDC_OPTIONS_APPLY);
     if (!changed && GetFocus() == apply) {
@@ -611,6 +619,9 @@ std::vector<std::wstring> ChoiceItems(const OptionsState& state, PeSetting setti
         return CoreItems(pe_download_limit_count, pe_download_limit_text);
     case PE_SETTING_CONVERSATION_ORDER:
         return {core::T(PE_TEXT_UI_CONVERSATION_OLDEST_FIRST), core::T(PE_TEXT_UI_CONVERSATION_NEWEST_FIRST)};
+    case PE_SETTING_APPEARANCE:
+        // in the order of PeAppearance
+        return {core::T(PE_TEXT_UI_APPEARANCE_SYSTEM), core::T(PE_TEXT_UI_APPEARANCE_LIGHT), core::T(PE_TEXT_UI_APPEARANCE_DARK)};
     case PE_SETTING_NOTIFY_NEW_MAIL:
     case PE_SETTING_CODES_IN_NOTIFICATIONS:
     case PE_SETTING_DEFAULT_MAIL_APP:
@@ -679,6 +690,8 @@ SettingIds Ids(PeSetting setting) {
         return {IDC_OPTIONS_LIST_PICTURES, IDC_OPTIONS_LIST_PICTURES_NOTE};
     case PE_SETTING_DARK_MESSAGES:
         return {IDC_OPTIONS_DARK_MESSAGES};
+    case PE_SETTING_APPEARANCE:
+        return {IDC_OPTIONS_APPEARANCE};
     case PE_SETTING_SHOW_PREVIEWS:
         return {IDC_OPTIONS_PREVIEWS, IDC_OPTIONS_PREVIEWS_NOTE};
     case PE_SETTING_PDF_PREVIEWS:

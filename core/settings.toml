@@ -51,6 +51,20 @@ label = "ui-language-label"
 note = "ui-restart-note"
 
 [[page.group]]
+id = "appearance"
+label = "ui-settings-appearance"
+
+[[page.group.setting]]
+id = "appearance"
+kind = "choice"
+label = "ui-appearance-label"
+
+[[page.group.setting]]
+id = "dark_messages"
+kind = "switch"
+label = "ui-dark-messages"
+
+[[page.group]]
 id = "new_mail"
 label = "ui-settings-new-mail"
 
@@ -134,11 +148,6 @@ note = "ui-list-pictures-note"
 [[page.group]]
 id = "messages"
 label = "ui-settings-messages"
-
-[[page.group.setting]]
-id = "dark_messages"
-kind = "switch"
-label = "ui-dark-messages"
 
 [[page.group.setting]]
 id = "show_previews"

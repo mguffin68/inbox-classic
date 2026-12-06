@@ -705,7 +705,18 @@ ui-download-ahead-never = Erst beim Öffnen
 ui-download-limit = &Maximaler Speicherplatz pro Konto:
 ui-send-delay = &Verzögerung vor dem Senden:
 ui-send-delay-note = Während des Countdowns können Sie das Senden mit „Rückgängig“ abbrechen.
-ui-dark-messages = Nachrichten auf &dunklem Hintergrund anzeigen, wenn Inbox Classic den Dunkelmodus verwendet
+# review: new
+ui-settings-appearance = Darstellung
+# review: new
+ui-appearance-label = &Darstellung:
+# review: new
+ui-appearance-system = Systemstandard
+# review: new
+ui-appearance-light = Hell
+# review: new
+ui-appearance-dark = Dunkel
+# review: changed
+ui-dark-messages = Nachrichten im Dunkelmodus auf dunklem &Hintergrund anzeigen
 ui-preview-show = Anlagen in &Nachrichten anzeigen
 ui-preview-show-note = Zeigt Bilder und die ersten Seiten von PDF-Anlagen unter dem Nachrichtentext an. Inbox Classic erstellt daraus Bildvorschauen, ohne Skripte aus den Dateien auszuführen.
 ui-preview-pdfs = &PDF-Dateien in Nachrichten anzeigen

@@ -71,3 +71,30 @@ pub extern "C" fn pe_date_style(date: i64, now: i64, offset: i64) -> PeDateStyle
 pub extern "C" fn pe_sort_starts_ascending(field: PeSortField) -> bool {
     guard(|| pe_core::layout::sort_starts_ascending(sort_of(field, true).field)).unwrap_or(true)
 }
+
+/// Settings > General > Appearance: light or dark as the system is, or always one of the two; kept by each app as the
+/// preference `appearance`, this number
+#[repr(C)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PeAppearance {
+    System = 0,
+    Light = 1,
+    Dark = 2,
+}
+
+/// The appearance kept as `number`, the system's for anything else
+#[unsafe(no_mangle)]
+pub extern "C" fn pe_appearance_from(number: u32) -> PeAppearance {
+    use pe_core::appearance::Appearance;
+    match Appearance::from_number(number) {
+        Appearance::System => PeAppearance::System,
+        Appearance::Light => PeAppearance::Light,
+        Appearance::Dark => PeAppearance::Dark,
+    }
+}
+
+/// Whether the app is drawn dark with `appearance` while the system's mode is dark or not (`system_dark`)
+#[unsafe(no_mangle)]
+pub extern "C" fn pe_appearance_dark(appearance: PeAppearance, system_dark: bool) -> bool {
+    pe_core::appearance::Appearance::from_number(appearance as u32).dark(system_dark)
+}

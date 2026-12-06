@@ -203,7 +203,9 @@ final class SettingsWindow: NSObject, NSWindowDelegate, NSToolbarDelegate {
     var grouping: NSButton { box(.groupByConversation) }
     var conversationOrder: NSPopUpButton { popup(.conversationOrder) }
     var listPictures: NSButton { box(.listPictures) }
-    /// Show messages on a dark background when the system is dark
+    /// System default, Light, Dark, in the order of PeAppearance
+    var appearance: NSPopUpButton { popup(.appearance) }
+    /// Show messages on a dark background in dark mode, disabled while the appearance is Light
     var darkMessages: NSButton { box(.darkMessages) }
     var pictures: NSButton { box(.picturesAlways) }
     /// Show attachments in messages, and under it Show PDF files in messages
@@ -320,6 +322,10 @@ final class SettingsWindow: NSObject, NSWindowDelegate, NSToolbarDelegate {
             return toggle(setting, app?.codesInNotifications ?? false, #selector(signInCodesChanged))
         case .sendDelay:
             return filled(choice(setting, #selector(sendDelayChosen)), Core.sendDelays, core.sendDelayIndex)
+        case .appearance:
+            return filled(choice(setting, #selector(appearanceChosen)),
+                          [Text.uiAppearanceSystem.text, Text.uiAppearanceLight.text, Text.uiAppearanceDark.text],
+                          Int(app?.appearance.rawValue ?? 0))
         case .defaultMailApp:
             return button(setting, #selector(defaultAppClicked))
         case .emlDefault:
@@ -647,6 +653,8 @@ final class SettingsWindow: NSObject, NSWindowDelegate, NSToolbarDelegate {
                 control.isEnabled = parent.state == .on
             }
         }
+        // the messages are never dark while the app is always light
+        controls[.darkMessages]?.isEnabled = AppDelegate.shared?.appearance != PE_APPEARANCE_LIGHT
     }
 
     // ---- the toolbar ----
@@ -747,6 +755,12 @@ final class SettingsWindow: NSObject, NSWindowDelegate, NSToolbarDelegate {
     @objc func downloadAheadChosen() {
         // the items are in the order of PeDownloadAhead
         core.downloadAhead = PeDownloadAhead(rawValue: UInt32(max(downloadAhead.indexOfSelectedItem, 0)))
+    }
+
+    @objc func appearanceChosen() {
+        // the items are in the order of PeAppearance
+        AppDelegate.shared?.appearance = PeAppearance(rawValue: UInt32(max(appearance.indexOfSelectedItem, 0)))
+        updateDependents()
     }
 
     @objc func sendDelayChosen() {

@@ -47,8 +47,8 @@ extension UITest {
         let panes = settings.toolbar?.items.map(\.label) ?? []
         check(panes == [Text.uiSettingsGeneral.text, Text.uiSettingsReading.text, Text.uiDownloadHeading.text, Text.uiSettingsSync.text],
               "the toolbar has the panes General, Reading, Downloading and Sync (\(panes))")
-        // the pane chosen last is the dark messages step's Reading
-        check(shown.pane == .reading && settings.title == Text.uiSettingsReading.text, "it opens on the pane chosen last, titled by it (\(settings.title))")
+        // the pane chosen last is the dark mode step's General, where Appearance is
+        check(shown.pane == .general && settings.title == Text.uiSettingsGeneral.text, "it opens on the pane chosen last, titled by it (\(settings.title))")
         await showPane(shown, .general)
         check(settings.title == Text.uiSettingsGeneral.text, "General titles the window General (\(settings.title))")
         check(shown.checkUpdates.title == Text.macCheckUpdatesAutomatically.text && !shown.checkUpdates.isEnabled,

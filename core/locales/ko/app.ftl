@@ -685,7 +685,18 @@ ui-download-ahead-never = 열 때만
 ui-download-limit = 계정당 저장 공간 한도(&S):
 ui-send-delay = 보내기 전 지연 시간(&S):
 ui-send-delay-note = 카운트다운 중에는 실행 취소로 보내기를 취소할 수 있습니다. 카운트다운이 끝나면 메시지가 아직 보낼 편지함에 있더라도 이 기능을 사용할 수 없습니다.
-ui-dark-messages = Inbox Classic이 다크 모드일 때 메시지를 어두운 배경에 표시(&D)
+# review: new
+ui-settings-appearance = 모양
+# review: new
+ui-appearance-label = 모양(&P):
+# review: new
+ui-appearance-system = 시스템 기본값
+# review: new
+ui-appearance-light = 밝게
+# review: new
+ui-appearance-dark = 어둡게
+# review: changed
+ui-dark-messages = 다크 모드에서 메시지를 어두운 배경에 표시(&B)
 # Reading settings: previews of the pictures and PDF files attached, after a message's text
 ui-preview-show = 메시지에 첨부 파일 표시(&S)
 ui-preview-show-note = 메시지 텍스트 뒤에 그림과 PDF 파일의 처음 몇 페이지를 표시합니다. Inbox Classic은 파일의 코드를 실행하거나 외부 리소스를 불러오지 않고 이 미리 보기를 만듭니다.

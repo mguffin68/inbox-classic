@@ -193,6 +193,23 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValid
         }
     }
     private var showingPictures = Preference("ListPictures", default: true)
+    /// Settings > Appearance: the system's light or dark mode, or always one of the two; in memory under test
+    var appearance: PeAppearance {
+        get { pe_appearance_from(UInt32(clamping: max(0, appearanceChoice.value))) }
+        set {
+            appearanceChoice.value = Int(newValue.rawValue)
+            applyAppearance()
+        }
+    }
+    private var appearanceChoice = Preference("Appearance", default: 0)
+    /// the windows drawn in the appearance chosen: nil follows the system's, as it changes
+    func applyAppearance() {
+        switch appearance {
+        case PE_APPEARANCE_LIGHT: NSApp.appearance = NSAppearance(named: .aqua)
+        case PE_APPEARANCE_DARK: NSApp.appearance = NSAppearance(named: .darkAqua)
+        default: NSApp.appearance = nil
+        }
+    }
     /// the View > Layout command of each choice
     static let layoutModes: [Command: PeLayoutMode] = [
         .layoutAutomatic: PE_LAYOUT_MODE_AUTOMATIC, .layoutClassic: PE_LAYOUT_MODE_CLASSIC, .layoutColumns: PE_LAYOUT_MODE_COLUMNS,
@@ -223,6 +240,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValid
     }
 
     public func applicationDidFinishLaunching(_ notification: Notification) {
+        applyAppearance()
         NSApp.mainMenu = buildMenu()
         let store = arguments.store ?? defaultStorePath()
         guard let core = Core(path: store, memoryPasswords: arguments.memoryPasswords, certificate: arguments.certificate,

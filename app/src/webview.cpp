@@ -1,6 +1,7 @@
 #include "webview.h"
 
 #include <cstdio>
+#include <utility>
 #include <vector>
 
 #include "core.h"
@@ -163,23 +164,75 @@ void CreateIn(HWND parent, ICoreWebView2Environment* environment,
     }
 }
 
+namespace {
+
+// the app's one environment, shared by every web view: environments made at the same time for the same user data
+// folder (the reading pane's bodies as the app starts) could leave one never answering, its body blank for good
+ComPtr<ICoreWebView2Environment> g_environment;
+bool g_environmentStarted = false;
+struct Waiting {
+    HWND parent;
+    std::function<void(ICoreWebView2Environment*, ICoreWebView2Controller*)> ready;
+    std::function<void(const std::wstring&)> failed;
+};
+std::vector<Waiting> g_waiting;
+
+// a web view in the shared environment; one the environment could not make in a window still there means the
+// environment stopped working (its browser process gone), so the next one starts another
+void CreateShared(Waiting waiting) {
+    if (!IsWindow(waiting.parent)) {
+        waiting.failed(core::T(PE_TEXT_WIN_WEBVIEW_FAILED));
+        return;
+    }
+    ComPtr<ICoreWebView2Environment> environment = g_environment;
+    HWND parent = waiting.parent;
+    auto failed = waiting.failed;
+    CreateIn(parent, environment.Get(), std::move(waiting.ready), [environment, parent, failed](const std::wstring& error) {
+        if (IsWindow(parent) && g_environment == environment) {
+            g_environment.Reset();
+        }
+        failed(error);
+    });
+}
+
+}  // namespace
+
 void Create(HWND parent, std::function<void(ICoreWebView2Environment*, ICoreWebView2Controller*)> ready,
             std::function<void(const std::wstring&)> failed) {
+    g_waiting.push_back({parent, std::move(ready), std::move(failed)});
+    if (g_environment) {
+        std::vector<Waiting> waiting = std::exchange(g_waiting, {});
+        for (auto& one : waiting) {
+            CreateShared(std::move(one));
+        }
+        return;
+    }
+    if (g_environmentStarted) {
+        return;
+    }
+    g_environmentStarted = true;
+    // every web view waiting for it gets it, or the failure, once it is made
+    auto done = [](ICoreWebView2Environment* environment) {
+        g_environmentStarted = false;
+        g_environment = environment;
+        std::vector<Waiting> waiting = std::exchange(g_waiting, {});
+        for (auto& one : waiting) {
+            if (environment) {
+                CreateShared(std::move(one));
+            } else {
+                one.failed(core::T(PE_TEXT_WIN_WEBVIEW_MISSING));
+            }
+        }
+    };
     std::wstring folder = UserDataFolder();
     HRESULT hr = CreateCoreWebView2EnvironmentWithOptions(
         nullptr, folder.c_str(), nullptr,
-        Callback<ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler>(
-            [parent, ready, failed](HRESULT result, ICoreWebView2Environment* environment) {
-                if (FAILED(result) || !environment) {
-                    failed(core::T(PE_TEXT_WIN_WEBVIEW_MISSING));
-                    return S_OK;
-                }
-                CreateIn(parent, environment, ready, failed);
-                return S_OK;
-            })
-            .Get());
+        Callback<ICoreWebView2CreateCoreWebView2EnvironmentCompletedHandler>([done](HRESULT result, ICoreWebView2Environment* environment) {
+            done(SUCCEEDED(result) ? environment : nullptr);
+            return S_OK;
+        }).Get());
     if (FAILED(hr)) {
-        failed(core::T(PE_TEXT_WIN_WEBVIEW_MISSING));
+        done(nullptr);
     }
 }
 
