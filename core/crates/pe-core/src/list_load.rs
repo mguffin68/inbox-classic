@@ -141,7 +141,7 @@ pub(crate) mod tests {
     use super::*;
     use crate::list_view::{Reselected, Reselection};
     use crate::{ListView, Scope, Selected};
-    use pe_store::{AccountSettings, FolderInfo, MessageInfo};
+    use pe_store::{AccountSettings, FolderInfo, MessageInfo, Show};
     use pe_store::{FolderId, MessageRef};
     use std::sync::mpsc::{Receiver, channel};
     use std::time::{Duration, Instant};
@@ -349,6 +349,37 @@ pub(crate) mod tests {
                     .rows
                     .is_empty()
             );
+        }
+    }
+
+    /// A message shown that unread only (or a search) leaves out of one row a message does not take the row of another
+    /// message of its conversation, which the reading pane does not show; grouped, its conversation's row stays
+    #[test]
+    fn a_message_left_out_by_unread_only_takes_no_other_row() {
+        let dir = pe_testkit::TempDir::new("core-list-load-filtered");
+        let (core, inbox, events) = opened(&dir, 30);
+        // 5 is read, 6 of its conversation unread
+        let shown = MessageRef { folder: inbox, uid: 5 };
+        for grouped in [false, true] {
+            let mut view = inbox_view(inbox);
+            view.set_grouped(grouped);
+            view.set_show(Show::Unread);
+            loaded(&core, &events, &view, Reselect::default());
+            let row = view.index_of(&core, inbox, 6).unwrap().unwrap();
+            let load = loaded(
+                &core,
+                &events,
+                &view,
+                Reselect {
+                    hint: Some(row),
+                    ..listed(&[shown])
+                },
+            );
+            if grouped {
+                assert_eq!(load.reselected.rows, vec![row], "the conversation's row");
+            } else {
+                assert!(load.reselected.rows.is_empty(), "{:?}", load.reselected);
+            }
         }
     }
 
