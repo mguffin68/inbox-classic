@@ -670,7 +670,8 @@ ui-download-ahead-never = 開いたときのみ
 ui-download-limit = アカウントごとの保存容量の上限(&S):
 ui-send-delay = 送信までの待ち時間(&S):
 ui-send-delay-note = カウントダウン中は、［元に戻す］で送信を取り消せます。カウントダウンが終わると、メッセージが送信トレイに残っていても取り消せなくなります。
-ui-settings-appearance = 外観
+# review: changed
+ui-settings-appearance = ライト モードとダーク モード
 ui-appearance-label = 外観(&P):
 ui-appearance-system = システムの既定
 ui-appearance-light = ライト

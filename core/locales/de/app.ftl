@@ -705,7 +705,8 @@ ui-download-ahead-never = Erst beim Öffnen
 ui-download-limit = &Maximaler Speicherplatz pro Konto:
 ui-send-delay = &Verzögerung vor dem Senden:
 ui-send-delay-note = Während des Countdowns können Sie das Senden mit „Rückgängig“ abbrechen.
-ui-settings-appearance = Darstellung
+# review: changed
+ui-settings-appearance = Hell- und Dunkelmodus
 ui-appearance-label = &Darstellung:
 ui-appearance-system = Systemstandard
 ui-appearance-light = Hell

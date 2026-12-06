@@ -684,7 +684,8 @@ ui-download-ahead-never = 僅在開啟時
 ui-download-limit = 每個帳戶的儲存空間上限(&S)：
 ui-send-delay = 傳送前延遲(&S)：
 ui-send-delay-note = 倒數期間，您可以使用「復原」取消傳送。倒數結束後，即使郵件仍在寄件匣中，也無法再使用「復原」取消傳送。
-ui-settings-appearance = 外觀
+# review: changed
+ui-settings-appearance = 淺色和深色模式
 ui-appearance-label = 外觀(&P)：
 ui-appearance-system = 系統預設
 ui-appearance-light = 淺色

@@ -711,7 +711,8 @@ ui-download-ahead-never = Bare når de åpnes
 ui-download-limit = Lagringsgrense &per konto:
 ui-send-delay = &Forsinkelse før sending:
 ui-send-delay-note = Du kan angre sendingen mens den valgte sendeforsinkelsen løper. Når tiden er ute, forsvinner denne muligheten; det betyr ikke at meldingen er levert.
-ui-settings-appearance = Utseende
+# review: changed
+ui-settings-appearance = Lys og mørk modus
 ui-appearance-label = &Utseende:
 ui-appearance-system = Systemstandard
 ui-appearance-light = Lyst

@@ -710,7 +710,8 @@ ui-download-ahead-never = Només quan s’obren
 ui-download-limit = &Límit d’emmagatzematge per compte:
 ui-send-delay = &Temps d’espera abans d’enviar:
 ui-send-delay-note = Durant el compte enrere, podeu cancel·lar l’enviament amb Desfés. Aquesta opció s’acaba quan acaba el compte enrere, encara que el missatge continuï pendent d’enviament.
-ui-settings-appearance = Aparença
+# review: changed
+ui-settings-appearance = Mode clar i fosc
 ui-appearance-label = A&parença:
 ui-appearance-system = Predeterminat del sistema
 ui-appearance-light = Clar

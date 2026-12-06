@@ -709,7 +709,8 @@ ui-download-ahead-never = Yalnızca açıldığında
 ui-download-limit = &Hesap başına depolama sınırı:
 ui-send-delay = &Göndermeden önce bekleme:
 ui-send-delay-note = Geri sayım sırasında Geri Al ile gönderimi iptal edebilirsiniz. İleti hâlâ gönderilmeyi beklese bile geri sayım bittiğinde bu olanak sona erer.
-ui-settings-appearance = Görünüm
+# review: changed
+ui-settings-appearance = Açık ve koyu mod
 ui-appearance-label = Görü&nüm:
 ui-appearance-system = Sistem varsayılanı
 ui-appearance-light = Açık
