@@ -1,6 +1,6 @@
 {
   "round": 17,
-  "status": "ready_to_commit",
+  "status": "complete",
   "starting_commit": "44126fa156ada2ba0a6e8bf14aaee753ae9315c3",
   "starting_review_baseline": "9239ccb56c2b65762e266772c59b3259056fc188",
   "previous_round": 16,
@@ -6450,14 +6450,16 @@
   },
   "validation_policy": "No tests, builds, CI queries or manually triggered workflows. Translation static checks and caller inspection only.",
   "evidence_checkpoint": "/Users/andris/Projects/PostalExpress/build/i18n-round17-20261206",
-  "next_batch": "Reconcile final hashes, static checks and read-only upstream comparison, then commit content and baseline separately.",
+  "next_batch": "No pending work. For a future source change, start a new round from the completed REVIEWED baseline and preserve these round 17 archives.",
   "publication": {
     "authorized": false,
     "instruction": "Commit to master; do not push",
     "pushed": false,
     "local_commit_authorized": true,
     "tests_run": false,
-    "hooks_disabled": true
+    "hooks_disabled": true,
+    "content_commit": "d8868cedaa43ec5e872ff12c13959f764c0df2cb",
+    "committed": true
   },
   "parallel_review": true,
   "created_at": "2026-12-06T03:18:45.227877+00:00",
@@ -6732,6 +6734,21 @@
       "tests_run": false,
       "builds_run": false,
       "complete": true
+    },
+    "final_review_check": {
+      "command": "node scripts/i18n-review.mjs --check",
+      "exit_code": 0,
+      "waiting_messages": 0,
+      "waiting_help_passages": 0,
+      "unmarked_changes": 0,
+      "log": "build/i18n-round17-20261206/final-baseline-check.log",
+      "sha256": "b1c34ba0bdb98083b3495bd5142c475b9a57f7e00a57bfe38fadbde7c1539398"
+    },
+    "review_html": {
+      "path": "build/i18n-round17-20261206/review.html",
+      "sha256": "232caacf9d8b1d19578a5615e2fbdb812b7e9334efcf81be0fae6f47994598b2",
+      "ignored": true,
+      "exit_code": 0
     }
   },
   "source_context": {
@@ -9050,12 +9067,56 @@
       "vi",
       "zh-Hans",
       "zh-Hant"
-    ]
+    ],
+    "current_invocation": {
+      "languages_reviewed": [
+        "bg",
+        "ca",
+        "cs",
+        "da",
+        "de",
+        "el",
+        "en",
+        "es",
+        "et",
+        "fi",
+        "fr",
+        "hr",
+        "hu",
+        "id",
+        "it",
+        "ja",
+        "ko",
+        "lt",
+        "lv",
+        "nb",
+        "nl",
+        "pl",
+        "pt",
+        "pt-BR",
+        "ro",
+        "ru",
+        "sk",
+        "sl",
+        "sr-Latn",
+        "sv",
+        "tr",
+        "uk",
+        "vi",
+        "zh-Hans",
+        "zh-Hant"
+      ],
+      "catalog_entries_reviewed": 213,
+      "help_topics_reviewed": 70,
+      "catalog_values_changed": 3,
+      "help_files_changed": 62
+    }
   },
   "reconciled_at": "2026-12-06T03:26:49.238822+00:00",
-  "reviewed_baseline": "9239ccb56c2b65762e266772c59b3259056fc188",
+  "reviewed_baseline": "d8868cedaa43ec5e872ff12c13959f764c0df2cb",
   "final_audited_source_commits": {
-    "master": "44126fa156ada2ba0a6e8bf14aaee753ae9315c3",
+    "reviewed_content": "d8868cedaa43ec5e872ff12c13959f764c0df2cb",
+    "application_source_at_invocation": "44126fa156ada2ba0a6e8bf14aaee753ae9315c3",
     "origin/master": "44126fa156ada2ba0a6e8bf14aaee753ae9315c3",
     "ls_remote_origin_master": "44126fa156ada2ba0a6e8bf14aaee753ae9315c3"
   },
@@ -9063,6 +9124,18 @@
     "final_English_revision": 1,
     "all_workers_match_final_English": true,
     "late_file_hash_drift": [],
-    "upstream": "44126fa156ada2ba0a6e8bf14aaee753ae9315c3"
+    "upstream": "44126fa156ada2ba0a6e8bf14aaee753ae9315c3",
+    "final_upstream": {
+      "remote": "44126fa156ada2ba0a6e8bf14aaee753ae9315c3",
+      "local_tracking": "44126fa156ada2ba0a6e8bf14aaee753ae9315c3",
+      "matches_tracking": true,
+      "contained_in_checkout": true
+    }
+  },
+  "reviewed_content_commit": "d8868cedaa43ec5e872ff12c13959f764c0df2cb",
+  "completed_at": "2026-12-06T03:29:17.322110+00:00",
+  "archive": {
+    "state": "docs/translation-review-round17-state.json",
+    "progress": "docs/translation-review-round17-progress.md"
   }
 }
