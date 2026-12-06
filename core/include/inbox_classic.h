@@ -2347,9 +2347,9 @@ char *pe_html_render(const uint8_t *html,
                      bool allow_remote_images);
 
 // The WebKit content rules (WKContentRuleList JSON) of a web view that shows the core's documents: every load
-// blocked but the app's own `inboxclassic:` documents, `cid:` and `data:`, and with `allow_remote_images` the
-// message's pictures from the internet. Free with `pe_string_free`.
-char *pe_webkit_content_rules(bool allow_remote_images);
+// blocked but the app's own `inboxclassic:` documents and `data:`. Nothing from the network: a message's pictures
+// on the internet, once allowed, come from the core (its preview addresses). Free with `pe_string_free`.
+char *pe_webkit_content_rules(void);
 
 // The page of the reading pane for `state`, the same words on every platform: a document to show as the messages
 // are shown. `failure` and `reason` (NULL for none) are those of `MessageFailed`, for `Failed`; `size` that of the
@@ -3153,6 +3153,15 @@ char *pe_compose_own_key_file(const struct PeCore *core,
 // `core` must be a live handle, `base` a NUL-terminated string.
 bool pe_core_use_test_key_server(const struct PeCore *core,
                                  const char *base);
+
+// The UI tests' `--picture-server <url>`: the one address on this computer a message's pictures may come from (the
+// e2e harness plays a picture server on the internet); everywhere else pictures come only from public addresses.
+// False for anything but a loopback `http://127.0.0.1:<port>`; call it right after `pe_core_open`.
+//
+// # Safety
+// `core` must be a live handle, `base` a NUL-terminated string.
+bool pe_core_use_test_picture_server(const struct PeCore *core,
+                                     const char *base);
 
 // Opens the store at `path` (UTF-8, created when missing) and starts the engine. `callback` gets
 // the events, on worker threads, with `context`. NULL on failure. Close with `pe_core_close`.

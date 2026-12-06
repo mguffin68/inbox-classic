@@ -65,8 +65,9 @@ pub struct InlineImage<'a> {
 /// How a message document is rendered.
 #[derive(Debug, Clone, Copy, Default)]
 pub struct RenderOptions {
-    /// Lets the CSP allow images from http(s), after the user clicked the blocked-pictures bar. The WebView2 request
-    /// filter of the app has to allow them too.
+    /// Shows the message's pictures on the internet, after the user clicked the blocked-pictures bar (or trusts the
+    /// sender): they are routed to the document's preview addresses, and the core fetches them from their public
+    /// addresses. The web view itself never loads anything from the network.
     pub allow_remote_images: bool,
     /// The document is a part of a signed or encrypted message, shown in a frame of [`secure_page`]: its links open
     /// in the top page (`<base target="_top">`), whose navigation the apps cancel and open in the browser. A link
@@ -159,9 +160,11 @@ fn scheme_of(address: &str) -> String {
 /// The sanitizer of a message shown in the reading pane: as [`builder`], but no picture of the message's text reaches
 /// the web view as the sender wrote it. A `cid:` picture (of an `img` or a `background`) and a `data:` picture of an
 /// `img` become preview addresses of the document, routed by `router` ([`inline`]), which the core answers with its
-/// own encode; past the limits, or in a document without preview addresses, they show nothing. Sets `remote` when an
-/// attribute loads a picture from the network: an `img` src, a `background`, or a CSS `url()` / `image-set()` in a
-/// style attribute (decoded, as the sanitizer hands it over)
+/// own encode; past the limits, or in a document without preview addresses, they show nothing. Pictures on the
+/// internet are routed so too once the user allowed them (the core fetches them from their public addresses), and are
+/// left as written otherwise, which nothing loads. Sets `remote` when an attribute loads a picture from the network:
+/// an `img` src, a `background`, or a CSS `url()` / `image-set()` in a style attribute (decoded, as the sanitizer
+/// hands it over)
 fn reading_builder(router: Arc<inline::Router>, remote: Arc<AtomicBool>) -> ammonia::Builder<'static> {
     let mut builder = mail_builder();
     builder.attribute_filter(move |element, attribute, value| {
@@ -175,12 +178,14 @@ fn reading_builder(router: Arc<inline::Router>, remote: Arc<AtomicBool>) -> ammo
         if loads {
             remote.store(true, Ordering::Relaxed);
         }
-        // the message's own CSS: no picture of its own (only those on the internet, which the CSP and the apps
-        // block until allowed), no font
+        // the message's own CSS: no picture of its own (only those on the internet, routed once allowed), no font
         if attribute == "style" {
-            return Some(css::clean(value));
+            let routed = |url: &str| router.remote(url).address();
+            let route: Option<css::Route> = router.routes_remote().then_some(&routed);
+            return Some(css::clean_routed(value, route));
         }
         let route = match scheme_of(&address).as_str() {
+            _ if is_remote(&address) && (img_src || attribute == "background") => router.remote(&address),
             "data:" if img_src => router.data(&address),
             "data:" => inline::Route::Drop,
             scheme if scheme.starts_with("cid:") && (img_src || attribute == "background") => router.part(&address),
@@ -241,7 +246,7 @@ impl Embedder {
 /// Removes everything from `html` that is not plain markup: scripts, event handlers, `javascript:` URLs, forms,
 /// frames, `meta` and `base`. Returns a body fragment, whose pictures of its own (`cid:`, `data:`) show nothing.
 pub fn sanitize(html: &str) -> String {
-    let router = Arc::new(inline::Router::new(&[], None));
+    let router = Arc::new(inline::Router::new(&[], None, false));
     css::clean_style_elements(&reading_builder(router, Arc::default()).clean(html).to_string())
 }
 
@@ -487,10 +492,12 @@ pub fn render_view_cards(
     cards: &Cards,
 ) -> Rendered {
     let remote = Arc::new(AtomicBool::new(false));
-    let router = Arc::new(inline::Router::new(images, cards.inline));
+    let router = Arc::new(inline::Router::new(images, cards.inline, options.allow_remote_images));
     let body = reading_builder(router.clone(), remote.clone()).clean(html).to_string();
     // the style elements' text, which is no attribute: as the style attributes, without pictures or fonts of its own
-    let body = css::clean_style_elements(&body);
+    let routed = |url: &str| router.remote(url).address();
+    let route: Option<css::Route> = router.routes_remote().then_some(&routed);
+    let body = css::clean_style_elements_routed(&body, route);
     let (pictures, embedded) = router.finish(images);
     // the options and the start of the preview addresses of the pictures of the text, when it has any
     let routed = cards
@@ -651,9 +658,6 @@ fn wrap_as(
     let mut image_sources: Vec<String> = Vec::new();
     if printed {
         image_sources.push("data:".into());
-    }
-    if options.allow_remote_images {
-        image_sources.push("http: https:".into());
     }
     // the header of a printout, under a class and in a cascade layer the message can not guess: an important rule
     // of the first layer beats any important rule of the message's own style elements, whatever their selector, and
@@ -1308,7 +1312,7 @@ mod tests {
         assert!(plain.previewed.is_empty());
         assert!(!plain.document.contains("/pv/"), "{}", plain.document);
         assert!(plain.document.contains("img-src 'none';"));
-        // with pictures from the internet allowed, both
+        // with pictures from the internet allowed, still only the preview path: the core fetches them
         let remote = render_view_cards(
             "<p>hi</p>",
             &RenderOptions {
@@ -1320,9 +1324,7 @@ mod tests {
             &cards,
         );
         assert!(
-            remote
-                .document
-                .contains(&format!("img-src http: https: {}/pv/;", preview_origin())),
+            remote.document.contains(&format!("img-src {}/pv/;", preview_origin())),
             "{}",
             remote.document
         );
@@ -1477,18 +1479,113 @@ mod tests {
         }
     }
 
+    /// The web view never loads anything from the network: pictures on the internet the user allowed come from the
+    /// document's preview addresses ([`pictures_on_the_internet_come_through_the_core`])
     #[test]
-    fn csp_follows_remote_images() {
-        let blocked = render_document("x", &RenderOptions::default());
-        assert!(blocked.contains("img-src 'none';"));
-        let allowed = render_document(
-            "x",
-            &RenderOptions {
-                allow_remote_images: true,
-                ..Default::default()
-            },
+    fn the_csp_never_allows_the_network() {
+        for allow_remote_images in [false, true] {
+            let document = render_document(
+                "<img src=\"https://example.com/a.png\">",
+                &RenderOptions {
+                    allow_remote_images,
+                    ..Default::default()
+                },
+            );
+            assert!(document.contains("img-src 'none';"), "{document}");
+            assert!(!document.contains("http: "), "{document}");
+        }
+    }
+
+    /// Pictures on the internet the user allowed are routed to the document's preview addresses, each address once,
+    /// wherever the message names them: an `img`, a `background`, a style attribute's or a style element's `url()`, a
+    /// picture function's string. Not allowed, they stay as written, and nothing loads them
+    #[test]
+    fn pictures_on_the_internet_come_through_the_core() {
+        let html = "<img src=\"https://cdn.example.com/Logo.PNG?v=2\">\
+                    <img src=\" https://cdn.example.com/Logo.PNG?v=2 \">\
+                    <table background=\"http://example.com/bg.jpg\"><tr><td>x</td></tr></table>\
+                    <div style=\"background:url('//example.com/tile.gif') repeat\">y</div>\
+                    <style>.h{background-image:url(https://example.com/head.png)}\
+                    .s{background-image:image-set(\"https://example.com/s.png\" 1x)}</style>\
+                    <a href=\"https://example.com/page\">a link stays</a>";
+        let size = |_: &InlinePicture| None;
+        let inline = InlineOptions {
+            token: TOKEN,
+            first: INLINE_BASE,
+            size: &size,
+        };
+        let cards = Cards {
+            inline: Some(&inline),
+            ..Default::default()
+        };
+        let allowed = RenderOptions {
+            allow_remote_images: true,
+            ..Default::default()
+        };
+        let rendered = render_view_cards(html, &allowed, &[], &[], &cards);
+        let remote: Vec<(usize, &str)> = rendered
+            .inline
+            .iter()
+            .map(|picture| (picture.number, picture.remote.as_deref().unwrap()))
+            .collect();
+        let n = |i: usize| INLINE_BASE + i;
+        assert_eq!(
+            remote,
+            [
+                (n(0), "https://cdn.example.com/Logo.PNG?v=2"),
+                (n(1), "http://example.com/bg.jpg"),
+                (n(2), "//example.com/tile.gif"),
+                (n(3), "https://example.com/head.png"),
+                (n(4), "https://example.com/s.png"),
+            ]
         );
-        assert!(allowed.contains("img-src http: https:;"));
+        assert!(rendered.inline.iter().all(|picture| picture.bytes.is_empty()));
+        let document = &rendered.document;
+        assert_eq!(
+            document.matches(&format!("src=\"/pv/{TOKEN}-{}-0\"", n(0))).count(),
+            2,
+            "{document}"
+        );
+        assert!(
+            document.contains(&format!("background=\"/pv/{TOKEN}-{}-0\"", n(1))),
+            "{document}"
+        );
+        assert!(
+            document.contains(&format!("url('/pv/{TOKEN}-{}-0') repeat", n(2))),
+            "{document}"
+        );
+        assert!(
+            document.contains(&format!("url('/pv/{TOKEN}-{}-0')", n(3))),
+            "{document}"
+        );
+        assert!(
+            document.contains(&format!("image-set('/pv/{TOKEN}-{}-0' 1x)", n(4))),
+            "{document}"
+        );
+        assert!(document.contains("href=\"https://example.com/page\""), "{document}");
+        let without_links = document.replace("https://example.com/page", "");
+        assert!(!without_links.contains("example.com"), "{document}");
+        assert!(rendered.remote_images);
+        assert!(
+            document.contains(&format!("img-src {}/pv/;", preview_origin())),
+            "{document}"
+        );
+
+        // not allowed: as written, no address of the core's, and the CSP lets nothing in from the network
+        let blocked = render_view_cards(html, &RenderOptions::default(), &[], &[], &cards);
+        assert!(blocked.inline.is_empty());
+        assert!(blocked.remote_images);
+        assert!(
+            blocked
+                .document
+                .contains("src=\"https://cdn.example.com/Logo.PNG?v=2\"")
+        );
+        assert!(blocked.document.contains("img-src 'none';"), "{}", blocked.document);
+
+        // allowed, but a document without preview addresses: they show nothing
+        let nowhere = render_view_cards(html, &allowed, &[], &[], &Cards::default());
+        assert!(nowhere.inline.is_empty());
+        assert!(!nowhere.document.contains("cdn.example.com"), "{}", nowhere.document);
     }
 
     /// The core's own printout (a message with signed or encrypted parts): its markup sanitized, its header and

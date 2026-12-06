@@ -41,6 +41,7 @@ use crate::{Core, Event, EventSink, Result, view};
 mod plan;
 mod preparing;
 mod print;
+pub(crate) mod remote;
 
 pub(crate) use plan::{Among, Budget, Choices, Planned, PreviewPlan, part_section, section};
 pub use plan::{ShowInMessage, tile_words};
@@ -82,6 +83,8 @@ pub(crate) struct Previews {
     choices: Mutex<Vec<(PreviewSource, Choices)>>,
     /// The printouts made ([`Core::print_start`]), by request with the token of their view, until they are taken
     prints: Mutex<HashMap<u64, (String, String)>>,
+    /// The pictures on the internet the views show ([`remote`])
+    pub(crate) remote: remote::Remote,
     /// The tests' engine in place of pe-preview's own, set before the first preview
     #[cfg(test)]
     pub(crate) engine: OnceLock<Arc<dyn pe_preview::Engine>>,
@@ -715,8 +718,8 @@ impl Core {
     }
 
     /// Hands the pictures of the text of `documents` to the render thread under `request`: their bytes are the
-    /// view's, nothing is read again
-    fn request_inline(&self, request: u64, documents: &[PreviewDocument]) {
+    /// view's, nothing is read again; those on the internet are fetched first ([`remote`])
+    fn request_inline(self: &Arc<Self>, request: u64, documents: &[PreviewDocument]) {
         let inline: Vec<(&InlineFile, bool)> = documents
             .iter()
             .flat_map(|document| document.inline.iter().map(|inline| (inline, document.keep)))
@@ -736,6 +739,16 @@ impl Core {
             Some(previewer) => previewer,
             None => self.previewer(self.pdf_previews().unwrap_or(true)),
         };
+        let (remote, inline): (Vec<_>, Vec<_>) = inline
+            .into_iter()
+            .partition(|(inline, _)| inline.picture.remote.is_some());
+        self.fetch_remote(
+            request,
+            remote
+                .into_iter()
+                .map(|(inline, keep)| (inline.clone(), keep))
+                .collect(),
+        );
         for (inline, keep) in inline {
             previewer.request(Request {
                 owner: request,
@@ -1513,6 +1526,9 @@ mod preparing_tests;
 
 #[cfg(test)]
 mod inline_tests;
+
+#[cfg(test)]
+mod remote_tests;
 
 #[cfg(test)]
 mod crash_tests {

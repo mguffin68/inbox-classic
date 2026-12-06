@@ -247,7 +247,7 @@ async fn print_view(d: &Driver, printed: &str) {
         .child(&view.view)
         .build();
     window.present();
-    view.show(printed, false);
+    view.show(printed);
     wait_until(10, || !view.view.is_loading()).await;
     pause(800).await;
     let blue = match view

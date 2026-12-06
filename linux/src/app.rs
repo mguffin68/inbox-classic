@@ -228,6 +228,11 @@ fn open_core(
     if let Some(server) = &arguments.key_server {
         core.use_test_key_server(server);
     }
+    // the UI tests' picture server on this computer (the core takes a loopback address only)
+    #[cfg(feature = "e2e")]
+    if let Some(server) = &arguments.picture_server {
+        core.use_test_picture_server(server);
+    }
     Some(core)
 }
 

@@ -649,9 +649,14 @@ const sections = [
             {
                 shot: 'read-2-pictures',
                 name: 'Pictures from the internet, only when asked',
-                what: 'Pictures the sender keeps on the internet would tell the sender that, when and where you opened the message, so they are blocked. As in Outlook Express, a yellow bar across the message says so when the message has such pictures; a click on it shows them for this message.',
+                what: 'Pictures the sender keeps on the internet would tell the sender that, when and where you opened the message, so they are blocked. As in Outlook Express, a yellow bar across the message says so when the message has such pictures; a click on it shows them for this message. The core fetches them itself, only from public addresses of the internet (never this computer or the local network, so a message can not reach a router or printer through them), through the system\'s proxy, and redraws them as its own images: the reading pane never asks the network for anything.',
                 how: 'Click the yellow bar over the message, or View > Download Pictures.',
-                checked: ['The bar appears for a message with such pictures, not for others', 'A click shows the pictures and the bar goes away']
+                checked: [
+                    'The bar appears for a message with such pictures, not for others',
+                    'A click shows the pictures and the bar goes away',
+                    'The core fetched the photo once; the picture on a local network address was never asked',
+                    'The reading pane asked the internet for nothing'
+                ]
             },
             {
                 shot: 'read-13-downloading',

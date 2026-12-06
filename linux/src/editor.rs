@@ -96,7 +96,7 @@ impl Editor {
         editor.keys();
         editor.drops();
         editor.link_menu();
-        editor.document.show(page, false);
+        editor.document.show(page);
         editor
     }
 

@@ -104,17 +104,17 @@ final class DocumentServer: NSObject, WKURLSchemeHandler {
     }
 }
 
-/// The core's content rules, compiled once: everything blocked, or the pictures of a message allowed too
+/// The core's content rules, compiled once: everything blocked but the app's own documents. Nothing comes from the
+/// network: a message's pictures on the internet, once allowed, come from the core under `/pv/` as its other pictures
 @MainActor
 enum ContentRules {
     private static var blocked: WKContentRuleList?
-    private static var pictures: WKContentRuleList?
     private static var waiting: [() -> Void] = []
     private static var compiling = false
 
-    /// runs `ready` once both lists are compiled; no document is shown before
+    /// runs `ready` once the list is compiled; no document is shown before
     static func whenReady(_ ready: @escaping () -> Void) {
-        if blocked != nil && pictures != nil {
+        if blocked != nil {
             ready()
             return
         }
@@ -122,24 +122,20 @@ enum ContentRules {
         guard !compiling else { return }
         compiling = true
         let store = WKContentRuleListStore.default()!
-        let rules = { (allow: Bool) in taken(pe_webkit_content_rules(allow)) ?? "" }
-        store.compileContentRuleList(forIdentifier: "inboxclassic-blocked", encodedContentRuleList: rules(false)) { list, error in
+        let rules = taken(pe_webkit_content_rules()) ?? ""
+        store.compileContentRuleList(forIdentifier: "inboxclassic-blocked", encodedContentRuleList: rules) { list, error in
             blocked = list
             if list == nil { fatalError("the content rules did not compile: \(String(describing: error))") }
-            store.compileContentRuleList(forIdentifier: "inboxclassic-pictures", encodedContentRuleList: rules(true)) { list, error in
-                pictures = list
-                if list == nil { fatalError("the content rules did not compile: \(String(describing: error))") }
-                waiting.forEach { $0() }
-                waiting.removeAll()
-            }
+            waiting.forEach { $0() }
+            waiting.removeAll()
         }
     }
 
-    /// the rules of a web view now: with the message's pictures from the internet or without
-    static func apply(to controller: WKUserContentController, pictures allowed: Bool) {
+    /// the rules of a web view
+    static func apply(to controller: WKUserContentController) {
         controller.removeAllContentRuleLists()
-        if let list = allowed ? pictures : blocked {
-            controller.add(list)
+        if let blocked {
+            controller.add(blocked)
         }
     }
 }
@@ -167,7 +163,7 @@ func lockedConfiguration(server: DocumentServer, scripts: Bool) -> WKWebViewConf
     configuration.mediaTypesRequiringUserActionForPlayback = .all
     configuration.allowsAirPlayForMediaPlayback = false
     configuration.setURLSchemeHandler(server, forURLScheme: documentScheme)
-    ContentRules.apply(to: configuration.userContentController, pictures: false)
+    ContentRules.apply(to: configuration.userContentController)
     return configuration
 }
 
@@ -260,7 +256,7 @@ final class Preview: NSObject {
     private let server = DocumentServer()
     private let navigation = StayOnPage()
     private var shown = 0
-    private var pending: (document: String, pictures: Bool, parts: ((Int) -> String?)?)?
+    private var pending: (document: String, parts: ((Int) -> String?)?)?
     private var ready = false
     /// a document is shown in a frame of the stack (`fitted`), measured as it changes
     private var measuring = false
@@ -314,7 +310,7 @@ final class Preview: NSObject {
             guard let self else { return }
             ready = true
             if let pending {
-                show(pending.document, pictures: pending.pictures, parts: pending.parts, previews: previewToken)
+                show(pending.document, parts: pending.parts, previews: previewToken)
             } else {
                 clear()
             }
@@ -336,22 +332,22 @@ final class Preview: NSObject {
         previewToken = ""
     }
 
-    /// a document of the core; with `pictures` its pictures from the internet are let through. A signed or encrypted
+    /// a document of the core (its pictures from the internet, once allowed, come from the core). A signed or encrypted
     /// message's page has `parts`, the document of each of its frames, served beside it. `previews` is the view's
     /// preview token (empty for none): the previews of the document before are ended. In a frame of the stack
     /// (`fitted`) the document is measured from the moment it is asked for until its height settles.
-    func show(_ document: String, pictures: Bool = false, parts: ((Int) -> String?)? = nil, previews: String = "") {
+    func show(_ document: String, parts: ((Int) -> String?)? = nil, previews: String = "") {
         stopMeasuring()
         if previews != previewToken {
             endPreviews()
             previewToken = previews
         }
         guard ready else {
-            pending = (document, pictures, parts)
+            pending = (document, parts)
             return
         }
         pending = nil
-        ContentRules.apply(to: view.configuration.userContentController, pictures: pictures)
+        ContentRules.apply(to: view.configuration.userContentController)
         // a new address for each document, so it is loaded again rather than taken from history
         shown += 1
         server.clear()
@@ -609,11 +605,11 @@ final class Printer: NSObject {
     private weak var owner: NSWindow?
 
     /// the page of a signed or encrypted message with its `parts`, each frame then as tall as its part
-    static func print(_ document: String, pictures: Bool, title: String, owner: NSWindow?) {
-        current = Printer(document, pictures: pictures, title: title, owner: owner)
+    static func print(_ document: String, title: String, owner: NSWindow?) {
+        current = Printer(document, title: title, owner: owner)
     }
 
-    private init(_ document: String, pictures: Bool, title: String, owner: NSWindow?) {
+    private init(_ document: String, title: String, owner: NSWindow?) {
         self.owner = owner
         view = WKWebView(frame: NSRect(x: 0, y: 0, width: 640, height: 900),
                          configuration: lockedConfiguration(server: server, scripts: false))
@@ -635,7 +631,7 @@ final class Printer: NSObject {
         }
         ContentRules.whenReady { [weak self] in
             guard let self else { return }
-            ContentRules.apply(to: view.configuration.userContentController, pictures: pictures)
+            ContentRules.apply(to: view.configuration.userContentController)
             view.load(URLRequest(url: server.serve(document, host: "print", path: "1")))
         }
     }

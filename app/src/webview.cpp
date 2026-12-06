@@ -101,11 +101,6 @@ bool IsOwnPage(const wchar_t* uri, const wchar_t* url) {
     return rest > digits && rest[0] == L'/' && rest[1] == L'\0';
 }
 
-bool IsRemoteImage(const wchar_t* uri, COREWEBVIEW2_WEB_RESOURCE_CONTEXT context, const wchar_t* url) {
-    return context == COREWEBVIEW2_WEB_RESOURCE_CONTEXT_IMAGE && (StartsWith(uri, L"http://") || StartsWith(uri, L"https://")) &&
-           !StartsWith(uri, url);
-}
-
 void LockDown(ICoreWebView2* view, bool contextMenu) {
     ComPtr<ICoreWebView2Settings> settings;
     view->get_Settings(&settings);

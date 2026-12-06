@@ -3,7 +3,8 @@
 //! - Every `url()` that is not an address on the internet (`http:`, `https:`, `//`) becomes `none`: a `data:`
 //!   picture in a background, a list marker, a border image or `content` would otherwise be decoded by the web view as
 //!   the sender wrote it (the CSP of a printout allows `data:` for the core's own encodes). Pictures on the internet
-//!   stay, blocked by the CSP and the apps until the user allows them, as before.
+//!   are routed to the document's preview addresses when the user allowed them ([`clean_routed`]: the core fetches
+//!   and draws them), and otherwise stay as written, which nothing loads (the CSP has no `http:`).
 //! - A string that names a `data:` address (`image-set("data:...")`, `image("data:...")`) becomes empty.
 //! - `@font-face` rules are taken out: a sender's font would be parsed by the system's font parsers (the documents'
 //!   CSP has `font-src 'none'` too).
@@ -15,8 +16,17 @@
 
 use std::borrow::Cow;
 
+/// What becomes of an address on the internet in CSS: the preview address that shows it, or None to show nothing
+pub(crate) type Route<'a> = &'a dyn Fn(&str) -> Option<String>;
+
 /// `css` (a style attribute's value, or a style element's text) without pictures or fonts of the sender's own
+#[cfg(test)]
 pub(crate) fn clean(css: &str) -> Cow<'_, str> {
+    clean_routed(css, None)
+}
+
+/// [`clean`], each address on the internet given to `route` when there is one
+pub(crate) fn clean_routed<'a>(css: &'a str, route: Option<Route>) -> Cow<'a, str> {
     // as a URL parser reads it: tabs and newlines are no part of an address
     let lower: String = css
         .chars()
@@ -28,13 +38,18 @@ pub(crate) fn clean(css: &str) -> Cow<'_, str> {
     if !lower.contains('\\') && !words.iter().any(|word| lower.contains(word)) {
         return Cow::Borrowed(css);
     }
-    let out = Cleaner::new(css).run();
+    let out = Cleaner::new(css, route).run();
     Cow::Owned(out.replace("</", "<\\/"))
 }
 
 /// The text of every style element of a sanitized body cleaned ([`clean`]); the sanitizer writes them as
 /// `<style>...</style>`, their text as it was
 pub(crate) fn clean_style_elements(body: &str) -> String {
+    clean_style_elements_routed(body, None)
+}
+
+/// [`clean_style_elements`], each address on the internet given to `route` when there is one
+pub(crate) fn clean_style_elements_routed(body: &str, route: Option<Route>) -> String {
     let mut out = String::with_capacity(body.len());
     let mut rest = body;
     while let Some(at) = rest.find("<style") {
@@ -44,14 +59,15 @@ pub(crate) fn clean_style_elements(body: &str) -> String {
         out.push_str(&rest[..open]);
         rest = &rest[open..];
         let end = rest.find("</style").unwrap_or(rest.len());
-        out.push_str(&clean(&rest[..end]));
+        out.push_str(&clean_routed(&rest[..end], route));
         rest = &rest[end..];
     }
     out.push_str(rest);
     out
 }
 
-struct Cleaner {
+struct Cleaner<'r> {
+    route: Option<Route<'r>>,
     chars: Vec<char>,
     at: usize,
     out: String,
@@ -67,9 +83,10 @@ fn is_picture_function(name: &str) -> bool {
         .any(|function| name.eq_ignore_ascii_case(function))
 }
 
-impl Cleaner {
-    fn new(text: &str) -> Self {
+impl<'r> Cleaner<'r> {
+    fn new(text: &str, route: Option<Route<'r>>) -> Self {
         Cleaner {
+            route,
             chars: text.chars().collect(),
             at: 0,
             out: String::with_capacity(text.len()),
@@ -96,6 +113,9 @@ impl Cleaner {
                     let picture = self.functions.iter().any(|&picture| picture);
                     if is_data(&value) || (picture && !is_remote(&value)) {
                         self.out.push_str("\"\"");
+                    } else if let (true, Some(route)) = (picture, self.route) {
+                        let address = route(&address_text(&value)).unwrap_or_default();
+                        self.out.push_str(&format!("'{address}'"));
                     } else {
                         self.copy_from(start);
                     }
@@ -259,7 +279,15 @@ impl Cleaner {
         if matches!(self.peek(0), Some('"' | '\'')) {
             let value = self.string();
             if is_remote(&value) {
-                self.copy_from(start);
+                match self.route.map(|route| route(&address_text(&value))) {
+                    None => self.copy_from(start),
+                    Some(Some(address)) => self.out.push_str(&format!("url('{address}'")),
+                    Some(None) => {
+                        self.skip_function();
+                        self.out.push_str("none");
+                        return;
+                    }
+                }
                 self.functions.push(false);
             } else {
                 self.skip_function();
@@ -267,8 +295,13 @@ impl Cleaner {
             }
             return;
         }
-        if is_remote(&self.unquoted_url()) {
-            self.copy_from(start);
+        let value = self.unquoted_url();
+        if is_remote(&value) {
+            match self.route.map(|route| route(&address_text(&value))) {
+                None => self.copy_from(start),
+                Some(Some(address)) => self.out.push_str(&format!("url('{address}')")),
+                Some(None) => self.out.push_str("none"),
+            }
         } else {
             self.out.push_str("none");
         }
@@ -371,6 +404,16 @@ fn normalized(address: &str) -> String {
         .collect()
 }
 
+/// An address as a URL parser reads it, its case kept: without the controls and spaces around it, and without tabs
+/// and newlines anywhere
+fn address_text(address: &str) -> String {
+    address
+        .trim_matches(|c: char| c <= ' ')
+        .chars()
+        .filter(|c| !matches!(c, '\t' | '\n' | '\r'))
+        .collect()
+}
+
 /// An address on the internet: http(s), or protocol-relative (the pictures the remote-pictures rule handles)
 fn is_remote(address: &str) -> bool {
     let address = normalized(address);
@@ -385,6 +428,47 @@ fn is_data(value: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn pictures_on_the_internet_are_routed_when_asked() {
+        let route = |url: &str| (!url.contains("refused")).then(|| format!("/pv/t-{}-0", url.len()));
+        let routed = |css: &str| clean_routed(css, Some(&route)).into_owned();
+        assert_eq!(
+            routed("background:url(https://a.example/x.png) red"),
+            "background:url('/pv/t-23-0') red"
+        );
+        assert_eq!(
+            routed("background:url( \"//a.example/Y.png\" )"),
+            "background:url('/pv/t-17-0' )"
+        );
+        assert_eq!(
+            routed("background:url(https://refused.example/x.png) red"),
+            "background:none red"
+        );
+        assert_eq!(
+            routed("background:url('https://refused.example/x.png')"),
+            "background:none"
+        );
+        assert_eq!(
+            routed("background:image-set('https://a.example/a.png' 1x, 'https://refused.example/b.png' 2x)"),
+            "background:image-set('/pv/t-23-0' 1x, '' 2x)"
+        );
+        // a data: picture and a font are taken out as ever
+        assert_eq!(routed("background:url(data:image/png;base64,AA)"), "background:none");
+        // the case of an address is kept: its path is the server's to read
+        let seen = std::cell::RefCell::new(Vec::new());
+        let keep = |url: &str| {
+            seen.borrow_mut().push(url.to_string());
+            Some("/pv/x".to_string())
+        };
+        clean_routed("a{background:url(HTTPS://A.Example/Path/IMG.png)}", Some(&keep));
+        assert_eq!(seen.borrow().as_slice(), ["HTTPS://A.Example/Path/IMG.png"]);
+        // without a route, as written
+        assert_eq!(
+            clean("background:url(https://a.example/x.png)"),
+            "background:url(https://a.example/x.png)"
+        );
+    }
 
     #[test]
     fn data_pictures_are_taken_out_wherever_they_are() {

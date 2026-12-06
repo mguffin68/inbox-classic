@@ -170,6 +170,8 @@ pub fn run(out: PathBuf) -> glib::ExitCode {
         language: Some(std::env::var("PE_E2E_LANGUAGE").unwrap_or_else(|_| "en".into())),
         // keys are looked up on the harness, never on the internet
         key_server: Some(format!("http://127.0.0.1:{}", driver.ports.pgp)),
+        // the messages' pictures come from the harness, never from the internet
+        picture_server: Some(format!("http://127.0.0.1:{}", driver.ports.pgp)),
         ..Default::default()
     };
     let store = out.join("store.db").to_string_lossy().into_owned();
@@ -185,6 +187,8 @@ pub fn run(out: PathBuf) -> glib::ExitCode {
         "--sign-in-page-file".into(),
         page,
         "--key-server".into(),
+        format!("http://127.0.0.1:{}", driver.ports.pgp),
+        "--picture-server".into(),
         format!("http://127.0.0.1:{}", driver.ports.pgp),
     ];
     DRIVER.with(|d| *d.borrow_mut() = Some(driver.clone()));
@@ -542,14 +546,18 @@ fn seed(driver: &Driver) -> Result<(), String> {
         ),
         &[],
     )?;
-    let html = "<div style=\"font-family:Georgia,serif;max-width:560px;color:#222\">\
+    let pictures = format!("http://127.0.0.1:{}/pictures", driver.ports.pgp);
+    let html = format!(
+        "<div style=\"font-family:Georgia,serif;max-width:560px;color:#222\">\
         <p><a href=\"https://example.com/trail-notes\"><img src=\"cid:banner@example.com\" width=\"560\" height=\"110\" alt=\"Trail Notes\"></a></p>\
         <h2 style=\"color:#1f4d3a;margin:18px 0 6px\">Five autumn walks worth the drive</h2>\
         <p>The larches are turning gold and the summer crowds have gone home. This month we picked five routes for short \
         October days, each under four hours, with a warm cafe at the end.</p>\
         <p><a href=\"https://example.com/news\">Read the full guide</a> <script>alert(\"never runs\")</script></p>\
         <p style=\"color:#666;font-size:14px\">Photo of the month, sent in by a reader:</p>\
-        <p><img src=\"https://nodemailer.com/img/nm_logo_200x136.png\" width=\"200\" height=\"136\" alt=\"Photo of the month\"></p></div>";
+        <p><img src=\"{pictures}/photo.png\" width=\"200\" height=\"136\" alt=\"Photo of the month\"></p>\
+        <img src=\"http://192.168.0.1/pictures/photo.png\" width=\"1\" height=\"1\" alt=\"\"></div>"
+    );
     driver.add_message(
         &format!(
             "From: Trail Notes <news@example.com>\r\nTo: testuser@inboxclassic.test\r\nSubject: {NEWSLETTER}\r\n\
@@ -1720,6 +1728,26 @@ async fn reading(d: &Driver) {
     d.check(
         wait_until(10, || !reader.pictures_blocked()).await,
         "Download Pictures shows the pictures, and the bar goes away",
+    );
+    // the core fetched the photo (from the harness, the one address on this computer it may ask), once; the page
+    // names no address on the internet, and the picture on the local network was never asked
+    let fetched = || -> Vec<String> {
+        http(d.ports.pgp, "GET", "/pictures/requests", None)
+            .ok()
+            .and_then(|answer| serde_json::from_str(&answer).ok())
+            .unwrap_or_default()
+    };
+    wait_until(15, || fetched().iter().any(|path| path == "/pictures/photo.png")).await;
+    let asked = fetched();
+    d.check(
+        asked.iter().filter(|path| *path == "/pictures/photo.png").count() == 1,
+        &format!("the core fetched the photo, once ({asked:?})"),
+    );
+    wait_until(10, || reader.preview().shown().contains("/pv/")).await;
+    let shown = reader.preview().shown();
+    d.check(
+        !shown.contains("127.0.0.1") && !shown.contains("192.168.0.1") && shown.contains("/pv/"),
+        "the reading pane's document names no address on the internet: its pictures are the core's",
     );
     pause(3000).await;
     d.shot(&main, "read-2-pictures").await;

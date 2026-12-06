@@ -3,8 +3,8 @@
 //! signed or encrypted message beside its page (`inboxclassic://preview/<n>/part-N`, each in a frame of the page),
 //! and the previews of its attachments (`inboxclassic://preview/pv/<token>-<file>-<page>`), answered once the core
 //! has drawn them ([`preview_answered`]), never by waiting in the scheme's handler.
-//! Every other load is blocked by the content rules the core gives (only the pictures of a message the user allowed
-//! get through), nothing navigates away from the document, links open in the browser, no window opens, no
+//! Every other load is blocked by the content rules the core gives (a message's pictures on the internet, once
+//! allowed, come from the core under `/pv/` as its other pictures), nothing navigates away from the document, links open in the browser, no window opens, no
 //! dev tools, an ephemeral network session (nothing on disk). Page scripts are off but in the editor, whose page runs
 //! only its own script (allowed by a nonce in its CSP); the reading pane runs the app's own script (the core's, which
 //! sizes the frames of a signed or encrypted message's parts) with the page's scripts still off.
@@ -17,15 +17,15 @@ use gtk::prelude::*;
 use gtk::{gdk, gio, glib};
 use webkit::prelude::*;
 
-/// One web context, network session and pair of content rules for all the app's web views
+/// One web context, network session and set of content rules for all the app's web views
 pub struct Web {
     context: webkit::WebContext,
     session: webkit::NetworkSession,
     /// The documents the scheme serves, by their URI, each with the documents of its parts (`part-N` beside it)
     documents: RefCell<HashMap<String, Served>>,
     next: Cell<u64>,
-    /// The rules that block every load, and those that let a message's pictures through; None until compiled
-    filters: RefCell<Option<(webkit::UserContentFilter, webkit::UserContentFilter)>>,
+    /// The rules that block every load but the app's own documents; None until compiled
+    filters: RefCell<Option<webkit::UserContentFilter>>,
     /// Loads waiting for the rules: no document is shown without them
     waiting: RefCell<Vec<Box<dyn FnOnce()>>>,
     /// The previews asked for and not answered yet, by the core's ask
@@ -113,27 +113,21 @@ impl Web {
         let dir = glib::user_cache_dir().join("inbox-classic").join("content-rules");
         let _ = std::fs::create_dir_all(&dir);
         let store = webkit::UserContentFilterStore::new(&dir.to_string_lossy());
-        let blocked = glib::Bytes::from_owned(pe_html::webkit_content_rules(false).into_bytes());
-        let pictures = glib::Bytes::from_owned(pe_html::webkit_content_rules(true).into_bytes());
+        let blocked = glib::Bytes::from_owned(pe_html::webkit_content_rules().into_bytes());
         let web = Rc::downgrade(self);
-        let second = store.clone();
-        store.save("blocked", &blocked, gio::Cancellable::NONE, move |first| {
-            second.save("pictures", &pictures, gio::Cancellable::NONE, move |allowing| {
-                let Some(web) = web.upgrade() else { return };
-                match (first, allowing) {
-                    (Ok(blocked), Ok(allowing)) => {
-                        *web.filters.borrow_mut() = Some((blocked, allowing));
-                        let waiting = std::mem::take(&mut *web.waiting.borrow_mut());
-                        for load in waiting {
-                            load();
-                        }
-                    }
-                    (Err(error), _) | (_, Err(error)) => {
-                        // without the rules nothing is shown: a document's loads would not be blocked
-                        eprintln!("the content rules could not be compiled: {error}");
+        store.save("blocked", &blocked, gio::Cancellable::NONE, move |compiled| {
+            let Some(web) = web.upgrade() else { return };
+            match compiled {
+                Ok(blocked) => {
+                    *web.filters.borrow_mut() = Some(blocked);
+                    let waiting = std::mem::take(&mut *web.waiting.borrow_mut());
+                    for load in waiting {
+                        load();
                     }
                 }
-            });
+                // without the rules nothing is shown: a document's loads would not be blocked
+                Err(error) => eprintln!("the content rules could not be compiled: {error}"),
+            }
         });
     }
 
@@ -361,14 +355,14 @@ impl DocumentView {
         &self.manager
     }
 
-    /// Shows `document`, with the message's pictures from the internet only when `remote_images`
-    pub fn show(&self, document: &str, remote_images: bool) {
-        self.show_parts(document, &[], None, remote_images);
+    /// Shows `document`
+    pub fn show(&self, document: &str) {
+        self.show_parts(document, &[], None);
     }
 
     /// Shows `document` whose frames show `parts` (a signed or encrypted message's) and whose previews are under the
-    /// token `previews` (the view's), with the message's pictures from the internet only when `remote_images`
-    pub fn show_parts(&self, document: &str, parts: &[String], previews: Option<&str>, remote_images: bool) {
+    /// token `previews` (the view's); its pictures on the internet, once allowed, come under them from the core
+    pub fn show_parts(&self, document: &str, parts: &[String], previews: Option<&str>) {
         let web = web();
         let previous = self.current.borrow().clone();
         let uri = web.serve(
@@ -386,9 +380,9 @@ impl DocumentView {
                 return;
             }
             let rules = self::web();
-            if let Some((blocked, allowing)) = &*rules.filters.borrow() {
+            if let Some(blocked) = &*rules.filters.borrow() {
                 this.manager.remove_all_filters();
-                this.manager.add_filter(if remote_images { allowing } else { blocked });
+                this.manager.add_filter(blocked);
             }
             this.view.load_uri(&uri);
         });
