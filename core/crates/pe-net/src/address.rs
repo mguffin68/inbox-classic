@@ -105,14 +105,10 @@ pub fn public_name(host: &str) -> bool {
         "intranet",
         "corp",
     ];
-    if !host.contains('.')
-        || local
+    host.contains('.')
+        && !local
             .iter()
             .any(|suffix| host == *suffix || host.ends_with(&format!(".{suffix}")))
-    {
-        return false;
-    }
-    true
 }
 
 /// A label a URL parser may read as a number: decimal, `0x` hex or octal
