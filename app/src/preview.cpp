@@ -156,15 +156,16 @@ void Preview::Configure() {
     // is on, the labels of a signed or encrypted message's parts, the help) show the one of the mode
     webview::FollowLook(controller_.Get());
 
-    // the document from memory; nothing from the network, also not what a CSP would let through, but images when the
-    // user asked for them
+    // the document from memory; nothing from the network, also not what a CSP would let through: the pictures on the
+    // internet the user allowed come from the core, under /pv/
     webview::FilterRequests(
         view_.Get(), environment_.Get(), kPageUrl, [this]() -> const std::wstring& { return document_; },
-        [this](const wchar_t* uri, COREWEBVIEW2_WEB_RESOURCE_CONTEXT context) {
+        [this](const wchar_t* uri, COREWEBVIEW2_WEB_RESOURCE_CONTEXT) {
+            // counted for the UI test, which checks that a message's pictures never made the web view ask the internet
             if ((StartsWith(uri, L"http://") || StartsWith(uri, L"https://")) && !StartsWith(uri, kPageUrl)) {
                 remoteRequests_++;
             }
-            return remoteImages_ && webview::IsRemoteImage(uri, context, kPageUrl);
+            return false;
         },
         // the parts' documents, beside the page: the core says which part an address asks for
         [this](const wchar_t* uri, std::string& document) {
@@ -555,12 +556,11 @@ void Preview::Follow(const wchar_t* uri) {
     OpenExternally(uri);
 }
 
-void Preview::Show(const std::wstring& html, bool remoteImages, std::vector<std::string> parts, const char* previewToken) {
+void Preview::Show(const std::wstring& html, std::vector<std::string> parts, const char* previewToken) {
     // the places found were in the document before, its previews too
     StopFind();
     EndPreviews();
     previewToken_ = previewToken ? previewToken : "";
-    remoteImages_ = remoteImages;
     parts_ = std::move(parts);
     remoteRequests_ = 0;
     testFrames_ = -1;

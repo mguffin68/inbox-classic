@@ -647,7 +647,7 @@ async fn page_scripts_off(d: &Driver, inbox: i64) {
          <img src=\"http://127.0.0.1:{port}/picture.png\"></body></html>"
     );
     let view = &main.reader.preview();
-    view.show(&document, false);
+    view.show(&document);
     wait_until(10, || !view.view.is_loading()).await;
     pause(1500).await;
     let title = view
@@ -786,7 +786,7 @@ async fn printout(d: &Driver, printed: &str) {
         .child(&view.view)
         .build();
     window.present();
-    view.show(printed, false);
+    view.show(printed);
     wait_until(10, || !view.view.is_loading()).await;
     pause(800).await;
     previews::run_script(&view.view, "window.scrollTo(0, document.body.scrollHeight)").await;

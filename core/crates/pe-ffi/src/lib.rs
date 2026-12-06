@@ -123,11 +123,11 @@ pub unsafe extern "C" fn pe_html_render(html: *const u8, len: usize, allow_remot
 }
 
 /// The WebKit content rules (WKContentRuleList JSON) of a web view that shows the core's documents: every load
-/// blocked but the app's own `inboxclassic:` documents, `cid:` and `data:`, and with `allow_remote_images` the
-/// message's pictures from the internet. Free with `pe_string_free`.
+/// blocked but the app's own `inboxclassic:` documents and `data:`. Nothing from the network: a message's pictures
+/// on the internet, once allowed, come from the core (its preview addresses). Free with `pe_string_free`.
 #[unsafe(no_mangle)]
-pub extern "C" fn pe_webkit_content_rules(allow_remote_images: bool) -> *mut c_char {
-    guard(|| into_c_string(pe_html::webkit_content_rules(allow_remote_images))).unwrap_or(null_mut())
+pub extern "C" fn pe_webkit_content_rules() -> *mut c_char {
+    guard(|| into_c_string(pe_html::webkit_content_rules())).unwrap_or(null_mut())
 }
 
 /// What the reading pane shows instead of a message (`pe_reader_page`)

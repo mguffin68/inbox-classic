@@ -108,6 +108,11 @@ pub fn shell() -> Rc<Shell> {
     SHELL.with(|shell| shell.get().cloned()).expect("the app has started")
 }
 
+/// Whether the app has started ([`shell`] is there)
+pub fn started() -> bool {
+    SHELL.with(|shell| shell.get().is_some())
+}
+
 /// Runs `future` on the window thread
 pub fn spawn(future: impl std::future::Future<Output = ()> + 'static) {
     glib::spawn_future_local(future);
@@ -227,6 +232,11 @@ fn open_core(
     // the UI tests' key server on this computer (the core takes a loopback address only)
     if let Some(server) = &arguments.key_server {
         core.use_test_key_server(server);
+    }
+    // the UI tests' picture server on this computer (the core takes a loopback address only)
+    #[cfg(feature = "e2e")]
+    if let Some(server) = &arguments.picture_server {
+        core.use_test_picture_server(server);
     }
     Some(core)
 }

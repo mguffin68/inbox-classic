@@ -69,7 +69,13 @@ Screenshots: `read-14-menu` (not on the Mac: its menus run in a tracking loop of
 
 Screenshots: `read-2-pictures`
 
+The newsletter's photo is on the harness's picture server (`--picture-server`, the one address on this computer the
+core may fetch pictures from), and a second picture is on a local network address (`192.168.0.1`).
+
 - clicking the bar shows the pictures, and the bar goes away
+- the core fetched the photo, once; the picture on the local network was never asked
+- the reading pane asked the internet for nothing (Windows counts it with the `kTestRemoteRequests` hook; Linux checks
+  that the document names no address of the pictures, only its preview addresses)
 
 ## 8. Saving the attachment
 
@@ -407,7 +413,7 @@ The keys and messages are `scripts/ui-e2e/pgp/` (made by pe-pgp's `ui_fixtures` 
 - `secure-fake-frame.eml`: the painted green label stays inside its own frame, under the real label "Not signed"; the bar counts 2 parts; the real labels are all there (`secure-8-fake-frame`)
 - Details (on the bar, and a click on a part's label) opens the window with each part, the key that signed it and when (`secure-9-details`)
 - `secure-inline.eml`: the inline encrypted block is a part of its own, "4711" shown, the text around it in frames of their own (`secure-10-inline`)
-- `secure-pictures.eml`: the pictures bar shows without the "always" choices; nothing was asked of the internet; after its click the label says pictures were loaded (`secure-11-pictures-in-decrypted`)
+- `secure-pictures.eml`: the pictures bar shows without the "always" choices; nothing was asked of the internet; after its click the label says pictures were loaded, and the reading pane still asked the internet for nothing, as the core fetches the picture (`secure-11-pictures-in-decrypted`)
 - `secure-long.eml`: the frame is as tall as its part (its last line shown without a scroll bar inside the frame), and grows when "..." is unfolded and when the window is made narrower (`secure-12-resized`)
 - in dark mode, the bar and the labels keep their colours readable (`secure-13-dark`; Windows in its dark pass, with a signed message)
 - `secure-previews.eml` (made by pe-pgp's `ui_fixture_previews` example): the bar says "This message has 2 parts: 1 encrypted, 1 without a confirmed signature"; in the strip `floor-plan.png` has a small lock (it came from the encrypted part, in the colour of that part's label) and its tooltip and accessible description end "From part 2: Encrypted. Not signed", `harbour.png` has no lock and ends "From part 1: Not signed" (`secure-15-strip-parts`); the page itself has no preview; frame 1 (the plain part) shows `harbour.png` and frame 2 (the encrypted part) `floor-plan.png`, each frame as tall as its part, no scroll bar inside it after the pictures load; clicking the floor plan in frame 2 opens it (with the decrypted-file note the first time); opened in a window of its own, dark messages turned off and on leave both the window and the reading pane showing it (neither says "The message could not be shown"; Windows, which has no dark messages, checks this in 8b's Options with the photo message in a window of its own, Show attachments in messages turned off and on); Print gives each part's picture right after that part's text, captioned "Part 1: harbour.png" (before part 2's text) and "Part 2: floor-plan.png" (`secure-14-attachment-previews`)
@@ -1094,6 +1100,20 @@ A Hyprland of the test's own (its two sockets, the main window in its list of wi
 
 - with the main window tagged as Omarchy tags a window on a floating workspace, whose title bar has its own close, maximize and minimize buttons, the header bar shows no window buttons of its own
 - told the window was tiled again (an event, then a list without the tag), the header bar has its buttons back
+
+## 42b1. The Omarchy theme (Linux)
+
+Screenshots: `omarchy-1-theme`, `omarchy-2-theme-switched`
+
+A theme file of the test's own in place of Omarchy's `~/.local/state/omarchy/current/theme/colors.toml`, with
+Appearance at System default:
+
+- Catppuccin (dark): the windows are dark in its colours, and a written message shown dark takes its background, text
+  and link colours (`omarchy-1-theme`)
+- the file switched to Catppuccin Latte while the app runs: within moments the windows are light in its colours
+  (`omarchy-2-theme-switched`)
+- Dark in Preferences: Adwaita's dark, the theme let go; System default again: the theme again
+- the file gone: the windows are the system's and the messages the core's own colours again
 
 ## 42c. The accounts' order
 

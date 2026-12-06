@@ -539,7 +539,8 @@ final class UITest {
             + "October days, each under four hours, with a warm cafe at the end.</p>"
             + "<p><a href=\"https://example.com/news\">Read the full guide</a> <script>alert(\"never runs\")</script></p>"
             + "<p style=\"color:#666;font-size:14px\">Photo of the month, sent in by a reader:</p>"
-            + "<p><img src=\"https://nodemailer.com/img/nm_logo_200x136.png\" width=\"200\" height=\"136\" alt=\"Photo of the month\"></p></div>"
+            + "<p><img src=\"http://127.0.0.1:\(port("pgp"))/pictures/photo.png\" width=\"200\" height=\"136\" alt=\"Photo of the month\"></p>"
+            + "<img src=\"http://192.168.0.1/pictures/photo.png\" width=\"1\" height=\"1\" alt=\"\"></div>"
         try await addMessage("From: Trail Notes <news@example.com>\r\nTo: testuser@inboxclassic.test\r\nSubject: October newsletter\r\n"
             + "Message-ID: <news@example.com>\r\nDate: Wed, 8 Oct 2025 08:00:00 +0000\r\nMIME-Version: 1.0\r\n"
             + "Content-Type: multipart/mixed; boundary=\"mixed\"\r\n\r\n--mixed\r\n"
@@ -563,7 +564,8 @@ final class UITest {
         // ImapKit's certificate is self-signed: the app trusts it, and only it, for this run
         // and looks up keys only on the harness
         let arguments = Arguments(["InboxClassic", "--store", store, "--memory-passwords", "--pin-certificate", port("cert"),
-                                   "--sign-in-page-file", signInPage, "--key-server", "http://127.0.0.1:\(port("pgp"))"])
+                                   "--sign-in-page-file", signInPage, "--key-server", "http://127.0.0.1:\(port("pgp"))",
+                                   "--picture-server", "http://127.0.0.1:\(port("pgp"))"])
         // the test reads English, whatever the languages of the machine it runs on
         Languages.apply("en")
         let delegate = AppDelegate(arguments)
@@ -879,6 +881,14 @@ final class UITest {
         step("pictures from the internet")
         onMain { self.main.mailbox.reader.pressDownloadPictures() }
         check(await waitUntil(10) { pictures?.isHidden == true }, "Download Pictures shows the pictures, and the bar goes away")
+        // the core fetched the photo (from the harness, the one address on this computer it may ask), once; the page
+        // names no address on the internet, and the picture on the local network was never asked
+        var fetched: [String] = []
+        _ = await waitUntil(15) {
+            fetched = await self.harness("GET", "/pictures/requests") as? [String] ?? []
+            return fetched.contains("/pictures/photo.png")
+        }
+        check(fetched.filter { $0 == "/pictures/photo.png" }.count == 1, "the core fetched the photo, once (\(fetched))")
         await pause(3)
         await shot(main.window, "read-2-pictures")
 

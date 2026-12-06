@@ -636,12 +636,11 @@ final class StackFrame: NSView {
         return same(a.preview_token, b.preview_token) && same(a.document, b.document)
     }
 
-    /// the body shows the view's document: its parts, its previews, its pictures from the internet when let through
+    /// the body shows the view's document: its parts, its previews (its pictures from the internet, once allowed, the core's)
     private func load(_ body: Preview) {
         guard let view, let info = view.info?.pointee else { return }
         let parts = info.part_count > 0 ? { [view] (index: Int) in view.part(index) } : nil
-        body.show(text(info.document), pictures: pictures || info.pictures_loaded, parts: parts,
-                  previews: text(info.preview_token))
+        body.show(text(info.document), parts: parts, previews: text(info.preview_token))
     }
 
     /// the selected frame takes the reader's reactions row and files strip (under its header, before its body)

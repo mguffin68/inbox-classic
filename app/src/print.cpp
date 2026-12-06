@@ -19,7 +19,6 @@ const wchar_t* kPageUrl = L"https://print.inboxclassic.invalid/";
 
 struct PrintState {
     std::wstring page;
-    bool remoteImages = false;
     ComPtr<ICoreWebView2Environment> environment;
     ComPtr<ICoreWebView2Controller> controller;
     ComPtr<ICoreWebView2> view;
@@ -33,12 +32,10 @@ PrintState* g_newest = nullptr;
 void Configure(HWND hwnd, PrintState* state) {
     // the page's own script and its one message; no context menu
     webview::LockDown(state->view.Get(), false);
-    // the page from memory; from the network only the pictures the user allowed for this message
+    // the page from memory, nothing from the network: the pictures it prints are the core's, in the page as data:
     webview::FilterRequests(
         state->view.Get(), state->environment.Get(), kPageUrl, [state]() -> const std::wstring& { return state->page; },
-        [state](const wchar_t* uri, COREWEBVIEW2_WEB_RESOURCE_CONTEXT context) {
-            return state->remoteImages && webview::IsRemoteImage(uri, context, kPageUrl);
-        });
+        [](const wchar_t*, COREWEBVIEW2_WEB_RESOURCE_CONTEXT) { return false; });
     // nothing navigates away from the page, no window opens from it
     webview::StayOnPage(state->view.Get(), kPageUrl);
     // the page there: WebView2's print preview over all of the window (the page's own print() would open the system
@@ -102,7 +99,7 @@ LRESULT CALLBACK PrintProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam
 
 }  // namespace
 
-void OpenPrintWindow(HWND owner, ICoreWebView2Environment* environment, const char* document, bool remoteImages, const std::wstring& subject) {
+void OpenPrintWindow(HWND owner, ICoreWebView2Environment* environment, const char* document, const std::wstring& subject) {
     core::String page(pe_print_page(document));
     if (!page) {
         MessageBoxApp(owner, core::T(PE_TEXT_WIN_PRINT_FAILED).c_str(), L"Inbox Classic", MB_OK | MB_ICONERROR);
@@ -130,7 +127,7 @@ void OpenPrintWindow(HWND owner, ICoreWebView2Environment* environment, const ch
         return;
     }
     look::DecorateWindow(hwnd, look::WindowKind::Main);
-    auto* state = new PrintState{Text(page.get()), remoteImages};
+    auto* state = new PrintState{Text(page.get())};
     SetWindowLongPtrW(hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(state));
     g_newest = state;
     ShowWindow(hwnd, SW_SHOW);

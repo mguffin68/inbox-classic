@@ -714,7 +714,7 @@ void ConversationStack::LoadBody(Frame& frame, const PeMessageInfo* info) {
         const char* part = pe_message_view_part(frame.view, i);
         parts.emplace_back(part ? part : "");
     }
-    frame.body->Show(frame.document, frame.pictures || info->pictures_loaded, std::move(parts), info->preview_token);
+    frame.body->Show(frame.document, std::move(parts), info->preview_token);
     // the new document scrolled to the part in sight once it is loaded (Preview keeps the scroll for it), and measured
     // anew whether it scrolls by itself
     frame.scrolled = -1;

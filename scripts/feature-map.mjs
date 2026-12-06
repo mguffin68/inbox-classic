@@ -649,9 +649,14 @@ const sections = [
             {
                 shot: 'read-2-pictures',
                 name: 'Pictures from the internet, only when asked',
-                what: 'Pictures the sender keeps on the internet would tell the sender that, when and where you opened the message, so they are blocked. As in Outlook Express, a yellow bar across the message says so when the message has such pictures; a click on it shows them for this message.',
+                what: 'Pictures the sender keeps on the internet would tell the sender that, when and where you opened the message, so they are blocked. As in Outlook Express, a yellow bar across the message says so when the message has such pictures; a click on it shows them for this message. The core fetches them itself, only from public addresses of the internet (never this computer or the local network, so a message can not reach a router or printer through them), through the system\'s proxy, and redraws them as its own images: the reading pane never asks the network for anything.',
                 how: 'Click the yellow bar over the message, or View > Download Pictures.',
-                checked: ['The bar appears for a message with such pictures, not for others', 'A click shows the pictures and the bar goes away']
+                checked: [
+                    'The bar appears for a message with such pictures, not for others',
+                    'A click shows the pictures and the bar goes away',
+                    'The core fetched the photo once; the picture on a local network address was never asked',
+                    'The reading pane asked the internet for nothing'
+                ]
             },
             {
                 shot: 'read-13-downloading',
@@ -956,6 +961,19 @@ const sections = [
                     'The title bar, menu bar, command bar, tree, list, header, cards and status bar are dark, their words light (pixels of the screen)',
                     'Options, Add Mail Account, the Address Book, Encryption Keys, the help, a menu, the password prompt and a message window are dark',
                     'Back to light and into dark again while the app runs'
+                ]
+            },
+            {
+                shot: 'omarchy-1-theme',
+                name: 'The Omarchy theme',
+                what: "On Omarchy, with Appearance at the system's, the windows take the colours of the desktop's theme (Omarchy themes GTK only as light or dark Adwaita): the accent, the window, list and header colours, the selection. In a dark theme the messages shown on a dark background, the core's own pages and cards take its background, text and link colours too. Picking another theme in Omarchy changes the app within moments. Light and Dark in Preferences are plain Adwaita. Linux on Omarchy only.",
+                how: "Automatic on Omarchy, with Main Menu > Preferences > General > Appearance at System default.",
+                checked: [
+                    "With a dark Omarchy theme, the windows are dark in its colours",
+                    "A message shown dark takes the theme's background, text and links",
+                    'Switched to a light theme while the app runs, the windows follow within moments (omarchy-2-theme-switched)',
+                    "Dark in Preferences is Adwaita's dark; back to the system's, the theme again",
+                    "Without the theme's file, the windows and messages are the usual ones"
                 ]
             },
             {
@@ -2142,8 +2160,12 @@ const behind = [
 // the screenshots a platform's UI test does not take yet, each a gap to close, or of a feature it does not have
 const notYet = {
     windows: [
+        // Linux only: the Omarchy theme
+        'omarchy-1-theme'
     ],
     mac: [
+        // Linux only: the Omarchy theme
+        'omarchy-1-theme',
         // Windows only: the Mac's windows are drawn dark by the system
         'dark-7-windows',
         // the system's own file panels and the Dock or the top bar run in processes of their own: their pictures can

@@ -1211,7 +1211,8 @@ $html = '<div style="font-family:Georgia,serif;max-width:560px;color:#222">' +
     'October days, each under four hours, with a warm cafe at the end.</p>' +
     '<p><a href="https://example.com/news">Read the full guide</a> <script>alert("never runs")</script></p>' +
     '<p style="color:#666;font-size:14px">Photo of the month, sent in by a reader:</p>' +
-    '<p><img src="https://nodemailer.com/img/nm_logo_200x136.png" width="200" height="136" alt="Photo of the month"></p></div>'
+    '<p><img src="http://127.0.0.1:' + $ports.pgp + '/pictures/photo.png" width="200" height="136" alt="Photo of the month"></p>' +
+    '<img src="http://192.168.0.1/pictures/photo.png" width="1" height="1" alt=""></div>'
 AddMessage ("From: Trail Notes <news@example.com>`r`nTo: testuser@inboxclassic.test`r`nSubject: $newsletter`r`n" +
     "Message-ID: <news@example.com>`r`nDate: Wed, 8 Oct 2025 08:00:00 +0000`r`nMIME-Version: 1.0`r`n" +
     "Content-Type: multipart/mixed; boundary=`"mixed`"`r`n`r`n--mixed`r`n" +
@@ -1259,7 +1260,7 @@ try {
     }
     $arguments = @('--store', "`"$store`"", '--memory-passwords', '--pin-certificate', "`"$($ports.cert)`"",
         '--sign-in-page-file', "`"$signInPage`"", '--opened-files-log', "`"$openedLog`"", '--test-hooks',
-        '--key-server', "http://127.0.0.1:$($ports.pgp)")
+        '--key-server', "http://127.0.0.1:$($ports.pgp)", '--picture-server', "http://127.0.0.1:$($ports.pgp)")
     Remove-ItemProperty -Path $preferencesKey -Name GroupByConversation -ErrorAction SilentlyContinue
     Remove-ItemProperty -Path $preferencesKey -Name ClosedFolderRows -ErrorAction SilentlyContinue
     Remove-ItemProperty -Path $preferencesKey -Name CodesInNotifications -ErrorAction SilentlyContinue
@@ -2533,7 +2534,14 @@ try {
     Check (PushButton $main $IDC_PICTURES) 'the bar offers Download Pictures, a push button'
     Click $main $IDC_PICTURES
     Check ([bool](WaitFor { -not (Visible $main $IDC_PICTURES) } 10)) 'Download Pictures shows the pictures, and the bar goes away'
+    # the core fetched the photo (from the harness, the one address on this computer it may ask), once; the web view
+    # asked the internet for nothing, and the picture on the local network was never asked
+    # (Windows PowerShell hands a JSON array on as one object: each element taken out of it)
+    $fetched = WaitFor { $r = @((Invoke-RestMethod "http://127.0.0.1:$($ports.pgp)/pictures/requests") | ForEach-Object { $_ }); if ($r -contains '/pictures/photo.png') { ,$r } } 15
+    Check ($null -ne $fetched -and @($fetched | Where-Object { $_ -eq '/pictures/photo.png' }).Count -eq 1) "the core fetched the photo, once ($(@($fetched) -join ', '))"
     Start-Sleep -Seconds 3
+    $asked = [Native.Win]::SendText($main, 0x4E455452, '') - 10
+    Check ($asked -eq 0) "the reading pane asked the internet for nothing ($asked)"
     Shot $main 'read-2-pictures'
 
     Step 'saving the attachment'
@@ -4019,7 +4027,9 @@ public static class Dragger {
     $words = WaitFor { $t = WindowText $securityBar; if ($t -match 'Pictures were loaded') { $t } } 15
     Check ($null -ne $words) "after the click the bar says pictures were loaded ($(WindowText $securityBar))"
     Check (-not (Visible $main $IDC_PICTURES)) 'and the pictures bar goes'
-    Check ([bool](WaitFor { ([Native.Win]::SendText($main, $kTestRemote, '') - 10) -gt 0 } 10)) 'the picture is asked for'
+    Start-Sleep -Seconds 2
+    $asked = [Native.Win]::SendText($main, $kTestRemote, '') - 10
+    Check ($asked -eq 0) "the picture is the core's to fetch: the reading pane asked the internet for nothing ($asked)"
     Shot $main 'secure-11-pictures-in-decrypted'
     # opened again: nothing loads until the next click
     SelectFolder 1
@@ -8009,7 +8019,7 @@ public static class Dragger {
             "From: Shop Example <news@shop.example>`r`nTo: testuser@inboxclassic.test`r`nSubject: $subject`r`n" +
             "Date: $($now.AddHours(-4).ToString('r'))`r`nMessage-ID: <$id@shop.example>`r`nMIME-Version: 1.0`r`n" +
             "Content-Type: text/html; charset=utf-8`r`n`r`n<p>Our autumn sale starts today.</p>" +
-            '<p><img src="https://nodemailer.com/img/nm_logo_200x136.png" width="200" height="136" alt="Sale"></p>' + "`r`n"
+            '<p><img src="http://127.0.0.1:' + $ports.pgp + '/pictures/photo.png" width="200" height="136" alt="Sale"></p>' + "`r`n"
     }
     $shopSubjects = @('Autumn sale', 'Autumn sale, forged')
     AddMessage (& $shopMessage 'pass' $shopSubjects[0] 'sale-signed') @('\Seen')

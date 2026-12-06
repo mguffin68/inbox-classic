@@ -771,7 +771,7 @@ fn protected_view(
             find_key: part.find_key.as_deref().map(|handle| (handle, find_key.as_str())),
         })
         .collect();
-    let document = pe_html::secure_page(&page_parts, clicked || allow_remote_images);
+    let document = pe_html::secure_page(&page_parts);
     // the bar: the envelope's words when the message is one part; with several that differ, how many of each
     let differ = parts
         .windows(2)

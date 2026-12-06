@@ -122,9 +122,10 @@ pub(crate) fn part_frame(index: usize, title: &str) -> String {
 }
 
 /// The head of a page of documents in frames up to its own styles: no script, no request but its frames (`frame-src
-/// 'self'`) and pictures as `remote_images` allows, in the system's colors
-pub(crate) fn framed_head(remote_images: bool) -> String {
-    let images = if remote_images { "data: http: https:" } else { "data:" };
+/// 'self'`) and `data:` pictures, nothing from the network (the parts' pictures on the internet come from the core,
+/// in the parts' own documents), in the system's colors
+pub(crate) fn framed_head() -> String {
+    let images = "data:";
     format!(
         "<!doctype html><html><head><meta charset=\"utf-8\">\
          <meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; frame-src 'self'; \
@@ -148,10 +149,9 @@ pub(crate) fn attribute(text: &str) -> String {
     out
 }
 
-/// The page of `parts`, in their order. `remote_images`: some part may load pictures from the internet (each part's
-/// own policy still decides for it).
-pub fn secure_page(parts: &[SecurePart], remote_images: bool) -> String {
-    let head = framed_head(remote_images);
+/// The page of `parts`, in their order
+pub fn secure_page(parts: &[SecurePart]) -> String {
+    let head = framed_head();
     let mut body = String::new();
     for (index, part) in parts.iter().enumerate() {
         let label = editor::text(part.label);
@@ -229,23 +229,20 @@ mod tests {
 
     #[test]
     fn labels_are_ours_and_parts_are_documents_of_their_own() {
-        let page = secure_page(
-            &[
-                SecurePart {
-                    tone: PartTone::Verified,
-                    label: "Signed by Alice <a@x.org>",
-                    shown: true,
-                    find_key: None,
-                },
-                SecurePart {
-                    tone: PartTone::Warning,
-                    label: "Not shown",
-                    shown: false,
-                    find_key: None,
-                },
-            ],
-            false,
-        );
+        let page = secure_page(&[
+            SecurePart {
+                tone: PartTone::Verified,
+                label: "Signed by Alice <a@x.org>",
+                shown: true,
+                find_key: None,
+            },
+            SecurePart {
+                tone: PartTone::Warning,
+                label: "Not shown",
+                shown: false,
+                find_key: None,
+            },
+        ]);
         // the label escaped as text, the part a document of its own at its address, nothing of it in the page
         assert!(page.contains("Signed by Alice &lt;a@x.org&gt;"));
         assert!(page.contains("sandbox=\"allow-same-origin allow-top-navigation-by-user-activation\""));
@@ -280,7 +277,7 @@ mod tests {
             shown: true,
             find_key,
         };
-        let page = secure_page(&[part(Some((handle, "Find <Key>")))], false);
+        let page = secure_page(&[part(Some((handle, "Find <Key>")))]);
         assert!(page.contains(&format!(
             "href=\"{FIND_KEY_LINK}{}\">Find &lt;Key&gt;</a>",
             handle.to_uppercase()
@@ -288,10 +285,10 @@ mod tests {
         assert!(page.contains(&format!("href=\"{PART_LINK}0\"")));
         // a handle that is not one gets no button
         for bad in ["\"><script>", "0123456789ABCDEF0", "", "0123456789ABCDEG"] {
-            let page = secure_page(&[part(Some((bad, "Find Key")))], false);
+            let page = secure_page(&[part(Some((bad, "Find Key")))]);
             assert!(!page.contains(FIND_KEY_LINK) && !page.contains("<script"), "{bad}");
         }
-        assert!(!secure_page(&[part(None)], false).contains(FIND_KEY_LINK));
+        assert!(!secure_page(&[part(None)]).contains(FIND_KEY_LINK));
     }
 
     #[test]

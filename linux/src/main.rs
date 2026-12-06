@@ -33,6 +33,7 @@ mod message_window;
 mod messages;
 mod move_dialog;
 mod notify;
+mod omarchy;
 mod outbox;
 mod preferences;
 mod reader;
@@ -94,6 +95,10 @@ pub struct Arguments {
     pub language: Option<String>,
     /// --key-server <url>: OpenPGP keys looked up on the UI tests' server on this computer (a loopback address only)
     pub key_server: Option<String>,
+    /// --picture-server <url>: the UI tests' picture server on this computer, the one address there that a message's
+    /// pictures may come from (a loopback address only; the UI test's build only)
+    #[cfg(feature = "e2e")]
+    pub picture_server: Option<String>,
 }
 
 impl Arguments {
@@ -116,6 +121,8 @@ impl Arguments {
                 "--deep" => parsed.deep = true,
                 "--language" => parsed.language = rest.next().map(str::to_string),
                 "--key-server" => parsed.key_server = rest.next().map(str::to_string),
+                #[cfg(feature = "e2e")]
+                "--picture-server" => parsed.picture_server = rest.next().map(str::to_string),
                 "--memory-passwords" => parsed.memory_passwords = true,
                 "--version" => parsed.version = true,
                 "--mcp" => parsed.mcp = true,
@@ -231,6 +238,8 @@ pub fn run(arguments: Arguments, argv: Vec<String>) -> glib::ExitCode {
         settings::apply_appearance(settings::appearance(&settings::Settings::load()));
         reader::set_instant_format();
         hyprland::watch();
+        // the Omarchy theme's colours, followed as it changes
+        omarchy::watch();
     });
     let first = std::cell::RefCell::new(Some(arguments));
     application.connect_command_line(move |application, command_line| {
@@ -303,6 +312,13 @@ mod tests {
                 .key_server
                 .as_deref(),
             Some("http://127.0.0.1:4000")
+        );
+        #[cfg(feature = "e2e")]
+        assert_eq!(
+            Arguments::parse(&["--picture-server", "http://127.0.0.1:4001"])
+                .picture_server
+                .as_deref(),
+            Some("http://127.0.0.1:4001")
         );
         // what follows the link is part of it, however it looks
         let parsed = Arguments::parse(&[

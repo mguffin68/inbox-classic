@@ -399,7 +399,7 @@ impl Help {
             .find(|topic| topic.id == id)
             .map(|topic| topic.title);
         self.page.set_title(&title.unwrap_or_else(|| t!(HelpTitle)));
-        self.view.show(&document, false);
+        self.view.show(&document);
         self.back.set_sensitive(self.at.get() > 0);
         self.forward
             .set_sensitive(self.at.get() + 1 < self.history.borrow().len());

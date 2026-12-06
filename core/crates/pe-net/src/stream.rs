@@ -132,12 +132,31 @@ fn interleaved(addresses: Vec<SocketAddr>) -> Vec<SocketAddr> {
 /// A TCP connection to the first address of `host` that answers: each next one is tried when the one before failed
 /// or did not answer within [`NEXT_ADDRESS_AFTER`], the others are dropped once one connects
 async fn connect_any(host: &str, port: u16) -> io::Result<TcpStream> {
-    let addresses = interleaved(
-        tokio::net::lookup_host((host, port))
-            .await
-            .map_err(unresolved)?
-            .collect(),
-    );
+    let addresses = tokio::net::lookup_host((host, port))
+        .await
+        .map_err(unresolved)?
+        .collect();
+    connect_first(addresses).await
+}
+
+/// The addresses of `host:port`, resolved by the system; an error marked as [`Error::host_absent`] when it has none
+pub(crate) async fn resolve(host: &str, port: u16) -> io::Result<Vec<SocketAddr>> {
+    let addresses: Vec<SocketAddr> = tokio::net::lookup_host((host, port))
+        .await
+        .map_err(unresolved)?
+        .collect();
+    if addresses.is_empty() {
+        return Err(unresolved(io::Error::new(
+            io::ErrorKind::NotFound,
+            "no address for the host",
+        )));
+    }
+    Ok(addresses)
+}
+
+/// A TCP connection to the first of `addresses` that answers, tried as [`connect_any`] tries a host's
+pub(crate) async fn connect_first(addresses: Vec<SocketAddr>) -> io::Result<TcpStream> {
+    let addresses = interleaved(addresses);
     let mut pending = addresses.into_iter().peekable();
     let mut attempts = tokio::task::JoinSet::new();
     let mut last_error = None;

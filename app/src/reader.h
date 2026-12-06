@@ -55,9 +55,6 @@ public:
     // the views of the messages `readers` show built again, after a setting they follow changed (the previews of their
     // files): one after the other, as the core builds one view at a time and drops one started before the newest
     static void Rebuild(std::vector<Reader*> readers);
-    // whether the message shown shows its pictures from the internet: asked for, or loaded by themselves (Options'
-    // setting, a trusted sender the provider confirmed)
-    bool PicturesShown() const;
     // the message as it is shown, with the pictures the user allowed, in the Print window over `owner`
     void Print(HWND owner);
     // File > Print Conversation: every message of the conversation shown, one after another; the message alone

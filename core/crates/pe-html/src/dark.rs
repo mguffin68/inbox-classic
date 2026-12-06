@@ -39,6 +39,93 @@ pub fn dark() -> bool {
     DARK.load(Ordering::Relaxed)
 }
 
+/// The colours of the dark documents in a desktop's theme in place of the core's own (the Linux app on Omarchy,
+/// docs/omarchy-pictures-plan.md part C): each a `#rrggbb` the caller checked. The special colours (a failed delivery's
+/// red, a warning's amber) stay the core's
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DarkTones {
+    /// The page
+    pub background: String,
+    /// The text
+    pub text: String,
+    /// Text that says less (captions, details)
+    pub secondary: String,
+    pub link: String,
+    /// A surface on the page (a card, a tile)
+    pub raised: String,
+    /// One higher (a button, a fold's ••• button)
+    pub raised_more: String,
+    /// A button under the mouse
+    pub hover: String,
+    /// A line between parts
+    pub line: String,
+    /// A line that is meant to be seen (a button's edge)
+    pub line_strong: String,
+}
+
+impl DarkTones {
+    /// The core's own tones, each with the colours of the dark style sheets it stands for
+    fn mapping(&self) -> [(&'static [&'static str], &str); 9] {
+        [
+            (&["#1e1f22"], &self.background),
+            (&["#e3e3e6", "color:#fff"], &self.text),
+            (&["#b9b9be", "#c6c6ca", "#d6d6da", "#a6a6ab"], &self.secondary),
+            (&["#8ab4f8", "#6a8fc0"], &self.link),
+            (&["#2a2b2f"], &self.raised),
+            (&["#36373b", "#3a3b40"], &self.raised_more),
+            (&["#45474d"], &self.hover),
+            (&["#45464b"], &self.line),
+            (&["#55565b", "#5a5b61", "#6b6c72", "#77787d"], &self.line_strong),
+        ]
+    }
+}
+
+#[cfg(not(test))]
+static TONES: std::sync::RwLock<Option<DarkTones>> = std::sync::RwLock::new(None);
+
+#[cfg(test)]
+thread_local! {
+    static TEST_TONES: std::cell::RefCell<Option<DarkTones>> = const { std::cell::RefCell::new(None) };
+}
+
+/// The dark documents built from now on in `tones` (None: the core's own)
+pub fn set_dark_tones(tones: Option<DarkTones>) {
+    let tones = tones.filter(|tones| {
+        tones.mapping().iter().all(|(_, colour)| {
+            colour.len() == 7 && colour.starts_with('#') && colour[1..].bytes().all(|b| b.is_ascii_hexdigit())
+        })
+    });
+    #[cfg(test)]
+    TEST_TONES.with(|set| *set.borrow_mut() = tones);
+    #[cfg(not(test))]
+    {
+        *TONES.write().unwrap_or_else(|p| p.into_inner()) = tones;
+    }
+}
+
+/// A dark style sheet of the core's in the tones set ([`set_dark_tones`]), as it is without
+pub(crate) fn toned(css: &str) -> std::borrow::Cow<'_, str> {
+    #[cfg(test)]
+    let tones = TEST_TONES.with(|set| set.borrow().clone());
+    #[cfg(not(test))]
+    let tones = TONES.read().unwrap_or_else(|p| p.into_inner()).clone();
+    let Some(tones) = tones else {
+        return std::borrow::Cow::Borrowed(css);
+    };
+    let mut out = css.to_string();
+    for (ours, theirs) in tones.mapping() {
+        for colour in ours {
+            // `color:#fff` is the white text of a button under the mouse: the text colour (white elsewhere stays)
+            let theirs = match colour.strip_suffix("#fff") {
+                Some(property) => format!("{property}{theirs}"),
+                None => theirs.to_string(),
+            };
+            out = out.replace(colour, &theirs);
+        }
+    }
+    std::borrow::Cow::Owned(out)
+}
+
 /// How a message looks in a dark window
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Look {
@@ -253,6 +340,53 @@ pub(crate) fn card_dark(class: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn catppuccin() -> DarkTones {
+        DarkTones {
+            background: "#1e1e2e".into(),
+            text: "#cdd6f4".into(),
+            secondary: "#a6adc8".into(),
+            link: "#89b4fa".into(),
+            raised: "#2a2b3c".into(),
+            raised_more: "#313244".into(),
+            hover: "#3b3c50".into(),
+            line: "#45475a".into(),
+            line_strong: "#585b70".into(),
+        }
+    }
+
+    /// A desktop's theme takes the place of every neutral dark tone of the core's style sheets; the colours that mean
+    /// something (a failure's red, a warning's amber) stay
+    #[test]
+    fn dark_tones_of_a_desktop_theme() {
+        assert_eq!(toned(DOCUMENT_DARK), DOCUMENT_DARK);
+        set_dark_tones(Some(catppuccin()));
+        let document = toned(DOCUMENT_DARK).into_owned();
+        assert!(
+            document.contains("html{background:#1e1e2e;color:#cdd6f4}"),
+            "{document}"
+        );
+        assert!(document.contains("a{color:#89b4fa}"), "{document}");
+        assert!(
+            document.contains("summary:hover{background:#45475a;color:#cdd6f4}"),
+            "{document}"
+        );
+        let card = toned(&card_dark("k")).into_owned();
+        assert!(card.contains("background:#2a2b3c!important"), "{card}");
+        assert!(card.contains("--accent:#ff8a7a!important"), "{card}");
+        assert!(card.contains("--accent:#e8b55c!important"), "{card}");
+        for ours in ["#1e1f22", "#e3e3e6", "#8ab4f8", "#2a2b2f", "#45464b", "#b9b9be"] {
+            assert!(!document.contains(ours) && !card.contains(ours), "{ours}");
+        }
+        // what is not a colour is refused whole: the core's own tones then
+        set_dark_tones(Some(DarkTones {
+            link: "red}*{x:y".into(),
+            ..catppuccin()
+        }));
+        assert_eq!(toned(DOCUMENT_DARK), DOCUMENT_DARK);
+        set_dark_tones(None);
+        assert_eq!(toned(DOCUMENT_DARK), DOCUMENT_DARK);
+    }
 
     /// A message that only names prefers-color-scheme in its text brings no dark styles; one with them in a style
     /// element does
