@@ -78,6 +78,20 @@ gtk-sign-in-again-ask =
 gtk-default-app-not-installed = Den här kopian av Inbox Classic har inte installerats, så systemet visar den inte som ett e-postprogram. Installera den för att kunna välja den.
 gtk-default-app-now = Inbox Classic är nu ditt standardprogram för e-post: e-postlänkar öppnar ett nytt meddelande här.
 gtk-default-app-failed = Inbox Classic kunde inte göras till standardprogram för e-post.
+# review: new
+gtk-omarchy-mail-keys = Öppna Inbox Classic med Super+Skift+E
+# review: new
+gtk-omarchy-mail-keys-note = Super+Skift+Alt+E börjar ett nytt meddelande. Avstängt gäller Omarchys egna kortkommandon.
+# review: new
+gtk-omarchy-mail-keys-taken = Dina egna kortkommandon använder redan de här tangenterna.
+# review: new
+gtk-omarchy-mail-keys-question = Vill du öppna Inbox Classic med Super+Skift+E?
+# review: new
+gtk-omarchy-mail-keys-question-detail = Super+Skift+Alt+E skulle då börja ett nytt meddelande. Du kan ändra det senare i Inställningar.
+# review: new
+gtk-omarchy-mail-keys-use = _Använd tangenterna
+# review: new
+gtk-omarchy-mail-keys-failed = Kortkommandona kunde inte ändras: { $error }
 
 ## Buttons and words used in many windows
 

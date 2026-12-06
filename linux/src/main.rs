@@ -28,6 +28,7 @@ mod icons;
 mod keys;
 mod list_load;
 mod list_selection;
+mod mail_keys;
 mod mailbox;
 mod message_window;
 mod messages;

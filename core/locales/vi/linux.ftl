@@ -70,6 +70,20 @@ gtk-sign-in-again-ask =
 gtk-default-app-not-installed = Bản Inbox Classic này chưa được cài đặt, nên hệ thống không liệt kê nó là ứng dụng thư. Hãy cài đặt để có thể chọn nó.
 gtk-default-app-now = Inbox Classic giờ là ứng dụng thư mặc định của bạn: liên kết email sẽ mở một thư mới tại đây.
 gtk-default-app-failed = Không thể đặt Inbox Classic làm ứng dụng thư mặc định.
+# review: new
+gtk-omarchy-mail-keys = Mở Inbox Classic bằng Super+Shift+E
+# review: new
+gtk-omarchy-mail-keys-note = Super+Shift+Alt+E bắt đầu một thư mới. Khi tắt, phím tắt của Omarchy sẽ được dùng.
+# review: new
+gtk-omarchy-mail-keys-taken = Các phím tắt riêng của bạn đã dùng những phím này.
+# review: new
+gtk-omarchy-mail-keys-question = Mở Inbox Classic bằng Super+Shift+E?
+# review: new
+gtk-omarchy-mail-keys-question-detail = Khi đó Super+Shift+Alt+E sẽ bắt đầu một thư mới. Bạn có thể thay đổi điều này sau trong Cài đặt.
+# review: new
+gtk-omarchy-mail-keys-use = _Dùng các phím
+# review: new
+gtk-omarchy-mail-keys-failed = Không thể thay đổi phím tắt: { $error }
 
 ## Các nút và chữ dùng trong nhiều cửa sổ
 

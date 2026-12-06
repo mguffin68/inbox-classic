@@ -77,6 +77,20 @@ gtk-sign-in-again-ask =
 gtk-default-app-not-installed = Abyste mohli zvolit Inbox Classic jako poštovní aplikaci v systému, nejprve jej nainstalujte.
 gtk-default-app-now = Inbox Classic je teď vaše výchozí poštovní aplikace: e-mailové odkazy zde otevřou novou zprávu.
 gtk-default-app-failed = Inbox Classic nelze nastavit jako výchozí poštovní aplikaci.
+# review: new
+gtk-omarchy-mail-keys = Otevírat Inbox Classic klávesami Super+Shift+E
+# review: new
+gtk-omarchy-mail-keys-note = Super+Shift+Alt+E začne novou zprávu. Když je vypnuto, platí klávesové zkratky Omarchy.
+# review: new
+gtk-omarchy-mail-keys-taken = Tyto klávesy už používají vaše vlastní klávesové zkratky.
+# review: new
+gtk-omarchy-mail-keys-question = Otevírat Inbox Classic klávesami Super+Shift+E?
+# review: new
+gtk-omarchy-mail-keys-question-detail = Super+Shift+Alt+E by pak začínalo novou zprávu. Později to můžete změnit v Předvolbách.
+# review: new
+gtk-omarchy-mail-keys-use = _Použít klávesy
+# review: new
+gtk-omarchy-mail-keys-failed = Klávesové zkratky se nepodařilo změnit: { $error }
 
 ## Buttons and words used in many windows
 

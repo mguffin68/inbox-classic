@@ -78,6 +78,20 @@ gtk-sign-in-again-ask =
 gtk-default-app-not-installed = Inbox Classic n'est pas installé et ne figure donc pas dans la liste des applications de messagerie du système. Installez-le pour le choisir comme application par défaut.
 gtk-default-app-now = Inbox Classic est maintenant votre application de messagerie par défaut : les liens e-mail ouvrent un nouveau message ici.
 gtk-default-app-failed = Impossible de définir Inbox Classic comme application de messagerie par défaut.
+# review: new
+gtk-omarchy-mail-keys = Ouvrir Inbox Classic avec Super+Maj+E
+# review: new
+gtk-omarchy-mail-keys-note = Super+Maj+Alt+E commence un nouveau message. Désactivé, les raccourcis d’Omarchy s’appliquent.
+# review: new
+gtk-omarchy-mail-keys-taken = Vos propres raccourcis clavier utilisent déjà ces touches.
+# review: new
+gtk-omarchy-mail-keys-question = Ouvrir Inbox Classic avec Super+Maj+E ?
+# review: new
+gtk-omarchy-mail-keys-question-detail = Super+Maj+Alt+E commencerait alors un nouveau message. Vous pourrez changer cela plus tard dans les Préférences.
+# review: new
+gtk-omarchy-mail-keys-use = _Utiliser les touches
+# review: new
+gtk-omarchy-mail-keys-failed = Les raccourcis clavier n’ont pas pu être modifiés : { $error }
 
 ## Buttons and words used in many windows
 

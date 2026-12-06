@@ -77,6 +77,20 @@ gtk-sign-in-again-ask =
 gtk-default-app-not-installed = Az Inbox Classic ezen példánya nincs telepítve, ezért a rendszer nem sorolja a levelezőalkalmazások közé. Telepítse, hogy kiválaszthassa.
 gtk-default-app-now = Az Inbox Classic mostantól az alapértelmezett levelezőalkalmazás: az e-mail-hivatkozások itt nyitnak új üzenetet.
 gtk-default-app-failed = Az Inbox Classicot nem sikerült alapértelmezett levelezőalkalmazássá tenni.
+# review: new
+gtk-omarchy-mail-keys = Az Inbox Classic megnyitása a Super+Shift+E billentyűkkel
+# review: new
+gtk-omarchy-mail-keys-note = A Super+Shift+Alt+E új üzenetet kezd. Kikapcsolva az Omarchy saját billentyűparancsai érvényesek.
+# review: new
+gtk-omarchy-mail-keys-taken = A saját billentyűparancsai már használják ezeket a billentyűket.
+# review: new
+gtk-omarchy-mail-keys-question = A Super+Shift+E nyissa meg az Inbox Classicot?
+# review: new
+gtk-omarchy-mail-keys-question-detail = Ekkor a Super+Shift+Alt+E új üzenetet kezdene. Ezt később a Beállításokban módosíthatja.
+# review: new
+gtk-omarchy-mail-keys-use = _Billentyűk használata
+# review: new
+gtk-omarchy-mail-keys-failed = A billentyűparancsokat nem sikerült módosítani: { $error }
 
 ## Buttons and words used in many windows
 

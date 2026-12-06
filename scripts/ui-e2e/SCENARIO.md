@@ -1095,6 +1095,22 @@ A Hyprland of the test's own (its two sockets, the main window in its list of wi
 - with the main window tagged as Omarchy tags a window on a floating workspace, whose title bar has its own close, maximize and minimize buttons, the header bar shows no window buttons of its own
 - told the window was tiled again (an event, then a list without the tag), the header bar has its buttons back
 
+## 42b2. Omarchy's mail keys (Linux)
+
+Screenshots: `omarchy-3-mail-keys`, `omarchy-4-mail-keys-question`
+
+A key bindings file of the test's own in place of `~/.config/hypr/bindings.lua`, with one binding of the user's:
+
+- Preferences > General has the switch "Open Inbox Classic with Super+Shift+E", off
+- on: the file ends in the marked block (Super+Shift+E opens Inbox Classic, Super+Shift+Alt+E a new message), the
+  user's own line kept, and the file as it was is kept beside it (`omarchy-3-mail-keys`)
+- off: the file is byte for byte as it was
+- with the keys free, the question asked once Inbox Classic is the default mail app ("Open Inbox Classic with
+  Super+Shift+E?", Not Now or Use the Keys; `omarchy-4-mail-keys-question`): Use the Keys gives them to Inbox Classic
+- with a line of the user's own that binds Super+Shift+E, the switch is greyed and says the user's own key bindings
+  use the keys
+- off Omarchy (no bindings file), there is no such switch
+
 ## 42c. The accounts' order
 
 Screenshot: `all-inboxes-4-reorder`

@@ -809,14 +809,49 @@ pub async fn make_default_mail_app(window: gtk::Widget) {
         .and_then(|current| current.id())
         .as_deref()
         == Some(desktop.as_str());
+    let default = ours || app.set_as_default_for_type("x-scheme-handler/mailto").is_ok();
     let said = if ours {
         t!(UiDefaultAppIs)
-    } else if app.set_as_default_for_type("x-scheme-handler/mailto").is_ok() {
+    } else if default {
         t!(GtkDefaultAppNow)
     } else {
         t!(GtkDefaultAppFailed)
     };
-    ui::alert(&window, TITLE, &said).await;
+    // on Omarchy with its mail keys free, one question that says this too; elsewhere, what came of it
+    if default && crate::mail_keys::current() == Some(crate::mail_keys::KeysState::Free) {
+        offer_mail_keys(&window, &said).await;
+    } else {
+        ui::alert(&window, TITLE, &said).await;
+    }
+}
+
+/// On Omarchy, with its mail keys free: whether Super+Shift+E should open Inbox Classic, asked once the app is the
+/// default mail app, after `said` (what came of making it so)
+pub(crate) async fn offer_mail_keys(window: &gtk::Widget, said: &str) {
+    if crate::mail_keys::current() != Some(crate::mail_keys::KeysState::Free) {
+        return;
+    }
+    let body = format!("{said}\n\n{}", t!(GtkOmarchyMailKeysQuestionDetail));
+    let not_now = crate::words::plain(crate::words::Text::UiKeysNotNow);
+    let use_them = t!(GtkOmarchyMailKeysUse);
+    let answer = ui::ask(
+        window,
+        &t!(GtkOmarchyMailKeysQuestion),
+        &body,
+        &[("not-now", not_now.as_str()), ("use", use_them.as_str())],
+        "use",
+        "not-now",
+        None,
+    )
+    .await;
+    if answer != "use" {
+        return;
+    }
+    if let Err(error) = crate::mail_keys::set(true) {
+        let error = error.to_string();
+        ui::alert(window, TITLE, &t!(GtkOmarchyMailKeysFailed, error = error.as_str())).await;
+    }
+    crate::preferences::refresh_mail_keys();
 }
 
 fn show_about() {

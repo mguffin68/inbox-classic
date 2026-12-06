@@ -103,6 +103,14 @@ id = "eml_default"
 kind = "button"
 label = "ui-eml-default"
 
+# Omarchy's Super+Shift+E and Super+Shift+Alt+E for Inbox Classic (linux/src/mail_keys.rs), shown on Omarchy 4 only
+[[page.group.setting]]
+id = "omarchy_mail_keys"
+kind = "switch"
+label = "gtk-omarchy-mail-keys"
+note = "gtk-omarchy-mail-keys-note"
+platforms = ["linux"]
+
 [[page.group]]
 id = "updates"
 label = "mac-settings-updates"

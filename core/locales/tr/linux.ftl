@@ -78,6 +78,20 @@ gtk-sign-in-again-ask =
 gtk-default-app-not-installed = Inbox Classic'in bu kopyası kurulu olmadığı için sistem uygulamayı posta programları arasında göstermiyor. Seçebilmek için önce yükleyin.
 gtk-default-app-now = Inbox Classic artık varsayılan posta uygulamanız: e-posta bağlantıları burada yeni bir ileti açar.
 gtk-default-app-failed = Inbox Classic varsayılan posta uygulaması yapılamadı.
+# review: new
+gtk-omarchy-mail-keys = Inbox Classic'i Super+Shift+E ile aç
+# review: new
+gtk-omarchy-mail-keys-note = Super+Shift+Alt+E yeni bir ileti başlatır. Kapalıyken Omarchy'nin kendi kısayolları geçerlidir.
+# review: new
+gtk-omarchy-mail-keys-taken = Kendi klavye kısayollarınız bu tuşları zaten kullanıyor.
+# review: new
+gtk-omarchy-mail-keys-question = Inbox Classic Super+Shift+E ile açılsın mı?
+# review: new
+gtk-omarchy-mail-keys-question-detail = Super+Shift+Alt+E de yeni bir ileti başlatır. Bunu daha sonra Tercihler'den değiştirebilirsiniz.
+# review: new
+gtk-omarchy-mail-keys-use = Tuşları _Kullan
+# review: new
+gtk-omarchy-mail-keys-failed = Klavye kısayolları değiştirilemedi: { $error }
 
 ## Birçok pencerede kullanılan düğmeler ve sözcükler
 
