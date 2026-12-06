@@ -1017,8 +1017,7 @@ final class Reader: NSObject {
     private func printDocument(_ document: String) {
         guard let info = messageView?.info else { return }
         TestHooks.printDocument?(document)
-        Printer.print(document, pictures: info.pointee.pictures_loaded || remoteImages,
-                      title: text(info.pointee.subject), owner: view.window)
+        Printer.print(document, title: text(info.pointee.subject), owner: view.window)
     }
 
     // ---- Find in This Message ----

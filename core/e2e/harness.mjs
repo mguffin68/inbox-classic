@@ -5,6 +5,10 @@
 // the issuer of the OAuth provider when the configuration has `oauth` (null without). A configuration with `second`
 // starts a second server with that configuration and a mailbox of its own (ImapKit's users share one mailbox), for a
 // second account, and adds `"second": { "imap": port, "smtp": port, "rest": port }`; both have the same certificate.
+// The same server plays a picture server on the internet for the messages' pictures (the apps take it with
+// `--picture-server http://127.0.0.1:<pgp>`, the one address on this computer the core then fetches pictures from):
+// `GET /pictures/<name>.png` answers the PNG of that name in `pictures/` (404 for any other), and
+// `GET /pictures/requests` lists the paths asked so far, so a test sees what the core fetched and how often.
 // It also answers `POST http://127.0.0.1:<pgp>/pgp/check` (`"pgp": port` in that line): a sent message checked with
 // OpenPGP.js (pgp.mjs `check`), for the UI tests to see that what they signed and encrypted reads as such elsewhere.
 // `storageFile` names a JSON file of ImapKit's `storage` to start from, in place of `storage` (the deep test's
@@ -19,6 +23,7 @@ import { dirname, join } from 'node:path';
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 import imapkit from 'imapkit';
 import * as openpgp from 'openpgp';
 import { check } from './pgp.mjs';
@@ -220,6 +225,10 @@ function lookup(path, query) {
     return null;
 }
 
+// The paths of `/pictures/` asked, in order
+const pictureRequests = [];
+const here = dirname(fileURLToPath(import.meta.url));
+
 const pgp = createServer((req, res) => {
     const answer = (status, body) => {
         res.writeHead(status, { 'Content-Type': 'application/json' });
@@ -227,6 +236,27 @@ const pgp = createServer((req, res) => {
     };
     const url = new URL(req.url, 'http://127.0.0.1');
     const path = url.pathname;
+    if (req.method === 'GET' && path === '/pictures/requests') {
+        return answer(200, pictureRequests);
+    }
+    if (req.method === 'GET' && path.startsWith('/pictures/')) {
+        pictureRequests.push(path);
+        const name = path.slice('/pictures/'.length);
+        let picture = null;
+        if (/^[a-z0-9-]+\.png$/.test(name)) {
+            try {
+                picture = readFileSync(join(here, 'pictures', name));
+            } catch {
+                picture = null;
+            }
+        }
+        if (!picture) {
+            res.writeHead(404, { 'Content-Type': 'text/plain' });
+            return res.end('not found');
+        }
+        res.writeHead(200, { 'Content-Type': 'image/png', 'Content-Length': picture.length });
+        return res.end(picture);
+    }
     if (req.method === 'GET' && path === '/pgp/uploads') {
         return answer(200, uploads);
     }

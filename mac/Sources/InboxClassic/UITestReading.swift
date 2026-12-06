@@ -397,7 +397,7 @@ extension UITest {
             + "Date: \(rfc2822(Date()))\r\nMessage-ID: <\(id)@shop.example>\r\nMIME-Version: 1.0\r\n"
             + "Content-Type: text/html; charset=utf-8\r\n\r\n"
             + "<p>New in the shop this week.</p>"
-            + "<p><img src=\"https://nodemailer.com/img/nm_logo_200x136.png\" width=\"200\" height=\"136\" alt=\"This week\"></p>\r\n"
+            + "<p><img src=\"http://127.0.0.1:\(port("pgp"))/pictures/photo.png\" width=\"200\" height=\"136\" alt=\"This week\"></p>\r\n"
     }
 
     /// the message with `subject` of the Inbox shown in the reading pane

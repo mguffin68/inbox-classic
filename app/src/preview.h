@@ -21,12 +21,13 @@ public:
     // a find waits for its count on the timer `findTimer` of `owner`, which hands it to FindSettled (none for a view
     // that never finds, the help)
     void Create(HWND parent, std::function<void(const std::wstring&)> onError, HWND owner = nullptr, UINT_PTR findTimer = 0);
-    // remoteImages lets images from the network load, for this document only. `parts`: the documents of a page of
+    // Nothing comes from the network: a message's pictures on the internet, once allowed, come from the core under
+    // /pv/ as its other pictures do. `parts`: the documents of a page of
     // parts (a signed or encrypted message, UTF-8), each in a frame of its own that asks for `part-N` beside the page;
     // their frames are sized to their documents once it loaded
     // `previewToken`: the token of the view whose document it is (PeMessageInfo.preview_token), whose previews' pictures
     // its page asks for under /pv/ (ServePreviews); the previews of the document before are ended
-    void Show(const std::wstring& html, bool remoteImages = false, std::vector<std::string> parts = {}, const char* previewToken = nullptr);
+    void Show(const std::wstring& html, std::vector<std::string> parts = {}, const char* previewToken = nullptr);
     // before Create: the pictures of the previews of attachments its documents show, asked of `core` (pe_preview_ask)
     // and answered once the core has them (Answered), never waited for on the window thread
     void ServePreviews(PeCore* core) { core_ = core; }
@@ -143,7 +144,6 @@ private:
     unsigned shown_ = 0;
     // the number of the newest of those that finished loading (Loaded)
     unsigned loaded_ = 0;
-    bool remoteImages_ = false;
     // the documents of the parts of the page shown, in frames sized by Measure(); none for another page
     std::vector<std::string> parts_;
     // the core its previews are asked of (none: the help, which has none), the token of the document shown, and its

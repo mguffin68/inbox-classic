@@ -512,6 +512,22 @@ pub unsafe extern "C" fn pe_core_use_test_key_server(core: *const PeCore, base: 
     unsafe { with(core, false, |core| core.use_test_key_server(base)) }
 }
 
+/// The UI tests' `--picture-server <url>`: the one address on this computer a message's pictures may come from (the
+/// e2e harness plays a picture server on the internet); everywhere else pictures come only from public addresses.
+/// False for anything but a loopback `http://127.0.0.1:<port>`; call it right after `pe_core_open`.
+///
+/// # Safety
+/// `core` must be a live handle, `base` a NUL-terminated string.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn pe_core_use_test_picture_server(core: *const PeCore, base: *const c_char) -> bool {
+    // SAFETY: as the caller guarantees
+    let Some(base) = (unsafe { arg(base) }) else {
+        return false;
+    };
+    // SAFETY: as the caller guarantees
+    unsafe { with(core, false, |core| core.use_test_picture_server(base)) }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

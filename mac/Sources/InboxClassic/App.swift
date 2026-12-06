@@ -26,6 +26,9 @@ public struct Arguments {
     public var language: String?
     /// --key-server <url>: a loopback http server for the lookups of keys (UI tests)
     public var keyServer: String?
+    /// --picture-server <url>: a loopback http server, the one address on this computer that a message's pictures
+    /// may come from (UI tests)
+    public var pictureServer: String?
 
     public init(_ arguments: [String]) {
         var rest = arguments.dropFirst().makeIterator()
@@ -42,6 +45,7 @@ public struct Arguments {
             case "--background": background = true
             case "--language": language = rest.next()
             case "--key-server": keyServer = rest.next()
+            case "--picture-server": pictureServer = rest.next()
             default:
                 if argument.lowercased().hasPrefix("mailto:") {
                     mailto = argument
@@ -254,6 +258,9 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValid
         self.core = core
         if let url = arguments.keyServer {
             _ = url.withCString { pe_core_use_test_key_server(core.handle, $0) }
+        }
+        if let url = arguments.pictureServer {
+            _ = url.withCString { pe_core_use_test_picture_server(core.handle, $0) }
         }
         // the documents dark in a dark window, as Settings has it (Windows keeps them light)
         pe_follow_dark_windows(core.handle)

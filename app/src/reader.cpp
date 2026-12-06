@@ -1695,11 +1695,6 @@ void Reader::LoadPictures() {
     }
 }
 
-bool Reader::PicturesShown() const {
-    const PeMessageInfo* info = Info();
-    return remoteImages_ || (info && info->pictures_loaded);
-}
-
 void Reader::ChoosePictures() {
     const PeMessageInfo* info = Info();
     if (!info) {
@@ -1770,7 +1765,7 @@ void Reader::Print(HWND owner) {
         }
     }
     // the message as it is shown, with the pictures the user allowed or the core loaded
-    OpenPrintWindow(owner, preview_.Environment(), info->print_document, PicturesShown(), Text(info->subject));
+    OpenPrintWindow(owner, preview_.Environment(), info->print_document, Text(info->subject));
 }
 
 void Reader::PrintConversation(HWND owner) {
@@ -1848,7 +1843,7 @@ void Reader::PrintReady(uint64_t request) {
     core::String document(pe_print_result(core_, request));
     const PeMessageInfo* info = Info();
     if (document && info && IsWindow(printOwner_)) {
-        OpenPrintWindow(printOwner_, preview_.Environment(), document.get(), PicturesShown(), Text(info->subject));
+        OpenPrintWindow(printOwner_, preview_.Environment(), document.get(), Text(info->subject));
     }
 }
 

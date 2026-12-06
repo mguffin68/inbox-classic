@@ -1353,6 +1353,9 @@ struct Arguments {
     // --key-server <url>: keys are looked up on this server on this computer (the UI test's harness), never on the
     // internet
     std::wstring keyServer;
+    // --picture-server <url>: with --test-hooks only, the UI test's picture server on this computer, the one address
+    // there that a message's pictures may come from
+    std::wstring pictureServer;
     // --language <code>: the windows in that language (`de`; `qps` the pseudo-language of the UI test), whatever
     // Options says
     std::wstring language;
@@ -1435,6 +1438,9 @@ void ReadArguments() {
         } else if (arg == L"--key-server" && i + 1 < count) {
             g_arguments.keyServer = argv[++i];
             keep(g_arguments.keyServer);
+        } else if (arg == L"--picture-server" && i + 1 < count) {
+            g_arguments.pictureServer = argv[++i];
+            keep(g_arguments.pictureServer);
         } else if (arg == L"--pin-certificate" && i + 1 < count) {
             g_arguments.certificate = argv[++i];
             keep(g_arguments.certificate);
@@ -1480,6 +1486,10 @@ bool OpenCore(HWND hwnd) {
     }
     if (g_core && !g_arguments.keyServer.empty()) {
         pe_core_use_test_key_server(g_core.get(), core::Narrow(g_arguments.keyServer).c_str());
+    }
+    // the test's picture server only for a test run, as --opened-files-log
+    if (g_core && g_arguments.testHooks && !g_arguments.pictureServer.empty()) {
+        pe_core_use_test_picture_server(g_core.get(), core::Narrow(g_arguments.pictureServer).c_str());
     }
     if (g_core && g_arguments.testHooks) {
         pe_set_download_ahead(g_core.get(), PE_DOWNLOAD_AHEAD_NEVER);

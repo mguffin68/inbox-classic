@@ -8,6 +8,10 @@
 //! of its preview ([`InlineOptions::size`]), so the text does not move when the picture comes; with one of them, the
 //! other by the picture's proportions. A picture the core can not draw (HEIC, a broken file) is answered with a plain
 //! placeholder, never the sender's bytes.
+//!
+//! A picture on the internet, once the user allowed the message's pictures, is routed the same way
+//! (docs/omarchy-pictures-plan.md, part B): the core fetches it from its public address ([`InlinePicture::remote`]) and
+//! draws it as any other, so the web view never asks the network for anything and never decodes the sender's bytes.
 
 use std::borrow::Cow;
 use std::collections::{HashMap, HashSet};
@@ -48,12 +52,18 @@ pub struct InlineOptions<'a> {
 #[derive(Clone, PartialEq, Eq)]
 pub struct InlinePicture {
     pub number: usize,
+    /// Its bytes; empty for a picture on the internet, which the core fetches first
     pub bytes: Arc<Vec<u8>>,
+    /// The address of a picture on the internet (`http:`, `https:` or `//`), as the message wrote it
+    pub remote: Option<String>,
 }
 
 impl std::fmt::Debug for InlinePicture {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "InlinePicture({}, {} bytes)", self.number, self.bytes.len())
+        match &self.remote {
+            Some(url) => write!(f, "InlinePicture({}, {url})", self.number),
+            None => write!(f, "InlinePicture({}, {} bytes)", self.number, self.bytes.len()),
+        }
     }
 }
 
@@ -63,6 +73,8 @@ enum Origin {
     Part(usize),
     /// A `data:` address's bytes
     Data(Arc<Vec<u8>>),
+    /// An address on the internet
+    Remote(String),
 }
 
 #[derive(Default)]
@@ -71,6 +83,8 @@ struct State {
     parts: HashMap<usize, usize>,
     /// The number of each `data:` picture, by its bytes
     data: HashMap<Arc<Vec<u8>>, usize>,
+    /// The number of each picture on the internet, by its address
+    remote: HashMap<String, usize>,
     /// Every picture routed, in the order of the text
     routed: Vec<(usize, Origin)>,
     bytes: usize,
@@ -87,10 +101,14 @@ pub(crate) struct Router {
     first: usize,
     /// Content-ID, lowercased, to the picture's index and size; the first picture of an ID wins
     by_id: HashMap<String, (usize, usize)>,
+    /// The user allowed the message's pictures on the internet: they are routed too, else left as written (and
+    /// nothing loads them)
+    remote: bool,
     state: Mutex<State>,
 }
 
 /// What becomes of an address of the text
+#[derive(Debug, PartialEq, Eq)]
 pub(crate) enum Route {
     /// A preview address of the document
     To(String),
@@ -100,8 +118,18 @@ pub(crate) enum Route {
     Drop,
 }
 
+impl Route {
+    /// The preview address, None for an address that shows nothing
+    pub(crate) fn address(self) -> Option<String> {
+        match self {
+            Route::To(address) => Some(address),
+            Route::Keep | Route::Drop => None,
+        }
+    }
+}
+
 impl Router {
-    pub(crate) fn new(images: &[InlineImage], options: Option<&InlineOptions>) -> Router {
+    pub(crate) fn new(images: &[InlineImage], options: Option<&InlineOptions>, remote: bool) -> Router {
         let mut by_id = HashMap::new();
         for (index, image) in images.iter().enumerate() {
             if image.mime_type.starts_with("image/") {
@@ -114,8 +142,31 @@ impl Router {
             prefix: options.map(|options| format!("{PREVIEW_PATH}{}-", options.token)),
             first: options.map_or(INLINE_BASE, |options| options.first),
             by_id,
+            remote,
             state: Mutex::default(),
         }
+    }
+
+    /// Whether pictures on the internet are routed ([`Router::remote`])
+    pub(crate) fn routes_remote(&self) -> bool {
+        self.remote && self.prefix.is_some()
+    }
+
+    /// An address on the internet (`http:`, `https:`, `//`) of an `img`, a `background` or a CSS `url()`: a preview
+    /// address the core answers with the picture it fetched, when the user allowed the message's pictures; left as
+    /// written otherwise (nothing loads it)
+    pub(crate) fn remote(&self, url: &str) -> Route {
+        if !self.remote {
+            return Route::Keep;
+        }
+        let url = url.trim().to_string();
+        let mut state = self.state();
+        let known = state.remote.get(&url).copied();
+        // its size is not known before it is fetched: the core keeps to its own budget for these
+        self.address(&mut state, known, None, |state, number| {
+            state.remote.insert(url.clone(), number);
+            Origin::Remote(url)
+        })
     }
 
     fn state(&self) -> std::sync::MutexGuard<'_, State> {
@@ -131,7 +182,7 @@ impl Router {
         let mut state = self.state();
         state.noted.insert(id);
         let known = state.parts.get(&index).copied();
-        self.address(&mut state, known, size, |state, number| {
+        self.address(&mut state, known, Some(size), |state, number| {
             state.parts.insert(index, number);
             Origin::Part(index)
         })
@@ -146,19 +197,19 @@ impl Router {
         let mut state = self.state();
         let known = state.data.get(&bytes).copied();
         let size = bytes.len();
-        self.address(&mut state, known, size, |state, number| {
+        self.address(&mut state, known, Some(size), |state, number| {
             state.data.insert(bytes.clone(), number);
             Origin::Data(bytes)
         })
     }
 
     /// The address of a picture: its number when it was routed before (`known`), a new one while the limits allow,
-    /// the picture then noted by `note`
+    /// the picture then noted by `note`. `size` is its bytes, None for a picture on the internet (not known yet)
     fn address(
         &self,
         state: &mut State,
         known: Option<usize>,
-        size: usize,
+        size: Option<usize>,
         note: impl FnOnce(&mut State, usize) -> Origin,
     ) -> Route {
         let Some(prefix) = &self.prefix else {
@@ -168,14 +219,15 @@ impl Router {
             Some(number) => number,
             None => {
                 let number = self.first + state.routed.len();
+                let bytes = size.unwrap_or(0);
                 if state.routed.len() >= MAX_INLINE
                     || number > MAX_NUMBER
-                    || size == 0
-                    || state.bytes + size > MAX_INLINE_BYTES
+                    || size == Some(0)
+                    || state.bytes + bytes > MAX_INLINE_BYTES
                 {
                     return Route::Drop;
                 }
-                state.bytes += size;
+                state.bytes += bytes;
                 let origin = note(state, number);
                 state.routed.push((number, origin));
                 number
@@ -190,11 +242,21 @@ impl Router {
         let mut state = self.state();
         let pictures = std::mem::take(&mut state.routed)
             .into_iter()
-            .map(|(number, origin)| InlinePicture {
-                number,
-                bytes: match origin {
-                    Origin::Part(index) => Arc::new(images[index].data.to_vec()),
-                    Origin::Data(bytes) => bytes,
+            .map(|(number, origin)| match origin {
+                Origin::Part(index) => InlinePicture {
+                    number,
+                    bytes: Arc::new(images[index].data.to_vec()),
+                    remote: None,
+                },
+                Origin::Data(bytes) => InlinePicture {
+                    number,
+                    bytes,
+                    remote: None,
+                },
+                Origin::Remote(url) => InlinePicture {
+                    number,
+                    bytes: Arc::default(),
+                    remote: Some(url),
                 },
             })
             .collect();
@@ -560,7 +622,7 @@ mod tests {
             first: INLINE_BASE + 10,
             size: &|_| None,
         };
-        let router = Router::new(&[png], Some(&options));
+        let router = Router::new(&[png], Some(&options), false);
         let first = format!("{PREFIX}{}-0", INLINE_BASE + 10);
         assert!(matches!(router.part("cid:A@X"), Route::To(address) if address == first));
         assert!(matches!(router.part("CID:%3Ca@x%3E"), Route::To(address) if address == first));
@@ -576,12 +638,12 @@ mod tests {
         assert_eq!(noted, HashSet::from(["a@x".to_string()]));
 
         // no addresses for the document: its pictures show nothing
-        let router = Router::new(&[png], None);
+        let router = Router::new(&[png], None, false);
         assert!(matches!(router.part("cid:a@x"), Route::Drop));
         assert!(router.finish(&[png]).0.is_empty());
 
         // past the count
-        let router = Router::new(&[], Some(&options));
+        let router = Router::new(&[], Some(&options), false);
         for n in 0..MAX_INLINE {
             let url = format!(
                 "data:image/png;base64,{}",

@@ -993,12 +993,7 @@ impl Frame {
     fn load(&self, body: &DocumentView) {
         let view = self.view.borrow();
         let Some(view) = view.as_deref() else { return };
-        body.show_parts(
-            &view.document,
-            &view.part_documents,
-            view.preview_token.as_deref(),
-            self.pictures.get() || view.pictures_loaded,
-        );
+        body.show_parts(&view.document, &view.part_documents, view.preview_token.as_deref());
     }
 
     fn button(&self, icon: &str, tooltip: &str, name: &str) -> gtk::Button {

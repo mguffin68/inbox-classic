@@ -138,7 +138,7 @@ pub struct Reader {
 fn show_downloading(preview: &DocumentView, retry: &gtk::Box, size: u64) {
     retry.set_visible(false);
     let size = (size > 0).then_some(size);
-    preview.show(&pe_core::reader_page(pe_core::ReaderState::Downloading { size }), false);
+    preview.show(&pe_core::reader_page(pe_core::ReaderState::Downloading { size }));
 }
 
 /// The find bar over the message: a box to type in, closed with its button or Esc
@@ -1174,7 +1174,7 @@ impl Reader {
                 self.view_again();
             }
         } else if self.summary.borrow().is_none() {
-            self.pane.show(&no_message(!self.header.is_visible()), false);
+            self.pane.show(&no_message(!self.header.is_visible()));
         }
     }
 
@@ -1255,7 +1255,7 @@ impl Reader {
             print_dialog(&self.shown_view(), window.as_ref());
             return;
         };
-        print_document(&document, self.pictures_shown(), window.as_ref().clone());
+        print_document(&document, window.as_ref().clone());
     }
 
     /// File > Print Conversation: every message of the conversation shown, one after another
@@ -1278,18 +1278,13 @@ impl Reader {
         self.print_window.replace(Some(window));
     }
 
-    /// Whether the message's pictures from the internet are shown: asked for, or by themselves
-    fn pictures_shown(&self) -> bool {
-        self.remote_images.get() || self.view.borrow().as_ref().is_some_and(|v| v.pictures_loaded)
-    }
-
     /// The printout of the message with its previews made: printed over the window it was asked in
     fn print_ready(&self, request: u64) {
         self.print_request.set(0);
         let Some(window) = self.print_window.take() else { return };
         window.set_cursor(None);
         if let Some(document) = shell().core.print_result(request) {
-            print_document(&document, self.pictures_shown(), window);
+            print_document(&document, window);
         }
     }
 
@@ -1346,7 +1341,7 @@ impl Reader {
         // a message about to be shown takes the place of the one before in the stack, its web view kept for it
         if !loading || !self.stack.widget.is_visible() {
             self.show_pane();
-            self.pane.show(&no_message(!loading), false);
+            self.pane.show(&no_message(!loading));
         }
     }
 
@@ -1359,7 +1354,7 @@ impl Reader {
         }
         self.header.set_visible(false);
         self.show_pane();
-        self.pane.show(&summary.page(), false);
+        self.pane.show(&summary.page());
         *self.summary.borrow_mut() = Some(words);
     }
 
@@ -1421,10 +1416,8 @@ impl Reader {
         self.retry.set_visible(true);
         self.header.set_visible(true);
         self.show_pane();
-        self.pane.show(
-            &pe_core::reader_page(pe_core::ReaderState::Failed { kind, reason }),
-            false,
-        );
+        self.pane
+            .show(&pe_core::reader_page(pe_core::ReaderState::Failed { kind, reason }));
     }
 
     pub fn shows_failure(&self) -> bool {
@@ -2088,7 +2081,7 @@ const PRINT_WORLD: &str = "inbox-classic-print";
 
 /// `document` printed from a web view of its own, locked down as the reading pane's (none of the page's scripts, the
 /// app's own [`SYNC_PICTURES`] in a world of its own), once it has loaded
-fn print_document(document: &str, pictures: bool, window: gtk::Window) {
+fn print_document(document: &str, window: gtk::Window) {
     let view = DocumentView::new("print", false);
     view.manager().add_script(&webkit::UserScript::for_world(
         SYNC_PICTURES,
@@ -2113,7 +2106,7 @@ fn print_document(document: &str, pictures: bool, window: gtk::Window) {
             PRINTING.with(|p| p.borrow_mut().take());
         });
     });
-    view.show(document, pictures);
+    view.show(document);
     if let Some(before) = PRINTING.with(|p| p.borrow_mut().replace(view)) {
         before.release();
     }

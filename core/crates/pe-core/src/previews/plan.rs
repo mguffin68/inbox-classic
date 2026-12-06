@@ -96,6 +96,10 @@ impl PreviewPlan<'_> {
         picture: &pe_html::InlinePicture,
         keep: bool,
     ) -> Option<(u32, u32)> {
+        // a picture on the internet is not fetched while the view is built: it takes its place when it comes
+        if picture.remote.is_some() {
+            return None;
+        }
         let until = *self.inline_until.get_or_init(|| Instant::now() + INLINE_WAIT);
         let wait = until.saturating_duration_since(Instant::now());
         if wait.is_zero() {

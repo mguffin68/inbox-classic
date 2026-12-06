@@ -36,10 +36,6 @@ void FilterRequests(ICoreWebView2* view, ICoreWebView2Environment* environment, 
                     std::function<bool(const wchar_t* uri, std::string& document)> part = nullptr,
                     std::function<bool(const wchar_t* uri, ICoreWebView2WebResourceRequestedEventArgs* args)> later = nullptr);
 
-// a picture from the internet, which a page loads only when the user allowed it for the message shown: http(s), an
-// image, not the page's own address `url`
-bool IsRemoteImage(const wchar_t* uri, COREWEBVIEW2_WEB_RESOURCE_CONTEXT context, const wchar_t* url);
-
 // the settings of a page that runs its own script (the editor, the Print window): its script and its messages to the
 // window, and none of dev tools, host objects, script dialogs, the status bar, error pages or the browser keys (F5
 // would reload the page, Ctrl+P and Ctrl+F open browser windows); the context menu only when `contextMenu`
