@@ -341,13 +341,26 @@ final class UITest {
         window.displayIfNeeded()
         await pause(0.3)
         // the toolbar's glass platters come out as opaque white shapes in a cached drawing, which hide the icons of a
-        // dark window: they are left out of its picture (a light window's are white on white)
+        // dark window: they are left out of its picture (a light window's are white on white). The platter of a selected
+        // toolbar item (Settings' pane) is AppKit's private NSGlassView, which a cached drawing still draws hidden, so
+        // it is made transparent too
         let dark = window.effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-        let glass = dark ? views(NSGlassEffectView.self, in: frame).filter { !$0.isHidden } : []
-        glass.forEach { $0.isHidden = true }
+        func platters(in view: NSView) -> [NSView] {
+            let platter = view is NSGlassEffectView || String(describing: Swift.type(of: view)) == "NSGlassView"
+            return platter ? (view.isHidden ? [] : [view]) : view.subviews.flatMap(platters)
+        }
+        let glass = dark ? platters(in: frame) : []
+        let alphas = glass.map { $0.alphaValue }
+        glass.forEach {
+            $0.isHidden = true
+            $0.alphaValue = 0
+        }
         let rep = frame.bitmapImageRepForCachingDisplay(in: frame.bounds)
         rep.map { frame.cacheDisplay(in: frame.bounds, to: $0) }
-        glass.forEach { $0.isHidden = false }
+        for (view, alpha) in zip(glass, alphas) {
+            view.alphaValue = alpha
+            view.isHidden = false
+        }
         guard let rep else { return }
         let image = NSImage(size: frame.bounds.size)
         image.addRepresentation(rep)
