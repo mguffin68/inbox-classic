@@ -8010,6 +8010,9 @@ public static class Dragger {
     # ---- pictures from trusted senders ----
 
     Step 'pictures from trusted senders'
+    # its own clock and row finder, so -Only runs it without the steps before
+    $now = [DateTime]::UtcNow
+    $rowOf = { param($subject) @(SubjectRows $subject)[0] }
     $IDC_PICTURES_MENU = 234; $IDM_OPTIONS = 137; $IDC_OPTIONS_PICTURES = 665; $IDC_OPTIONS_TRUSTED = 667
     $IDC_TRUSTED_LIST = 669; $IDC_TRUSTED_REMOVE = 670; $IDC_TRUSTED_EMPTY = 671; $BM_SETCHECK = 0x00F1; $BM_GETCHECK = 0x00F0
     # a shop's newsletter with a picture on the internet: one the provider says shop.example signed, one it does not
