@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.28.1](https://github.com/postalsys/inbox-classic/compare/v0.28.0...v0.28.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **html:** a blocked picture is a quiet box with its alt text, not a broken one ([f9696ba](https://github.com/postalsys/inbox-classic/commit/f9696bae793c1e23adbb3bca9863c7fac9f89825))
+
 ## [0.28.0](https://github.com/postalsys/inbox-classic/compare/v0.27.1...v0.28.0) (2026-12-06)
 
 
