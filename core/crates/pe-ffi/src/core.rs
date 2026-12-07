@@ -204,6 +204,10 @@ pub enum PeEventKind {
     /// began or ended): read `pe_list_download` for the list shown, `pe_download_status_text` for the status bar and
     /// the folder tree's `downloading` marks again. A batch stored comes with a `FolderChanged` too.
     DownloadProgress = 44,
+    /// The server's BODYSTRUCTURE of `folder`/`uid` that `pe_message_fetch_structure` asked for is here, or could not
+    /// be fetched: an open Message Inspector of it builds itself again (`pe_inspect`), a Copy BODYSTRUCTURE waiting
+    /// for it copies `pe_message_body_structure`
+    StructureFetched = 45,
 }
 
 #[repr(C)]
@@ -285,6 +289,7 @@ impl Callback {
             Event::FolderChanged { account, folder } => (PeEventKind::FolderChanged, *account, *folder, 0),
             Event::DownloadProgress { account, folder } => (PeEventKind::DownloadProgress, *account, *folder, 0),
             Event::MessageReady { folder, uid } => (PeEventKind::MessageReady, 0, *folder, *uid),
+            Event::StructureFetched { folder, uid } => (PeEventKind::StructureFetched, 0, *folder, *uid),
             Event::Failed { account, .. } => (PeEventKind::Failed, *account, 0, 0),
             Event::MessageSent { account, .. } => (PeEventKind::MessageSent, *account, 0, 0),
             Event::SendWaiting { account, .. } => (PeEventKind::SendWaiting, *account, 0, 0),

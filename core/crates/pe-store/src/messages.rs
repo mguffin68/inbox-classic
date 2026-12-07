@@ -732,6 +732,15 @@ impl Store {
         Ok(changed > 0)
     }
 
+    /// Forgets the cached source of a message (Download Message Again); false when none was cached
+    pub fn remove_source(&self, folder: FolderId, uid: u64) -> Result<bool> {
+        let removed = self.db.execute(
+            "DELETE FROM bodies WHERE message_id = (SELECT id FROM messages WHERE folder_id = ?1 AND uid = ?2)",
+            params![folder, uid],
+        )?;
+        Ok(removed > 0)
+    }
+
     /// The cached source of a message
     /// At most the first `limit` bytes of the source, without reading the rest (attachments and all)
     pub fn source_start(&self, folder: FolderId, uid: u64, limit: usize) -> Result<Option<Vec<u8>>> {

@@ -475,6 +475,25 @@ pub async fn fetch_raw(client: &mut Client, store: &mut Store, folder: FolderId,
         .ok_or(Error::MessageGone)
 }
 
+/// The server's BODYSTRUCTURE of a message, its list's tokens as the server sent them (the Message Inspector's Wire)
+pub async fn fetch_body_structure(
+    client: &mut Client,
+    store: &mut Store,
+    folder: FolderId,
+    uid: u64,
+) -> Result<Vec<pe_imap::Token>> {
+    let path = store.folder(folder)?.info.path;
+    ensure_selected(client, &path).await?;
+    let query = FetchQuery {
+        body_structure_tokens: true,
+        ..Default::default()
+    };
+    fetch_one(client, uid, &query)
+        .await?
+        .and_then(|m| m.body_structure_tokens)
+        .ok_or(Error::MessageGone)
+}
+
 /// What one FETCH brings of the message `uid` of the folder selected, None when the server no longer has it
 pub(crate) async fn fetch_one(
     client: &mut Client,

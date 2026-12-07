@@ -34,6 +34,9 @@ pub struct FetchQuery {
     pub gmail_labels: bool,
     /// Gmail's conversation (X-GM-THRID), where the server has X-GM-EXT-1
     pub gmail_thread: bool,
+    /// The BODYSTRUCTURE's tokens kept as the server sent them too ([`FetchedMessage::body_structure_tokens`]), for
+    /// a window that shows them; asks for BODYSTRUCTURE
+    pub body_structure_tokens: bool,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -56,6 +59,8 @@ pub struct FetchedMessage {
     pub labels: Option<Vec<String>>,
     /// Gmail's conversation id
     pub thread_id: Option<u64>,
+    /// The BODYSTRUCTURE as the server sent it, its list's tokens, when [`FetchQuery::body_structure_tokens`] asked
+    pub body_structure_tokens: Option<Vec<Token>>,
 }
 
 impl FetchQuery {
@@ -64,7 +69,7 @@ impl FetchQuery {
             (true, "UID"),
             (self.flags, "FLAGS"),
             (self.envelope, "ENVELOPE"),
-            (self.body_structure, "BODYSTRUCTURE"),
+            (self.body_structure || self.body_structure_tokens, "BODYSTRUCTURE"),
             (self.internal_date, "INTERNALDATE"),
             (self.size, "RFC822.SIZE"),
             (self.modseq && condstore, "MODSEQ"),
@@ -167,7 +172,7 @@ impl Client {
         };
         let mut handler = |response: Response| match response.message_data() {
             Some((seq, kind)) if kind.is_atom("FETCH") && requested(seq, &response) => {
-                each(parse_fetch(seq, response));
+                each(parse_fetch(seq, response, query.body_structure_tokens));
                 Ok(None)
             }
             _ => Ok(Some(response)),
@@ -189,6 +194,7 @@ fn merge(into: &mut FetchedMessage, from: FetchedMessage) {
     into.source = from.source.or(into.source.take());
     into.labels = from.labels.or(into.labels.take());
     into.thread_id = into.thread_id.or(from.thread_id);
+    into.body_structure_tokens = from.body_structure_tokens.or(into.body_structure_tokens.take());
     into.parts.extend(from.parts);
 }
 
@@ -200,8 +206,9 @@ fn items(response: Response) -> Vec<Token> {
     }
 }
 
-/// Reads a FETCH response, taking its data: a body is moved out, not copied
-pub(crate) fn parse_fetch(seq: u32, response: Response) -> FetchedMessage {
+/// Reads a FETCH response, taking its data: a body is moved out, not copied; with `keep_tokens` the BODYSTRUCTURE's
+/// tokens are kept as well
+pub(crate) fn parse_fetch(seq: u32, response: Response, keep_tokens: bool) -> FetchedMessage {
     let mut message = FetchedMessage {
         seq,
         ..Default::default()
@@ -219,6 +226,9 @@ pub(crate) fn parse_fetch(seq: u32, response: Response) -> FetchedMessage {
             message.envelope = value.as_list().map(parse_envelope);
         } else if is("BODYSTRUCTURE") || (is("BODY") && key.section.is_none()) {
             message.body_structure = value.as_list().map(parse_body_structure);
+            if keep_tokens {
+                message.body_structure_tokens = value.as_list().map(<[Token]>::to_vec);
+            }
         } else if is("INTERNALDATE") {
             message.internal_date = value.text().and_then(|d| crate::date::parse_internal_date(&d));
         } else if is("RFC822.SIZE") {
@@ -321,13 +331,33 @@ mod tests {
     }
 
     #[test]
+    fn keeps_the_body_structure_tokens_only_when_asked() {
+        let query = FetchQuery {
+            body_structure_tokens: true,
+            ..Default::default()
+        };
+        assert_eq!(
+            query.items(false, false),
+            [Arg::atom("UID"), Arg::atom("BODYSTRUCTURE")]
+        );
+        let raw = b"* 3 FETCH (UID 7 BODYSTRUCTURE (\"TEXT\" \"PLAIN\" NIL NIL NIL \"7BIT\" 5 1 NIL NIL NIL NIL))";
+        let kept = parse_fetch(3, crate::parse(raw, Vec::new()).unwrap(), true);
+        let tokens = kept.body_structure_tokens.unwrap();
+        assert_eq!(tokens.len(), 12);
+        assert_eq!(tokens[0].bytes(), Some(&b"TEXT"[..]));
+        assert_eq!(kept.body_structure.unwrap().content_type, "text/plain");
+        let not_kept = parse_fetch(3, crate::parse(raw, Vec::new()).unwrap(), false);
+        assert!(not_kept.body_structure_tokens.is_none());
+    }
+
+    #[test]
     fn parses_gmail_labels_and_thread() {
         let response = crate::parse(
             b"* 3 FETCH (UID 7 X-GM-THRID 1278455344230334865 X-GM-LABELS (\\Inbox \\Starred Work \"Re&AOk-sum&AOk-\"))",
             Vec::new(),
         )
         .unwrap();
-        let message = parse_fetch(3, response);
+        let message = parse_fetch(3, response, false);
         assert_eq!(message.thread_id, Some(1278455344230334865));
         assert_eq!(
             message.labels,
@@ -359,7 +389,7 @@ mod tests {
             "A1 UID FETCH 5 (UID BODY.PEEK[1]<0.65536> BODY.PEEK[2.1]<0.65536>)\r\n"
         );
         let response = crate::parse(b"* 3 FETCH (UID 5 BODY[2.1]<0> \"hello\")", vec![]).unwrap();
-        assert_eq!(parse_fetch(3, response).parts["2.1"], b"hello");
+        assert_eq!(parse_fetch(3, response, false).parts["2.1"], b"hello");
     }
 
     #[test]
@@ -369,7 +399,7 @@ mod tests {
             vec![b"S: x".to_vec()],
         )
         .unwrap();
-        let message = parse_fetch(12, response);
+        let message = parse_fetch(12, response, false);
         assert_eq!(message.uid, Some(98));
         assert_eq!(
             message.flags,

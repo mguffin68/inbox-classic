@@ -53,6 +53,12 @@ pub(crate) enum Command {
         /// When the window asked, for the timing of the open
         asked: std::time::Instant,
     },
+    /// The server's BODYSTRUCTURE of a message, for the Message Inspector: kept in [`Context::structures`], then
+    /// [`Event::StructureFetched`]
+    FetchStructure {
+        folder: FolderId,
+        uid: u64,
+    },
     /// The reader connects once the main worker's first sync is done, so the first message opened does not wait for
     /// a connection (the main worker takes no notice)
     Connect,
@@ -461,6 +467,9 @@ fn let_go(token: &mut Option<(String, i64)>, used: Option<&str>) {
 
 /// The [`SharedToken`] of every account: a worker that connects to another account for once (a draft to remove, a
 /// message moved between accounts) uses that account's, so the token is still refreshed once
+/// The servers' BODYSTRUCTUREs the Message Inspector asked for, by message: fetched by the reader, read by the window
+pub(crate) type Structures = Arc<std::sync::Mutex<HashMap<(FolderId, u64), crate::inspect::Wire>>>;
+
 pub(crate) type Tokens = Arc<std::sync::Mutex<std::collections::HashMap<AccountId, SharedToken>>>;
 
 /// The value of `account` in a map shared by the workers, made when it has none yet
@@ -530,6 +539,8 @@ pub(crate) struct Context {
     pub(crate) opening: Arc<Opening>,
     /// The text shown first of the large messages being downloaded (large.rs)
     pub(crate) partials: Partials,
+    /// The servers' BODYSTRUCTUREs the Message Inspector asked for
+    pub(crate) structures: Structures,
     /// The messages taken back in the store when the server refused an action, for the window to select
     pub(crate) restored: crate::selection::Restored,
     /// The certificates read so far, shared with the core: the background pass decrypts with the user's keys
@@ -1226,6 +1237,10 @@ impl Worker {
                     self.message_failed(folder, uid, failure);
                 }
                 self.index_all_parsed(store).await
+            }
+            Command::FetchStructure { folder, uid } => {
+                self.fetch_structure(store, folder, uid).await;
+                Ok(())
             }
             Command::Connect => Ok(()),
             Command::SyncFolder { folder } => self.sync_one(store, folder).await,

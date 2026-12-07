@@ -60,6 +60,60 @@ reader-unreadable = This message can not be shown: { $error }
 message-source-title = Message Source: { $subject }
 message-source-untitled = Message Source
 
+## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
+## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept
+## as they are
+
+inspect-title = Message Inspector: { $subject }
+inspect-title-untitled = Message Inspector
+inspect-wire-fetching = Fetching the server’s BODYSTRUCTURE…
+inspect-wire-failed = The server’s BODYSTRUCTURE could not be fetched: { $reason }
+# under the content of the selected part: { $fetch } is how IMAP names it (BODY[1.2]), { $size } its size
+inspect-content-raw = { $fetch }, { $size } as sent
+inspect-content-decoded = { $fetch }, { $size } decoded, { $type }
+inspect-content-more = [{ $size } more not shown. Save Part As keeps all of it.]
+inspect-no-problems = No problems
+inspect-problem-count = { $count ->
+    [one] 1 problem
+   *[other] { $count } problems
+}
+inspect-problem-long-line = A line of { $length } characters, longer than the 998 that mail allows
+inspect-problem-no-boundary = A multipart without a boundary: its parts can not be told apart
+inspect-problem-no-closing-boundary = The closing boundary is missing: the last part runs to the end
+inspect-problem-no-parts = A multipart with no parts
+inspect-problem-eight-bit = 8-bit data in a part marked 7bit
+inspect-problem-bad-base64 = Characters that base64 does not use
+inspect-problem-no-charset = Text without a charset
+inspect-problem-cid-missing = cid:{ $id } is not the Content-ID of any part
+inspect-problem-html-only = HTML with no plain text alternative
+inspect-problem-unused-cid = No part refers to this Content-ID
+inspect-problem-inline-without-cid = A picture of a multipart/related without a Content-ID: nothing can show it
+inspect-problem-too-many = More parts or deeper nesting than are read: the rest is shown as one part
+inspect-problem-server-missing = The server’s BODYSTRUCTURE has no such part
+inspect-problem-server-differs = The server’s BODYSTRUCTURE says { $server }
+inspect-problem-server-extra = The server’s BODYSTRUCTURE has parts this copy does not have: { $sections }
+
+## Message Properties, its General tab: what Outlook Express showed of a message
+
+properties-type = Type
+properties-type-message = Email message
+properties-from = From
+properties-location = Folder
+properties-location-value = { $folder } in { $account }
+properties-size = Size
+properties-attachments = Attachments
+properties-attachments-none = None
+properties-attachments-count = { $count ->
+    [one] 1 file
+   *[other] { $count } files
+}
+properties-security = Security
+properties-security-none = Not signed or encrypted
+properties-security-signed = Signed
+properties-security-encrypted = Encrypted
+properties-sent = Sent
+properties-received = Received
+
 ## Printing a message, and the header of a message quoted in a reply or forward
 
 header-from = From

@@ -5639,3 +5639,79 @@ fn open_all_downloads_a_conversation_from_the_top() {
         "the top of the conversation first"
     );
 }
+
+/// The Message Inspector (Message > Advanced): the server's BODYSTRUCTURE fetched on the reader and compared with the
+/// copy downloaded, Copy BODYSTRUCTURE and Copy Message Location, Message Properties' General tab, and Download
+/// Message Again
+#[test]
+fn inspects_a_message_and_its_servers_body_structure() {
+    let Some(s) = setup() else { return };
+    let raw = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/structure/mixed-alternative-related.eml"),
+    )
+    .unwrap();
+    let uid = s.server.add_message("INBOX", &raw, &[]);
+    let account = s.core.add_account(&settings(&s.server), PASSWORD).unwrap();
+    s.core.sync(account).unwrap();
+    s.wait(|e| *e == Event::SyncFinished { account, failure: None });
+    let inbox = folder_at(&s, account, "INBOX");
+    // not downloaded yet: nothing to inspect
+    assert!(s.core.inspect_message(inbox, uid).unwrap().is_none());
+    assert!(s.core.message_properties(inbox, uid).unwrap().is_none());
+    s.core.open_message(inbox, uid).unwrap();
+    s.wait(|e| *e == Event::MessageReady { folder: inbox, uid });
+    let before = s.core.inspect_message(inbox, uid).unwrap().unwrap();
+    assert!(before.wire.is_empty() && !before.wire_state.is_empty());
+    assert!(s.core.body_structure_text(inbox, uid).is_none());
+
+    s.core.fetch_structure(inbox, uid).unwrap();
+    s.wait(|e| *e == Event::StructureFetched { folder: inbox, uid });
+    let inspection = s.core.inspect_message(inbox, uid).unwrap().unwrap();
+    assert!(inspection.wire_state.is_empty(), "{}", inspection.wire_state);
+    assert!(
+        inspection.problems.is_empty(),
+        "ImapKit and the copy agree: {:?}",
+        inspection.problems
+    );
+    let labels: Vec<&str> = inspection
+        .wire
+        .iter()
+        .map(|l| l.label.as_str())
+        .filter(|l| !l.is_empty())
+        .collect();
+    assert_eq!(labels, ["1", "1.1", "1.2", "1.2.1", "1.2.2", "2"]);
+    let copied = s.core.body_structure_text(inbox, uid).unwrap();
+    assert!(copied.starts_with("(((") && copied.contains("\"logo.png\""), "{copied}");
+    assert_eq!(inspection.wire_text.as_deref(), Some(copied.as_str()));
+
+    let location = s.core.message_location(inbox, uid).unwrap();
+    assert!(
+        location.starts_with("imap://") && location.contains("/INBOX;UIDVALIDITY="),
+        "{location}"
+    );
+    assert!(location.ends_with(&format!("/;UID={uid}")), "{location}");
+
+    let properties = s.core.message_properties(inbox, uid).unwrap().unwrap();
+    let value = |text: Text| {
+        let label = tr(text);
+        properties.iter().find(|r| r.label == label).map(|r| r.value.clone())
+    };
+    assert_eq!(
+        value(Text::PropertiesAttachments),
+        Some(tr_args(Text::PropertiesAttachmentsCount, &[("count", 1.into())]))
+    );
+    assert_eq!(value(Text::PropertiesSecurity), Some(tr(Text::PropertiesSecurityNone)));
+    assert!(
+        value(Text::PropertiesLocation).is_some_and(|v| v.contains("Inbox")),
+        "{properties:?}"
+    );
+
+    // Download Message Again: the copy is gone until the new one is here
+    s.drain();
+    s.core.download_again(inbox, uid).unwrap();
+    s.wait(|e| *e == Event::MessageReady { folder: inbox, uid });
+    let again = s.core.inspect_message(inbox, uid).unwrap().unwrap();
+    assert_eq!(again.parts.len(), inspection.parts.len());
+    // its BODYSTRUCTURE is fetched again for the new copy
+    assert!(again.wire.is_empty());
+}

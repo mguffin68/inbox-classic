@@ -13,6 +13,7 @@ mod compose_keys;
 mod core;
 mod first_download;
 mod help;
+mod inspect;
 mod keys;
 mod layout;
 mod list_view;

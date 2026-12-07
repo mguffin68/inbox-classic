@@ -1,0 +1,5 @@
+- | 0 | multipart/report |  | 527 | lines 0-7-31 | BODY[TEXT] | BODY[HEADER] | boundary "d", report-type delivery-status | -
+1 | 1 | text/plain | 7bit | 58 | lines 8-10-11 | BODY[1] | BODY[1.MIME] | charset us-ascii | -
+2 | 1 | message/delivery-status | 7bit | 159 | lines 12-14-20 | BODY[2] | BODY[2.MIME] | - | -
+3 | 1 | message/rfc822 | 7bit | 163 | lines 21-23-30 | BODY[3] | BODY[3.MIME] | "Hello", from sender@example.com | -
+3.1 | 2 | text/plain | 7bit | 23 | lines 23-29-30 | BODY[3.1] | BODY[3.HEADER] | - | Note: Text without a charset

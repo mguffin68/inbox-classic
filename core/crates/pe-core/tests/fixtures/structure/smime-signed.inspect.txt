@@ -1,0 +1,3 @@
+- | 0 | multipart/signed |  | 539 | lines 0-7-23 | BODY[TEXT] | BODY[HEADER] | boundary "s", micalg sha-256, protocol application/pkcs7-signature | -
+1 | 1 | text/plain | 7bit | 52 | lines 10-13-14 | BODY[1] | BODY[1.MIME] | charset utf-8 | -
+2 | 1 | application/pkcs7-signature | base64 | 122 | lines 15-20-22 | BODY[2] | BODY[2.MIME] | attachment "smime.p7s" | -

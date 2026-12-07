@@ -77,6 +77,10 @@ enum Command: Int, CaseIterable {
     case encryptionKeys = 172
     case createRuleFromMessage = 171
     case unsubscribe = 178
+    case inspectMessage = 185
+    case copyBodystructure = 186
+    case copyMessageLocation = 187
+    case downloadAgain = 188
     case addSenderToBook = 148
     case importAddressBook = 149
     case exportAddressBook = 150
@@ -163,6 +167,10 @@ enum Command: Int, CaseIterable {
         case .encryptionKeys: return "tools"
         case .createRuleFromMessage: return "message"
         case .unsubscribe: return "message"
+        case .inspectMessage: return "message"
+        case .copyBodystructure: return "message"
+        case .copyMessageLocation: return "message"
+        case .downloadAgain: return "message"
         case .addSenderToBook: return "tools"
         case .importAddressBook: return "file"
         case .exportAddressBook: return "file"
@@ -251,6 +259,10 @@ enum Command: Int, CaseIterable {
         case .encryptionKeys: return "main"
         case .createRuleFromMessage: return "main"
         case .unsubscribe: return "main"
+        case .inspectMessage: return "main"
+        case .copyBodystructure: return "main"
+        case .copyMessageLocation: return "main"
+        case .downloadAgain: return "main"
         case .addSenderToBook: return "main"
         case .importAddressBook: return "main"
         case .exportAddressBook: return "main"
@@ -344,6 +356,10 @@ enum Command: Int, CaseIterable {
         case .encryptionKeys: return .cmdEncryptionKeys
         case .createRuleFromMessage: return .cmdCreateRuleFromMessage
         case .unsubscribe: return .cmdUnsubscribe
+        case .inspectMessage: return .cmdInspectMessage
+        case .copyBodystructure: return .cmdCopyBodystructure
+        case .copyMessageLocation: return .cmdCopyMessageLocation
+        case .downloadAgain: return .cmdDownloadAgain
         case .addSenderToBook: return .cmdAddSenderToBook
         case .importAddressBook: return .cmdImportAddressBook
         case .exportAddressBook: return .cmdExportAddressBook
@@ -432,6 +448,10 @@ enum Command: Int, CaseIterable {
         case .encryptionKeys: return nil
         case .createRuleFromMessage: return nil
         case .unsubscribe: return nil
+        case .inspectMessage: return ("i", [.command, .option])
+        case .copyBodystructure: return nil
+        case .copyMessageLocation: return nil
+        case .downloadAgain: return nil
         case .addSenderToBook: return nil
         case .importAddressBook: return nil
         case .exportAddressBook: return nil
@@ -520,6 +540,10 @@ enum Command: Int, CaseIterable {
         case .encryptionKeys: return false
         case .createRuleFromMessage: return false
         case .unsubscribe: return false
+        case .inspectMessage: return false
+        case .copyBodystructure: return false
+        case .copyMessageLocation: return false
+        case .downloadAgain: return false
         case .addSenderToBook: return false
         case .importAddressBook: return false
         case .exportAddressBook: return false
@@ -608,6 +632,10 @@ enum Command: Int, CaseIterable {
         case .encryptionKeys: return false
         case .createRuleFromMessage: return false
         case .unsubscribe: return false
+        case .inspectMessage: return false
+        case .copyBodystructure: return false
+        case .copyMessageLocation: return false
+        case .downloadAgain: return false
         case .addSenderToBook: return false
         case .importAddressBook: return false
         case .exportAddressBook: return false
@@ -696,6 +724,10 @@ enum Command: Int, CaseIterable {
         case .encryptionKeys: return false
         case .createRuleFromMessage: return true
         case .unsubscribe: return true
+        case .inspectMessage: return true
+        case .copyBodystructure: return true
+        case .copyMessageLocation: return true
+        case .downloadAgain: return true
         case .addSenderToBook: return true
         case .importAddressBook: return false
         case .exportAddressBook: return false
@@ -784,6 +816,10 @@ enum Command: Int, CaseIterable {
         case .encryptionKeys: return false
         case .createRuleFromMessage: return true
         case .unsubscribe: return true
+        case .inspectMessage: return true
+        case .copyBodystructure: return true
+        case .copyMessageLocation: return true
+        case .downloadAgain: return true
         case .addSenderToBook: return true
         case .importAddressBook: return false
         case .exportAddressBook: return false
@@ -872,6 +908,10 @@ enum Command: Int, CaseIterable {
         case .encryptionKeys: return nil
         case .createRuleFromMessage: return nil
         case .unsubscribe: return nil
+        case .inspectMessage: return "advanced"
+        case .copyBodystructure: return "advanced"
+        case .copyMessageLocation: return "advanced"
+        case .downloadAgain: return "advanced"
         case .addSenderToBook: return nil
         case .importAddressBook: return nil
         case .exportAddressBook: return nil

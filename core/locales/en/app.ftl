@@ -14,6 +14,7 @@ menu-layout = &Layout
 menu-sort-by = Sort &By
 menu-text-size = &Text Size
 menu-folder = F&older
+menu-advanced = A&dvanced
 menu-insert = &Insert
 
 ## The commands of the menus, the toolbar and the tray (core/commands.toml)
@@ -132,6 +133,10 @@ cmd-notify = &Notify of New Mail
 cmd-open = &Open Inbox Classic
 cmd-default-app = Make &Default Mail App...
 cmd-view-source = Message &Source
+cmd-inspect-message = &Inspect Message
+cmd-copy-bodystructure = Copy &BODYSTRUCTURE
+cmd-copy-message-location = Copy Message &Location
+cmd-download-again = &Download Message Again
 cmd-ai-agents = &AI Agents...
 cmd-options = O&ptions...
 cmd-message-rules = Message &Rules...
@@ -341,6 +346,26 @@ ui-folder-not-deleted = The folder could not be deleted.
 ui-rename-folder-intro = Enter a new name for the folder “{ $folder }”.
 ui-properties-of = { $subject } Properties
 ui-internet-headers = Internet headers for this message:
+ui-properties-general = General
+ui-properties-details = Details
+ui-properties-source-button = Message &Source...
+# the Message Inspector (Message > Advanced > Inspect Message, and View > Message Source): its tabs, the two views of
+# its Structure tab, and the buttons of the strip under them that tells about the selected part
+ui-inspector-structure = Structure
+ui-inspector-headers = Headers
+ui-inspector-source = Source
+ui-inspector-outline = Outline
+ui-inspector-wire = Wire
+# shows the names of the BODYSTRUCTURE's fields in Wire (not part of what the server sent)
+ui-inspector-hints = Hints
+ui-inspector-copy-bodystructure = Copy BODYSTRUCTURE
+ui-inspector-raw = Raw
+ui-inspector-decoded = Decoded
+ui-inspector-save-part = Save Part As…
+ui-inspector-copy = Copy
+ui-inspector-copied = Copied
+ui-inspector-parts = Parts
+ui-inspector-content = Content of the selected part
 ui-save-messages-in = Save Messages In
 ui-save-message-as = Save Message As
 ui-import-choose-folder = First choose the folder to import the messages into.

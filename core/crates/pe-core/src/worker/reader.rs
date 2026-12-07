@@ -184,6 +184,7 @@ impl Worker {
                     // only the message asked for last: those the user moved past on the way to it are not waited for
                     let mut open = None;
                     let mut asked_for = Vec::new();
+                    let mut structures = Vec::new();
                     let mut next = Some(command);
                     while let Some(command) = next {
                         match command {
@@ -191,10 +192,14 @@ impl Worker {
                                 asked_for.push((folder, uid));
                                 open = Some((folder, uid, asked));
                             }
+                            Command::FetchStructure { folder, uid } => structures.push((folder, uid)),
                             Command::Connect => warm = true,
                             _ => {}
                         }
                         next = commands.try_recv().ok();
+                    }
+                    for (folder, uid) in structures {
+                        self.read_structure(store, folder, uid).await;
                     }
                     let mut opened = None;
                     if let Some((folder, uid, asked)) = open
@@ -282,6 +287,47 @@ impl Worker {
                 }
             }
         }
+    }
+
+    /// The server's BODYSTRUCTURE of a message for the Message Inspector; the main worker fetches it when the server
+    /// does not take the reader's connection
+    async fn read_structure(&mut self, store: &mut Store, folder: FolderId, uid: u64) {
+        if self.limited_lately()
+            && self
+                .fallback
+                .as_ref()
+                .is_some_and(|main| main.send(Command::FetchStructure { folder, uid }).is_ok())
+        {
+            return;
+        }
+        self.fetch_structure(store, folder, uid).await;
+        self.last_used = Instant::now();
+    }
+
+    /// Fetches the server's BODYSTRUCTURE of a message, keeps it for the window ([`super::Context::structures`]) and
+    /// tells it ([`Event::StructureFetched`]); one that can not be fetched is kept with the reason
+    pub(super) async fn fetch_structure(&mut self, store: &mut Store, folder: FolderId, uid: u64) {
+        let wire = match self.structure_of(store, folder, uid).await {
+            Ok(tokens) => crate::inspect::Wire::Fetched(tokens),
+            Err(failure) => crate::inspect::Wire::Failed(failure.message),
+        };
+        self.ctx
+            .structures
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .insert((folder, uid), wire);
+        self.emit(Event::StructureFetched { folder, uid });
+    }
+
+    async fn structure_of(
+        &mut self,
+        store: &mut Store,
+        folder: FolderId,
+        uid: u64,
+    ) -> Result<Vec<pe_imap::Token>, Failure> {
+        self.client(store).await?;
+        let (client, _) = self.connection.as_mut().expect("connected");
+        Ok(pe_sync::fetch_body_structure(client, store, folder, uid).await?)
     }
 
     /// Opens one message; when the server does not take the reader's connection, the main worker does it. Whether
