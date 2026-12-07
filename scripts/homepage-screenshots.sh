@@ -8,8 +8,9 @@
 #   scripts/homepage-screenshots.sh [platform...]     windows, mac, linux; all three without
 #
 # WINDOWS_SHOTS, MAC_SHOTS and LINUX_SHOTS name another directory to take a platform's screenshots from, such as a
-# downloaded CI artifact (gh run download <run> -n ui-e2e -D build/ci-ui-e2e): CI's Windows runner has an English
-# regional format, where a build machine's own may write the dates in another language.
+# downloaded CI artifact (gh run download <run> -n ui-e2e -D build/ci-ui-e2e), but not for the Mac, whose CI pictures
+# are 1x. CI's Windows runner has an English regional format, where a build machine's own may write the dates in
+# another language.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 HOMEPAGE=${HOMEPAGE:-../inboxclassic.com}
@@ -25,6 +26,13 @@ for platform in "${platforms[@]}"; do
         linux) from=${LINUX_SHOTS:-build/ui-e2e-linux} ;;
         *) echo "no platform $platform" >&2; exit 1 ;;
     esac
+    # the Mac ones are halved from Retina pictures; CI's runner has no Retina screen, and its 1x pictures halved come
+    # out blurry on the page
+    if [ "$platform" = mac ] && [ -f "$from/read-1-html.png" ] &&
+        [ "$(magick identify -format '%w' "$from/read-1-html.png")" -lt 1600 ]; then
+        echo "$from has no Retina pictures (CI's are 1x): run scripts/mac-ui-e2e.sh on this Mac and use its" >&2
+        exit 1
+    fi
     mkdir -p "$HOMEPAGE/img/$platform"
     for shot in "${SHOTS[@]}"; do
         source="$from/$shot.png"
