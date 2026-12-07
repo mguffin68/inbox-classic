@@ -1897,6 +1897,51 @@ mod tests {
         }
     }
 
+    /// A grouped list with Show Unread (the unread messages and those read since) counts and pages its conversations by
+    /// date on `messages_thread_focus` alone: a folder of 200,000 messages read from the table took a second cold
+    #[test]
+    fn unread_conversations_are_read_on_an_index() {
+        let (store, _, inbox, _) = setup();
+        for scope in [crate::Scope::Folder(inbox), crate::Scope::AllInboxes] {
+            let search = Search {
+                scope,
+                grouped: true,
+                show: crate::Show::Unread,
+                read_since: Some(1_800_000_000_000),
+                ..Default::default()
+            };
+            let (condition, values) = search.condition(false);
+            let count = plan(
+                &store,
+                &format!("SELECT COUNT(*), SUM(NOT seen) FROM messages WHERE {condition} GROUP BY thread_id"),
+                values.clone(),
+            );
+            assert!(
+                count.contains("COVERING INDEX messages_thread_focus"),
+                "{scope:?}: {count}"
+            );
+            for ascending in [true, false] {
+                let sort = Sort {
+                    field: SortField::Date,
+                    ascending,
+                };
+                let page = plan(
+                    &store,
+                    &format!(
+                        "{} SELECT t FROM g ORDER BY {} LIMIT 10",
+                        groups(&condition, sort),
+                        group_order(sort)
+                    ),
+                    values.clone(),
+                );
+                assert!(
+                    page.contains("COVERING INDEX messages_thread_focus"),
+                    "{scope:?} {sort:?}: {page}"
+                );
+            }
+        }
+    }
+
     /// A grouped list kept with no conversation open finds the messages of its rows from the conversations' sort keys,
     /// the same as reading each range as a page: every order both ways, conversations of one message and of several,
     /// ties in the key, the list's start and end, past it, far from both, and more ranges than are read one by one

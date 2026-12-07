@@ -930,6 +930,17 @@ CREATE INDEX messages_encrypted ON messages (thread_id) WHERE protection = 2;
 UPDATE accounts SET position = position * 1024;
 UPDATE rules SET position = position * 1024;
 "#,
+    // a grouped list with Show Unread (threads.rs groups): when a message was read and its date in the list, so that
+    // the unread messages and those read since are found, counted and grouped by conversation on this index alone,
+    // rather than every message of the folders read from the table to see whether it is one
+    concat!(
+        "
+DROP INDEX messages_thread_focus;
+CREATE INDEX messages_thread_focus ON messages (folder_id, thread_id, seen, COALESCE(internal_date, date), seen_at, ",
+        list_date!(""),
+        ");
+"
+    ),
 ];
 
 pub(crate) fn migrate(db: &mut Connection) -> rusqlite::Result<()> {
