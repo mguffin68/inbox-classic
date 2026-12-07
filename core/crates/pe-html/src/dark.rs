@@ -310,6 +310,7 @@ pub(crate) const DOCUMENT_DARK: &str = "@media screen and (prefers-color-scheme:
     a{color:#8ab4f8}\
     details.pe-fold>summary{color:#c6c6ca;background:#36373b;border-color:#55565b}\
     details.pe-fold>summary:hover{background:#45464b;color:#fff}\
+    img:not([src])::after{background:#1e1f22;color:#c6c6ca;border-color:#55565b}\
     [data-pe-dark]{color:#e3e3e6!important}}";
 
 /// The dark colors of the pages the core shows in place of a message (downloading, not downloaded)

@@ -185,7 +185,11 @@ fn reading_builder(router: Arc<inline::Router>, remote: Arc<AtomicBool>) -> ammo
             return Some(css::clean_routed(value, route));
         }
         let route = match scheme_of(&address).as_str() {
-            _ if is_remote(&address) && (img_src || attribute == "background") => router.remote(&address),
+            // not allowed: no address at all, rather than one nothing loads (which a browser draws as a broken picture)
+            _ if is_remote(&address) && (img_src || attribute == "background") => match router.remote(&address) {
+                inline::Route::Keep => inline::Route::Drop,
+                route => route,
+            },
             "data:" if img_src => router.data(&address),
             "data:" => inline::Route::Drop,
             scheme if scheme.starts_with("cid:") && (img_src || attribute == "background") => router.part(&address),
@@ -734,6 +738,9 @@ fn wrap_as(
          details.pe-fold>summary::-webkit-details-marker{{display:none}}\
          details.pe-fold>summary::marker{{content:\"\"}}\
          details.pe-fold>summary:hover{{background:#e2e2e2;color:#000}}\
+         img:not([src]){{position:relative}}\
+         img:not([src])::after{{content:attr(alt);position:absolute;inset:0;box-sizing:border-box;overflow:hidden;\
+         white-space:nowrap;font:9pt Arial,sans-serif;color:#555;background:#fff;border:1px solid #ccc;padding:0 3px}}\
          {dark_style}\
          @page{{margin:0}}\
          @media print{{body{{margin:15mm}}}}\
@@ -1571,14 +1578,22 @@ mod tests {
             "{document}"
         );
 
-        // not allowed: as written, no address of the core's, and the CSP lets nothing in from the network
+        // not allowed: no address at all (a browser would draw one nothing loads as a broken picture), the pictures
+        // still offered, and the CSP lets nothing in from the network
         let blocked = render_view_cards(html, &RenderOptions::default(), &[], &[], &cards);
         assert!(blocked.inline.is_empty());
         assert!(blocked.remote_images);
         assert!(
-            blocked
-                .document
-                .contains("src=\"https://cdn.example.com/Logo.PNG?v=2\"")
+            !blocked.document.contains("cdn.example.com/Logo.PNG"),
+            "{}",
+            blocked.document
+        );
+        assert!(!blocked.document.contains("/pv/"), "{}", blocked.document);
+        // in place of Chromium's broken picture, a quiet box with the picture's alt text
+        assert!(
+            blocked.document.contains("img:not([src])::after{content:attr(alt)"),
+            "{}",
+            blocked.document
         );
         assert!(blocked.document.contains("img-src 'none';"), "{}", blocked.document);
 
