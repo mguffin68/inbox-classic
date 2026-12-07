@@ -367,6 +367,13 @@ const SUMMARY: u64 = 60;
 const SPAN: u64 = 250;
 /// A search, which reads every message its words find
 const SEARCH: u64 = 300;
+/// Show Unread, which reads the messages it finds, as a search does (by date, grouped or not, on indexes that say
+/// which): the quick calls, a page far from the others, Select All's numbers. A grouped list that read every message of
+/// its folders from the table to see which took 70 ms for its load on a laptop, several times this on CI.
+const UNREAD: (u64, u64, u64) = (60, 100, 150);
+/// Show Unread in an order whose index does not say which messages are unread (by sender): every row walked past is
+/// looked at in the table
+const UNREAD_WALK: (u64, u64, u64) = (400, 400, 150);
 
 /// The calls a list's window makes, timed: its load, pages far down and next to one read, its counts, a message's
 /// place and neighbours, Next Unread, Select All. `budgets`: for the quick calls, a page far from the others, Select
@@ -554,12 +561,32 @@ fn list_calls_within_budget() {
         });
     }
 
-    // View > Hide Read Messages
-    let mut unread = view(Scope::AllInboxes, "", false, newest);
-    unread.set_show(Show::Unread);
-    report.time("All Inboxes, unread only: load", QUICK, || {
-        load(&core, &events, &unread).rows
-    });
+    // Show > Unread (the toolbar's Unread): the unread messages, and those read since it was turned on, which stay
+    // in the list; about 3% of the mail, scattered through the years
+    let unread_lists = [
+        ("All Inboxes unread", Scope::AllInboxes, false, newest, UNREAD),
+        ("All Inboxes unread grouped", Scope::AllInboxes, true, newest, UNREAD),
+        (
+            "All Inboxes unread by sender",
+            Scope::AllInboxes,
+            false,
+            by_sender,
+            UNREAD_WALK,
+        ),
+        ("Inbox 100k unread", Scope::Folder(big_inbox), false, newest, UNREAD),
+        (
+            "Inbox 100k unread grouped",
+            Scope::Folder(big_inbox),
+            true,
+            newest,
+            UNREAD,
+        ),
+    ];
+    for (name, scope, grouped, sort, budgets) in unread_lists {
+        let mut list = view(scope, "", grouped, sort);
+        list.set_show(Show::Unread);
+        time_list(&mut report, &core, &events, name, &list, budgets);
+    }
     // what the search index takes on disk, for the record (FTS5 keeps its words in messages_fts_data)
     let index = Store::open(&path).unwrap().index_size().unwrap();
     println!("search index (messages_fts_data): {:.1} MB", index as f64 / 1_048_576.0);
