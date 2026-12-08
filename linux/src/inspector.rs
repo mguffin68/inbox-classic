@@ -10,7 +10,7 @@ use std::rc::Rc;
 use adw::prelude::*;
 use gtk::{gdk, gio, glib};
 use pe_core::Event;
-use pe_core::inspect::{Inspection, Level, Line, PartKind, RunStyle};
+use pe_core::inspect::{Inspection, Level, Line, PartKind, Refreshed, RunStyle};
 
 use crate::app::{shell, spawn};
 use crate::ui::{self, TITLE};
@@ -50,42 +50,33 @@ pub const STYLE: &str = "
 button.fetch-chip { font-family: monospace; font-weight: normal; padding: 2px 8px; min-height: 0; }
 .inspector-level-warning { color: @warning_color; }
 .inspector-level-note { color: alpha(currentColor, 0.55); }
-.kind-text { color: #1a5fb4; }
-.kind-image { color: #813d9c; }
-.kind-media { color: #0f6e7d; }
-.kind-application { color: #a14c00; }
-.kind-message { color: #26763a; }
+.kind-text { --kind: #1a5fb4; }
+.kind-image { --kind: #813d9c; }
+.kind-media { --kind: #0f6e7d; }
+.kind-application { --kind: #a14c00; }
+.kind-message { --kind: #26763a; }
+.dark .kind-text { --kind: #8fbcf0; }
+.dark .kind-image { --kind: #dc8add; }
+.dark .kind-media { --kind: #6ad4e2; }
+.dark .kind-application { --kind: #ffa348; }
+.dark .kind-message { --kind: #8ff0a4; }
+label.kind-text, label.kind-image, label.kind-media, label.kind-application, label.kind-message,
+image.kind-text, image.kind-image, image.kind-media, image.kind-application, image.kind-message { color: var(--kind); }
 .kind-multipart, .kind-other { color: alpha(currentColor, 0.65); }
 progressbar.size-bar > trough { min-width: 56px; min-height: 4px; }
-progressbar.size-bar > trough > progress { min-height: 4px; }
-progressbar.size-bar.kind-text > trough > progress { background-color: #1a5fb4; }
-progressbar.size-bar.kind-image > trough > progress { background-color: #813d9c; }
-progressbar.size-bar.kind-media > trough > progress { background-color: #0f6e7d; }
-progressbar.size-bar.kind-application > trough > progress { background-color: #a14c00; }
-progressbar.size-bar.kind-message > trough > progress { background-color: #26763a; }
-progressbar.size-bar.kind-other > trough > progress { background-color: alpha(currentColor, 0.5); }
-.dark .kind-text { color: #8fbcf0; }
-.dark .kind-image { color: #dc8add; }
-.dark .kind-media { color: #6ad4e2; }
-.dark .kind-application { color: #ffa348; }
-.dark .kind-message { color: #8ff0a4; }
-.dark progressbar.size-bar.kind-text > trough > progress { background-color: #8fbcf0; }
-.dark progressbar.size-bar.kind-image > trough > progress { background-color: #dc8add; }
-.dark progressbar.size-bar.kind-media > trough > progress { background-color: #6ad4e2; }
-.dark progressbar.size-bar.kind-application > trough > progress { background-color: #ffa348; }
-.dark progressbar.size-bar.kind-message > trough > progress { background-color: #8ff0a4; }
+progressbar.size-bar > trough > progress { min-height: 4px; background-color: var(--kind, alpha(currentColor, 0.5)); }
 ";
 
 /// The colour class of a kind of part
-fn kind_class(kind: Option<PartKind>) -> &'static str {
+fn kind_class(kind: PartKind) -> &'static str {
     match kind {
-        Some(PartKind::Text) => "kind-text",
-        Some(PartKind::Image) => "kind-image",
-        Some(PartKind::Audio | PartKind::Video) => "kind-media",
-        Some(PartKind::Application) => "kind-application",
-        Some(PartKind::Message) => "kind-message",
-        Some(PartKind::Multipart) => "kind-multipart",
-        Some(PartKind::Other) | None => "kind-other",
+        PartKind::Text => "kind-text",
+        PartKind::Image => "kind-image",
+        PartKind::Audio | PartKind::Video => "kind-media",
+        PartKind::Application => "kind-application",
+        PartKind::Message => "kind-message",
+        PartKind::Multipart => "kind-multipart",
+        PartKind::Other => "kind-other",
     }
 }
 
@@ -100,15 +91,15 @@ const KIND_CLASSES: [&str; 7] = [
 ];
 
 /// The icon of a kind of part
-fn kind_icon(kind: Option<PartKind>) -> &'static str {
+fn kind_icon(kind: PartKind) -> &'static str {
     match kind {
-        Some(PartKind::Text) => "ic-document-text-symbolic",
-        Some(PartKind::Image) => "ic-image-symbolic",
-        Some(PartKind::Audio) => "ic-music-note-2-symbolic",
-        Some(PartKind::Video) => "ic-video-symbolic",
-        Some(PartKind::Message) => "ic-mail-symbolic",
-        Some(PartKind::Multipart) => "ic-folder-symbolic",
-        Some(PartKind::Application | PartKind::Other) | None => "ic-document-symbolic",
+        PartKind::Text => "ic-document-text-symbolic",
+        PartKind::Image => "ic-image-symbolic",
+        PartKind::Audio => "ic-music-note-2-symbolic",
+        PartKind::Video => "ic-video-symbolic",
+        PartKind::Message => "ic-mail-symbolic",
+        PartKind::Multipart => "ic-folder-symbolic",
+        PartKind::Application | PartKind::Other => "ic-document-symbolic",
     }
 }
 
@@ -117,6 +108,9 @@ pub struct Inspector {
     folder: i64,
     uid: u64,
     inspection: RefCell<Option<Inspection>>,
+    /// The inspection is being built or refreshed off the window thread, and an event asked for it again meanwhile
+    busy: Cell<bool>,
+    again: Cell<bool>,
     selected: Cell<usize>,
     /// Set while the window itself changes the selection, so the views do not answer each other
     selecting: Cell<bool>,
@@ -151,7 +145,6 @@ pub struct Inspector {
     strip_type: gtk::Label,
     strip_details: gtk::Label,
     chips: [gtk::Button; 3],
-    chip_texts: RefCell<[String; 3]>,
     pub decoded: gtk::ToggleButton,
     pub content_view: gtk::TextView,
     content_note: gtk::Label,
@@ -159,8 +152,6 @@ pub struct Inspector {
 
 thread_local! {
     static WINDOWS: RefCell<Vec<Rc<Inspector>>> = const { RefCell::new(Vec::new()) };
-    /// A Copy BODYSTRUCTURE waiting for the server's: the message, and the widget whose clipboard it goes to
-    static PENDING_COPY: RefCell<Option<((i64, u64), gtk::Widget)>> = const { RefCell::new(None) };
 }
 
 /// The inspectors open now
@@ -182,29 +173,43 @@ pub fn open(folder: i64, uid: u64, tab: Tab) {
     inspector.load();
 }
 
-/// Copy BODYSTRUCTURE of Message > Advanced: the server's BODYSTRUCTURE of `folder`/`uid` on the clipboard of
-/// `widget`, fetched first when the core does not have it yet (copied at StructureFetched; a beep when it can not be)
-pub fn copy_body_structure(folder: i64, uid: u64, widget: &gtk::Widget) {
-    let core = &shell().core;
-    if let Some(text) = core.body_structure_text(folder, uid) {
-        widget.clipboard().set_text(&text);
-        shell().main().set_status(&t!(UiInspectorCopied));
-        return;
+/// Copy BODYSTRUCTURE of Message > Advanced: the server's BODYSTRUCTURE of `folder`/`uid` on the clipboard, now or
+/// once it is fetched (the core holds the copy waiting, `on_event` makes it); a beep when it can not be
+pub fn copy_body_structure(folder: i64, uid: u64) {
+    match shell().core.copy_body_structure(folder, uid) {
+        Ok(Some(text)) => copied(&text),
+        Ok(None) => {}
+        Err(_) => beep(),
     }
-    if core.fetch_structure(folder, uid).is_err() {
-        widget.display().beep();
-        return;
-    }
-    PENDING_COPY.with(|p| *p.borrow_mut() = Some(((folder, uid), widget.clone())));
 }
 
-/// The core's events for the inspectors: a message downloaded, the server's BODYSTRUCTURE here
+fn copied(text: &str) {
+    if let Some(display) = gdk::Display::default() {
+        display.clipboard().set_text(text);
+    }
+    shell().main().set_status(&t!(UiInspectorCopied));
+}
+
+fn beep() {
+    if let Some(display) = gdk::Display::default() {
+        display.beep();
+    }
+}
+
+/// The core's events for the inspectors: a message downloaded (again), the server's BODYSTRUCTURE here
 pub fn on_event(event: &Event) {
     match event {
-        Event::MessageReady { folder, uid } => {
+        Event::MessageReady { folder, uid } | Event::StructureFetched { folder, uid } => {
             for window in windows() {
-                if window.folder == *folder && window.uid == *uid && window.inspection.borrow().is_none() {
+                if window.folder == *folder && window.uid == *uid {
                     window.load();
+                }
+            }
+            if let Event::StructureFetched { folder, uid } = event {
+                match shell().core.body_structure_to_copy(*folder, *uid) {
+                    Some(Ok(text)) => copied(&text),
+                    Some(Err(())) => beep(),
+                    None => {}
                 }
             }
         }
@@ -219,97 +224,65 @@ pub fn on_event(event: &Event) {
                 }
             }
         }
-        Event::StructureFetched { folder, uid } => {
-            for window in windows() {
-                if window.folder == *folder && window.uid == *uid && window.inspection.borrow().is_some() {
-                    window.rebuild();
-                }
-            }
-            let pending = PENDING_COPY.with(|p| {
-                let mut p = p.borrow_mut();
-                match p.as_ref() {
-                    Some((at, _)) if *at == (*folder, *uid) => p.take(),
-                    _ => None,
-                }
-            });
-            if let Some((_, widget)) = pending {
-                match shell().core.body_structure_text(*folder, *uid) {
-                    Some(text) => {
-                        widget.clipboard().set_text(&text);
-                        shell().main().set_status(&t!(UiInspectorCopied));
-                    }
-                    None => widget.display().beep(),
-                }
-            }
-        }
         _ => {}
     }
 }
 
-/// A read-only monospace text view
-fn text_view(name: &str, wrap: bool) -> gtk::TextView {
-    let view = gtk::TextView::new();
-    view.set_editable(false);
-    view.set_cursor_visible(false);
-    view.set_monospace(true);
-    view.set_wrap_mode(if wrap {
-        gtk::WrapMode::WordChar
-    } else {
-        gtk::WrapMode::None
-    });
-    view.set_top_margin(8);
-    view.set_bottom_margin(8);
-    view.set_left_margin(12);
-    view.set_right_margin(12);
-    view.set_widget_name(name);
-    let buffer = view.buffer();
-    let table = buffer.tag_table();
-    for (tag, set) in [
-        (
-            "gutter",
-            (|t: &gtk::TextTag| t.set_foreground_rgba(Some(&gdk::RGBA::new(0.5, 0.5, 0.5, 1.0)))) as fn(&gtk::TextTag),
-        ),
-        ("string", |t| t.set_foreground(Some("#a14c00"))),
-        ("number", |t| t.set_foreground(Some("#1a5fb4"))),
-        ("nil", |t| {
-            t.set_foreground_rgba(Some(&gdk::RGBA::new(0.5, 0.5, 0.5, 1.0)))
-        }),
-        ("hint", |t| {
-            t.set_style(gtk::pango::Style::Italic);
-            t.set_foreground_rgba(Some(&gdk::RGBA::new(0.5, 0.5, 0.5, 1.0)));
-        }),
-        ("punctuation", |t| {
-            t.set_foreground_rgba(Some(&gdk::RGBA::new(0.5, 0.5, 0.5, 1.0)))
-        }),
-        ("name", |t| t.set_weight(700)),
+/// The grey of a gutter, a NIL, a hint and punctuation
+const GRAY: gdk::RGBA = gdk::RGBA::new(0.5, 0.5, 0.5, 1.0);
+
+/// A read-only monospace text view with the tags of Wire, the headers and the marked part (their colours in
+/// [`tint_tags`])
+fn text_view(name: &str) -> gtk::TextView {
+    let view = ui::read_only_text_view(name);
+    let table = view.buffer().tag_table();
+    for name in [
+        "gutter",
+        "string",
+        "number",
+        "nil",
+        "hint",
+        "punctuation",
+        "name",
+        "selected",
+        "selected-body",
     ] {
-        let made = gtk::TextTag::new(Some(tag));
-        set(&made);
-        table.add(&made);
-    }
-    for name in ["selected", "selected-body"] {
         table.add(&gtk::TextTag::new(Some(name)));
+    }
+    if let Some(hint) = table.lookup("hint") {
+        hint.set_style(gtk::pango::Style::Italic);
+    }
+    if let Some(name) = table.lookup("name") {
+        name.set_weight(700);
     }
     view
 }
 
-/// The colours of the tags that mark a part's lines and Wire's strings and numbers, for the theme in use
+/// The colours of the tags for the theme in use: the marked part's lines, Wire's strings and numbers, the grey ones
 fn tint_tags(view: &gtk::TextView) {
     let dark = adw::StyleManager::default().is_dark();
     let accent = adw::StyleManager::default().accent_color_rgba();
     let table = view.buffer().tag_table();
     let tint = |alpha: f32| gdk::RGBA::new(accent.red(), accent.green(), accent.blue(), alpha);
-    if let Some(tag) = table.lookup("selected") {
-        tag.set_paragraph_background_rgba(Some(&tint(if dark { 0.24 } else { 0.22 })));
-    }
-    if let Some(tag) = table.lookup("selected-body") {
-        tag.set_paragraph_background_rgba(Some(&tint(if dark { 0.14 } else { 0.08 })));
-    }
-    if let Some(tag) = table.lookup("string") {
-        tag.set_foreground(Some(if dark { "#ffa348" } else { "#a14c00" }));
-    }
-    if let Some(tag) = table.lookup("number") {
-        tag.set_foreground(Some(if dark { "#8fbcf0" } else { "#1a5fb4" }));
+    let set = |name: &str, apply: &dyn Fn(&gtk::TextTag)| {
+        if let Some(tag) = table.lookup(name) {
+            apply(&tag);
+        }
+    };
+    set("selected", &|t| {
+        t.set_paragraph_background_rgba(Some(&tint(if dark { 0.24 } else { 0.22 })))
+    });
+    set("selected-body", &|t| {
+        t.set_paragraph_background_rgba(Some(&tint(if dark { 0.14 } else { 0.08 })))
+    });
+    set("string", &|t| {
+        t.set_foreground(Some(if dark { "#ffa348" } else { "#a14c00" }))
+    });
+    set("number", &|t| {
+        t.set_foreground(Some(if dark { "#8fbcf0" } else { "#1a5fb4" }))
+    });
+    for grey in ["gutter", "nil", "hint", "punctuation"] {
+        set(grey, &|t| t.set_foreground_rgba(Some(&GRAY)));
     }
 }
 
@@ -378,7 +351,7 @@ impl Inspector {
         outline.add_css_class("navigation-sidebar");
         outline.update_property(&[gtk::accessible::Property::Label(&t!(UiInspectorParts))]);
 
-        let wire_view = text_view("inspector-wire", true);
+        let wire_view = text_view("inspector-wire");
         let wire_state = adw::StatusPage::new();
         wire_state.set_widget_name("inspector-wire-state");
         wire_state.add_css_class("compact");
@@ -398,13 +371,13 @@ impl Inspector {
         headers_of.add_css_class("inspector-bar");
         headers_of.add_css_class("monospace");
         headers_of.set_widget_name("inspector-headers-of");
-        let headers_view = text_view("inspector-headers", true);
+        let headers_view = text_view("inspector-headers");
         let headers = gtk::Box::new(gtk::Orientation::Vertical, 0);
         headers.append(&headers_of);
         headers.append(&scrolled(&headers_view));
 
         // the Source tab, with Find and Save As
-        let source_view = text_view("inspector-source", true);
+        let source_view = text_view("inspector-source");
         let search_entry = gtk::SearchEntry::new();
         search_entry.set_widget_name("inspector-find");
         search_entry.set_hexpand(true);
@@ -413,7 +386,7 @@ impl Inspector {
             .show_close_button(true)
             .build();
         search_bar.connect_entry(&search_entry);
-        let save = gtk::Button::with_label(&crate::commands::Command::SaveAs.label().replace("...", "\u{2026}"));
+        let save = gtk::Button::with_label(crate::commands::Command::SaveAs.label());
         save.set_widget_name("source-save");
         let source_bar = gtk::Box::new(gtk::Orientation::Horizontal, 8);
         source_bar.add_css_class("inspector-bar");
@@ -501,7 +474,7 @@ impl Inspector {
         content_bar.append(&forms);
         content_bar.append(&content_note);
         content_bar.append(&save_part);
-        let content_view = text_view("inspector-content", true);
+        let content_view = text_view("inspector-content");
         content_view.update_property(&[gtk::accessible::Property::Label(&t!(UiInspectorContent))]);
         let content = gtk::ScrolledWindow::builder()
             .child(&content_view)
@@ -564,6 +537,8 @@ impl Inspector {
             folder,
             uid,
             inspection: RefCell::new(None),
+            busy: Cell::new(false),
+            again: Cell::new(false),
             selected: Cell::new(0),
             selecting: Cell::new(false),
             toasts,
@@ -591,7 +566,6 @@ impl Inspector {
             strip_type,
             strip_details,
             chips,
-            chip_texts: RefCell::new(Default::default()),
             decoded,
             content_view,
             content_note,
@@ -631,12 +605,11 @@ impl Inspector {
         self.tabs.connect_visible_child_name_notify(move |_| tab());
         let form = with(|this| this.fill_content());
         self.decoded.connect_toggled(move |_| form());
-        for (index, chip) in self.chips.iter().enumerate() {
+        for chip in &self.chips {
             let weak = Rc::downgrade(self);
-            chip.connect_clicked(move |_| {
-                if let Some(this) = weak.upgrade() {
-                    let text = this.chip_texts.borrow()[index].clone();
-                    this.copy(&text);
+            chip.connect_clicked(move |chip| {
+                if let (Some(this), Some(label)) = (weak.upgrade(), chip_label(chip)) {
+                    this.copy(&label.text());
                 }
             });
         }
@@ -646,13 +619,7 @@ impl Inspector {
             if this.selecting.get() {
                 return;
             }
-            if let Some(index) = selection
-                .selected_item()
-                .and_downcast::<gtk::TreeListRow>()
-                .and_then(|row| row.item())
-                .and_downcast::<glib::BoxedAnyObject>()
-                .map(|item| *item.borrow::<usize>())
-            {
+            if let Some(index) = selection.selected_item().and_then(|row| row_index(&row)) {
                 this.select(index);
             }
         });
@@ -692,21 +659,13 @@ impl Inspector {
         });
         self.wire_view.add_controller(click);
         // Find in the source
-        let weak = Rc::downgrade(self);
-        self.search_entry.connect_search_changed(move |_| {
-            if let Some(this) = weak.upgrade() {
-                this.find(false);
-            }
-        });
-        let weak = Rc::downgrade(self);
-        self.search_entry.connect_activate(move |_| {
-            if let Some(this) = weak.upgrade() {
-                this.find(true);
-            }
-        });
+        let changed = with(|this| this.find(false));
+        self.search_entry.connect_search_changed(move |_| changed());
+        let next = with(|this| this.find(true));
+        self.search_entry.connect_activate(move |_| next());
         let save_message = with(|this| {
             let (folder, uid, window) = (this.folder, this.uid, this.window.clone().upcast::<gtk::Window>());
-            spawn(async move { save_message(&window, folder, uid).await });
+            spawn(async move { crate::mailbox::save_message_as(&window, folder, uid).await });
         });
         save.connect_clicked(move |_| save_message());
         let part = with(|this| {
@@ -730,34 +689,32 @@ impl Inspector {
         // the keys of the tabs, Find, and closing
         let shortcuts = gtk::ShortcutController::new();
         shortcuts.set_scope(gtk::ShortcutScope::Managed);
-        for (accel, tab) in [
-            ("<Control>1", Tab::Structure),
-            ("<Control>2", Tab::Headers),
-            ("<Control>3", Tab::Source),
-        ] {
-            let weak = Rc::downgrade(self);
+        let keys: [(&str, Act); 4] = [
+            ("<Control>1", |this| {
+                this.tabs.set_visible_child_name(Tab::Structure.name())
+            }),
+            ("<Control>2", |this| {
+                this.tabs.set_visible_child_name(Tab::Headers.name())
+            }),
+            ("<Control>3", |this| {
+                this.tabs.set_visible_child_name(Tab::Source.name())
+            }),
+            ("<Control>f", |this| {
+                this.tabs.set_visible_child_name(Tab::Source.name());
+                this.search_bar.set_search_mode(true);
+                this.search_entry.grab_focus();
+            }),
+        ];
+        for (accel, act) in keys {
+            let act = with(act);
             shortcuts.add_shortcut(gtk::Shortcut::new(
                 gtk::ShortcutTrigger::parse_string(accel),
                 Some(gtk::CallbackAction::new(move |_, _| {
-                    if let Some(this) = weak.upgrade() {
-                        this.tabs.set_visible_child_name(tab.name());
-                    }
+                    act();
                     glib::Propagation::Stop
                 })),
             ));
         }
-        let weak = Rc::downgrade(self);
-        shortcuts.add_shortcut(gtk::Shortcut::new(
-            gtk::ShortcutTrigger::parse_string("<Control>f"),
-            Some(gtk::CallbackAction::new(move |_, _| {
-                if let Some(this) = weak.upgrade() {
-                    this.tabs.set_visible_child_name(Tab::Source.name());
-                    this.search_bar.set_search_mode(true);
-                    this.search_entry.grab_focus();
-                }
-                glib::Propagation::Stop
-            })),
-        ));
         shortcuts.add_shortcut(gtk::Shortcut::new(
             gtk::ShortcutTrigger::parse_string("<Control>w"),
             Some(gtk::NamedAction::new("window.close")),
@@ -795,47 +752,60 @@ impl Inspector {
         }
     }
 
-    /// Builds the inspection off the window thread: the message downloaded first when it is not in the store
+    /// Builds the inspection off the window thread (the core downloads the message first when it is not in the store,
+    /// MessageReady then loads again), or refreshes the one shown: the server's BODYSTRUCTURE taken in, or all of it
+    /// built again from a copy downloaded again. One at a time: an event meanwhile loads once more after it.
     fn load(self: &Rc<Self>) {
+        if self.busy.replace(true) {
+            self.again.set(true);
+            return;
+        }
         let (folder, uid) = (self.folder, self.uid);
+        let held = self.inspection.borrow_mut().take();
         let weak = Rc::downgrade(self);
         spawn(async move {
             let core = shell().core.clone();
-            let built = gio::spawn_blocking(move || core.inspect_message(folder, uid).ok().flatten()).await;
+            let done = gio::spawn_blocking(move || match held {
+                Some(mut inspection) => {
+                    let refreshed = core
+                        .refresh_inspection(folder, uid, &mut inspection)
+                        .unwrap_or(Refreshed::Nothing);
+                    (Some(inspection), refreshed)
+                }
+                None => (core.inspect_message(folder, uid).ok().flatten(), Refreshed::Whole),
+            })
+            .await;
             let Some(this) = weak.upgrade() else { return };
-            match built.ok().flatten() {
-                Some(inspection) => {
-                    let first = this.inspection.borrow().is_none();
-                    this.show(inspection);
-                    if first {
-                        // Wire: the server's own, which StructureFetched brings
-                        let _ = shell().core.fetch_structure(folder, uid);
-                    }
-                }
-                // MessageReady follows, or MessageFailed
-                None => {
-                    let _ = shell().core.open_message(folder, uid);
-                }
+            this.busy.set(false);
+            if let Ok((Some(inspection), refreshed)) = done {
+                this.show(inspection, refreshed);
+            }
+            if this.again.take() {
+                this.load();
             }
         });
     }
 
-    /// The inspection built again (the server's BODYSTRUCTURE came), keeping the row selected
-    fn rebuild(self: &Rc<Self>) {
-        self.load();
-    }
-
-    fn show(self: &Rc<Self>, inspection: Inspection) {
+    /// `inspection` shown as far as `refreshed` says it changed, the row selected kept
+    fn show(self: &Rc<Self>, inspection: Inspection, refreshed: Refreshed) {
         let keep = self.selected.get();
-        self.window.set_title(Some(&inspection.title));
         let count = inspection.parts.len();
+        if refreshed == Refreshed::Whole {
+            self.window.set_title(Some(&inspection.title));
+        }
         *self.inspection.borrow_mut() = Some(inspection);
+        match refreshed {
+            Refreshed::Nothing => return,
+            Refreshed::Wire => {}
+            Refreshed::Whole => {
+                self.fill_source();
+                self.outer.set_visible_child_name("ready");
+                self.show_mode();
+            }
+        }
         self.fill_outline();
         self.fill_problems();
         self.fill_wire();
-        self.fill_source();
-        self.outer.set_visible_child_name("ready");
-        self.show_mode();
         self.select(keep.min(count.saturating_sub(1)));
     }
 
@@ -873,24 +843,7 @@ impl Inspector {
             }
             Some(store.upcast())
         });
-        let largest = inspection
-            .parts
-            .iter()
-            .filter(|p| p.kind != Some(PartKind::Multipart))
-            .map(|p| p.size)
-            .max()
-            .unwrap_or(0)
-            .max(1);
-        let rows: Rc<Vec<RowData>> = Rc::new(
-            inspection
-                .parts
-                .iter()
-                .map(|p| RowData {
-                    fraction: p.size as f64 / largest as f64,
-                    ..RowData::of(p)
-                })
-                .collect(),
-        );
+        let rows: Rc<Vec<RowData>> = Rc::new(inspection.parts.iter().map(RowData::of).collect());
         let groups = Rc::new(ColumnGroups::default());
         let factory = gtk::SignalListItemFactory::new();
         let setup_groups = groups.clone();
@@ -903,11 +856,7 @@ impl Inspector {
             let Some(row) = item.item().and_downcast::<gtk::TreeListRow>() else {
                 return;
             };
-            let Some(index) = row
-                .item()
-                .and_downcast::<glib::BoxedAnyObject>()
-                .map(|o| *o.borrow::<usize>())
-            else {
+            let Some(index) = row_index(row.upcast_ref()) else {
                 return;
             };
             if let (Some(child), Some(data)) = (item.child(), rows.get(index)) {
@@ -927,7 +876,7 @@ impl Inspector {
         let Some(inspection) = inspection.as_ref() else { return };
         let label = inspection.problems_label();
         let content = adw::ButtonContent::builder().label(&label).build();
-        let warning = inspection.problems.iter().any(|p| p.level == Level::Warning);
+        let warning = inspection.problems_level() == Level::Warning;
         if !inspection.problems.is_empty() {
             content.set_icon_name(if warning {
                 "ic-warning-symbolic"
@@ -995,7 +944,7 @@ impl Inspector {
             self.wire_state.set_child(
                 if inspection.wire_state.is_empty() {
                     None
-                } else if inspection.wire_text.is_none() && inspection.wire_state.ends_with('…') {
+                } else if inspection.wire_fetching {
                     Some(adw::Spinner::new().upcast::<gtk::Widget>())
                 } else {
                     None
@@ -1015,9 +964,8 @@ impl Inspector {
     fn fill_source(&self) {
         let inspection = self.inspection.borrow();
         let Some(inspection) = inspection.as_ref() else { return };
-        self.source_view
-            .buffer()
-            .set_text(&inspection.source_text.replace("\r\n", "\n"));
+        // GTK takes \r\n as one line break: the lines are the core's
+        self.source_view.buffer().set_text(&inspection.source_text);
     }
 
     /// Part `index` selected in every tab and the strip
@@ -1032,12 +980,7 @@ impl Inspector {
         self.selecting.set(true);
         if let Some(model) = self.selection.model() {
             for at in 0..model.n_items() {
-                let found = model
-                    .item(at)
-                    .and_downcast::<gtk::TreeListRow>()
-                    .and_then(|row| row.item())
-                    .and_downcast::<glib::BoxedAnyObject>()
-                    .is_some_and(|o| *o.borrow::<usize>() == index);
+                let found = model.item(at).and_then(|row| row_index(&row)) == Some(index);
                 if found {
                     self.selection.set_selected(at);
                     break;
@@ -1055,17 +998,15 @@ impl Inspector {
         self.strip_type.add_css_class(kind_class(part.kind));
         self.strip_details.set_text(&part.details);
         self.strip_details.set_tooltip_text(Some(&part.details));
-        let texts = [
-            part.fetch_body.clone(),
-            part.fetch_headers.clone(),
-            inspection.fetch_command(index),
-        ];
-        for (chip, text) in self.chips.iter().zip(texts.iter()) {
+        for (chip, text) in self
+            .chips
+            .iter()
+            .zip([&part.fetch_body, &part.fetch_headers, &part.fetch_command])
+        {
             if let Some(label) = chip_label(chip) {
                 label.set_text(text);
             }
         }
-        *self.chip_texts.borrow_mut() = texts;
         // the Headers tab
         self.headers_of.set_text(&part.fetch_headers);
         let lines = inspection.headers(index);
@@ -1081,33 +1022,26 @@ impl Inspector {
         let inspection = self.inspection.borrow();
         let Some(inspection) = inspection.as_ref() else { return };
         let (text, note) = inspection.content(self.selected.get(), self.decoded.is_active());
-        self.content_view.buffer().set_text(&text.replace("\r\n", "\n"));
+        self.content_view.buffer().set_text(&text);
         self.content_note.set_text(&note);
         self.content_note.set_tooltip_text(Some(&note));
     }
 
-    /// Wire's lines of the part selected marked
+    /// Wire's lines of the part selected marked, as one range (a multipart's with its parts')
     fn mark_wire(&self) {
         let buffer = self.wire_view.buffer();
         buffer.remove_tag_by_name("selected", &buffer.start_iter(), &buffer.end_iter());
-        let selected = self.selected.get();
-        let parts = self.wire_parts.borrow();
-        let mut first = None;
-        for (line, part) in parts.iter().enumerate() {
-            if *part == Some(selected) {
-                first.get_or_insert(line);
-                if let (Some(start), Some(mut end)) =
-                    (buffer.iter_at_line(line as i32), buffer.iter_at_line(line as i32))
-                {
-                    end.forward_to_line_end();
-                    end.forward_char();
-                    buffer.apply_tag_by_name("selected", &start, &end);
-                }
-            }
-        }
-        if let Some(line) = first {
-            scroll_to_line(&self.wire_view, line);
-        }
+        let inspection = self.inspection.borrow();
+        let Some((first, end)) = inspection
+            .as_ref()
+            .and_then(|i| i.parts.get(self.selected.get()))
+            .and_then(|p| p.wire_lines)
+        else {
+            return;
+        };
+        let at = |line: usize| buffer.iter_at_line(line as i32).unwrap_or_else(|| buffer.end_iter());
+        buffer.apply_tag_by_name("selected", &at(first), &at(end));
+        scroll_to_line(&self.wire_view, first);
     }
 
     /// The source's lines of the part selected marked: its headers, then lighter its body; scrolled to them
@@ -1122,7 +1056,9 @@ impl Inspector {
         buffer.remove_tag_by_name("selected-body", &start, &end);
         let at = |line: usize| buffer.iter_at_line(line as i32).unwrap_or_else(|| buffer.end_iter());
         buffer.apply_tag_by_name("selected", &at(part.header_line), &at(part.body_line));
-        buffer.apply_tag_by_name("selected-body", &at(part.body_line), &at(part.end_line));
+        if part.tint_body {
+            buffer.apply_tag_by_name("selected-body", &at(part.body_line), &at(part.end_line));
+        }
         scroll_to_line(&self.source_view, part.header_line);
     }
 
@@ -1213,21 +1149,6 @@ impl Inspector {
     }
 }
 
-/// The source of `folder`/`uid` saved as a file, as File > Save As saves the message shown
-async fn save_message(window: &gtk::Window, folder: i64, uid: u64) {
-    let Ok(Some((name, data))) = shell().core.message_source(folder, uid) else {
-        ui::alert(window, TITLE, &t!(UiNotDownloaded)).await;
-        return;
-    };
-    let kind = t!(UiFilterMessages);
-    let patterns = Some((kind.as_str(), &["*.eml"][..]));
-    if let Some(path) = ui::save_file(window, &t!(UiSaveMessageAs), &name, patterns).await
-        && std::fs::write(&path, data).is_err()
-    {
-        ui::alert(window, TITLE, &t!(UiNotSaved)).await;
-    }
-}
-
 /// Scrolls `view` so its line `line` shows near the top, once it is laid out
 fn scroll_to_line(view: &gtk::TextView, line: usize) {
     let view = view.clone();
@@ -1306,7 +1227,7 @@ fn fill_lines(view: &gtk::TextView, lines: &[Line], hints: bool) -> Vec<Option<u
 struct RowData {
     section: String,
     content_type: String,
-    kind: Option<PartKind>,
+    kind: PartKind,
     encoding: String,
     size: String,
     fraction: f64,
@@ -1317,23 +1238,29 @@ struct RowData {
 
 impl RowData {
     fn of(part: &pe_core::inspect::InspectPart) -> RowData {
-        let multipart = part.kind == Some(PartKind::Multipart);
         RowData {
             section: part.section.clone(),
             content_type: part.content_type.clone(),
             kind: part.kind,
             encoding: part.encoding.clone(),
-            size: if multipart {
-                String::new()
-            } else {
-                pe_core::format_size(part.size)
-            },
-            fraction: 0.0,
+            size: part.size_text.clone(),
+            fraction: part.size_fraction,
             details: part.details.clone(),
             level: part.level,
             spoken: part.spoken.clone(),
         }
     }
+}
+
+/// What a key of the window does
+type Act = fn(&Rc<Inspector>);
+
+/// The part of a row of the outline's tree
+fn row_index(row: &glib::Object) -> Option<usize> {
+    row.downcast_ref::<gtk::TreeListRow>()?
+        .item()
+        .and_downcast::<glib::BoxedAnyObject>()
+        .map(|item| *item.borrow::<usize>())
 }
 
 /// The widths the outline's columns share, so its rows line up

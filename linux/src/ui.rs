@@ -789,37 +789,8 @@ pub fn wrapped_label(text: &str) -> gtk::Label {
 
 /// A dialog with `text` to read and copy that can not be edited, and OK (Message Properties); no intro when it is empty
 pub fn text_dialog(parent: &impl IsA<gtk::Widget>, title: &str, intro: &str, text: &str) -> adw::Dialog {
-    text_dialog_sized(parent, title, intro, text, (640, 520), true, None)
-}
-
-/// [`text_dialog`] of `size`; lines that do not fit wrapped, or (`wrap` false) scrolled to, as source code is; `action`
-/// at the start of its header bar
-pub fn text_dialog_sized(
-    parent: &impl IsA<gtk::Widget>,
-    title: &str,
-    intro: &str,
-    text: &str,
-    size: (i32, i32),
-    wrap: bool,
-    action: Option<&gtk::Widget>,
-) -> adw::Dialog {
-    let view = gtk::TextView::new();
-    view.set_editable(false);
-    // read only: no caret blinking in it, the mouse still selects and copies
-    view.set_cursor_visible(false);
-    view.set_monospace(true);
-    view.set_wrap_mode(if wrap {
-        gtk::WrapMode::WordChar
-    } else {
-        gtk::WrapMode::None
-    });
+    let view = read_only_text_view("properties-text");
     view.buffer().set_text(text);
-    view.set_widget_name("properties-text");
-    // the text off the edges of its card
-    view.set_top_margin(8);
-    view.set_bottom_margin(8);
-    view.set_left_margin(10);
-    view.set_right_margin(10);
     let scrolled = gtk::ScrolledWindow::builder()
         .child(&view)
         .min_content_height(360)
@@ -834,21 +805,33 @@ pub fn text_dialog_sized(
         content.append(&wrapped_label(intro));
     }
     content.append(&scrolled);
-    let header = adw::HeaderBar::new();
-    if let Some(action) = action {
-        header.pack_start(action);
-    }
     let view_ = adw::ToolbarView::new();
-    view_.add_top_bar(&header);
+    view_.add_top_bar(&adw::HeaderBar::new());
     view_.set_content(Some(&content));
     let dialog = adw::Dialog::builder()
         .title(title)
-        .content_width(size.0)
-        .content_height(size.1)
+        .content_width(640)
+        .content_height(520)
         .child(&view_)
         .build();
     dialog.present(Some(parent.as_ref()));
     dialog
+}
+
+/// A text view to read and copy from, named `name`: monospace, lines that do not fit wrapped, no caret blinking in
+/// it (the mouse still selects), the text off the edges of its card
+pub fn read_only_text_view(name: &str) -> gtk::TextView {
+    let view = gtk::TextView::new();
+    view.set_editable(false);
+    view.set_cursor_visible(false);
+    view.set_monospace(true);
+    view.set_wrap_mode(gtk::WrapMode::WordChar);
+    view.set_top_margin(8);
+    view.set_bottom_margin(8);
+    view.set_left_margin(10);
+    view.set_right_margin(10);
+    view.set_widget_name(name);
+    view
 }
 
 // ---- waiting for the core ----

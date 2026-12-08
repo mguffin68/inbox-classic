@@ -3168,18 +3168,7 @@ impl Mailbox {
             return;
         }
         let window = self.window.clone().upcast::<gtk::Window>();
-        let Ok(Some((name, data))) = shell().core.message_source(self.reader.folder(), self.reader.uid()) else {
-            ui::alert(&window, TITLE, &t!(UiNotDownloaded)).await;
-            return;
-        };
-        let kind = t!(UiFilterMessages);
-        let patterns = Some((kind.as_str(), &["*.eml"][..]));
-        let Some(path) = ui::save_file(&window, &t!(UiSaveMessageAs), &name, patterns).await else {
-            return;
-        };
-        if std::fs::write(&path, data).is_err() {
-            ui::alert(&window, TITLE, &t!(UiNotSaved)).await;
-        }
+        save_message_as(&window, self.reader.folder(), self.reader.uid()).await;
     }
 
     /// Save As with several selected: a folder asked for, each message saved there under its subject, never over a
@@ -3266,7 +3255,7 @@ impl Mailbox {
     pub fn copy_body_structure(&self) {
         let (folder, uid) = (self.reader.folder(), self.reader.uid());
         if uid != 0 {
-            crate::inspector::copy_body_structure(folder, uid, self.window.upcast_ref());
+            crate::inspector::copy_body_structure(folder, uid);
         }
     }
 
@@ -4399,6 +4388,22 @@ fn import_title() -> String {
     crate::words::title(crate::words::Text::CmdImport)
 }
 
+/// File > Save As of one message: the source of `folder`/`uid` saved as an .eml file (the main window's message, or
+/// the Message Inspector's)
+pub async fn save_message_as(window: &gtk::Window, folder: i64, uid: u64) {
+    let Ok(Some((name, data))) = shell().core.message_source(folder, uid) else {
+        ui::alert(window, TITLE, &t!(UiNotDownloaded)).await;
+        return;
+    };
+    let kind = t!(UiFilterMessages);
+    let patterns = Some((kind.as_str(), &["*.eml"][..]));
+    if let Some(path) = ui::save_file(window, &t!(UiSaveMessageAs), &name, patterns).await
+        && std::fs::write(&path, data).is_err()
+    {
+        ui::alert(window, TITLE, &t!(UiNotSaved)).await;
+    }
+}
+
 /// Message Properties: General and Details as tabs of a dialog, named `properties-dialog`
 fn properties_dialog(
     parent: &impl IsA<gtk::Widget>,
@@ -4441,17 +4446,8 @@ fn properties_dialog(
         .vexpand(true)
         .build();
     // Details: the headers as text, and Message Source
-    let view = gtk::TextView::new();
-    view.set_editable(false);
-    view.set_cursor_visible(false);
-    view.set_monospace(true);
-    view.set_wrap_mode(gtk::WrapMode::WordChar);
+    let view = ui::read_only_text_view("properties-text");
     view.buffer().set_text(headers);
-    view.set_widget_name("properties-text");
-    view.set_top_margin(8);
-    view.set_bottom_margin(8);
-    view.set_left_margin(10);
-    view.set_right_margin(10);
     let text = gtk::ScrolledWindow::builder().child(&view).vexpand(true).build();
     text.add_css_class("card");
     let source = gtk::Button::with_label(&crate::words::plain(crate::words::Text::UiPropertiesSourceButton));

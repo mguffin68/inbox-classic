@@ -1,6 +1,6 @@
 //! The Message Inspector step of the UI test (docs/message-inspector-plan.md): Message > Advanced and its commands on
-//! the newsletter (mixed > related > HTML and a PNG, and a PDF; the PNG's base64 is one 12,089 character line, so the
-//! inspector shows one warning), the Inspector's tabs with the PNG part selected, the strip on the PDF decoded, the
+//! the newsletter (mixed > related > HTML and a PNG, and a PDF; the PNG's base64 is one 12,089 character line, a
+//! warning, and the HTML has no plain text alternative, a note), the Inspector's tabs with the PNG part selected, the strip on the PDF decoded, the
 //! dark look, Copy BODYSTRUCTURE and Copy Message Location.
 
 use super::*;
