@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.29.0](https://github.com/postalsys/inbox-classic/compare/v0.28.1...v0.29.0) (2026-12-08)
+
+
+### Features
+
+* **core:** the Message Inspector's data, the Advanced submenu's commands ([ec5d8b1](https://github.com/postalsys/inbox-classic/commit/ec5d8b13fb84ce9b889ea2c8239a2338be7a451d))
+* **i18n:** the Windows inspector's column headings and Find hint in every language ([af6199d](https://github.com/postalsys/inbox-classic/commit/af6199db2f5f42ed08cbb1a5d2b287ac4f90a101))
+* **mac, linux:** the Message Inspector, Message &gt; Advanced and Properties' General tab ([3164a32](https://github.com/postalsys/inbox-classic/commit/3164a32c314b5048a15e6839f9750a7904ac29e5))
+* Message Inspector and Message &gt; Advanced ([4528d86](https://github.com/postalsys/inbox-classic/commit/4528d86be9efbbc620ee631447a5bf1c3ef579bd))
+* **windows:** the Message Inspector, Message &gt; Advanced and Properties' General tab ([9447010](https://github.com/postalsys/inbox-classic/commit/944701062d2e93cd2e60a0410e54b697fc7ca4b8))
+
+
+### Bug Fixes
+
+* **i18n:** review message inspector text and help in every language ([f7a105c](https://github.com/postalsys/inbox-classic/commit/f7a105ca30adccf5f010b9df1077db9f6d098a30))
+* **inspector:** the problems menu reads the problems again after it closes; the server's failure words made safe ([9c0ab82](https://github.com/postalsys/inbox-classic/commit/9c0ab82aea97f8d01eea865156110fa165a6b05a))
+* **scripts:** refuse 1x Mac screenshots for the homepage ([058f75b](https://github.com/postalsys/inbox-classic/commit/058f75bdb3ed94132d025e2444e9d51646575d22))
+* **scripts:** refuse 1x Mac screenshots for the homepage ([5114ae7](https://github.com/postalsys/inbox-classic/commit/5114ae73da9a07aa1006ba96896e66b4bbbd6f69))
+
+
+### Performance Improvements
+
+* **store:** Show Unread in a grouped list reads one index, not every message ([62f0418](https://github.com/postalsys/inbox-classic/commit/62f0418762e17d6e849c0e693ea75ff91cc91edf))
+* **store:** Show Unread in a grouped list reads one index, not every message ([0adc350](https://github.com/postalsys/inbox-classic/commit/0adc350aeabef9049e12c15484319b625c38eace))
+
 ## [0.28.1](https://github.com/postalsys/inbox-classic/compare/v0.28.0...v0.28.1) (2026-12-07)
 
 
