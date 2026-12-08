@@ -1,0 +1,3 @@
+# the Message Inspector's fixture messages keep their CRLF line breaks octet for octet
+core/crates/pe-core/tests/fixtures/structure/*.eml -text
+core/crates/pe-core/tests/fixtures/structure/*.txt text eol=lf

@@ -491,6 +491,7 @@ impl Shell {
         }
         main.on_event(&event);
         crate::message_window::on_event(&event);
+        crate::inspector::on_event(&event);
         // a printout whose window went before it was made: dropped (a reader printing it took it already)
         if let Event::PrintReady { request } = event {
             drop(self.core.print_result(request));
@@ -963,7 +964,11 @@ pub fn run_command(command: Command) {
         Command::Notify => shell.set_notify(!shell.notify.get()),
         Command::Open => shell.show_main(),
         Command::DefaultApp => spawn(make_default_mail_app(shell.main().window().clone().upcast())),
-        Command::ViewSource => spawn(async move { main.show_source().await }),
+        Command::ViewSource => main.inspect(crate::inspector::Tab::Source),
+        Command::InspectMessage => main.inspect(crate::inspector::Tab::Structure),
+        Command::CopyBodystructure => main.copy_body_structure(),
+        Command::CopyMessageLocation => main.copy_message_location(),
+        Command::DownloadAgain => main.reader.download_again(),
         Command::AiAgents => spawn(async move { crate::agents::agents_dialog(main.window()).await }),
         Command::SelectAll => main.select_all(),
         Command::Undo => spawn(async move { main.undo().await }),

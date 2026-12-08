@@ -60,8 +60,99 @@ reader-failed-security = No se pudo establecer una conexión segura con el servi
 reader-failed-other = El servidor de correo respondió: { $reason }.
 reader-retry-note = Se volverá a intentar cuando se restablezca la conexión con la cuenta.
 reader-unreadable = Este mensaje no se puede mostrar: { $error }
-message-source-title = Formato original del mensaje: { $subject }
-message-source-untitled = Formato original del mensaje
+
+## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
+## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept
+## as they are
+
+# review: new
+inspect-title = Inspector de mensajes: { $subject }
+# review: new
+inspect-title-untitled = Inspector de mensajes
+# review: new
+inspect-wire-fetching = Obteniendo la BODYSTRUCTURE del servidor…
+# review: new
+inspect-wire-failed = No se pudo obtener la BODYSTRUCTURE del servidor: { $reason }
+# under the content of the selected part: { $fetch } is how IMAP names it (BODY[1.2]), { $size } its size
+# review: new
+inspect-content-raw = { $fetch }, { $size } tal como se envió
+# review: new
+inspect-content-decoded = { $fetch }, { $size } decodificado, { $type }
+# review: new
+inspect-content-more = [No se muestran { $size } más. «Guardar parte como» conserva todo el contenido.]
+# review: new
+inspect-no-problems = Sin problemas
+# review: new
+inspect-problem-count = { $count ->
+    [one] 1 problema
+   *[other] { $count } problemas
+}
+# review: new
+inspect-problem-long-line = Una línea de { $length } caracteres, más larga que los 998 que permite el correo
+# review: new
+inspect-problem-no-boundary = Un multipart sin delimitador: no se pueden distinguir sus partes
+# review: new
+inspect-problem-no-closing-boundary = Falta el delimitador de cierre: la última parte llega hasta el final
+# review: new
+inspect-problem-no-parts = Un multipart sin partes
+# review: new
+inspect-problem-eight-bit = Datos 8-bit en una parte marcada como 7bit
+# review: new
+inspect-problem-bad-base64 = Caracteres que base64 no usa
+# review: new
+inspect-problem-no-charset = Texto sin juego de caracteres
+# review: new
+inspect-problem-cid-missing = cid:{ $id } no es el Content-ID de ninguna parte
+# review: new
+inspect-problem-html-only = HTML sin alternativa en texto sin formato
+# review: new
+inspect-problem-unused-cid = Ninguna parte hace referencia a este Content-ID
+# review: new
+inspect-problem-inline-without-cid = Una imagen de un multipart/related sin Content-ID: nada puede mostrarla
+# review: new
+inspect-problem-too-many = Más partes o más niveles de anidamiento de los que se leen: el resto se muestra como una sola parte
+# review: new
+inspect-problem-server-missing = La BODYSTRUCTURE del servidor no tiene esta parte
+# review: new
+inspect-problem-server-differs = La BODYSTRUCTURE del servidor indica { $server }
+# review: new
+inspect-problem-server-extra = La BODYSTRUCTURE del servidor tiene partes que esta copia no tiene: { $sections }
+
+## Message Properties, its General tab: what Outlook Express showed of a message
+
+# review: new
+properties-type = Tipo
+# review: new
+properties-type-message = Mensaje de correo electrónico
+# review: new
+properties-from = De
+# review: new
+properties-location = Carpeta
+# review: new
+properties-location-value = { $folder } en { $account }
+# review: new
+properties-size = Tamaño
+# review: new
+properties-attachments = Archivos adjuntos
+# review: new
+properties-attachments-none = Ninguno
+# review: new
+properties-attachments-count = { $count ->
+    [one] 1 archivo
+   *[other] { $count } archivos
+}
+# review: new
+properties-security = Seguridad
+# review: new
+properties-security-none = Sin firmar ni cifrar
+# review: new
+properties-security-signed = Firmado
+# review: new
+properties-security-encrypted = Cifrado
+# review: new
+properties-sent = Enviado
+# review: new
+properties-received = Recibido
 
 ## Printing and quoting
 

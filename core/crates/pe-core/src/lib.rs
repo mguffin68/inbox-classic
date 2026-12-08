@@ -28,6 +28,7 @@ pub mod details;
 mod export;
 mod first_download;
 mod fold;
+pub mod inspect;
 pub mod keys;
 pub mod layout;
 pub mod list_bar;
@@ -181,6 +182,13 @@ pub enum Event {
     DownloadProgress {
         account: AccountId,
         folder: FolderId,
+    },
+    /// The server's BODYSTRUCTURE of `folder`/`uid` the Message Inspector asked for is here, or could not be
+    /// fetched: an open inspector of it takes it in ([`Core::refresh_inspection`]), a Copy BODYSTRUCTURE waiting for
+    /// it copies it ([`Core::body_structure_to_copy`])
+    StructureFetched {
+        folder: FolderId,
+        uid: u64,
     },
     /// The source of a message is in the store, [`Core::message_view`] can show it; for a large message, its text
     /// first ([`Core::message_downloading`] says so), the rest read from the store once it is there
@@ -596,6 +604,8 @@ pub struct Core {
     opening: Arc<worker::Opening>,
     /// The text shown first of the large messages being downloaded
     partials: worker::Partials,
+    /// The servers' BODYSTRUCTUREs the Message Inspector asked for (inspect.rs)
+    structures: worker::Structures,
     /// The second readers: a click during a large download goes to one (`worker::Worker::spare`)
     spares: Workers,
     /// The access token of each OAuth account, which its worker and its reader share
@@ -757,6 +767,7 @@ impl Core {
             opened: worker::Opened::default(),
             opening: Arc::default(),
             partials: worker::Partials::default(),
+            structures: worker::Structures::default(),
             spares: Mutex::default(),
             tokens: worker::Tokens::default(),
             timings: timing::Timings::default(),
@@ -2232,34 +2243,163 @@ impl Core {
         Ok(Some((export::eml_name(&subject), source)))
     }
 
-    /// The whole source of a message for View Source, as text safe to show, and the title of its window; None when it
-    /// is not in the store yet ([`Core::open_message`] fetches it)
-    pub fn message_source_text(&self, folder: FolderId, uid: u64) -> Result<Option<(String, String)>> {
+    /// The header block of a message for Message Properties, as text safe to show; None when it is not in the store yet
+    pub fn message_headers(&self, folder: FolderId, uid: u64) -> Result<Option<String>> {
+        let start = self.store().source_start(folder, uid, view::MAX_HEADER_TEXT)?;
+        Ok(start.map(|source| view::header_text(&source)))
+    }
+
+    /// The Message Inspector of a message: None while its source is not in the store (it is downloaded now,
+    /// [`Event::MessageReady`] follows); the server's BODYSTRUCTURE is fetched when it has not been asked for yet
+    /// ([`Event::StructureFetched`] follows, [`Core::refresh_inspection`] takes it in)
+    pub fn inspect_message(&self, folder: FolderId, uid: u64) -> Result<Option<inspect::Inspection>> {
         let (source, size, subject) = {
             let store = self.store();
-            // as much as is shown, and a byte to tell that there is more
-            let Some(source) = store.source_start(folder, uid, view::MAX_SOURCE_TEXT + 1)? else {
+            let Some(source) = store.source(folder, uid)? else {
+                drop(store);
+                let _ = self.open_message(folder, uid);
                 return Ok(None);
             };
             let info = store.message(folder, uid)?.map(|m| m.info);
             let size = info.as_ref().and_then(|i| i.size).map_or(source.len(), |s| s as usize);
             (source, size, info.map(|i| i.subject).unwrap_or_default())
         };
-        let title = if subject.trim().is_empty() {
-            tr(Text::MessageSourceUntitled)
-        } else {
-            tr_args(
-                Text::MessageSourceTitle,
-                &[("subject", view::header_text(subject.as_bytes()).trim_end().into())],
-            )
-        };
-        Ok(Some((title, view::source_text(&source, size))))
+        if self.structures.get(folder, uid) == inspect::Wire::None {
+            let _ = self.fetch_structure(folder, uid);
+        }
+        Ok(Some(inspect::inspect(
+            source,
+            size,
+            uid,
+            &subject,
+            &self.structures.get(folder, uid),
+        )))
     }
 
-    /// The header block of a message for Message Properties, as text safe to show; None when it is not in the store yet
-    pub fn message_headers(&self, folder: FolderId, uid: u64) -> Result<Option<String>> {
-        let start = self.store().source_start(folder, uid, view::MAX_HEADER_TEXT)?;
-        Ok(start.map(|source| view::header_text(&source)))
+    /// An open Message Inspector after [`Event::MessageReady`] or [`Event::StructureFetched`] of its message: the
+    /// server's BODYSTRUCTURE taken in once it is here, or all of it built again when the copy was downloaded again
+    /// (Download Message Again); nothing for an event that changes neither
+    pub fn refresh_inspection(
+        &self,
+        folder: FolderId,
+        uid: u64,
+        inspection: &mut inspect::Inspection,
+    ) -> Result<inspect::Refreshed> {
+        let wire = self.structures.get(folder, uid);
+        if wire == inspect::Wire::None {
+            // forgotten with the copy it was of: the new copy, once it is here
+            return Ok(match self.inspect_message(folder, uid)? {
+                Some(whole) => {
+                    *inspection = whole;
+                    inspect::Refreshed::Whole
+                }
+                None => inspect::Refreshed::Nothing,
+            });
+        }
+        Ok(match inspection.set_wire(&wire) {
+            true => inspect::Refreshed::Wire,
+            false => inspect::Refreshed::Nothing,
+        })
+    }
+
+    /// Fetches the server's BODYSTRUCTURE of a message on the account's reader: [`Event::StructureFetched`] follows
+    pub fn fetch_structure(&self, folder: FolderId, uid: u64) -> Result<()> {
+        let (account, _) = self.store().folder_info(folder)?;
+        self.structures.insert(folder, uid, inspect::Wire::Fetching);
+        let sent = self.send_to(Kind::Reader, account, Command::FetchStructure { folder, uid });
+        if let Err(error) = &sent {
+            self.structures
+                .insert(folder, uid, inspect::Wire::Failed(error.to_string()));
+        }
+        sent
+    }
+
+    /// The server's BODYSTRUCTURE of a message in one line, once [`Core::fetch_structure`] fetched it
+    pub fn body_structure_text(&self, folder: FolderId, uid: u64) -> Option<String> {
+        match self.structures.get(folder, uid) {
+            inspect::Wire::Fetched(tokens) => Some(inspect::body_structure_text(&tokens)),
+            _ => None,
+        }
+    }
+
+    /// Copy BODYSTRUCTURE: the server's BODYSTRUCTURE of a message to copy now, or None when it is fetched first
+    /// (then [`Core::body_structure_to_copy`] at [`Event::StructureFetched`]); Err when it can not be fetched
+    pub fn copy_body_structure(&self, folder: FolderId, uid: u64) -> Result<Option<String>> {
+        if let Some(text) = self.body_structure_text(folder, uid) {
+            return Ok(Some(text));
+        }
+        self.structures.wait_to_copy(folder, uid);
+        if self.structures.get(folder, uid) != inspect::Wire::Fetching {
+            self.fetch_structure(folder, uid)?;
+        }
+        Ok(None)
+    }
+
+    /// At [`Event::StructureFetched`]: the text a waiting Copy BODYSTRUCTURE copies now, `Err(())` when it could not
+    /// be fetched (the app beeps), None when no copy waited for it
+    #[allow(clippy::result_unit_err)]
+    pub fn body_structure_to_copy(&self, folder: FolderId, uid: u64) -> Option<std::result::Result<String, ()>> {
+        if !self.structures.take_copy(folder, uid) {
+            return None;
+        }
+        Some(self.body_structure_text(folder, uid).ok_or(()))
+    }
+
+    /// Copy Message Location: where the message is on its server, as an IMAP URL (RFC 5092):
+    /// `imap://user@imap.example.com/INBOX;UIDVALIDITY=1700000000/;UID=4127`
+    pub fn message_location(&self, folder: FolderId, uid: u64) -> Result<String> {
+        let store = self.store();
+        let folder = store.folder(folder)?;
+        let account = store.account(folder.account_id)?.settings;
+        let user = if account.username.is_empty() {
+            &account.email
+        } else {
+            &account.username
+        };
+        Ok(inspect::imap_url(
+            user,
+            &account.imap_host,
+            account.imap_port,
+            &folder.info.path,
+            folder.state.uid_validity,
+            uid,
+        ))
+    }
+
+    /// Download Message Again: the copy in the store forgotten and the message downloaded once more
+    /// ([`Event::MessageReady`] follows, as for [`Core::open_message`])
+    pub fn download_again(&self, folder: FolderId, uid: u64) -> Result<()> {
+        if self.partials.get(folder, uid).is_some() {
+            // being downloaded now: that download is the new copy
+            return Ok(());
+        }
+        self.store().remove_source(folder, uid)?;
+        self.structures.forget(folder, uid);
+        self.open_message(folder, uid)
+    }
+
+    /// Message Properties, its General tab: what the message is, where, how large, its files, whether it is signed or
+    /// encrypted, when it was sent and received; None when its source is not in the store yet
+    pub fn message_properties(&self, folder: FolderId, uid: u64) -> Result<Option<Vec<details::DetailRow>>> {
+        let store = self.store();
+        let Some(message) = store.message(folder, uid)? else {
+            return Ok(None);
+        };
+        let Some(header) = store.source_start(folder, uid, view::MAX_HEADER_TEXT)? else {
+            return Ok(None);
+        };
+        let place = store.folder(folder)?;
+        let account = store.account(place.account_id)?;
+        drop(store);
+        let account_name =
+            text::account_shown_name(&account.account_name, &account.settings.name, &account.settings.email)
+                .to_string();
+        Ok(Some(inspect::properties(
+            &message.info,
+            &header,
+            &text::folder_name(&place.info),
+            &account_name,
+        )))
     }
 
     /// Puts a message saved as a file (`.eml`) into a folder: on the server in the background, then
@@ -3134,6 +3274,7 @@ impl Core {
             opened: self.opened.clone(),
             opening: self.opening.clone(),
             partials: self.partials.clone(),
+            structures: self.structures.clone(),
             restored: self.restored.clone(),
             pgp_certs: self.pgp_certs.clone(),
             status: self.status.clone(),

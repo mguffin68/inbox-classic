@@ -53,8 +53,99 @@ reader-failed-security = Не можа да се установи защитен
 reader-failed-other = Пощенският сървър отговори: { $reason }.
 reader-retry-note = Ще бъде направен нов опит, когато акаунтът се свърже отново.
 reader-unreadable = Това съобщение не може да бъде показано: { $error }
-message-source-title = Източник на съобщението: { $subject }
-message-source-untitled = Източник на съобщението
+
+## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
+## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept
+## as they are
+
+# review: new
+inspect-title = Инспектор на съобщения: { $subject }
+# review: new
+inspect-title-untitled = Инспектор на съобщения
+# review: new
+inspect-wire-fetching = Извличане на BODYSTRUCTURE от сървъра…
+# review: new
+inspect-wire-failed = Неуспешно извличане на BODYSTRUCTURE от сървъра: { $reason }
+# under the content of the selected part: { $fetch } is how IMAP names it (BODY[1.2]), { $size } its size
+# review: new
+inspect-content-raw = { $fetch }, { $size } във вида, в който е изпратено
+# review: new
+inspect-content-decoded = { $fetch }, { $size } след декодиране, { $type }
+# review: new
+inspect-content-more = [Още { $size } не са показани. „Запазване на частта като“ запазва всичко.]
+# review: new
+inspect-no-problems = Няма проблеми
+# review: new
+inspect-problem-count = { $count ->
+    [one] 1 проблем
+   *[other] { $count } проблема
+}
+# review: new
+inspect-problem-long-line = Ред, по-дълъг от допустимите в пощата 998 знака (дължина: { $length })
+# review: new
+inspect-problem-no-boundary = Съставна част (multipart) без разделител (boundary): частите ѝ не могат да бъдат разграничени
+# review: new
+inspect-problem-no-closing-boundary = Липсва затварящият разделител: последната част продължава до края
+# review: new
+inspect-problem-no-parts = Съставна част (multipart) без части
+# review: new
+inspect-problem-eight-bit = Данни 8-bit в част, отбелязана като 7bit
+# review: new
+inspect-problem-bad-base64 = Знаци, които base64 не използва
+# review: new
+inspect-problem-no-charset = Текст без посочена кодировка (charset)
+# review: new
+inspect-problem-cid-missing = cid:{ $id } не е Content-ID на нито една част
+# review: new
+inspect-problem-html-only = HTML без вариант като обикновен текст
+# review: new
+inspect-problem-unused-cid = Нито една част не препраща към този Content-ID
+# review: new
+inspect-problem-inline-without-cid = Изображение в multipart/related без Content-ID: нищо не може да го покаже
+# review: new
+inspect-problem-too-many = Повече части или по-дълбоко влагане, отколкото се прочита: останалото е показано като една част
+# review: new
+inspect-problem-server-missing = В BODYSTRUCTURE на сървъра няма такава част
+# review: new
+inspect-problem-server-differs = Според BODYSTRUCTURE на сървъра: { $server }
+# review: new
+inspect-problem-server-extra = В BODYSTRUCTURE на сървъра има части, които това копие няма: { $sections }
+
+## Message Properties, its General tab: what Outlook Express showed of a message
+
+# review: new
+properties-type = Тип
+# review: new
+properties-type-message = Имейл съобщение
+# review: new
+properties-from = От
+# review: new
+properties-location = Папка
+# review: new
+properties-location-value = { $folder } ({ $account })
+# review: new
+properties-size = Размер
+# review: new
+properties-attachments = Прикачени файлове
+# review: new
+properties-attachments-none = Няма
+# review: new
+properties-attachments-count = { $count ->
+    [one] 1 файл
+   *[other] { $count } файла
+}
+# review: new
+properties-security = Сигурност
+# review: new
+properties-security-none = Не е подписано, нито шифровано
+# review: new
+properties-security-signed = Подписано
+# review: new
+properties-security-encrypted = Шифровано
+# review: new
+properties-sent = Изпратено
+# review: new
+properties-received = Получено
 
 ## Printing a message, and the header of a message quoted in a reply or forward
 

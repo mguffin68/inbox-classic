@@ -56,6 +56,22 @@ win-rename = Đổ&i tên...
 win-messages-not-saved = Không thể lưu các thư.
 win-messages-not-forwarded = Không thể chuyển tiếp các thư.
 
+## The Message Inspector (Message > Advanced > Inspect Message): the headings of its outline's columns, and the
+## words in its Source tab's find box before anything is typed
+
+# review: new
+win-inspector-column-part = Phần
+# review: new
+win-inspector-column-type = Loại
+# review: new
+win-inspector-column-encoding = Mã hóa
+# review: new
+win-inspector-column-size = Kích thước
+# review: new
+win-inspector-column-details = Chi tiết
+# review: new
+win-inspector-find-cue = Tìm trong nguồn
+
 ## Tài khoản
 
 win-sign-in-google = Đăng nhập bằng Google

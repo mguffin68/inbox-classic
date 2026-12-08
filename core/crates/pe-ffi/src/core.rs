@@ -204,6 +204,10 @@ pub enum PeEventKind {
     /// began or ended): read `pe_list_download` for the list shown, `pe_download_status_text` for the status bar and
     /// the folder tree's `downloading` marks again. A batch stored comes with a `FolderChanged` too.
     DownloadProgress = 44,
+    /// The server's BODYSTRUCTURE of `folder`/`uid` is here, or could not be fetched: an open Message Inspector of it
+    /// takes it in (`pe_inspection_refresh`), a Copy BODYSTRUCTURE waiting for it copies
+    /// `pe_message_body_structure_to_copy`
+    StructureFetched = 45,
 }
 
 #[repr(C)]
@@ -285,6 +289,7 @@ impl Callback {
             Event::FolderChanged { account, folder } => (PeEventKind::FolderChanged, *account, *folder, 0),
             Event::DownloadProgress { account, folder } => (PeEventKind::DownloadProgress, *account, *folder, 0),
             Event::MessageReady { folder, uid } => (PeEventKind::MessageReady, 0, *folder, *uid),
+            Event::StructureFetched { folder, uid } => (PeEventKind::StructureFetched, 0, *folder, *uid),
             Event::Failed { account, .. } => (PeEventKind::Failed, *account, 0, 0),
             Event::MessageSent { account, .. } => (PeEventKind::MessageSent, *account, 0, 0),
             Event::SendWaiting { account, .. } => (PeEventKind::SendWaiting, *account, 0, 0),
@@ -3728,32 +3733,6 @@ pub unsafe extern "C" fn pe_message_headers(core: *const PeCore, folder: i64, ui
             _ => null_mut(),
         })
     }
-}
-
-/// The whole source of a message for View Source, as text safe to show (line breaks `\r\n`, no control
-/// characters, cut short past 4 MB with a line that says so), and in `title` the title of its window; NULL when it is
-/// not in the store yet (`pe_message_open` fetches it, `MessageReady` follows). Free both with `pe_string_free`.
-///
-/// # Safety
-/// `core` must be a live handle; `title` a valid pointer.
-#[unsafe(no_mangle)]
-pub unsafe extern "C" fn pe_message_source_text(
-    core: *const PeCore,
-    folder: i64,
-    uid: u64,
-    title: *mut *mut c_char,
-) -> *mut c_char {
-    if title.is_null() {
-        return null_mut();
-    }
-    // SAFETY: as the caller guarantees
-    let found = unsafe { with(core, None, |core| core.message_source_text(folder, uid).ok().flatten()) };
-    let Some((name, text)) = found else {
-        return null_mut();
-    };
-    // SAFETY: the caller gave a valid pointer
-    unsafe { *title = into_c_string(name) };
-    into_c_string(text)
 }
 
 /// Whether the last message opened came from the store, with no connection used (downloaded ahead): for the UI tests

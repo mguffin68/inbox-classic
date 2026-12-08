@@ -1,0 +1,4 @@
+- | 0 | multipart/mixed |  | 495 | lines 0-7-24 | BODY[TEXT] | BODY[HEADER] | boundary "u" | -
+1 | 1 | text/plain | 8bit | 23 | lines 8-11-12 | BODY[1] | BODY[1.MIME] | charset iso-8859-1 | -
+2 | 1 | text/plain | 8bit | 33 | lines 13-17-18 | BODY[2] | BODY[2.MIME] | charset utf-8, attachment "märkmed.txt" | -
+3 | 1 | application/octet-stream | base64 | 44 | lines 19-22-23 | BODY[3] | BODY[3.MIME] | "rääkimine.bin" | -

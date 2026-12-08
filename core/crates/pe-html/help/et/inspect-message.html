@@ -1,0 +1,20 @@
+<!--review-->
+<h1>Kirja osade uurimine</h1>
+<p class="summary">Vaadake, kuidas kiri on üles ehitatud: selle osad, serveri BODYSTRUCTURE, päised ja lähtekood ning mis neis valesti on.</p>
+<p>Valitud kirja uurimiseks valige <b data-text="menu-message"></b> &gt; <b data-text="menu-advanced"></b> &gt; <b data-text="cmd-inspect-message"></b> (<kbd data-command="inspect_message"></kbd>). Sama alammenüü on ka kirja paremklõpsumenüüs. Kirja inspektor avaneb kolme vahekaardiga:</p>
+<ul>
+    <li><b data-text="ui-inspector-structure"></b>: kõik osad puuna, igaühel IMAP-i osa number, tüüp, kodeering, suurus, failinimi ja Content-ID. <b data-text="ui-inspector-outline"></b> näitab selle arvuti koopia osi; avatakse ka manustatud kirjad. <b data-text="ui-inspector-wire"></b> näitab serveri enda BODYSTRUCTURE andmeid, üks osa rea kohta. <b data-text="ui-inspector-hints"></b> nimetab iga välja; <b data-text="ui-inspector-copy-bodystructure"></b> kopeerib need ilma nimedeta.</li>
+    <li><b data-text="ui-inspector-headers"></b>: valitud osa päised, igaühel selle reanumber kirjas.</li>
+    <li><b data-text="ui-inspector-source"></b>: kogu kiri, valitud osa read esile tõstetud. Käsk <b data-text="menu-view"></b> &gt; <b data-text="cmd-view-source"></b> avab selle vahekaardi.</li>
+</ul>
+<p>Kui valite osa ühel vahekaardil, valitakse see kõigil. Vahekaartide all saate kopeerida valitud osa IMAP-i nimed ja valmis käsu <code>UID FETCH</code>. <b data-text="ui-inspector-raw"></b> näitab osa sisu saadetud kujul, <b data-text="ui-inspector-decoded"></b> dekodeerituna: teksti selle märgistikus, kõike muud kuueteistkümnendsüsteemis. Midagi ei kuvata veebilehena. <b data-text="ui-inspector-save-part"></b> salvestab dekodeeritud osa failina.</p>
+<h2>Probleemid</h2>
+<p>Probleemiga osa on liigenduses märgitud ja selle kohal olev probleemide nupp loetleb need kõik. Kirja inspektor teatab ridadest, mis on pikemad kui meilis lubatud 998 märki, puuduvast piirist, 8-bit andmetest osas, mis on märgitud 7bit, <code>cid:</code> linkidest, millele ükski osa ei vasta, ning osadest, mille kohta serveri BODYSTRUCTURE ütleb muud kui selle arvuti koopia. Märkust tasub teada, kuid see pole viga.</p>
+<h2>Muud täpsemad käsud</h2>
+<table>
+    <tr><th>Käsk</th><th>Toiming</th></tr>
+    <tr><td><b data-text="cmd-copy-bodystructure"></b></td><td>Kopeerib kirja serveripoolse BODYSTRUCTURE ühe reana</td></tr>
+    <tr><td><b data-text="cmd-copy-message-location"></b></td><td>Kopeerib kirja asukoha serveris IMAP-i URL-ina (RFC 5092)</td></tr>
+    <tr><td><b data-text="cmd-download-again"></b></td><td>Asendab selle arvuti koopia serverist laaditud uue koopiaga</td></tr>
+</table>
+<nav class="related"><a href="topic:save-print-import"></a> <a href="topic:message-not-shown"></a> <a href="topic:data-storage"></a></nav><!--/review-->

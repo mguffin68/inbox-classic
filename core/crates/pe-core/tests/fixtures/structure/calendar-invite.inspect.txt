@@ -1,0 +1,4 @@
+- | 0 | multipart/alternative |  | 679 | lines 0-7-34 | BODY[TEXT] | BODY[HEADER] | boundary "c" | -
+1 | 1 | text/plain | 7bit | 62 | lines 8-10-11 | BODY[1] | BODY[1.MIME] | charset utf-8 | -
+2 | 1 | text/html | 7bit | 76 | lines 12-14-15 | BODY[2] | BODY[2.MIME] | charset utf-8 | -
+3 | 1 | text/calendar | 7bit | 333 | lines 16-19-33 | BODY[3] | BODY[3.MIME] | charset utf-8, method REQUEST | -

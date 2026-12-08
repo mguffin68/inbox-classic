@@ -12,6 +12,8 @@ menu-layout = Roz&ložení
 menu-sort-by = S&eřadit podle
 menu-text-size = Velikost &textu
 menu-folder = &Složka
+# review: new
+menu-advanced = Po&kročilé
 menu-insert = Vl&ožit
 
 ## The commands of the menus, the toolbar and the tray (core/commands.toml)
@@ -126,6 +128,14 @@ cmd-notify = Upozor&nit na novou poštu
 cmd-open = &Otevřít Inbox Classic
 cmd-default-app = Nastavit jako &výchozí poštovní aplikaci...
 cmd-view-source = &Zdrojový kód zprávy
+# review: new
+cmd-inspect-message = &Prozkoumat zprávu
+# review: new
+cmd-copy-bodystructure = &Kopírovat BODYSTRUCTURE
+# review: new
+cmd-copy-message-location = Kopírovat &umístění zprávy
+# review: new
+cmd-download-again = &Znovu stáhnout zprávu
 cmd-ai-agents = &Agenti AI...
 cmd-options = &Možnosti...
 cmd-message-rules = Pravidla &zpráv...
@@ -330,6 +340,43 @@ ui-folder-not-deleted = Složku nelze odstranit.
 ui-rename-folder-intro = Zadejte nový název složky „{ $folder }“.
 ui-properties-of = Vlastnosti: { $subject }
 ui-internet-headers = Internetové hlavičky této zprávy:
+# review: new
+ui-properties-general = Obecné
+# review: new
+ui-properties-details = Podrobnosti
+# review: new
+ui-properties-source-button = &Zdrojový kód zprávy...
+# the Message Inspector (Message > Advanced > Inspect Message, and View > Message Source): its tabs, the two views of
+# its Structure tab, and the buttons of the strip under them that tells about the selected part
+# review: new
+ui-inspector-structure = Struktura
+# review: new
+ui-inspector-headers = Hlavičky
+# review: new
+ui-inspector-source = Zdroj
+# review: new
+ui-inspector-outline = Strom
+# review: new
+ui-inspector-wire = Ze serveru
+# shows the names of the BODYSTRUCTURE's fields in Wire (not part of what the server sent)
+# review: new
+ui-inspector-hints = Popisky
+# review: new
+ui-inspector-copy-bodystructure = Kopírovat BODYSTRUCTURE
+# review: new
+ui-inspector-raw = Nezpracované
+# review: new
+ui-inspector-decoded = Dekódované
+# review: new
+ui-inspector-save-part = Uložit část jako…
+# review: new
+ui-inspector-copy = Kopírovat
+# review: new
+ui-inspector-copied = Zkopírováno
+# review: new
+ui-inspector-parts = Části
+# review: new
+ui-inspector-content = Obsah vybrané části
 ui-save-messages-in = Vybrat složku pro uložení zpráv
 ui-save-message-as = Uložit zprávu jako
 ui-import-choose-folder = Nejdřív vyberte složku, do které se mají zprávy importovat.

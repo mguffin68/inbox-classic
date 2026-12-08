@@ -46,10 +46,12 @@ Screenshots: `read-1-html`, `read-1c-html-dark`
 
 ## 5. Message properties
 
-Screenshots: `read-7-properties`
+Screenshots: `read-7-properties`, `read-7b-properties-details`
 
-- File > Properties opens the headers of the message
-- the headers, without the body
+- File > Properties opens on its General tab: the subject, Type, From, Folder, Size, Attachments (1 file), Security,
+  Sent and Received
+- the Details tab has the headers, without the body, and a Message Source button that opens the Message Inspector on
+  its Source tab
 - OK closes it
 
 ## 6. The message list menu and the message source
@@ -58,8 +60,25 @@ Screenshots: `read-14-menu` (not on the Mac: its menus run in a tracking loop of
 
 - the message list has a right-click menu with the message's actions
 - a read message offers Mark as Unread, not Mark as Read
-- View Source opens the whole message
+- View Source opens the Message Inspector on its Source tab: the whole message
 - with its header and every part, as the server has it
+
+## 6b. The Message Inspector (Message > Advanced)
+
+Screenshots: `inspect-0-menu` (not on the Mac: its menus run in a tracking loop of their own), `inspect-1-outline`,
+`inspect-2-wire`, `inspect-3-headers`, `inspect-4-source`, `inspect-5-decoded`, `inspect-6-dark`
+
+- Message > Advanced has Inspect Message, Copy BODYSTRUCTURE, Copy Message Location and Download Message Again, and
+  so has the message's right-click menu
+- Inspect Message (Ctrl+Alt+I, ⌥⌘I) opens the Message Inspector of the newsletter on Structure, Outline: its parts
+  as the core numbers them, the PNG part selected; once the server's BODYSTRUCTURE is here the problems button lists the
+  newsletter's problems: HTML with no plain text alternative, and the PNG's long base64 line where the seed keeps it
+  on one line
+- Wire, with Hints: the server's BODYSTRUCTURE, a line labelled 1.2
+- Headers of the PNG part: its MIME header, a line starting with Content-Type:
+- Source: the PNG part's lines tinted
+- the PDF part selected, Decoded: its content as hex with the line under it, Save Part As offered
+- the Outline in the dark theme
 - the window names the message
 - Save As in it asks where, with the subject as the name, and saves the message as it came
 - and the source stays open

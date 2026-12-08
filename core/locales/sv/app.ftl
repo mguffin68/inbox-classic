@@ -14,6 +14,8 @@ menu-layout = La&yout
 menu-sort-by = &Sortera efter
 menu-text-size = &Textstorlek
 menu-folder = &Mapp
+# review: new
+menu-advanced = Avan&cerat
 menu-insert = &Infoga
 
 ## The commands of the menus, the toolbar and the tray (core/commands.toml)
@@ -123,6 +125,14 @@ cmd-notify = &Meddela om ny e-post
 cmd-open = &Öppna Inbox Classic
 cmd-default-app = Gör till &standardprogram för e-post...
 cmd-view-source = Meddelandets &källkod
+# review: new
+cmd-inspect-message = &Granska meddelande
+# review: new
+cmd-copy-bodystructure = Kopiera &BODYSTRUCTURE
+# review: new
+cmd-copy-message-location = Kopiera meddelandets &plats
+# review: new
+cmd-download-again = &Hämta meddelandet igen
 cmd-ai-agents = A&I-agenter...
 cmd-options = Al&ternativ...
 cmd-message-rules = Meddelande&regler...
@@ -328,6 +338,43 @@ ui-folder-not-deleted = Det gick inte att ta bort mappen.
 ui-rename-folder-intro = Ange ett nytt namn för mappen ”{ $folder }”.
 ui-properties-of = Egenskaper för { $subject }
 ui-internet-headers = Internetrubriker för det här meddelandet:
+# review: new
+ui-properties-general = Allmänt
+# review: new
+ui-properties-details = Detaljer
+# review: new
+ui-properties-source-button = Meddelandets &källkod...
+# the Message Inspector (Message > Advanced > Inspect Message, and View > Message Source): its tabs, the two views of
+# its Structure tab, and the buttons of the strip under them that tells about the selected part
+# review: new
+ui-inspector-structure = Struktur
+# review: new
+ui-inspector-headers = Rubriker
+# review: new
+ui-inspector-source = Källkod
+# review: new
+ui-inspector-outline = Översikt
+# review: new
+ui-inspector-wire = Server
+# shows the names of the BODYSTRUCTURE's fields in Wire (not part of what the server sent)
+# review: new
+ui-inspector-hints = Fältnamn
+# review: new
+ui-inspector-copy-bodystructure = Kopiera BODYSTRUCTURE
+# review: new
+ui-inspector-raw = Rå
+# review: new
+ui-inspector-decoded = Avkodad
+# review: new
+ui-inspector-save-part = Spara del som…
+# review: new
+ui-inspector-copy = Kopiera
+# review: new
+ui-inspector-copied = Kopierat
+# review: new
+ui-inspector-parts = Delar
+# review: new
+ui-inspector-content = Innehållet i den markerade delen
 ui-save-messages-in = Spara meddelanden i
 ui-save-message-as = Spara meddelande som
 ui-import-choose-folder = Välj först mappen som meddelandena ska importeras till.

@@ -5639,3 +5639,90 @@ fn open_all_downloads_a_conversation_from_the_top() {
         "the top of the conversation first"
     );
 }
+
+/// The Message Inspector (Message > Advanced): the server's BODYSTRUCTURE fetched on the reader and compared with the
+/// copy downloaded, Copy BODYSTRUCTURE and Copy Message Location, Message Properties' General tab, and Download
+/// Message Again
+#[test]
+fn inspects_a_message_and_its_servers_body_structure() {
+    let Some(s) = setup() else { return };
+    let raw = std::fs::read_to_string(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/structure/mixed-alternative-related.eml"),
+    )
+    .unwrap();
+    let uid = s.server.add_message("INBOX", &raw, &[]);
+    let account = s.core.add_account(&settings(&s.server), PASSWORD).unwrap();
+    s.core.sync(account).unwrap();
+    s.wait(|e| *e == Event::SyncFinished { account, failure: None });
+    let inbox = folder_at(&s, account, "INBOX");
+    // not downloaded yet: nothing to inspect, the message is downloaded for it and its BODYSTRUCTURE fetched after
+    assert!(s.core.message_properties(inbox, uid).unwrap().is_none());
+    assert!(s.core.inspect_message(inbox, uid).unwrap().is_none());
+    s.wait(|e| *e == Event::MessageReady { folder: inbox, uid });
+    // a Copy BODYSTRUCTURE waits for it to be fetched
+    assert_eq!(s.core.copy_body_structure(inbox, uid).unwrap(), None);
+    let mut inspection = s.core.inspect_message(inbox, uid).unwrap().unwrap();
+    s.wait(|e| *e == Event::StructureFetched { folder: inbox, uid });
+    let copied = s.core.body_structure_to_copy(inbox, uid).unwrap().unwrap();
+    assert!(s.core.body_structure_to_copy(inbox, uid).is_none(), "copied once");
+    s.core.refresh_inspection(inbox, uid, &mut inspection).unwrap();
+    assert_eq!(
+        s.core.refresh_inspection(inbox, uid, &mut inspection).unwrap(),
+        pe_core::inspect::Refreshed::Nothing
+    );
+    assert!(inspection.wire_state.is_empty(), "{}", inspection.wire_state);
+    assert!(
+        inspection.problems.is_empty(),
+        "ImapKit and the copy agree: {:?}",
+        inspection.problems
+    );
+    let labels: Vec<&str> = inspection
+        .wire
+        .iter()
+        .map(|l| l.label.as_str())
+        .filter(|l| !l.is_empty())
+        .collect();
+    assert_eq!(labels, ["1", "1.1", "1.2", "1.2.1", "1.2.2", "2"]);
+    assert!(copied.starts_with("(((") && copied.contains("\"logo.png\""), "{copied}");
+    assert_eq!(inspection.wire_text.as_deref(), Some(copied.as_str()));
+    assert_eq!(s.core.copy_body_structure(inbox, uid).unwrap(), Some(copied.clone()));
+
+    let location = s.core.message_location(inbox, uid).unwrap();
+    assert!(
+        location.starts_with("imap://") && location.contains("/INBOX;UIDVALIDITY="),
+        "{location}"
+    );
+    assert!(location.ends_with(&format!("/;UID={uid}")), "{location}");
+
+    let properties = s.core.message_properties(inbox, uid).unwrap().unwrap();
+    let value = |text: Text| {
+        let label = tr(text);
+        properties.iter().find(|r| r.label == label).map(|r| r.value.clone())
+    };
+    assert_eq!(
+        value(Text::PropertiesAttachments),
+        Some(tr_args(Text::PropertiesAttachmentsCount, &[("count", 1.into())])),
+        "{properties:?}"
+    );
+    assert_eq!(value(Text::PropertiesSecurity), Some(tr(Text::PropertiesSecurityNone)));
+    assert!(
+        value(Text::PropertiesLocation).is_some_and(|v| v.contains("Inbox")),
+        "{properties:?}"
+    );
+
+    // Download Message Again: the open inspector is built again from the new copy, then its BODYSTRUCTURE fetched
+    s.drain();
+    s.core.download_again(inbox, uid).unwrap();
+    s.wait(|e| *e == Event::MessageReady { folder: inbox, uid });
+    assert_eq!(
+        s.core.refresh_inspection(inbox, uid, &mut inspection).unwrap(),
+        pe_core::inspect::Refreshed::Whole
+    );
+    assert!(inspection.wire_fetching);
+    s.wait(|e| *e == Event::StructureFetched { folder: inbox, uid });
+    assert_eq!(
+        s.core.refresh_inspection(inbox, uid, &mut inspection).unwrap(),
+        pe_core::inspect::Refreshed::Wire
+    );
+    assert_eq!(inspection.wire_text.as_deref(), Some(copied.as_str()));
+}

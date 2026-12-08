@@ -35,6 +35,9 @@ constexpr std::array<int, kRoles> kSystem = {
     COLOR_BTNTEXT,       COLOR_BTNFACE,
     // the security bar's tones: colors of their own
     kMixed, kMixed, kMixed, kMixed, kMixed, kMixed, kMixed, kMixed, kMixed, kMixed, kMixed, kMixed,
+    // the inspector's kinds and Wire's tokens: the window's text under high contrast
+    COLOR_WINDOWTEXT, COLOR_WINDOWTEXT, COLOR_WINDOWTEXT, COLOR_WINDOWTEXT, COLOR_WINDOWTEXT, COLOR_WINDOWTEXT,
+    COLOR_WINDOWTEXT, COLOR_WINDOWTEXT,
 };
 
 using Colors = std::array<COLORREF, kRoles>;
@@ -85,6 +88,14 @@ void ToneColors(Colors& colors, bool dark = false) {
     }
 }
 
+// the Message Inspector's colours of the kinds of parts and of Wire's tokens (lookrules.h), light or dark
+void KindColors(Colors& colors, bool dark) {
+    const auto& palette = dark ? kinds::kDark : kinds::kLight;
+    for (size_t i = 0; i < palette.size(); ++i) {
+        colors[Index(Role::KindText) + i] = palette[i];
+    }
+}
+
 bool HighContrast() {
     HIGHCONTRASTW contrast = {sizeof(contrast)};
     return SystemParametersInfoW(SPI_GETHIGHCONTRAST, sizeof(contrast), &contrast, 0) && (contrast.dwFlags & HCF_HIGHCONTRASTON);
@@ -125,6 +136,7 @@ AccentSteps Accent() {
 Colors LightColors() {
     Colors colors = {};
     ToneColors(colors);
+    KindColors(colors, false);
     auto [accent, accentDark, accentLight] = Accent();
     auto set = [&](Role role, COLORREF color) { colors[Index(role)] = color; };
     set(Role::Window, GetSysColor(COLOR_WINDOW));
@@ -154,6 +166,7 @@ Colors LightColors() {
 Colors DarkColors() {
     Colors colors = {};
     ToneColors(colors, true);
+    KindColors(colors, true);
     auto [accent, accentDark, accentLight] = Accent();
     auto set = [&](Role role, COLORREF color) { colors[Index(role)] = color; };
     set(Role::Window, dark::kWindow);
@@ -1189,6 +1202,10 @@ LRESULT CALLBACK CreateHook(int code, WPARAM wParam, LPARAM lParam) {
 }
 
 }  // namespace
+
+HFONT Semibold(HFONT font) {
+    return SemiboldOf(font);
+}
 
 void Start() {
     BufferedPaintInit();

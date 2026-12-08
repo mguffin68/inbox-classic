@@ -1,0 +1,7 @@
+- | 0 | multipart/mixed |  | 896 | lines 0-8-40 | BODY[TEXT] | BODY[HEADER] | boundary "m" | -
+1 | 1 | multipart/alternative |  | 593 | lines 9-11-33 | BODY[1] | BODY[1.MIME] | boundary "a" | -
+1.1 | 2 | text/plain | quoted-printable | 38 | lines 12-15-16 | BODY[1.1] | BODY[1.1.MIME] | charset utf-8 | -
+1.2 | 2 | multipart/related |  | 399 | lines 17-19-32 | BODY[1.2] | BODY[1.2.MIME] | boundary "r" | -
+1.2.1 | 3 | text/html | 7bit | 65 | lines 20-23-24 | BODY[1.2.1] | BODY[1.2.1.MIME] | charset utf-8 | -
+1.2.2 | 3 | image/png | base64 | 96 | lines 25-30-31 | BODY[1.2.2] | BODY[1.2.2.MIME] | inline "logo.png", Content-ID <logo@example.com> | -
+2 | 1 | application/pdf | base64 | 104 | lines 34-38-39 | BODY[2] | BODY[2.MIME] | attachment "invoice.pdf" | -

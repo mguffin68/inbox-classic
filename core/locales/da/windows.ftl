@@ -73,6 +73,22 @@ win-rename = Om&døb...
 win-messages-not-saved = Meddelelserne kunne ikke gemmes.
 win-messages-not-forwarded = Meddelelserne kunne ikke videresendes.
 
+## The Message Inspector (Message > Advanced > Inspect Message): the headings of its outline's columns, and the
+## words in its Source tab's find box before anything is typed
+
+# review: new
+win-inspector-column-part = Del
+# review: new
+win-inspector-column-type = Type
+# review: new
+win-inspector-column-encoding = Kodning
+# review: new
+win-inspector-column-size = Størrelse
+# review: new
+win-inspector-column-details = Detaljer
+# review: new
+win-inspector-find-cue = Søg i kilden
+
 ## Accounts
 
 win-sign-in-google = Log ind med Google

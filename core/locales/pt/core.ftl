@@ -61,8 +61,99 @@ reader-failed-security = Não foi possível tornar segura a ligação ao servido
 reader-failed-other = O servidor de correio respondeu: { $reason }.
 reader-retry-note = A transferência será repetida quando a conta voltar a ligar-se ao servidor.
 reader-unreadable = Não é possível mostrar esta mensagem: { $error }
-message-source-title = Código-fonte da mensagem: { $subject }
-message-source-untitled = Código-fonte da mensagem
+
+## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
+## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept
+## as they are
+
+# review: new
+inspect-title = Inspetor de mensagens: { $subject }
+# review: new
+inspect-title-untitled = Inspetor de mensagens
+# review: new
+inspect-wire-fetching = A obter a BODYSTRUCTURE do servidor…
+# review: new
+inspect-wire-failed = Não foi possível obter a BODYSTRUCTURE do servidor: { $reason }
+# under the content of the selected part: { $fetch } is how IMAP names it (BODY[1.2]), { $size } its size
+# review: new
+inspect-content-raw = { $fetch }, { $size } no formato enviado
+# review: new
+inspect-content-decoded = { $fetch }, { $size } após descodificação, { $type }
+# review: new
+inspect-content-more = [Mais { $size } não mostrados. «Guardar parte como» guarda tudo.]
+# review: new
+inspect-no-problems = Sem problemas
+# review: new
+inspect-problem-count = { $count ->
+    [one] { $count } problema
+   *[other] { $count } problemas
+}
+# review: new
+inspect-problem-long-line = Uma linha de { $length } carateres, mais longa do que os 998 que o correio permite
+# review: new
+inspect-problem-no-boundary = Um multipart sem delimitador: não é possível distinguir as suas partes
+# review: new
+inspect-problem-no-closing-boundary = Falta o delimitador final: a última parte vai até ao fim
+# review: new
+inspect-problem-no-parts = Um multipart sem partes
+# review: new
+inspect-problem-eight-bit = Dados 8-bit numa parte marcada como 7bit
+# review: new
+inspect-problem-bad-base64 = Carateres que o base64 não usa
+# review: new
+inspect-problem-no-charset = Texto sem conjunto de carateres
+# review: new
+inspect-problem-cid-missing = cid:{ $id } não é o Content-ID de nenhuma parte
+# review: new
+inspect-problem-html-only = HTML sem alternativa em texto simples
+# review: new
+inspect-problem-unused-cid = Nenhuma parte se refere a este Content-ID
+# review: new
+inspect-problem-inline-without-cid = Uma imagem de um multipart/related sem Content-ID: nada a pode mostrar
+# review: new
+inspect-problem-too-many = Mais partes ou aninhamento mais profundo do que o que é lido: o resto é mostrado como uma só parte
+# review: new
+inspect-problem-server-missing = A BODYSTRUCTURE do servidor não tem esta parte
+# review: new
+inspect-problem-server-differs = A BODYSTRUCTURE do servidor indica { $server }
+# review: new
+inspect-problem-server-extra = A BODYSTRUCTURE do servidor tem partes que esta cópia não tem: { $sections }
+
+## Message Properties, its General tab: what Outlook Express showed of a message
+
+# review: new
+properties-type = Tipo
+# review: new
+properties-type-message = Mensagem de correio eletrónico
+# review: new
+properties-from = De
+# review: new
+properties-location = Pasta
+# review: new
+properties-location-value = { $folder } em { $account }
+# review: new
+properties-size = Tamanho
+# review: new
+properties-attachments = Anexos
+# review: new
+properties-attachments-none = Nenhum
+# review: new
+properties-attachments-count = { $count ->
+    [one] { $count } ficheiro
+   *[other] { $count } ficheiros
+}
+# review: new
+properties-security = Segurança
+# review: new
+properties-security-none = Não assinada nem encriptada
+# review: new
+properties-security-signed = Assinada
+# review: new
+properties-security-encrypted = Encriptada
+# review: new
+properties-sent = Enviada
+# review: new
+properties-received = Recebida
 
 ## Printing a message, and the header of a message quoted in a reply or forward
 

@@ -246,6 +246,15 @@ extension UITest {
     /// the menu of the file chosen, as it pops up under it, drawn into a picture of the window
     func menuShot(_ strip: AttachmentStrip, _ name: String, file index: Int = 0) async {
         let window = strip.window ?? main.window
+        window.makeFirstResponder(strip)
+        strip.select(index)
+        await trackedMenuShot(window, name, show: { strip.showMenu() }, cancel: { strip.shownMenu?.cancelTracking() },
+                              closed: { strip.shownMenu == nil })
+    }
+
+    /// a menu `show` opens (and `cancel` closes, `closed` tells closed), drawn into a picture of `window` where it is
+    func trackedMenuShot(_ window: NSWindow, _ name: String, show: @escaping @MainActor () -> Void,
+                         cancel: @escaping @MainActor () -> Void, closed: @escaping @MainActor () -> Bool) async {
         var shown: NSWindow?
         let opens = NotificationCenter.default.addObserver(forName: NSMenu.didBeginTrackingNotification, object: nil, queue: nil) { _ in
             MainActor.assumeIsolated {
@@ -253,13 +262,11 @@ extension UITest {
             }
         }
         defer { NotificationCenter.default.removeObserver(opens) }
-        window.makeFirstResponder(strip)
-        strip.select(index)
         // should the test not run while the menu tracks, the menu closes by itself
-        let closing = Timer(timeInterval: 4, repeats: false) { _ in MainActor.assumeIsolated { strip.shownMenu?.cancelTracking() } }
+        let closing = Timer(timeInterval: 4, repeats: false) { _ in MainActor.assumeIsolated { cancel() } }
         RunLoop.main.add(closing, forMode: .common)
         defer { closing.invalidate() }
-        onMain { strip.showMenu() }
+        onMain { show() }
         _ = await waitUntil(3) { shown != nil }
         await pause(0.5)
         if shown == nil {
@@ -300,8 +307,8 @@ extension UITest {
         } else {
             say("   the menu's window was not found: \(name) shows the window alone (\(NSApp.windows.map { String(describing: Swift.type(of: $0)) }))")
         }
-        strip.shownMenu?.cancelTracking()
-        _ = await waitUntil(3) { strip.shownMenu == nil }
+        cancel()
+        _ = await waitUntil(3) { closed() }
         await pause(0.3)
     }
 

@@ -79,6 +79,10 @@ enum PeCommandId : unsigned short {
     IDM_ENCRYPTION_KEYS = 172,
     IDM_CREATE_RULE_FROM_MESSAGE = 171,
     IDM_UNSUBSCRIBE = 178,
+    IDM_INSPECT_MESSAGE = 185,
+    IDM_COPY_BODYSTRUCTURE = 186,
+    IDM_COPY_MESSAGE_LOCATION = 187,
+    IDM_DOWNLOAD_AGAIN = 188,
     IDM_ADD_SENDER_TO_BOOK = 148,
     IDM_IMPORT_ADDRESS_BOOK = 149,
     IDM_EXPORT_ADDRESS_BOOK = 150,
@@ -105,6 +109,10 @@ inline bool CommandNeedsOne(unsigned id) {
     case IDM_FOLD_ALL_MESSAGES:
     case IDM_CREATE_RULE_FROM_MESSAGE:
     case IDM_UNSUBSCRIBE:
+    case IDM_INSPECT_MESSAGE:
+    case IDM_COPY_BODYSTRUCTURE:
+    case IDM_COPY_MESSAGE_LOCATION:
+    case IDM_DOWNLOAD_AGAIN:
     case IDM_ADD_SENDER_TO_BOOK:
         return true;
     default:
@@ -176,6 +184,10 @@ inline bool CommandActsOnList(unsigned id) {
     case IDM_HIDE_READ:
     case IDM_CREATE_RULE_FROM_MESSAGE:
     case IDM_UNSUBSCRIBE:
+    case IDM_INSPECT_MESSAGE:
+    case IDM_COPY_BODYSTRUCTURE:
+    case IDM_COPY_MESSAGE_LOCATION:
+    case IDM_DOWNLOAD_AGAIN:
     case IDM_ADD_SENDER_TO_BOOK:
         return true;
     default:
@@ -272,6 +284,10 @@ inline PeText CommandText(PeCommandId id) {
     case IDM_ENCRYPTION_KEYS: return PE_TEXT_CMD_ENCRYPTION_KEYS;
     case IDM_CREATE_RULE_FROM_MESSAGE: return PE_TEXT_CMD_CREATE_RULE_FROM_MESSAGE;
     case IDM_UNSUBSCRIBE: return PE_TEXT_CMD_UNSUBSCRIBE;
+    case IDM_INSPECT_MESSAGE: return PE_TEXT_CMD_INSPECT_MESSAGE;
+    case IDM_COPY_BODYSTRUCTURE: return PE_TEXT_CMD_COPY_BODYSTRUCTURE;
+    case IDM_COPY_MESSAGE_LOCATION: return PE_TEXT_CMD_COPY_MESSAGE_LOCATION;
+    case IDM_DOWNLOAD_AGAIN: return PE_TEXT_CMD_DOWNLOAD_AGAIN;
     case IDM_ADD_SENDER_TO_BOOK: return PE_TEXT_CMD_ADD_SENDER_TO_BOOK;
     case IDM_IMPORT_ADDRESS_BOOK: return PE_TEXT_CMD_IMPORT_ADDRESS_BOOK;
     case IDM_EXPORT_ADDRESS_BOOK: return PE_TEXT_CMD_EXPORT_ADDRESS_BOOK;
@@ -313,6 +329,7 @@ inline const wchar_t* CommandKeys(PeCommandId id) {
     case IDM_NEXT_IN_CONVERSATION: return L"Alt+Down";
     case IDM_PREVIOUS_IN_CONVERSATION: return L"Alt+Up";
     case IDM_ADDRESS_BOOK: return L"Ctrl+Shift+B";
+    case IDM_INSPECT_MESSAGE: return L"Ctrl+Alt+I";
     case IDM_COMPOSE_SIGN: return L"Ctrl+Shift+D";
     case IDM_COMPOSE_ENCRYPT: return L"Ctrl+Shift+E";
     default:

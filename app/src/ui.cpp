@@ -737,6 +737,20 @@ std::wstring SaveFileDialog(HWND owner, const std::wstring& name, const wchar_t*
     return chosen;
 }
 
+void SaveBytesAs(HWND owner, uint8_t* data, size_t length, char* name, PeText notSaved, const wchar_t* title, const wchar_t* filter,
+                 const wchar_t* extension) {
+    core::String safeName(name);
+    std::wstring path = SaveFileDialog(owner, Text(safeName.get()), title, filter, extension);
+    if (!path.empty()) {
+        if (WriteFileBytes(path, data, length)) {
+            MarkFromInternet(path);
+        } else {
+            MessageBoxApp(owner, core::T(notSaved).c_str(), L"Inbox Classic", MB_OK | MB_ICONERROR);
+        }
+    }
+    pe_bytes_free(data, length);
+}
+
 namespace {
 
 const wchar_t* kTextClass = L"InboxClassicText";
@@ -755,67 +769,6 @@ LRESULT CALLBACK TextProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
 
 }  // namespace
 
-namespace {
-
-const wchar_t* kSourceClass = L"InboxClassicSource";
-
-struct SourceState {
-    bool done = false;
-    HWND box = nullptr;
-    HWND close = nullptr;
-    HWND save = nullptr;
-    HFONT font = nullptr;
-    const std::function<void(HWND)>* saveAs = nullptr;
-};
-
-// the text fills the window, Close stays in its corner
-void LayoutSource(HWND hwnd, const SourceState& state) {
-    RECT client;
-    GetClientRect(hwnd, &client);
-    int pad = Scale(10);
-    int buttonHeight = Scale(25);
-    MoveWindow(state.box, pad, pad, client.right - 2 * pad, client.bottom - 3 * pad - buttonHeight, TRUE);
-    int buttonTop = client.bottom - pad - buttonHeight;
-    int closeWidth = ButtonWidth({GetWindowString(state.close)});
-    MoveWindow(state.close, client.right - pad - closeWidth, buttonTop, closeWidth, buttonHeight, TRUE);
-    // a button that does not close the window on the other side
-    MoveWindow(state.save, pad, buttonTop, ButtonWidth({GetWindowString(state.save)}, 90), buttonHeight, TRUE);
-}
-
-LRESULT CALLBACK SourceProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) {
-    auto* state = reinterpret_cast<SourceState*>(GetWindowLongPtrW(hwnd, GWLP_USERDATA));
-    if (!state) {
-        return DefWindowProcW(hwnd, message, wParam, lParam);
-    }
-    switch (message) {
-    case WM_COMMAND:
-        if (LOWORD(wParam) == IDOK || LOWORD(wParam) == IDCANCEL) {
-            state->done = true;
-        } else if (LOWORD(wParam) == IDM_SAVE_AS) {
-            (*state->saveAs)(hwnd);
-        }
-        return 0;
-    case WM_CLOSE:
-        state->done = true;
-        return 0;
-    case WM_SIZE:
-        LayoutSource(hwnd, *state);
-        return 0;
-    case WM_GETMINMAXINFO: {
-        auto* limits = reinterpret_cast<MINMAXINFO*>(lParam);
-        limits->ptMinTrackSize = {Scale(360), Scale(240)};
-        return 0;
-    }
-    case WM_CTLCOLORSTATIC:
-        // the read-only box white, as a document is
-        SetBkColor(reinterpret_cast<HDC>(wParam), look::Color(look::Role::Window));
-        return reinterpret_cast<LRESULT>(look::Brush(look::Role::Window));
-    }
-    return DefWindowProcW(hwnd, message, wParam, lParam);
-}
-
-}  // namespace
-
 std::wstring WithCrlf(const std::wstring& text) {
     std::wstring shown;
     shown.reserve(text.size() + text.size() / 32);
@@ -826,31 +779,6 @@ std::wstring WithCrlf(const std::wstring& text) {
         shown += c;
     }
     return shown;
-}
-
-void SourceDialog(HWND owner, const std::wstring& title, const std::wstring& text, const std::function<void(HWND)>& save) {
-    RegisterDialogClass(kSourceClass, SourceProc);
-    HWND dialog = CreateModalWindow(owner, kSourceClass, title.c_str(), Scale(760), Scale(560));
-    // a window to read a long text in: it can be made larger
-    SetWindowLongPtrW(dialog, GWL_STYLE, GetWindowLongPtrW(dialog, GWL_STYLE) | WS_THICKFRAME | WS_MAXIMIZEBOX);
-    SetWindowPos(dialog, nullptr, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_FRAMECHANGED);
-    SourceState state;
-    state.saveAs = &save;
-    SetWindowLongPtrW(dialog, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(&state));
-    state.box = CreateChild(dialog, L"EDIT", L"",
-                            WS_TABSTOP | WS_VSCROLL | WS_HSCROLL | ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL | ES_AUTOHSCROLL, 0, {},
-                            WS_EX_CLIENTEDGE);
-    // the whole message fits: the box takes more than its usual 32K characters
-    SendMessageW(state.box, EM_SETLIMITTEXT, 0, 0);
-    state.font = CreateFontW(-Scale(13), 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
-                             CLEARTYPE_QUALITY, FIXED_PITCH | FF_MODERN, L"Consolas");
-    SendMessageW(state.box, WM_SETFONT, reinterpret_cast<WPARAM>(state.font), FALSE);
-    SetWindowTextW(state.box, text.c_str());
-    state.save = CreateChild(dialog, L"BUTTON", core::T(PE_TEXT_WIN_SAVE_AS_BUTTON).c_str(), WS_TABSTOP, IDM_SAVE_AS, {});
-    state.close = CreateChild(dialog, L"BUTTON", core::T(PE_TEXT_UI_CLOSE).c_str(), WS_TABSTOP | BS_DEFPUSHBUTTON, IDOK, {});
-    LayoutSource(dialog, state);
-    RunModal(dialog, state.box, state.done);
-    DeleteObject(state.font);
 }
 
 void TextDialog(HWND owner, const std::wstring& title, const std::wstring& intro, const std::wstring& text) {

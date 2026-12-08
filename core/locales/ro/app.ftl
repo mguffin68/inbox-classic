@@ -14,6 +14,8 @@ menu-layout = As&pect
 menu-sort-by = Sor&tare după
 menu-text-size = &Dimensiune text
 menu-folder = Fo&lder
+# review: new
+menu-advanced = A&vansat
 menu-insert = I&nserare
 
 ## The commands of the menus, the toolbar and the tray (core/commands.toml)
@@ -127,6 +129,14 @@ cmd-notify = Notificare la &mesaje noi
 cmd-open = &Deschidere Inbox Classic
 cmd-default-app = &Setare ca aplicație de e-mail implicită...
 cmd-view-source = Sursa &mesajului
+# review: new
+cmd-inspect-message = &Inspectare mesaj
+# review: new
+cmd-copy-bodystructure = Copiere &BODYSTRUCTURE
+# review: new
+cmd-copy-message-location = Copiere &locație mesaj
+# review: new
+cmd-download-again = &Descărcare din nou a mesajului
 cmd-ai-agents = Agenț&i IA...
 cmd-options = &Opțiuni...
 cmd-message-rules = Reguli pentru m&esaje...
@@ -334,6 +344,43 @@ ui-folder-not-deleted = Folderul nu a putut fi șters.
 ui-rename-folder-intro = Introduceți un nume nou pentru folderul „{ $folder }”.
 ui-properties-of = Proprietăți: { $subject }
 ui-internet-headers = Anteturile de internet ale acestui mesaj:
+# review: new
+ui-properties-general = General
+# review: new
+ui-properties-details = Detalii
+# review: new
+ui-properties-source-button = Sursa &mesajului...
+# the Message Inspector (Message > Advanced > Inspect Message, and View > Message Source): its tabs, the two views of
+# its Structure tab, and the buttons of the strip under them that tells about the selected part
+# review: new
+ui-inspector-structure = Structură
+# review: new
+ui-inspector-headers = Anteturi
+# review: new
+ui-inspector-source = Sursă
+# review: new
+ui-inspector-outline = Arbore
+# review: new
+ui-inspector-wire = Server
+# shows the names of the BODYSTRUCTURE's fields in Wire (not part of what the server sent)
+# review: new
+ui-inspector-hints = Etichete
+# review: new
+ui-inspector-copy-bodystructure = Copiere BODYSTRUCTURE
+# review: new
+ui-inspector-raw = Brut
+# review: new
+ui-inspector-decoded = Decodificat
+# review: new
+ui-inspector-save-part = Salvare parte ca…
+# review: new
+ui-inspector-copy = Copiere
+# review: new
+ui-inspector-copied = Copiat
+# review: new
+ui-inspector-parts = Părți
+# review: new
+ui-inspector-content = Conținutul părții selectate
 ui-save-messages-in = Folder pentru salvarea mesajelor
 ui-save-message-as = Salvare mesaj ca
 ui-import-choose-folder = Alegeți mai întâi folderul în care să fie importate mesajele.

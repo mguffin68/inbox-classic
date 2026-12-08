@@ -12,6 +12,8 @@ menu-layout = Dispositio&n
 menu-sort-by = T&rier par
 menu-text-size = Taille du te&xte
 menu-folder = &Dossier
+# review: new
+menu-advanced = &Avancé
 menu-insert = I&nsertion
 ## The commands
 
@@ -120,6 +122,14 @@ cmd-notify = &Signaler les nouveaux messages
 cmd-open = &Ouvrir Inbox Classic
 cmd-default-app = Définir comme programme de &messagerie par défaut...
 cmd-view-source = Code source du messa&ge
+# review: new
+cmd-inspect-message = &Inspecter le message
+# review: new
+cmd-copy-bodystructure = Copier la &BODYSTRUCTURE
+# review: new
+cmd-copy-message-location = Copier l'&emplacement du message
+# review: new
+cmd-download-again = &Télécharger de nouveau le message
 cmd-ai-agents = &Agents d'IA...
 cmd-options = &Options...
 cmd-message-rules = &Règles de message...
@@ -322,6 +332,43 @@ ui-folder-not-deleted = Le dossier n'a pas pu être supprimé.
 ui-rename-folder-intro = Saisissez le nouveau nom du dossier « { $folder } ».
 ui-properties-of = Propriétés de { $subject }
 ui-internet-headers = En-têtes Internet de ce message :
+# review: new
+ui-properties-general = Général
+# review: new
+ui-properties-details = Détails
+# review: new
+ui-properties-source-button = Code source du messa&ge...
+# the Message Inspector (Message > Advanced > Inspect Message, and View > Message Source): its tabs, the two views of
+# its Structure tab, and the buttons of the strip under them that tells about the selected part
+# review: new
+ui-inspector-structure = Structure
+# review: new
+ui-inspector-headers = En-têtes
+# review: new
+ui-inspector-source = Source
+# review: new
+ui-inspector-outline = Arborescence
+# review: new
+ui-inspector-wire = Serveur
+# shows the names of the BODYSTRUCTURE's fields in Wire (not part of what the server sent)
+# review: new
+ui-inspector-hints = Annotations
+# review: new
+ui-inspector-copy-bodystructure = Copier la BODYSTRUCTURE
+# review: new
+ui-inspector-raw = Brut
+# review: new
+ui-inspector-decoded = Décodé
+# review: new
+ui-inspector-save-part = Enregistrer la partie sous…
+# review: new
+ui-inspector-copy = Copier
+# review: new
+ui-inspector-copied = Copié
+# review: new
+ui-inspector-parts = Parties
+# review: new
+ui-inspector-content = Contenu de la partie sélectionnée
 ui-save-messages-in = Enregistrer les messages dans
 ui-save-message-as = Enregistrer le message sous
 ui-import-choose-folder = Choisissez d'abord le dossier dans lequel importer les messages.

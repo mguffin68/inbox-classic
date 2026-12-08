@@ -80,6 +80,22 @@ win-rename = &Zmień nazwę...
 win-messages-not-saved = Nie udało się zapisać wiadomości.
 win-messages-not-forwarded = Nie udało się przesłać wiadomości dalej.
 
+## The Message Inspector (Message > Advanced > Inspect Message): the headings of its outline's columns, and the
+## words in its Source tab's find box before anything is typed
+
+# review: new
+win-inspector-column-part = Część
+# review: new
+win-inspector-column-type = Typ
+# review: new
+win-inspector-column-encoding = Kodowanie
+# review: new
+win-inspector-column-size = Rozmiar
+# review: new
+win-inspector-column-details = Szczegóły
+# review: new
+win-inspector-find-cue = Znajdź w źródle
+
 ## Accounts
 
 win-sign-in-google = Zaloguj się przez Google

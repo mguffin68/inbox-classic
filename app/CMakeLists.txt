@@ -55,6 +55,7 @@ add_executable(InboxClassic WIN32
     src/outbox.cpp
     src/mailbox.cpp
     src/messagewindow.cpp
+    src/inspector.cpp
     src/reader.cpp
     src/stack.cpp
     src/recipientkeys.cpp

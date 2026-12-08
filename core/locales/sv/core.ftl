@@ -53,8 +53,99 @@ reader-failed-security = Anslutningen till e-postservern kunde inte göras säke
 reader-failed-other = E-postservern svarade: { $reason }.
 reader-retry-note = Ett nytt försök görs när kontot ansluter igen.
 reader-unreadable = Det här meddelandet kan inte visas: { $error }
-message-source-title = Meddelandets källkod: { $subject }
-message-source-untitled = Meddelandets källkod
+
+## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
+## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept
+## as they are
+
+# review: new
+inspect-title = Meddelandeinspektör: { $subject }
+# review: new
+inspect-title-untitled = Meddelandeinspektör
+# review: new
+inspect-wire-fetching = Hämtar serverns BODYSTRUCTURE…
+# review: new
+inspect-wire-failed = Det gick inte att hämta serverns BODYSTRUCTURE: { $reason }
+# under the content of the selected part: { $fetch } is how IMAP names it (BODY[1.2]), { $size } its size
+# review: new
+inspect-content-raw = { $fetch }, { $size } som skickat
+# review: new
+inspect-content-decoded = { $fetch }, { $size } avkodat, { $type }
+# review: new
+inspect-content-more = [Ytterligare { $size } visas inte. ”Spara del som” sparar allt.]
+# review: new
+inspect-no-problems = Inga problem
+# review: new
+inspect-problem-count = { $count ->
+    [one] { $count } problem
+   *[other] { $count } problem
+}
+# review: new
+inspect-problem-long-line = En rad på { $length } tecken, längre än de 998 som e-post tillåter
+# review: new
+inspect-problem-no-boundary = En multipart utan boundary: dess delar går inte att skilja åt
+# review: new
+inspect-problem-no-closing-boundary = Den avslutande boundary saknas: den sista delen fortsätter till slutet
+# review: new
+inspect-problem-no-parts = En multipart utan delar
+# review: new
+inspect-problem-eight-bit = 8-bit-data i en del som är märkt 7bit
+# review: new
+inspect-problem-bad-base64 = Tecken som base64 inte använder
+# review: new
+inspect-problem-no-charset = Text utan teckenuppsättning
+# review: new
+inspect-problem-cid-missing = cid:{ $id } är inte Content-ID för någon del
+# review: new
+inspect-problem-html-only = HTML utan alternativ i oformaterad text
+# review: new
+inspect-problem-unused-cid = Ingen del hänvisar till detta Content-ID
+# review: new
+inspect-problem-inline-without-cid = En bild i en multipart/related utan Content-ID: inget kan visa den
+# review: new
+inspect-problem-too-many = Fler delar eller djupare kapsling än vad som läses: resten visas som en enda del
+# review: new
+inspect-problem-server-missing = Serverns BODYSTRUCTURE har ingen sådan del
+# review: new
+inspect-problem-server-differs = Enligt serverns BODYSTRUCTURE: { $server }
+# review: new
+inspect-problem-server-extra = Serverns BODYSTRUCTURE har delar som den här kopian saknar: { $sections }
+
+## Message Properties, its General tab: what Outlook Express showed of a message
+
+# review: new
+properties-type = Typ
+# review: new
+properties-type-message = E-postmeddelande
+# review: new
+properties-from = Från
+# review: new
+properties-location = Mapp
+# review: new
+properties-location-value = { $folder } i { $account }
+# review: new
+properties-size = Storlek
+# review: new
+properties-attachments = Bilagor
+# review: new
+properties-attachments-none = Inga
+# review: new
+properties-attachments-count = { $count ->
+    [one] { $count } fil
+   *[other] { $count } filer
+}
+# review: new
+properties-security = Säkerhet
+# review: new
+properties-security-none = Varken digitalt signerat eller krypterat
+# review: new
+properties-security-signed = Digitalt signerat
+# review: new
+properties-security-encrypted = Krypterat
+# review: new
+properties-sent = Skickat
+# review: new
+properties-received = Mottaget
 
 ## Printing a message, and the header of a message quoted in a reply or forward
 

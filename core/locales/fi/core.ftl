@@ -53,8 +53,99 @@ reader-failed-security = Yhteyttä postipalvelimeen ei voitu suojata ({ $reason 
 reader-failed-other = Postipalvelin vastasi: { $reason }.
 reader-retry-note = Latausta yritetään uudelleen, kun yhteys tiliin palautuu.
 reader-unreadable = Tätä viestiä ei voi näyttää: { $error }
-message-source-title = Viestin lähdekoodi: { $subject }
-message-source-untitled = Viestin lähdekoodi
+
+## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
+## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept
+## as they are
+
+# review: new
+inspect-title = Viestitarkastin: { $subject }
+# review: new
+inspect-title-untitled = Viestitarkastin
+# review: new
+inspect-wire-fetching = Haetaan palvelimen BODYSTRUCTURE-tietoja…
+# review: new
+inspect-wire-failed = Palvelimen BODYSTRUCTURE-tietoja ei voitu hakea: { $reason }
+# under the content of the selected part: { $fetch } is how IMAP names it (BODY[1.2]), { $size } its size
+# review: new
+inspect-content-raw = { $fetch }, { $size } lähetetyssä muodossa
+# review: new
+inspect-content-decoded = { $fetch }, { $size } purettuna, { $type }
+# review: new
+inspect-content-more = [Näyttämättä jäi vielä { $size }. ”Tallenna osa nimellä” tallentaa kaiken.]
+# review: new
+inspect-no-problems = Ei ongelmia
+# review: new
+inspect-problem-count = { $count ->
+    [one] { $count } ongelma
+   *[other] { $count } ongelmaa
+}
+# review: new
+inspect-problem-long-line = Rivin pituus on { $length } merkkiä, enemmän kuin sähköpostin sallimat 998
+# review: new
+inspect-problem-no-boundary = Multipart ilman rajaa (boundary): sen osia ei voi erottaa toisistaan
+# review: new
+inspect-problem-no-closing-boundary = Loppuraja (boundary) puuttuu: viimeinen osa jatkuu loppuun asti
+# review: new
+inspect-problem-no-parts = Multipart ilman osia
+# review: new
+inspect-problem-eight-bit = 8-bit-tietoa osassa, joka on merkitty 7bit-muotoiseksi
+# review: new
+inspect-problem-bad-base64 = Merkkejä, joita base64 ei käytä
+# review: new
+inspect-problem-no-charset = Tekstiä ilman merkistöä
+# review: new
+inspect-problem-cid-missing = cid:{ $id } ei ole minkään osan Content-ID
+# review: new
+inspect-problem-html-only = HTML ilman vaihtoehtoista pelkkää tekstiä
+# review: new
+inspect-problem-unused-cid = Mikään osa ei viittaa tähän Content-ID:hen
+# review: new
+inspect-problem-inline-without-cid = Kuva multipart/related-osassa ilman Content-ID:tä: mikään ei voi näyttää sitä
+# review: new
+inspect-problem-too-many = Osia tai sisäkkäisyyttä on enemmän kuin luetaan: loput näytetään yhtenä osana
+# review: new
+inspect-problem-server-missing = Palvelimen BODYSTRUCTURE-tiedoissa ei ole tällaista osaa
+# review: new
+inspect-problem-server-differs = Palvelimen BODYSTRUCTURE: { $server }
+# review: new
+inspect-problem-server-extra = Palvelimen BODYSTRUCTURE-tiedoissa on osia, joita tässä kopiossa ei ole: { $sections }
+
+## Message Properties, its General tab: what Outlook Express showed of a message
+
+# review: new
+properties-type = Tyyppi
+# review: new
+properties-type-message = Sähköpostiviesti
+# review: new
+properties-from = Lähettäjä
+# review: new
+properties-location = Kansio
+# review: new
+properties-location-value = { $folder } (tili: { $account })
+# review: new
+properties-size = Koko
+# review: new
+properties-attachments = Liitteet
+# review: new
+properties-attachments-none = Ei liitteitä
+# review: new
+properties-attachments-count = { $count ->
+    [one] { $count } tiedosto
+   *[other] { $count } tiedostoa
+}
+# review: new
+properties-security = Suojaus
+# review: new
+properties-security-none = Ei digitaalista allekirjoitusta eikä salausta
+# review: new
+properties-security-signed = Digitaalisesti allekirjoitettu
+# review: new
+properties-security-encrypted = Salattu
+# review: new
+properties-sent = Lähetetty
+# review: new
+properties-received = Vastaanotettu
 
 ## Printing a message, and the header of a message quoted in a reply or forward
 

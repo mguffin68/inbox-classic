@@ -14,7 +14,7 @@ pub struct DetailRow {
     pub value: String,
 }
 
-fn row(label: Text, value: String) -> Option<DetailRow> {
+pub(crate) fn row(label: Text, value: String) -> Option<DetailRow> {
     (!value.trim().is_empty()).then(|| DetailRow {
         label: tr(label),
         value,

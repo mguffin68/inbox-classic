@@ -28,6 +28,8 @@ pub struct Part {
     pub transfer_encoding: String,
     /// `inline`, `attachment`, or empty
     pub disposition: String,
+    /// Its Content-Disposition parameters (`filename`), names lower case, decoded
+    pub disposition_params: BTreeMap<String, String>,
     /// The indices of its parts in `Outline::parts`, for a multipart
     pub children: Vec<usize>,
     pub depth: usize,
@@ -106,7 +108,7 @@ fn memchr(byte: u8, haystack: &[u8]) -> Option<usize> {
 }
 
 /// The header fields of a header block, unfolded, names lower case
-fn fields(block: &[u8]) -> Vec<(String, String)> {
+pub fn fields(block: &[u8]) -> Vec<(String, String)> {
     let text = String::from_utf8_lossy(block);
     let mut out: Vec<(String, String)> = Vec::new();
     for line in text.split('\n') {
@@ -142,7 +144,7 @@ fn add_part(raw: &[u8], start: usize, end: usize, depth: usize, default_type: &s
     if !content_type.contains('/') {
         content_type = default_type.into();
     }
-    let (disposition, _) = structured(field("content-disposition").unwrap_or(""));
+    let (disposition, disposition_params) = structured(field("content-disposition").unwrap_or(""));
     let index = outline.parts.len();
     outline.parts.push(Part {
         start,
@@ -155,6 +157,7 @@ fn add_part(raw: &[u8], start: usize, end: usize, depth: usize, default_type: &s
             .trim()
             .to_ascii_lowercase(),
         disposition,
+        disposition_params,
         children: Vec::new(),
         depth,
     });

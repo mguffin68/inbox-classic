@@ -51,6 +51,16 @@ enum class Role {
     NeutralFrame,
     NeutralFill,
     NeutralText,
+    // the Message Inspector: each kind of part's colour (its media type, icon and size bar), readable on the window
+    // (WCAG AA) in both modes, and Wire's strings and numbers
+    KindText,
+    KindImage,
+    KindMedia,
+    KindApplication,
+    KindMessage,
+    KindMultipart,
+    CodeString,
+    CodeNumber,
     Count
 };
 
@@ -77,6 +87,8 @@ void SetAppearance(PeAppearance appearance);
 // colors of the moment (the icon strips, the web views)
 void OnChange(void (*listener)());
 COLORREF Color(Role role);
+// the semibold of `font`, made once for each and owned here: never deleted by the caller
+HFONT Semibold(HFONT font);
 // a brush of `role`'s color, owned here: never deleted by the caller, and good until the next Refresh()
 HBRUSH Brush(Role role);
 // a window class's background of `role`'s color, which follows changes of the colors by itself

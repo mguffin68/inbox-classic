@@ -53,6 +53,12 @@ pub(crate) enum Command {
         /// When the window asked, for the timing of the open
         asked: std::time::Instant,
     },
+    /// The server's BODYSTRUCTURE of a message, for the Message Inspector: kept in [`Context::structures`], then
+    /// [`Event::StructureFetched`]
+    FetchStructure {
+        folder: FolderId,
+        uid: u64,
+    },
     /// The reader connects once the main worker's first sync is done, so the first message opened does not wait for
     /// a connection (the main worker takes no notice)
     Connect,
@@ -459,6 +465,53 @@ fn let_go(token: &mut Option<(String, i64)>, used: Option<&str>) {
     }
 }
 
+/// The servers' BODYSTRUCTUREs the Message Inspector and Copy BODYSTRUCTURE asked for, by message: fetched by the
+/// reader, read by the window; and the Copy BODYSTRUCTUREs waiting for theirs
+#[derive(Clone, Default)]
+pub(crate) struct Structures(Arc<std::sync::Mutex<StructuresKept>>);
+
+#[derive(Default)]
+pub(crate) struct StructuresKept {
+    wires: HashMap<(FolderId, u64), crate::inspect::Wire>,
+    copies: std::collections::HashSet<(FolderId, u64)>,
+}
+
+/// How many messages' BODYSTRUCTUREs are kept: the older are fetched again when asked for
+const STRUCTURES_KEPT: usize = 64;
+
+impl Structures {
+    fn kept(&self) -> std::sync::MutexGuard<'_, StructuresKept> {
+        self.0.lock().unwrap_or_else(|p| p.into_inner())
+    }
+
+    pub(crate) fn get(&self, folder: FolderId, uid: u64) -> crate::inspect::Wire {
+        self.kept().wires.get(&(folder, uid)).cloned().unwrap_or_default()
+    }
+
+    pub(crate) fn insert(&self, folder: FolderId, uid: u64, wire: crate::inspect::Wire) {
+        let mut kept = self.kept();
+        if kept.wires.len() >= STRUCTURES_KEPT && !kept.wires.contains_key(&(folder, uid)) {
+            // the fetches under way stay: their windows wait for them
+            kept.wires.retain(|_, wire| *wire == crate::inspect::Wire::Fetching);
+        }
+        kept.wires.insert((folder, uid), wire);
+    }
+
+    /// The copy it was of is gone (Download Message Again)
+    pub(crate) fn forget(&self, folder: FolderId, uid: u64) {
+        self.kept().wires.remove(&(folder, uid));
+    }
+
+    pub(crate) fn wait_to_copy(&self, folder: FolderId, uid: u64) {
+        self.kept().copies.insert((folder, uid));
+    }
+
+    /// Whether a Copy BODYSTRUCTURE waited for this message's, no longer waiting
+    pub(crate) fn take_copy(&self, folder: FolderId, uid: u64) -> bool {
+        self.kept().copies.remove(&(folder, uid))
+    }
+}
+
 /// The [`SharedToken`] of every account: a worker that connects to another account for once (a draft to remove, a
 /// message moved between accounts) uses that account's, so the token is still refreshed once
 pub(crate) type Tokens = Arc<std::sync::Mutex<std::collections::HashMap<AccountId, SharedToken>>>;
@@ -530,6 +583,8 @@ pub(crate) struct Context {
     pub(crate) opening: Arc<Opening>,
     /// The text shown first of the large messages being downloaded (large.rs)
     pub(crate) partials: Partials,
+    /// The servers' BODYSTRUCTUREs the Message Inspector asked for
+    pub(crate) structures: Structures,
     /// The messages taken back in the store when the server refused an action, for the window to select
     pub(crate) restored: crate::selection::Restored,
     /// The certificates read so far, shared with the core: the background pass decrypts with the user's keys
@@ -1226,6 +1281,10 @@ impl Worker {
                     self.message_failed(folder, uid, failure);
                 }
                 self.index_all_parsed(store).await
+            }
+            Command::FetchStructure { folder, uid } => {
+                self.fetch_structure(store, folder, uid).await;
+                Ok(())
             }
             Command::Connect => Ok(()),
             Command::SyncFolder { folder } => self.sync_one(store, folder).await,

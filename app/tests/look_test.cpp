@@ -34,6 +34,15 @@ void Colors() {
     Check(LinkColor(RGB(0x8E, 0x00, 0x38)) == RGB(0x8E, 0x00, 0x38), "a dark accent is the link color");
     // the lines are visible on the window, and lighter than gray text
     Check(light::kLine != light::kWindow && Luminance(light::kLine) > Luminance(light::kGrayText), "lines are light");
+    // the inspector's kinds and Wire's tokens read on the window and on a selected row, in both modes
+    for (COLORREF kind : kinds::kLight) {
+        Check(Contrast(kind, light::kWindow) >= 4.5, "an inspector colour on the window");
+        Check(Contrast(kind, SelectionTint(light::kAccent)) >= 4.5, "an inspector colour on a selected row");
+    }
+    for (COLORREF kind : kinds::kDark) {
+        Check(Contrast(kind, dark::kWindow) >= 4.5, "an inspector colour on the dark window");
+        Check(Contrast(kind, DarkSelectionTint(light::kAccent)) >= 4.5, "an inspector colour on a dark selected row");
+    }
     // the mixing ends
     Check(Mix(RGB(0, 0, 0), RGB(255, 255, 255), 0) == RGB(0, 0, 0), "a mix of nothing");
     Check(Mix(RGB(0, 0, 0), RGB(255, 255, 255), 255) == RGB(255, 255, 255), "a mix of all");

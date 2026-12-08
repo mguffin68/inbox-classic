@@ -12,6 +12,8 @@ menu-layout = &Išdėstymas
 menu-sort-by = &Rikiuoti pagal
 menu-text-size = &Teksto dydis
 menu-folder = &Aplankas
+# review: new
+menu-advanced = Išplėstinės &funkcijos
 menu-insert = Įt&erpti
 
 ## The commands of the menus, the toolbar and the tray (core/commands.toml)
@@ -127,6 +129,14 @@ cmd-notify = Pranešti apie &naujus laiškus
 cmd-open = &Atidaryti Inbox Classic
 cmd-default-app = N&ustatyti kaip numatytąją pašto programą...
 cmd-view-source = &Laiško šaltinis
+# review: new
+cmd-inspect-message = &Tirti laišką
+# review: new
+cmd-copy-bodystructure = Kopijuoti &BODYSTRUCTURE
+# review: new
+cmd-copy-message-location = Kopijuoti laiško &vietą
+# review: new
+cmd-download-again = &Atsisiųsti laišką iš naujo
 cmd-ai-agents = &DI agentai...
 cmd-options = Pa&rinktys...
 cmd-message-rules = Laiškų &taisyklės...
@@ -334,6 +344,43 @@ ui-folder-not-deleted = Aplanko panaikinti nepavyko.
 ui-rename-folder-intro = Įveskite naują aplanko „{ $folder }“ pavadinimą.
 ui-properties-of = Ypatybės: { $subject }
 ui-internet-headers = Šio laiško antraštės:
+# review: new
+ui-properties-general = Bendra
+# review: new
+ui-properties-details = Išsami informacija
+# review: new
+ui-properties-source-button = &Laiško šaltinis...
+# the Message Inspector (Message > Advanced > Inspect Message, and View > Message Source): its tabs, the two views of
+# its Structure tab, and the buttons of the strip under them that tells about the selected part
+# review: new
+ui-inspector-structure = Struktūra
+# review: new
+ui-inspector-headers = Antraštės
+# review: new
+ui-inspector-source = Šaltinis
+# review: new
+ui-inspector-outline = Medis
+# review: new
+ui-inspector-wire = Iš serverio
+# shows the names of the BODYSTRUCTURE's fields in Wire (not part of what the server sent)
+# review: new
+ui-inspector-hints = Užuominos
+# review: new
+ui-inspector-copy-bodystructure = Kopijuoti BODYSTRUCTURE
+# review: new
+ui-inspector-raw = Neapdorotas
+# review: new
+ui-inspector-decoded = Iškoduotas
+# review: new
+ui-inspector-save-part = Įrašyti dalį kaip…
+# review: new
+ui-inspector-copy = Kopijuoti
+# review: new
+ui-inspector-copied = Nukopijuota
+# review: new
+ui-inspector-parts = Dalys
+# review: new
+ui-inspector-content = Pasirinktos dalies turinys
 ui-save-messages-in = Pasirinkti aplanką laiškams įrašyti
 ui-save-message-as = Įrašyti laišką kaip
 ui-import-choose-folder = Pirmiausia pasirinkite aplanką, į kurį importuoti laiškus.

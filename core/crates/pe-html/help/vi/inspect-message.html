@@ -1,0 +1,20 @@
+<!--review-->
+<h1>Kiểm tra các phần của thư</h1>
+<p class="summary">Xem thư được tạo thành như thế nào: các phần, BODYSTRUCTURE của máy chủ, tiêu đề và mã nguồn của thư, và những gì sai trong đó.</p>
+<p>Để kiểm tra thư đã chọn, hãy chọn <b data-text="menu-message"></b> &gt; <b data-text="menu-advanced"></b> &gt; <b data-text="cmd-inspect-message"></b> (<kbd data-command="inspect_message"></kbd>). Menu con này cũng có trong menu chuột phải của thư. Trình kiểm tra thư mở ra với ba thẻ:</p>
+<ul>
+    <li><b data-text="ui-inspector-structure"></b>: mọi phần dưới dạng cây, kèm số phần IMAP, loại, cách mã hóa, kích thước, tên tệp và Content-ID. <b data-text="ui-inspector-outline"></b> hiện các phần của bản sao trên máy tính này; thư đính kèm cũng được mở ra. <b data-text="ui-inspector-wire"></b> hiện chính BODYSTRUCTURE của máy chủ, mỗi phần một dòng. <b data-text="ui-inspector-hints"></b> ghi tên từng trường; <b data-text="ui-inspector-copy-bodystructure"></b> sao chép nó mà không có các tên đó.</li>
+    <li><b data-text="ui-inspector-headers"></b>: các tiêu đề của phần đã chọn, mỗi tiêu đề kèm số dòng của nó trong thư.</li>
+    <li><b data-text="ui-inspector-source"></b>: toàn bộ thư, các dòng của phần đã chọn được tô sáng. <b data-text="menu-view"></b> &gt; <b data-text="cmd-view-source"></b> mở thẻ này.</li>
+</ul>
+<p>Chọn một phần ở bất kỳ thẻ nào sẽ chọn phần đó ở tất cả các thẻ. Bên dưới các thẻ, bạn có thể sao chép tên IMAP của phần đã chọn và một lệnh <code>UID FETCH</code> soạn sẵn. <b data-text="ui-inspector-raw"></b> hiện nội dung của phần như khi gửi, <b data-text="ui-inspector-decoded"></b> hiện nội dung sau khi giải mã: văn bản theo bộ ký tự của nó, mọi thứ khác ở dạng thập lục phân. Không gì được hiển thị như trang web. <b data-text="ui-inspector-save-part"></b> lưu phần đã giải mã thành tệp.</p>
+<h2>Vấn đề</h2>
+<p>Phần có vấn đề được đánh dấu trong cây, và nút vấn đề phía trên liệt kê tất cả. Trình kiểm tra thư báo cáo các dòng dài hơn 998 ký tự mà thư cho phép, ranh giới bị thiếu, dữ liệu 8-bit được đánh dấu 7bit, liên kết <code>cid:</code> không khớp với phần nào, và những phần mà BODYSTRUCTURE của máy chủ khác với bản sao trên máy tính này. Ghi chú là điều nên biết nhưng không phải lỗi.</p>
+<h2>Các lệnh nâng cao khác</h2>
+<table>
+    <tr><th>Lệnh</th><th>Tác dụng</th></tr>
+    <tr><td><b data-text="cmd-copy-bodystructure"></b></td><td>Sao chép BODYSTRUCTURE của thư trên máy chủ thành một dòng</td></tr>
+    <tr><td><b data-text="cmd-copy-message-location"></b></td><td>Sao chép vị trí của thư trên máy chủ dưới dạng URL IMAP (RFC 5092)</td></tr>
+    <tr><td><b data-text="cmd-download-again"></b></td><td>Thay bản sao trên máy tính này bằng một bản mới từ máy chủ</td></tr>
+</table>
+<nav class="related"><a href="topic:save-print-import"></a> <a href="topic:message-not-shown"></a> <a href="topic:data-storage"></a></nav><!--/review-->

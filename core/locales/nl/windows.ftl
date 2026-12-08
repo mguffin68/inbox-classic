@@ -69,6 +69,22 @@ win-rename = Hern&oemen...
 win-messages-not-saved = De berichten konden niet worden opgeslagen.
 win-messages-not-forwarded = De berichten konden niet worden doorgestuurd.
 
+## The Message Inspector (Message > Advanced > Inspect Message): the headings of its outline's columns, and the
+## words in its Source tab's find box before anything is typed
+
+# review: new
+win-inspector-column-part = Onderdeel
+# review: new
+win-inspector-column-type = Type
+# review: new
+win-inspector-column-encoding = Codering
+# review: new
+win-inspector-column-size = Grootte
+# review: new
+win-inspector-column-details = Details
+# review: new
+win-inspector-find-cue = Zoeken in de bron
+
 ## Accounts
 
 win-sign-in-google = Inloggen met Google

@@ -1,0 +1,20 @@
+<!--review-->
+<h1>Die Teile einer Nachricht untersuchen</h1>
+<p class="summary">Sehen Sie, wie eine Nachricht aufgebaut ist: ihre Teile, die BODYSTRUCTURE des Servers, ihre Kopfzeilen und ihr Quelltext, und was daran fehlerhaft ist.</p>
+<p>Um die ausgewählte Nachricht zu untersuchen, wählen Sie <b data-text="menu-message"></b> &gt; <b data-text="menu-advanced"></b> &gt; <b data-text="cmd-inspect-message"></b> (<kbd data-command="inspect_message"></kbd>). Dasselbe Untermenü finden Sie im Kontextmenü der Nachricht. Der Nachrichteninspektor öffnet sich mit drei Registerkarten:</p>
+<ul>
+    <li><b data-text="ui-inspector-structure"></b>: jeder Teil in einer Baumansicht, mit seiner IMAP-Teilnummer, seinem Typ, seiner Codierung, Größe, seinem Dateinamen und seiner Content-ID. <b data-text="ui-inspector-outline"></b> zeigt die Teile der Kopie auf diesem Computer; angehängte Nachrichten werden ebenfalls geöffnet. <b data-text="ui-inspector-wire"></b> zeigt die BODYSTRUCTURE des Servers selbst, einen Teil pro Zeile. <b data-text="ui-inspector-hints"></b> benennt jedes Feld; <b data-text="ui-inspector-copy-bodystructure"></b> kopiert sie ohne die Namen.</li>
+    <li><b data-text="ui-inspector-headers"></b>: die Kopfzeilen des ausgewählten Teils, jeweils mit ihrer Zeilennummer in der Nachricht.</li>
+    <li><b data-text="ui-inspector-source"></b>: die ganze Nachricht, die Zeilen des ausgewählten Teils hervorgehoben. <b data-text="menu-view"></b> &gt; <b data-text="cmd-view-source"></b> öffnet diese Registerkarte.</li>
+</ul>
+<p>Wenn Sie auf einer Registerkarte einen Teil wählen, wird er auf allen ausgewählt. Unter den Registerkarten können Sie die IMAP-Namen des ausgewählten Teils und einen fertigen <code>UID FETCH</code>-Befehl kopieren. <b data-text="ui-inspector-raw"></b> zeigt seinen Inhalt so, wie er gesendet wurde, <b data-text="ui-inspector-decoded"></b> dekodiert: Text in seinem Zeichensatz, alles andere hexadezimal. Nichts wird als Webseite angezeigt. <b data-text="ui-inspector-save-part"></b> speichert den dekodierten Teil als Datei.</p>
+<h2>Probleme</h2>
+<p>Ein Teil mit einem Problem ist in der Gliederung markiert, und die Problemschaltfläche darüber listet alle auf. Der Nachrichteninspektor meldet Zeilen, die länger sind als die 998 Zeichen, die E-Mail erlaubt, eine fehlende Begrenzung (boundary), 8-bit-Daten, die als 7bit gekennzeichnet sind, <code>cid:</code>-Links, zu denen kein Teil gehört, und Teile, bei denen die BODYSTRUCTURE des Servers von der Kopie auf diesem Computer abweicht. Eine Anmerkung ist wissenswert, aber kein Fehler.</p>
+<h2>Weitere erweiterte Befehle</h2>
+<table>
+    <tr><th>Befehl</th><th>Wirkung</th></tr>
+    <tr><td><b data-text="cmd-copy-bodystructure"></b></td><td>Kopiert die BODYSTRUCTURE der Nachricht vom Server als eine Zeile</td></tr>
+    <tr><td><b data-text="cmd-copy-message-location"></b></td><td>Kopiert, wo die Nachricht auf ihrem Server liegt, als IMAP-URL (RFC 5092)</td></tr>
+    <tr><td><b data-text="cmd-download-again"></b></td><td>Ersetzt die Kopie auf diesem Computer durch eine neue vom Server</td></tr>
+</table>
+<nav class="related"><a href="topic:save-print-import"></a> <a href="topic:message-not-shown"></a> <a href="topic:data-storage"></a></nav><!--/review-->

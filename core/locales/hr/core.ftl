@@ -51,8 +51,101 @@ reader-failed-security = Vezu s poslužiteljem e-pošte nije moguće zaštititi 
 reader-failed-other = Poslužitelj e-pošte odgovorio je: { $reason }.
 reader-retry-note = Inbox Classic pokušat će ponovno preuzeti poruku kad se račun poveže.
 reader-unreadable = Ova se poruka ne može prikazati: { $error }
-message-source-title = Izvorni kod poruke: { $subject }
-message-source-untitled = Izvorni kod poruke
+
+## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
+## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept
+## as they are
+
+# review: new
+inspect-title = Inspektor poruke: { $subject }
+# review: new
+inspect-title-untitled = Inspektor poruke
+# review: new
+inspect-wire-fetching = Dohvaćanje BODYSTRUCTURE s poslužitelja…
+# review: new
+inspect-wire-failed = BODYSTRUCTURE s poslužitelja nije moguće dohvatiti: { $reason }
+# under the content of the selected part: { $fetch } is how IMAP names it (BODY[1.2]), { $size } its size
+# review: new
+inspect-content-raw = { $fetch }, { $size }, kako je poslano
+# review: new
+inspect-content-decoded = { $fetch }, { $size }, dekodirano, { $type }
+# review: new
+inspect-content-more = [Još { $size } nije prikazano. Naredba „Spremi dio kao“ sprema sve.]
+# review: new
+inspect-no-problems = Nema problema
+# review: new
+inspect-problem-count = { $count ->
+    [one] { $count } problem
+    [few] { $count } problema
+   *[other] { $count } problema
+}
+# review: new
+inspect-problem-long-line = Predugačak redak (broj znakova: { $length }), pošta dopušta najviše 998
+# review: new
+inspect-problem-no-boundary = Multipart bez granice (boundary): njegovi se dijelovi ne mogu razlikovati
+# review: new
+inspect-problem-no-closing-boundary = Nedostaje završna granica: posljednji dio seže do kraja
+# review: new
+inspect-problem-no-parts = Multipart bez dijelova
+# review: new
+inspect-problem-eight-bit = 8-bit podaci u dijelu označenom kao 7bit
+# review: new
+inspect-problem-bad-base64 = Znakovi koje base64 ne koristi
+# review: new
+inspect-problem-no-charset = Tekst bez skupa znakova (charset)
+# review: new
+inspect-problem-cid-missing = cid:{ $id } nije Content-ID nijednog dijela
+# review: new
+inspect-problem-html-only = HTML bez inačice u običnom tekstu
+# review: new
+inspect-problem-unused-cid = Nijedan dio ne upućuje na ovaj Content-ID
+# review: new
+inspect-problem-inline-without-cid = Slika iz multipart/related bez zaglavlja Content-ID: ništa je ne može prikazati
+# review: new
+inspect-problem-too-many = Više dijelova ili dublje ugniježđivanje nego što se čita: ostatak je prikazan kao jedan dio
+# review: new
+inspect-problem-server-missing = BODYSTRUCTURE s poslužitelja nema takav dio
+# review: new
+inspect-problem-server-differs = BODYSTRUCTURE s poslužitelja navodi: { $server }
+# review: new
+inspect-problem-server-extra = BODYSTRUCTURE s poslužitelja ima dijelove kojih nema u ovoj kopiji: { $sections }
+
+## Message Properties, its General tab: what Outlook Express showed of a message
+
+# review: new
+properties-type = Vrsta
+# review: new
+properties-type-message = Poruka e-pošte
+# review: new
+properties-from = Od
+# review: new
+properties-location = Mapa
+# review: new
+properties-location-value = { $folder } (račun: { $account })
+# review: new
+properties-size = Veličina
+# review: new
+properties-attachments = Privici
+# review: new
+properties-attachments-none = Nema
+# review: new
+properties-attachments-count = { $count ->
+    [one] { $count } datoteka
+    [few] { $count } datoteke
+   *[other] { $count } datoteka
+}
+# review: new
+properties-security = Sigurnost
+# review: new
+properties-security-none = Nije potpisano ni šifrirano
+# review: new
+properties-security-signed = Potpisano
+# review: new
+properties-security-encrypted = Šifrirano
+# review: new
+properties-sent = Poslano
+# review: new
+properties-received = Primljeno
 
 ## Printing a message, and the header of a message quoted in a reply or forward
 

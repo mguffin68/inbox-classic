@@ -1,0 +1,20 @@
+<!--review-->
+<h1>Inspectarea părților unui mesaj</h1>
+<p class="summary">Vedeți cum este construit un mesaj: părțile sale, BODYSTRUCTURE de la server, anteturile și sursa sa, precum și ce nu este în regulă cu ele.</p>
+<p>Pentru a inspecta mesajul selectat, alegeți <b data-text="menu-message"></b> &gt; <b data-text="menu-advanced"></b> &gt; <b data-text="cmd-inspect-message"></b> (<kbd data-command="inspect_message"></kbd>). Același submeniu se află și în meniul deschis cu clic dreapta pe mesaj. Inspectorul de mesaje se deschide cu trei file:</p>
+<ul>
+    <li><b data-text="ui-inspector-structure"></b>: toate părțile sub formă de arbore, cu numărul de parte IMAP, tipul, codificarea, mărimea, numele fișierului și Content-ID. Vizualizarea <b data-text="ui-inspector-outline"></b> afișează părțile copiei de pe acest computer; sunt deschise și mesajele atașate. Vizualizarea <b data-text="ui-inspector-wire"></b> afișează BODYSTRUCTURE așa cum îl trimite serverul, câte o parte pe linie. Opțiunea <b data-text="ui-inspector-hints"></b> denumește fiecare câmp; butonul <b data-text="ui-inspector-copy-bodystructure"></b> îl copiază fără denumiri.</li>
+    <li><b data-text="ui-inspector-headers"></b>: anteturile părții selectate, fiecare cu numărul liniei sale din mesaj.</li>
+    <li><b data-text="ui-inspector-source"></b>: întregul mesaj, cu liniile părții selectate evidențiate. Comanda <b data-text="menu-view"></b> &gt; <b data-text="cmd-view-source"></b> deschide această filă.</li>
+</ul>
+<p>Partea aleasă într-o filă este selectată în toate. Sub file puteți copia denumirile IMAP ale părții selectate și o comandă <code>UID FETCH</code> gata de folosit. Opțiunea <b data-text="ui-inspector-raw"></b> afișează conținutul așa cum a fost trimis, iar <b data-text="ui-inspector-decoded"></b> decodificat: textul în setul său de caractere, orice altceva în hexazecimal. Nimic nu este afișat ca pagină web. Butonul <b data-text="ui-inspector-save-part"></b> salvează partea decodificată ca fișier.</p>
+<h2>Probleme</h2>
+<p>O parte cu o problemă este marcată în arbore, iar butonul de probleme de deasupra le enumeră pe toate. Inspectorul de mesaje semnalează liniile mai lungi decât cele 998 de caractere permise în e-mail, un delimitator lipsă, date 8-bit marcate 7bit, legăturile <code>cid:</code> cărora nu le corespunde nicio parte și părțile pentru care BODYSTRUCTURE de la server nu se potrivește cu copia de pe acest computer. O notă este o informație utilă, dar nu o eroare.</p>
+<h2>Alte comenzi avansate</h2>
+<table>
+    <tr><th>Comandă</th><th>Efect</th></tr>
+    <tr><td><b data-text="cmd-copy-bodystructure"></b></td><td>Copiază BODYSTRUCTURE al mesajului de la server pe o singură linie</td></tr>
+    <tr><td><b data-text="cmd-copy-message-location"></b></td><td>Copiază locația mesajului pe server, ca URL IMAP (RFC 5092)</td></tr>
+    <tr><td><b data-text="cmd-download-again"></b></td><td>Înlocuiește copia de pe acest computer cu una nouă de la server</td></tr>
+</table>
+<nav class="related"><a href="topic:save-print-import"></a> <a href="topic:message-not-shown"></a> <a href="topic:data-storage"></a></nav><!--/review-->

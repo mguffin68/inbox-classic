@@ -69,6 +69,22 @@ win-rename = Canvia el &nom...
 win-messages-not-saved = No s’han pogut desar els missatges.
 win-messages-not-forwarded = No s’han pogut reenviar els missatges.
 
+## The Message Inspector (Message > Advanced > Inspect Message): the headings of its outline's columns, and the
+## words in its Source tab's find box before anything is typed
+
+# review: new
+win-inspector-column-part = Part
+# review: new
+win-inspector-column-type = Tipus
+# review: new
+win-inspector-column-encoding = Codificació
+# review: new
+win-inspector-column-size = Mida
+# review: new
+win-inspector-column-details = Detalls
+# review: new
+win-inspector-find-cue = Cerca al codi font
+
 ## Comptes
 
 win-sign-in-google = Inicia la sessió amb Google

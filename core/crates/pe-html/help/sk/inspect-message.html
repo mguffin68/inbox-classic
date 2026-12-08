@@ -1,0 +1,20 @@
+<!--review-->
+<h1>Preskúmanie častí správy</h1>
+<p class="summary">Pozrite si, ako je správa zostavená: jej časti, BODYSTRUCTURE servera, hlavičky a zdroj a čo je na nich zle.</p>
+<p>Ak chcete preskúmať vybratú správu, zvoľte <b data-text="menu-message"></b> &gt; <b data-text="menu-advanced"></b> &gt; <b data-text="cmd-inspect-message"></b> (<kbd data-command="inspect_message"></kbd>). Rovnaká podponuka je aj v kontextovej ponuke správy. Otvorí sa okno Inšpektor správ s tromi kartami:</p>
+<ul>
+    <li><b data-text="ui-inspector-structure"></b>: všetky časti ako strom, s číslom časti v IMAP, typom, kódovaním, veľkosťou, názvom súboru a Content-ID. <b data-text="ui-inspector-outline"></b> zobrazí časti kópie v tomto počítači; otvoria sa aj priložené správy. <b data-text="ui-inspector-wire"></b> zobrazí vlastnú BODYSTRUCTURE servera, jednu časť na riadok. <b data-text="ui-inspector-hints"></b> pomenujú každé pole; <b data-text="ui-inspector-copy-bodystructure"></b> ju skopíruje bez názvov.</li>
+    <li><b data-text="ui-inspector-headers"></b>: hlavičky vybratej časti, každá s číslom svojho riadka v správe.</li>
+    <li><b data-text="ui-inspector-source"></b>: celá správa so zvýraznenými riadkami vybratej časti. <b data-text="menu-view"></b> &gt; <b data-text="cmd-view-source"></b> otvorí túto kartu.</li>
+</ul>
+<p>Časť vybratá na ktorejkoľvek karte sa vyberie na všetkých. Pod kartami môžete skopírovať názvy vybratej časti v IMAP a hotový príkaz <code>UID FETCH</code>. <b data-text="ui-inspector-raw"></b> zobrazí jej obsah tak, ako bol odoslaný, <b data-text="ui-inspector-decoded"></b> po dekódovaní: text v jeho znakovej sade, všetko ostatné šestnástkovo. Nič sa nezobrazuje ako webová stránka. <b data-text="ui-inspector-save-part"></b> uloží dekódovanú časť ako súbor.</p>
+<h2>Problémy</h2>
+<p>Časť s problémom je v strome označená a tlačidlo problémov nad ním ich všetky vypíše. Inšpektor správ hlási riadky dlhšie ako 998 znakov povolených v pošte, chýbajúci oddeľovač (boundary), údaje 8-bit označené ako 7bit, odkazy <code>cid:</code>, ktorým nezodpovedá žiadna časť, a časti, pri ktorých BODYSTRUCTURE servera nesúhlasí s kópiou v tomto počítači. Poznámku je dobré poznať, ale nie je to chyba.</p>
+<h2>Ďalšie rozšírené príkazy</h2>
+<table>
+    <tr><th>Príkaz</th><th>Čo robí</th></tr>
+    <tr><td><b data-text="cmd-copy-bodystructure"></b></td><td>Skopíruje BODYSTRUCTURE správy zo servera ako jeden riadok</td></tr>
+    <tr><td><b data-text="cmd-copy-message-location"></b></td><td>Skopíruje umiestnenie správy na jej serveri ako adresu URL IMAP (RFC 5092)</td></tr>
+    <tr><td><b data-text="cmd-download-again"></b></td><td>Nahradí kópiu v tomto počítači novou kópiou zo servera</td></tr>
+</table>
+<nav class="related"><a href="topic:save-print-import"></a> <a href="topic:message-not-shown"></a> <a href="topic:data-storage"></a></nav><!--/review-->

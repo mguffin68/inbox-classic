@@ -52,8 +52,99 @@ reader-failed-security = Nem sikerült biztonságos kapcsolatot létesíteni a l
 reader-failed-other = A levelezőkiszolgáló válasza: { $reason }.
 reader-retry-note = A fiók újbóli csatlakozásakor az alkalmazás ismét megpróbálja letölteni az üzenetet.
 reader-unreadable = Ez az üzenet nem jeleníthető meg: { $error }
-message-source-title = Az üzenet forrása: { $subject }
-message-source-untitled = Az üzenet forrása
+
+## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
+## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept
+## as they are
+
+# review: new
+inspect-title = Üzenetvizsgáló: { $subject }
+# review: new
+inspect-title-untitled = Üzenetvizsgáló
+# review: new
+inspect-wire-fetching = A kiszolgáló BODYSTRUCTURE adatainak lekérése…
+# review: new
+inspect-wire-failed = Nem sikerült lekérni a kiszolgáló BODYSTRUCTURE adatait: { $reason }
+# under the content of the selected part: { $fetch } is how IMAP names it (BODY[1.2]), { $size } its size
+# review: new
+inspect-content-raw = { $fetch }, { $size }, elküldött formában
+# review: new
+inspect-content-decoded = { $fetch }, { $size }, dekódolva, { $type }
+# review: new
+inspect-content-more = [További { $size } nem látható. A Rész mentése másként az egészet menti.]
+# review: new
+inspect-no-problems = Nincs probléma
+# review: new
+inspect-problem-count = { $count ->
+    [one] { $count } probléma
+   *[other] { $count } probléma
+}
+# review: new
+inspect-problem-long-line = Egy sor hossza: { $length } karakter, ami több a levelekben megengedett 998-nál
+# review: new
+inspect-problem-no-boundary = Határoló (boundary) nélküli multipart: a részei nem választhatók szét
+# review: new
+inspect-problem-no-closing-boundary = Hiányzik a záró határoló: az utolsó rész a végéig tart
+# review: new
+inspect-problem-no-parts = Részek nélküli multipart
+# review: new
+inspect-problem-eight-bit = 8-bit adat egy 7bit jelölésű részben
+# review: new
+inspect-problem-bad-base64 = A base64 által nem használt karakterek
+# review: new
+inspect-problem-no-charset = Karakterkészlet (charset) nélküli szöveg
+# review: new
+inspect-problem-cid-missing = A cid:{ $id } hivatkozás egyik rész Content-ID értékével sem egyezik
+# review: new
+inspect-problem-html-only = HTML egyszerű szöveges változat nélkül
+# review: new
+inspect-problem-unused-cid = Egyik rész sem hivatkozik erre a Content-ID értékre
+# review: new
+inspect-problem-inline-without-cid = Content-ID nélküli kép egy multipart/related részben: semmi sem tudja megjeleníteni
+# review: new
+inspect-problem-too-many = Több rész vagy mélyebb beágyazás, mint amennyit a program beolvas: a maradék egy részként látható
+# review: new
+inspect-problem-server-missing = A kiszolgáló BODYSTRUCTURE adataiban nincs ilyen rész
+# review: new
+inspect-problem-server-differs = A kiszolgáló BODYSTRUCTURE adatai szerint: { $server }
+# review: new
+inspect-problem-server-extra = A kiszolgáló BODYSTRUCTURE adataiban olyan részek is vannak, amelyek ebben a másolatban nincsenek: { $sections }
+
+## Message Properties, its General tab: what Outlook Express showed of a message
+
+# review: new
+properties-type = Típus
+# review: new
+properties-type-message = E-mail üzenet
+# review: new
+properties-from = Feladó
+# review: new
+properties-location = Mappa
+# review: new
+properties-location-value = { $folder }, fiók: { $account }
+# review: new
+properties-size = Méret
+# review: new
+properties-attachments = Mellékletek
+# review: new
+properties-attachments-none = Nincs
+# review: new
+properties-attachments-count = { $count ->
+    [one] { $count } fájl
+   *[other] { $count } fájl
+}
+# review: new
+properties-security = Biztonság
+# review: new
+properties-security-none = Nem aláírt és nem titkosított
+# review: new
+properties-security-signed = Aláírt
+# review: new
+properties-security-encrypted = Titkosított
+# review: new
+properties-sent = Elküldve
+# review: new
+properties-received = Érkezett
 
 ## Printing a message, and the header of a message quoted in a reply or forward
 

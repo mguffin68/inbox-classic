@@ -3656,24 +3656,7 @@ void Mailbox::SaveShownAs(HWND owner) {
     if (!reader_.Uid()) {
         return;
     }
-    size_t length = 0;
-    char* name = nullptr;
-    uint8_t* data = pe_message_source(core_, reader_.Folder(), reader_.Uid(), &length, &name);
-    core::String safeName(name);
-    if (!data) {
-        MessageBoxApp(owner, core::T(PE_TEXT_UI_NOT_DOWNLOADED).c_str(), L"Inbox Classic", MB_OK | MB_ICONINFORMATION);
-        return;
-    }
-    std::wstring filter = FileFilter({{core::T(PE_TEXT_UI_FILTER_MESSAGES), L"*.eml"}, {core::T(PE_TEXT_UI_FILTER_ALL), L"*.*"}});
-    std::wstring path = SaveFileDialog(owner, Text(safeName.get()), core::Plain(PE_TEXT_UI_SAVE_MESSAGE_AS).c_str(), filter.c_str(), L"eml");
-    if (!path.empty()) {
-        if (WriteFileBytes(path, data, length)) {
-            MarkFromInternet(path);
-        } else {
-            MessageBoxApp(owner, core::T(PE_TEXT_UI_NOT_SAVED).c_str(), L"Inbox Classic", MB_OK | MB_ICONERROR);
-        }
-    }
-    pe_bytes_free(data, length);
+    SaveMessageAs(owner, core_, reader_.Folder(), reader_.Uid());
 }
 
 void Mailbox::ShowProperties(HWND owner) {
@@ -3687,9 +3670,7 @@ void Mailbox::ShowProperties(HWND owner) {
         return;
     }
     const PeMessageInfo* info = reader_.Info();
-    std::wstring subject = info ? Text(info->subject) : L"";
-    TextDialog(owner, subject.empty() ? core::Title(PE_TEXT_CMD_PROPERTIES) : core::T(PE_TEXT_UI_PROPERTIES_OF, {{"subject", subject}}),
-               core::T(PE_TEXT_UI_INTERNET_HEADERS), Text(headers.get()));
+    MessagePropertiesDialog(owner, core_, reader_.Folder(), reader_.Uid(), info ? Text(info->subject) : L"", Text(headers.get()));
 }
 
 void Mailbox::AddSenderToBook(HWND owner) {
@@ -3724,15 +3705,48 @@ void Mailbox::ShowSource(HWND owner) {
         MessageBoxApp(owner, core::T(PE_TEXT_UI_SELECT_MESSAGE_FIRST).c_str(), L"Inbox Classic", MB_OK | MB_ICONINFORMATION);
         return;
     }
-    char* title = nullptr;
-    core::String text(pe_message_source_text(core_, reader_.Folder(), reader_.Uid(), &title));
-    core::String titleText(title);
-    if (!text) {
-        MessageBoxApp(owner, core::T(PE_TEXT_UI_NOT_DOWNLOADED).c_str(), L"Inbox Classic", MB_OK | MB_ICONINFORMATION);
+    OpenInspector(core_, reader_.Folder(), reader_.Uid(), InspectorTab::Source);
+}
+
+void Mailbox::InspectShown(HWND owner) {
+    if (!reader_.Uid()) {
+        MessageBoxApp(owner, core::T(PE_TEXT_UI_SELECT_MESSAGE_FIRST).c_str(), L"Inbox Classic", MB_OK | MB_ICONINFORMATION);
         return;
     }
-    // Save As from here saves the message shown, as File > Save As does
-    SourceDialog(owner, Text(titleText.get()), Text(text.get()), [this](HWND window) { SaveShownAs(window); });
+    OpenInspector(core_, reader_.Folder(), reader_.Uid(), InspectorTab::Structure);
+}
+
+void Mailbox::CopyShownBodyStructure(HWND owner) {
+    if (reader_.Uid()) {
+        CopyBodyStructure(owner, core_, reader_.Folder(), reader_.Uid());
+    }
+}
+
+void Mailbox::CopyShownLocation(HWND owner) {
+    if (!reader_.Uid()) {
+        return;
+    }
+    core::String location(pe_message_location(core_, reader_.Folder(), reader_.Uid()));
+    if (location) {
+        CopyText(owner, Text(location.get()));
+    }
+}
+
+void Mailbox::DownloadShownAgain(HWND) {
+    if (reader_.Uid()) {
+        pe_message_download_again(core_, reader_.Folder(), reader_.Uid());
+    }
+}
+
+HMENU Mailbox::AdvancedMenu() {
+    HMENU menu = CreatePopupMenu();
+    AppendMenuW(menu, MF_STRING, IDM_INSPECT_MESSAGE, MenuItem(PE_TEXT_CMD_INSPECT_MESSAGE, L"Ctrl+Alt+I").c_str());
+    AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+    AppendMenuW(menu, MF_STRING, IDM_COPY_BODYSTRUCTURE, MenuItem(PE_TEXT_CMD_COPY_BODYSTRUCTURE).c_str());
+    AppendMenuW(menu, MF_STRING, IDM_COPY_MESSAGE_LOCATION, MenuItem(PE_TEXT_CMD_COPY_MESSAGE_LOCATION).c_str());
+    AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
+    AppendMenuW(menu, MF_STRING, IDM_DOWNLOAD_AGAIN, MenuItem(PE_TEXT_CMD_DOWNLOAD_AGAIN).c_str());
+    return menu;
 }
 
 // the right-click menu of the message list: the actions on the message under the mouse (selected first), as Outlook
@@ -3811,6 +3825,10 @@ void Mailbox::MessageMenu(POINT screen) {
     AppendMenuW(menu, MF_STRING | (SelectedCount() > 1 ? MF_GRAYED : 0), IDM_ADD_SENDER_TO_BOOK, MenuItem(PE_TEXT_CMD_ADD_SENDER_TO_BOOK).c_str());
     AppendMenuW(menu, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(menu, MF_STRING, IDM_VIEW_SOURCE, MenuItem(PE_TEXT_UI_MENU_VIEW_SOURCE).c_str());
+    // Message > Advanced, off with several selected as View Source is
+    HMENU advanced = AdvancedMenu();
+    AppendMenuW(menu, MF_POPUP | (SelectedCount() > 1 ? MF_GRAYED : 0), reinterpret_cast<UINT_PTR>(advanced),
+                MenuItem(PE_TEXT_MENU_ADVANCED).c_str());
     AppendMenuW(menu, MF_STRING, IDM_PROPERTIES, DialogMenuItem(PE_TEXT_UI_PROPERTIES).c_str());
     lastMenu_ = menu;
     TrackPopupMenu(menu, TPM_RIGHTBUTTON, screen.x, screen.y, 0, parent_, nullptr);

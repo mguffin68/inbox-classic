@@ -56,8 +56,103 @@ reader-failed-security = Nie udało się zabezpieczyć połączenia z serwerem p
 reader-failed-other = Serwer poczty odpowiedział: { $reason }.
 reader-retry-note = Program spróbuje ponownie po nawiązaniu połączenia z kontem.
 reader-unreadable = Nie można wyświetlić tej wiadomości: { $error }
-message-source-title = Źródło wiadomości: { $subject }
-message-source-untitled = Źródło wiadomości
+
+## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
+## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept
+## as they are
+
+# review: new
+inspect-title = Inspektor wiadomości: { $subject }
+# review: new
+inspect-title-untitled = Inspektor wiadomości
+# review: new
+inspect-wire-fetching = Pobieranie BODYSTRUCTURE z serwera…
+# review: new
+inspect-wire-failed = Nie udało się pobrać BODYSTRUCTURE z serwera: { $reason }
+# under the content of the selected part: { $fetch } is how IMAP names it (BODY[1.2]), { $size } its size
+# review: new
+inspect-content-raw = { $fetch }, { $size } w postaci wysłanej
+# review: new
+inspect-content-decoded = { $fetch }, { $size } po zdekodowaniu, { $type }
+# review: new
+inspect-content-more = [Nie pokazano reszty: { $size }. „Zapisz część jako” zapisuje całość.]
+# review: new
+inspect-no-problems = Brak problemów
+# review: new
+inspect-problem-count = { $count ->
+    [one] 1 problem
+    [few] { $count } problemy
+    [many] { $count } problemów
+   *[other] { $count } problemów
+}
+# review: new
+inspect-problem-long-line = Wiersz dłuższy niż dozwolone w poczcie 998 znaków (długość: { $length })
+# review: new
+inspect-problem-no-boundary = Część multipart bez separatora (boundary): nie da się rozróżnić jej części
+# review: new
+inspect-problem-no-closing-boundary = Brak separatora zamykającego: ostatnia część ciągnie się do końca
+# review: new
+inspect-problem-no-parts = Część multipart bez części
+# review: new
+inspect-problem-eight-bit = Dane 8-bit w części oznaczonej jako 7bit
+# review: new
+inspect-problem-bad-base64 = Znaki, których nie używa base64
+# review: new
+inspect-problem-no-charset = Tekst bez określonego zestawu znaków (charset)
+# review: new
+inspect-problem-cid-missing = cid:{ $id } nie jest identyfikatorem Content-ID żadnej części
+# review: new
+inspect-problem-html-only = HTML bez alternatywnej wersji w postaci zwykłego tekstu
+# review: new
+inspect-problem-unused-cid = Żadna część nie odwołuje się do tego Content-ID
+# review: new
+inspect-problem-inline-without-cid = Obraz w multipart/related bez Content-ID: nic nie może go wyświetlić
+# review: new
+inspect-problem-too-many = Więcej części lub głębsze zagnieżdżenie, niż jest odczytywane: reszta jest pokazana jako jedna część
+# review: new
+inspect-problem-server-missing = BODYSTRUCTURE serwera nie zawiera takiej części
+# review: new
+inspect-problem-server-differs = BODYSTRUCTURE serwera podaje: { $server }
+# review: new
+inspect-problem-server-extra = BODYSTRUCTURE serwera zawiera części, których nie ma ta kopia: { $sections }
+
+## Message Properties, its General tab: what Outlook Express showed of a message
+
+# review: new
+properties-type = Typ
+# review: new
+properties-type-message = Wiadomość e-mail
+# review: new
+properties-from = Od
+# review: new
+properties-location = Folder
+# review: new
+properties-location-value = { $folder } ({ $account })
+# review: new
+properties-size = Rozmiar
+# review: new
+properties-attachments = Załączniki
+# review: new
+properties-attachments-none = Brak
+# review: new
+properties-attachments-count = { $count ->
+    [one] 1 plik
+    [few] { $count } pliki
+    [many] { $count } plików
+   *[other] { $count } plików
+}
+# review: new
+properties-security = Zabezpieczenia
+# review: new
+properties-security-none = Bez podpisu cyfrowego i szyfrowania
+# review: new
+properties-security-signed = Podpisana cyfrowo
+# review: new
+properties-security-encrypted = Zaszyfrowana
+# review: new
+properties-sent = Wysłano
+# review: new
+properties-received = Odebrano
 
 ## Printing a message, and the header of a message quoted in a reply or forward
 

@@ -70,6 +70,22 @@ win-rename = &Μετονομασία...
 win-messages-not-saved = Δεν ήταν δυνατή η αποθήκευση των μηνυμάτων.
 win-messages-not-forwarded = Δεν ήταν δυνατή η προώθηση των μηνυμάτων.
 
+## The Message Inspector (Message > Advanced > Inspect Message): the headings of its outline's columns, and the
+## words in its Source tab's find box before anything is typed
+
+# review: new
+win-inspector-column-part = Τμήμα
+# review: new
+win-inspector-column-type = Τύπος
+# review: new
+win-inspector-column-encoding = Κωδικοποίηση
+# review: new
+win-inspector-column-size = Μέγεθος
+# review: new
+win-inspector-column-details = Λεπτομέρειες
+# review: new
+win-inspector-find-cue = Εύρεση στον κώδικα
+
 ## Accounts
 
 win-sign-in-google = Σύνδεση με Google

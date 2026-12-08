@@ -1,0 +1,3 @@
+- | 0 | multipart/signed |  | 424 | lines 0-7-23 | BODY[TEXT] | BODY[HEADER] | boundary "p", micalg pgp-sha256, protocol application/pgp-signature | -
+1 | 1 | text/plain | 7bit | 34 | lines 8-11-12 | BODY[1] | BODY[1.MIME] | charset utf-8 | -
+2 | 1 | application/pgp-signature | 7bit | 121 | lines 13-17-22 | BODY[2] | BODY[2.MIME] | attachment "signature.asc" | -

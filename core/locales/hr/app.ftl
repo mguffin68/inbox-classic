@@ -12,6 +12,8 @@ menu-layout = &Raspored
 menu-sort-by = &Sortiraj po
 menu-text-size = &Veličina teksta
 menu-folder = &Mapa
+# review: new
+menu-advanced = N&apredno
 menu-insert = Um&etni
 
 ## The commands of the menus, the toolbar and the tray (core/commands.toml)
@@ -126,6 +128,14 @@ cmd-notify = O&bavijesti o novoj pošti
 cmd-open = &Otvori Inbox Classic
 cmd-default-app = Postavi kao &zadanu aplikaciju za poštu...
 cmd-view-source = Izvorni &kod poruke
+# review: new
+cmd-inspect-message = &Pregledaj poruku
+# review: new
+cmd-copy-bodystructure = Kopiraj &BODYSTRUCTURE
+# review: new
+cmd-copy-message-location = Kopiraj &lokaciju poruke
+# review: new
+cmd-download-again = P&onovno preuzmi poruku
 cmd-ai-agents = &AI agenti...
 cmd-options = &Mogućnosti...
 cmd-message-rules = &Pravila za poruke...
@@ -331,6 +341,43 @@ ui-folder-not-deleted = Mapu nije moguće izbrisati.
 ui-rename-folder-intro = Unesite novi naziv za mapu „{ $folder }“.
 ui-properties-of = Svojstva: { $subject }
 ui-internet-headers = Internetska zaglavlja ove poruke:
+# review: new
+ui-properties-general = Općenito
+# review: new
+ui-properties-details = Detalji
+# review: new
+ui-properties-source-button = Izvorni &kod poruke...
+# the Message Inspector (Message > Advanced > Inspect Message, and View > Message Source): its tabs, the two views of
+# its Structure tab, and the buttons of the strip under them that tells about the selected part
+# review: new
+ui-inspector-structure = Struktura
+# review: new
+ui-inspector-headers = Zaglavlja
+# review: new
+ui-inspector-source = Izvorni kod
+# review: new
+ui-inspector-outline = Stablo
+# review: new
+ui-inspector-wire = Poslužitelj
+# shows the names of the BODYSTRUCTURE's fields in Wire (not part of what the server sent)
+# review: new
+ui-inspector-hints = Oznake
+# review: new
+ui-inspector-copy-bodystructure = Kopiraj BODYSTRUCTURE
+# review: new
+ui-inspector-raw = Izvorno
+# review: new
+ui-inspector-decoded = Dekodirano
+# review: new
+ui-inspector-save-part = Spremi dio kao…
+# review: new
+ui-inspector-copy = Kopiraj
+# review: new
+ui-inspector-copied = Kopirano
+# review: new
+ui-inspector-parts = Dijelovi
+# review: new
+ui-inspector-content = Sadržaj odabranog dijela
 ui-save-messages-in = Spremi poruke u
 ui-save-message-as = Spremi poruku kao
 ui-import-choose-folder = Najprije odaberite mapu u koju želite uvesti poruke.

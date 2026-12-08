@@ -1197,20 +1197,12 @@ void Reader::SaveAttachment(size_t index) {
 }
 
 void Reader::SaveRead(uint8_t* data, size_t length, char* name) {
-    core::String safeName(name);
     if (!data) {
+        pe_string_free(name);
         SayNotHere();
         return;
     }
-    std::wstring path = SaveFileDialog(parent_, Text(safeName.get()));
-    if (!path.empty()) {
-        if (WriteFileBytes(path, data, length)) {
-            MarkFromInternet(path);
-        } else {
-            MessageBoxApp(parent_, core::T(PE_TEXT_UI_ATTACHMENT_NOT_SAVED).c_str(), L"Inbox Classic", MB_OK | MB_ICONERROR);
-        }
-    }
-    pe_bytes_free(data, length);
+    SaveBytesAs(parent_, data, length, name, PE_TEXT_UI_ATTACHMENT_NOT_SAVED);
 }
 
 bool Reader::SaveAttachments(const std::string& dir, size_t& saved, size_t& total) const {

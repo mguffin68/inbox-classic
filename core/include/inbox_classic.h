@@ -404,6 +404,10 @@ typedef enum PeEventKind {
   // began or ended): read `pe_list_download` for the list shown, `pe_download_status_text` for the status bar and
   // the folder tree's `downloading` marks again. A batch stored comes with a `FolderChanged` too.
   PE_EVENT_KIND_DOWNLOAD_PROGRESS = 44,
+  // The server's BODYSTRUCTURE of `folder`/`uid` is here, or could not be fetched: an open Message Inspector of it
+  // takes it in (`pe_inspection_refresh`), a Copy BODYSTRUCTURE waiting for it copies
+  // `pe_message_body_structure_to_copy`
+  PE_EVENT_KIND_STRUCTURE_FETCHED = 45,
 } PeEventKind;
 
 typedef enum PeSecurity {
@@ -619,6 +623,48 @@ typedef enum PeDownloadAhead {
   // Only when opened
   PE_DOWNLOAD_AHEAD_NEVER = 2,
 } PeDownloadAhead;
+
+// What `pe_inspection_refresh` changed
+typedef enum PeRefreshed {
+  // Nothing: the window keeps what it shows
+  PE_REFRESHED_NOTHING = 0,
+  // The rows, the problems and Wire (the server's BODYSTRUCTURE came): read them again, the Source text is as it was
+  PE_REFRESHED_WIRE = 1,
+  // All of it (the copy was downloaded again): read everything again, the Source text too
+  PE_REFRESHED_WHOLE = 2,
+} PeRefreshed;
+
+typedef enum PeProblemLevel {
+  PE_PROBLEM_LEVEL_NONE = 0,
+  // Worth knowing, not wrong
+  PE_PROBLEM_LEVEL_NOTE = 1,
+  // Against the standards, or a client may read it differently
+  PE_PROBLEM_LEVEL_WARNING = 2,
+} PeProblemLevel;
+
+typedef enum PePartKind {
+  PE_PART_KIND_MULTIPART = 0,
+  PE_PART_KIND_MESSAGE = 1,
+  PE_PART_KIND_TEXT = 2,
+  PE_PART_KIND_IMAGE = 3,
+  PE_PART_KIND_AUDIO = 4,
+  PE_PART_KIND_VIDEO = 5,
+  PE_PART_KIND_APPLICATION = 6,
+  PE_PART_KIND_OTHER = 7,
+} PePartKind;
+
+typedef enum PeRunStyle {
+  PE_RUN_STYLE_PLAIN = 0,
+  // Brackets and spaces
+  PE_RUN_STYLE_PUNCTUATION = 1,
+  PE_RUN_STYLE_STRING = 2,
+  PE_RUN_STYLE_NUMBER = 3,
+  PE_RUN_STYLE_NIL = 4,
+  // The name of a BODYSTRUCTURE field (Wire's hints): left out while Hints is off, and never copied
+  PE_RUN_STYLE_HINT = 5,
+  // A header field's name
+  PE_RUN_STYLE_NAME = 6,
+} PeRunStyle;
 
 // What a key is now
 typedef enum PeKeyState {
@@ -879,11 +925,17 @@ typedef struct PeHelpList PeHelpList;
 
 typedef struct PeIdentityList PeIdentityList;
 
+// What the Message Inspector shows of a message; free with `pe_inspection_free`
+typedef struct PeInspection PeInspection;
+
 // A list of keys
 typedef struct PeKeyList PeKeyList;
 
 // The languages; free with `pe_language_list_free`
 typedef struct PeLanguageList PeLanguageList;
+
+// Lines with their runs and strings; free with `pe_lines_free`
+typedef struct PeLines PeLines;
 
 // A list load's result; free with `pe_list_load_free`
 typedef struct PeListLoad PeListLoad;
@@ -905,6 +957,10 @@ typedef struct PePositions PePositions;
 
 // The answer to an ask: its picture (`pe_preview_answer_picture`); free with `pe_preview_answer_free`
 typedef struct PePreviewAnswer PePreviewAnswer;
+
+// Message Properties' General tab, its rows as the details of a message (`PeDetail`); free with
+// `pe_properties_free`
+typedef struct PeProperties PeProperties;
 
 // The reactions to a message; free with `pe_reactions_free`
 typedef struct PeReactions PeReactions;
@@ -1975,6 +2031,72 @@ typedef struct PeHelpRow {
   // One sentence of what the topic is about
   const char *summary;
 } PeHelpRow;
+
+// One part, a row of the outline, owned by its `PeInspection`
+typedef struct PeInspectPart {
+  // Its IMAP part number ("1.2"); empty for a message whose body is a multipart, which has none of its own
+  const char *section;
+  // 0 for the message, one more a level
+  size_t depth;
+  // The row of the part it is in, -1 for the message
+  int64_t parent;
+  size_t child_count;
+  // `type/subtype`, lower case
+  const char *content_type;
+  enum PePartKind kind;
+  // Content-Transfer-Encoding ("base64"); empty for a multipart
+  const char *encoding;
+  // Its size, "12 KB"; empty for a multipart
+  const char *size;
+  // Its size against the largest part of the message, 0 to 1, for a size bar (0 for a multipart)
+  double size_fraction;
+  // Its parameters, file name and Content-ID: `charset utf-8, attachment "a.pdf"`
+  const char *details;
+  // The worst of its problems
+  enum PeProblemLevel level;
+  // Its lines in the source text (`pe_inspection_source`), counted from 0: where its headers start, where its body
+  // starts, and the line after its last
+  size_t header_line;
+  size_t body_line;
+  size_t end_line;
+  // Whether its body's lines are tinted too when it is selected (not for the whole message, whose body is all of
+  // it)
+  bool tint_body;
+  // Its lines in Wire (`pe_inspection_wire_line`): the first and the one after its last, a multipart's parts'
+  // included; both 0 while Wire has none of it
+  size_t wire_first;
+  size_t wire_end;
+  // The FETCH names of its body and of its headers: `BODY[1.2]`, `BODY[1.2.MIME]`
+  const char *fetch_body;
+  const char *fetch_headers;
+  // The ready command: `UID FETCH 4127 (BODY.PEEK[1.2])`
+  const char *fetch_command;
+  // What a screen reader says of the row
+  const char *spoken;
+} PeInspectPart;
+
+// One problem: the row it is about, how bad, in words
+typedef struct PeProblem {
+  size_t part;
+  enum PeProblemLevel level;
+  const char *text;
+} PeProblem;
+
+// A piece of a line, in one style
+typedef struct PeRun {
+  const char *text;
+  enum PeRunStyle style;
+} PeRun;
+
+// A line of Wire or of a part's headers
+typedef struct PeLine {
+  // The row of the part it belongs to, -1 for none
+  int64_t part;
+  // What the gutter shows: the part number where a part starts (Wire), the line number in the source (Headers)
+  const char *label;
+  const struct PeRun *runs;
+  size_t run_count;
+} PeLine;
 
 // A key as the windows show it
 typedef struct PeKey {
@@ -4075,17 +4197,6 @@ char *pe_message_headers(const struct PeCore *core,
                          int64_t folder,
                          uint64_t uid);
 
-// The whole source of a message for View Source, as text safe to show (line breaks `\r\n`, no control
-// characters, cut short past 4 MB with a line that says so), and in `title` the title of its window; NULL when it is
-// not in the store yet (`pe_message_open` fetches it, `MessageReady` follows). Free both with `pe_string_free`.
-//
-// # Safety
-// `core` must be a live handle; `title` a valid pointer.
-char *pe_message_source_text(const struct PeCore *core,
-                             int64_t folder,
-                             uint64_t uid,
-                             char **title);
-
 // Whether the last message opened came from the store, with no connection used (downloaded ahead): for the UI tests
 //
 // # Safety
@@ -4779,6 +4890,207 @@ char *pe_help_context(const char *window);
 // # Safety
 // `url` must be NULL or a NUL-terminated string.
 char *pe_help_link_topic(const char *url);
+
+// The Message Inspector of `folder`/`uid`: NULL while its source is not in the store (it is downloaded now,
+// `MessageReady` follows: call it again then). The server's BODYSTRUCTURE is fetched when it was not asked for yet:
+// at `StructureFetched` (and at `MessageReady`, after Download Message Again) call `pe_inspection_refresh`.
+//
+// # Safety
+// `core` must be live.
+struct PeInspection *pe_inspect(const struct PeCore *core,
+                                int64_t folder,
+                                uint64_t uid);
+
+// # Safety
+// `inspection` must be NULL or not freed yet.
+void pe_inspection_free(struct PeInspection *inspection);
+
+// The window's title: "Message Inspector: October newsletter"; owned by the inspection
+//
+// # Safety
+// `inspection` must be NULL or live.
+const char *pe_inspection_title(const struct PeInspection *inspection);
+
+// The Source tab: the message as text safe to show (line breaks `\r\n`, cut short past 4 MB); its lines are the
+// ones the parts' `header_line`, `body_line` and `end_line` count. Owned by the inspection.
+//
+// # Safety
+// `inspection` must be NULL or live.
+const char *pe_inspection_source(const struct PeInspection *inspection);
+
+// Where the server's BODYSTRUCTURE is, for Wire while it has no lines: "Fetching the server's BODYSTRUCTURE…" or
+// why it could not be fetched; empty once it is here. Owned by the inspection.
+//
+// # Safety
+// `inspection` must be NULL or live.
+const char *pe_inspection_wire_state(const struct PeInspection *inspection);
+
+// The server's BODYSTRUCTURE in one line, what Copy BODYSTRUCTURE copies; NULL until it is fetched. Owned by the
+// inspection.
+//
+// # Safety
+// `inspection` must be NULL or live.
+const char *pe_inspection_body_structure(const struct PeInspection *inspection);
+
+// What the problems button says: "No problems", "2 problems". Owned by the inspection.
+//
+// # Safety
+// `inspection` must be NULL or live.
+const char *pe_inspection_problems_label(const struct PeInspection *inspection);
+
+// An open inspection after `MessageReady` or `StructureFetched` of its message: the server's BODYSTRUCTURE taken in
+// once it is here, or all of it built again from a copy downloaded again. Unless it says Nothing, every row, line
+// and string read from the inspection before is gone: read them again.
+//
+// # Safety
+// `core` must be live, `inspection` NULL or live.
+enum PeRefreshed pe_inspection_refresh(const struct PeCore *core,
+                                       struct PeInspection *inspection);
+
+// The worst of the problems, for the problems button's mark
+//
+// # Safety
+// `inspection` must be NULL or live.
+enum PeProblemLevel pe_inspection_problems_level(const struct PeInspection *inspection);
+
+// Whether the server's BODYSTRUCTURE is being fetched (Wire shows `pe_inspection_wire_state` with a spinner)
+//
+// # Safety
+// `inspection` must be NULL or live.
+bool pe_inspection_wire_fetching(const struct PeInspection *inspection);
+
+// # Safety
+// `inspection` must be NULL or live.
+size_t pe_inspection_part_count(const struct PeInspection *inspection);
+
+// The row `index` of the outline, in tree order (a part's parts follow it); NULL past the end
+//
+// # Safety
+// `inspection` must be NULL or live.
+const struct PeInspectPart *pe_inspection_part(const struct PeInspection *inspection, size_t index);
+
+// # Safety
+// `inspection` must be NULL or live.
+size_t pe_inspection_problem_count(const struct PeInspection *inspection);
+
+// The problem `index`, by the order of the rows they are about
+//
+// # Safety
+// `inspection` must be NULL or live.
+const struct PeProblem *pe_inspection_problem(const struct PeInspection *inspection, size_t index);
+
+// How many lines Wire has (0 until the server's BODYSTRUCTURE is fetched)
+//
+// # Safety
+// `inspection` must be NULL or live.
+size_t pe_inspection_wire_count(const struct PeInspection *inspection);
+
+// The line `index` of Wire; NULL past the end
+//
+// # Safety
+// `inspection` must be NULL or live.
+const struct PeLine *pe_inspection_wire_line(const struct PeInspection *inspection, size_t index);
+
+// The Headers tab for the row `part`: a message's header, or a part's MIME header, a line each with its line
+// number in the source; free with `pe_lines_free`
+//
+// # Safety
+// `inspection` must be NULL or live.
+struct PeLines *pe_inspection_headers(const struct PeInspection *inspection,
+                                      size_t part);
+
+// # Safety
+// `lines` must be NULL or live.
+size_t pe_lines_count(const struct PeLines *lines);
+
+// # Safety
+// `lines` must be NULL or live.
+const struct PeLine *pe_lines_get(const struct PeLines *lines, size_t index);
+
+// # Safety
+// `lines` must be NULL or not freed yet.
+void pe_lines_free(struct PeLines *lines);
+
+// The content of the row `part` to read: its body as sent, or `decoded` (text in its charset, anything else as hex),
+// at most 1 MB, as text safe to show (line breaks `\r\n`); `note` gets the line under it ("BINARY[1.2], 9 KB
+// decoded, image/png"). Free both with `pe_string_free`; NULL for no such part.
+//
+// # Safety
+// `inspection` must be NULL or live; `note` NULL or a valid pointer.
+char *pe_inspection_content(const struct PeInspection *inspection,
+                            size_t part,
+                            bool decoded,
+                            char **note);
+
+// Save Part As: the row `part` decoded (a message or a multipart as it is), `len` bytes, and in `filename` the name
+// to save it under (free with `pe_string_free`); free the bytes with `pe_bytes_free`. NULL for no such part.
+//
+// # Safety
+// `inspection` must be NULL or live; `len` and `filename` valid pointers.
+uint8_t *pe_inspection_part_file(const struct PeInspection *inspection,
+                                 size_t part,
+                                 size_t *len,
+                                 char **filename);
+
+// Copy BODYSTRUCTURE: the server's BODYSTRUCTURE of `folder`/`uid` in one line to copy now (free with
+// `pe_string_free`). NULL when it is fetched first: then `waiting` is true and at `StructureFetched`
+// `pe_message_body_structure_to_copy` gives it; with `waiting` false it can not be fetched (beep).
+//
+// # Safety
+// `core` must be live, `waiting` a valid pointer.
+char *pe_message_copy_body_structure(const struct PeCore *core,
+                                     int64_t folder,
+                                     uint64_t uid,
+                                     bool *waiting);
+
+// At `StructureFetched`: the text a waiting Copy BODYSTRUCTURE copies now (free with `pe_string_free`); NULL when
+// none waited for it, or with `failed` true when it could not be fetched (beep)
+//
+// # Safety
+// `core` must be live, `failed` a valid pointer.
+char *pe_message_body_structure_to_copy(const struct PeCore *core,
+                                        int64_t folder,
+                                        uint64_t uid,
+                                        bool *failed);
+
+// Copy Message Location: where `folder`/`uid` is on its server, an IMAP URL (RFC 5092); NULL when there is no
+// such folder. Free with `pe_string_free`.
+//
+// # Safety
+// `core` must be live.
+char *pe_message_location(const struct PeCore *core,
+                          int64_t folder,
+                          uint64_t uid);
+
+// Download Message Again: the copy in the store forgotten and the message downloaded again; `MessageReady`
+// follows as after `pe_message_open`
+//
+// # Safety
+// `core` must be live.
+bool pe_message_download_again(const struct PeCore *core,
+                               int64_t folder,
+                               uint64_t uid);
+
+// Message Properties' General tab of `folder`/`uid`: what it is, where, how large, its files, whether it is signed
+// or encrypted, when it was sent and received; NULL while its source is not in the store
+//
+// # Safety
+// `core` must be live.
+struct PeProperties *pe_message_properties(const struct PeCore *core,
+                                           int64_t folder,
+                                           uint64_t uid);
+
+// # Safety
+// `list` must be NULL or live.
+size_t pe_properties_count(const struct PeProperties *list);
+
+// # Safety
+// `list` must be NULL or live.
+const struct PeDetail *pe_properties_get(const struct PeProperties *list, size_t index);
+
+// # Safety
+// `list` must be NULL or not freed yet.
+void pe_properties_free(struct PeProperties *list);
 
 // Every key, own keys first; NULL on failure. Free with `pe_pgp_key_list_free`.
 //

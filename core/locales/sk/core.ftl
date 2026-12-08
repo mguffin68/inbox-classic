@@ -54,8 +54,101 @@ reader-failed-security = Pripojenie k poštovému serveru sa nepodarilo zabezpe�
 reader-failed-other = Poštový server odpovedal: { $reason }.
 reader-retry-note = Skúsi sa to znova, keď sa konto opäť pripojí.
 reader-unreadable = Túto správu nemožno zobraziť: { $error }
-message-source-title = Zdroj správy: { $subject }
-message-source-untitled = Zdroj správy
+
+## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
+## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept
+## as they are
+
+# review: new
+inspect-title = Inšpektor správ: { $subject }
+# review: new
+inspect-title-untitled = Inšpektor správ
+# review: new
+inspect-wire-fetching = Načítava sa BODYSTRUCTURE zo servera…
+# review: new
+inspect-wire-failed = BODYSTRUCTURE zo servera sa nepodarilo načítať: { $reason }
+# under the content of the selected part: { $fetch } is how IMAP names it (BODY[1.2]), { $size } its size
+# review: new
+inspect-content-raw = { $fetch }, { $size } v odoslanej podobe
+# review: new
+inspect-content-decoded = { $fetch }, { $size } po dekódovaní, { $type }
+# review: new
+inspect-content-more = [Nezobrazený zvyšok: { $size }. „Uložiť časť ako“ uloží všetko.]
+# review: new
+inspect-no-problems = Žiadne problémy
+# review: new
+inspect-problem-count = { $count ->
+    [one] 1 problém
+    [few] { $count } problémy
+   *[other] { $count } problémov
+}
+# review: new
+inspect-problem-long-line = Riadok dlhší ako 998 znakov povolených v pošte (dĺžka: { $length })
+# review: new
+inspect-problem-no-boundary = Časť multipart bez oddeľovača (boundary): jej časti nemožno od seba rozlíšiť
+# review: new
+inspect-problem-no-closing-boundary = Chýba koncový oddeľovač: posledná časť pokračuje až do konca
+# review: new
+inspect-problem-no-parts = Časť multipart bez častí
+# review: new
+inspect-problem-eight-bit = Údaje 8-bit v časti označenej ako 7bit
+# review: new
+inspect-problem-bad-base64 = Znaky, ktoré base64 nepoužíva
+# review: new
+inspect-problem-no-charset = Text bez znakovej sady (charset)
+# review: new
+inspect-problem-cid-missing = cid:{ $id } nie je Content-ID žiadnej časti
+# review: new
+inspect-problem-html-only = HTML bez alternatívy v obyčajnom texte
+# review: new
+inspect-problem-unused-cid = Na tento Content-ID neodkazuje žiadna časť
+# review: new
+inspect-problem-inline-without-cid = Obrázok v multipart/related bez Content-ID: nič ho nemôže zobraziť
+# review: new
+inspect-problem-too-many = Viac častí alebo hlbšie vnorenie, než sa načítava: zvyšok sa zobrazuje ako jedna časť
+# review: new
+inspect-problem-server-missing = BODYSTRUCTURE servera takú časť nemá
+# review: new
+inspect-problem-server-differs = BODYSTRUCTURE servera uvádza: { $server }
+# review: new
+inspect-problem-server-extra = BODYSTRUCTURE servera má časti, ktoré táto kópia nemá: { $sections }
+
+## Message Properties, its General tab: what Outlook Express showed of a message
+
+# review: new
+properties-type = Typ
+# review: new
+properties-type-message = E-mailová správa
+# review: new
+properties-from = Od
+# review: new
+properties-location = Priečinok
+# review: new
+properties-location-value = { $folder } ({ $account })
+# review: new
+properties-size = Veľkosť
+# review: new
+properties-attachments = Prílohy
+# review: new
+properties-attachments-none = Žiadne
+# review: new
+properties-attachments-count = { $count ->
+    [one] 1 súbor
+    [few] { $count } súbory
+   *[other] { $count } súborov
+}
+# review: new
+properties-security = Zabezpečenie
+# review: new
+properties-security-none = Bez digitálneho podpisu a šifrovania
+# review: new
+properties-security-signed = Digitálne podpísaná
+# review: new
+properties-security-encrypted = Šifrovaná
+# review: new
+properties-sent = Odoslané
+# review: new
+properties-received = Prijaté
 
 ## Printing a message, and the header of a message quoted in a reply or forward
 

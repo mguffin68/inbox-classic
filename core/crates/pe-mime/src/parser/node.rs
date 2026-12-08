@@ -168,6 +168,24 @@ impl Decoder {
     }
 }
 
+/// A body with its Content-Transfer-Encoding (`base64`, `quoted-printable`, anything else as it is) undone, as the
+/// parser undoes it: line by line, the last line break kept as the parser keeps it for a part that is not followed by
+/// a boundary
+pub fn decode_transfer(encoding: &str, body: &[u8]) -> Vec<u8> {
+    let mut decoder = Decoder::new(&encoding.trim().to_ascii_lowercase());
+    let mut rest = body;
+    while !rest.is_empty() {
+        let (line, next) = match rest.iter().position(|&b| b == b'\n') {
+            Some(end) => (&rest[..end], &rest[end + 1..]),
+            None => (rest, &rest[rest.len()..]),
+        };
+        let crs = line.iter().rev().take_while(|&&b| b == b'\r').count();
+        decoder.update(&line[..line.len() - crs], LineBreak { crs });
+        rest = next;
+    }
+    decoder.finish(true)
+}
+
 #[derive(Debug)]
 pub(crate) struct MimeNode {
     pub parent: Option<usize>,
@@ -619,5 +637,16 @@ mod tests {
         b64.update(b"SGVs", lf);
         b64.update(b"bG8=", lf);
         assert_eq!(b64.finish(true), b"Hello");
+    }
+
+    #[test]
+    fn whole_bodies_decoded() {
+        assert_eq!(decode_transfer("BASE64", b"SGVs\r\nbG8=\r\n"), b"Hello");
+        assert_eq!(
+            decode_transfer("quoted-printable", b"caf=C3=A9\r\nsoft=\r\nbreak"),
+            "caf\u{e9}\r\nsoftbreak".as_bytes()
+        );
+        assert_eq!(decode_transfer("7bit", b"as it is\n"), b"as it is");
+        assert_eq!(decode_transfer("", b""), b"");
     }
 }

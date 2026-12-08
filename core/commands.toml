@@ -549,6 +549,39 @@ windows = 178
 menu = "message"
 one = true
 
+# Message > Advanced, also on the message's right-click menu (inspect.rs): the Message Inspector of the message
+# selected (its parts, the server's BODYSTRUCTURE, its headers and source; View > Message Source opens it too, on its
+# Source tab); the server's BODYSTRUCTURE copied (fetched first: the copy happens at StructureFetched); where the
+# message is on its server copied as an IMAP URL; and the copy in the store forgotten and downloaded again
+[[command]]
+id = "inspect_message"
+windows = 185
+menu = "message"
+submenu = "advanced"
+key = "Mod+Alt+I"
+one = true
+
+[[command]]
+id = "copy_bodystructure"
+windows = 186
+menu = "message"
+submenu = "advanced"
+one = true
+
+[[command]]
+id = "copy_message_location"
+windows = 187
+menu = "message"
+submenu = "advanced"
+one = true
+
+[[command]]
+id = "download_again"
+windows = 188
+menu = "message"
+submenu = "advanced"
+one = true
+
 # the sender of the message selected into the Address Book; also on the message list's right-click menu
 [[command]]
 id = "add_sender_to_book"

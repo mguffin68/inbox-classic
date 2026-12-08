@@ -83,12 +83,13 @@ fn shorten(name: &str) -> String {
     }
 }
 
-fn extension_for(mime_type: &str) -> &'static str {
+/// The file extension of a media type, `bin` for one it does not know
+pub fn extension_for(mime_type: &str) -> &'static str {
     match mime_type {
         "text/plain" => "txt",
         "text/html" => "html",
         "text/calendar" | "application/ics" => "ics",
-        "message/rfc822" => "eml",
+        "message/rfc822" | "message/global" => "eml",
         "message/delivery-status" | "message/feedback-report" => "txt",
         "image/png" => "png",
         "image/jpeg" => "jpg",

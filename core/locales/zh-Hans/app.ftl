@@ -15,6 +15,8 @@ menu-layout = 布局(&L)
 menu-sort-by = 排序方式(&B)
 menu-text-size = 文字大小(&T)
 menu-folder = 文件夹(&O)
+# review: new
+menu-advanced = 高级(&D)
 menu-insert = 插入(&I)
 
 ## 菜单、工具栏和托盘的命令（core/commands.toml）
@@ -114,6 +116,14 @@ cmd-notify = 新邮件通知(&N)
 cmd-open = 打开 Inbox Classic(&O)
 cmd-default-app = 设为默认邮件应用(&D)...
 cmd-view-source = 邮件源文件(&S)
+# review: new
+cmd-inspect-message = 检查邮件(&I)
+# review: new
+cmd-copy-bodystructure = 复制 BODYSTRUCTURE(&B)
+# review: new
+cmd-copy-message-location = 复制邮件位置(&L)
+# review: new
+cmd-download-again = 重新下载邮件(&D)
 cmd-ai-agents = AI 代理(&A)...
 cmd-options = 选项(&P)...
 cmd-message-rules = 邮件规则(&R)...
@@ -317,6 +327,43 @@ ui-folder-not-deleted = 无法删除文件夹。
 ui-rename-folder-intro = 输入文件夹“{ $folder }”的新名称。
 ui-properties-of = { $subject }属性
 ui-internet-headers = 此邮件的 Internet 标头：
+# review: new
+ui-properties-general = 常规
+# review: new
+ui-properties-details = 详细信息
+# review: new
+ui-properties-source-button = 邮件源文件(&S)...
+# the Message Inspector (Message > Advanced > Inspect Message, and View > Message Source): its tabs, the two views of
+# its Structure tab, and the buttons of the strip under them that tells about the selected part
+# review: new
+ui-inspector-structure = 结构
+# review: new
+ui-inspector-headers = 标头
+# review: new
+ui-inspector-source = 源文件
+# review: new
+ui-inspector-outline = 大纲
+# review: new
+ui-inspector-wire = 服务器
+# shows the names of the BODYSTRUCTURE's fields in Wire (not part of what the server sent)
+# review: new
+ui-inspector-hints = 提示
+# review: new
+ui-inspector-copy-bodystructure = 复制 BODYSTRUCTURE
+# review: new
+ui-inspector-raw = 原始
+# review: new
+ui-inspector-decoded = 已解码
+# review: new
+ui-inspector-save-part = 部分另存为…
+# review: new
+ui-inspector-copy = 复制
+# review: new
+ui-inspector-copied = 已复制
+# review: new
+ui-inspector-parts = 部分
+# review: new
+ui-inspector-content = 所选部分的内容
 ui-save-messages-in = 将邮件保存到
 ui-save-message-as = 邮件另存为
 ui-import-choose-folder = 请先选择要将邮件导入到的文件夹。

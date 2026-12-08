@@ -48,8 +48,99 @@ reader-failed-security = Es konnte keine sichere Verbindung zum Mailserver herge
 reader-failed-other = Der Mailserver antwortete: { $reason }.
 reader-retry-note = Der Download wird erneut versucht, sobald die Verbindung zum Konto wiederhergestellt ist.
 reader-unreadable = Diese Nachricht kann nicht angezeigt werden: { $error }
-message-source-title = Nachrichtenquelltext: { $subject }
-message-source-untitled = Nachrichten-Quelltext
+
+## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
+## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept
+## as they are
+
+# review: new
+inspect-title = Nachrichteninspektor: { $subject }
+# review: new
+inspect-title-untitled = Nachrichteninspektor
+# review: new
+inspect-wire-fetching = Die BODYSTRUCTURE des Servers wird abgerufen…
+# review: new
+inspect-wire-failed = Die BODYSTRUCTURE des Servers konnte nicht abgerufen werden: { $reason }
+# under the content of the selected part: { $fetch } is how IMAP names it (BODY[1.2]), { $size } its size
+# review: new
+inspect-content-raw = { $fetch }, { $size } wie gesendet
+# review: new
+inspect-content-decoded = { $fetch }, { $size } dekodiert, { $type }
+# review: new
+inspect-content-more = [Weitere { $size } werden nicht angezeigt. „Teil speichern unter“ speichert alles.]
+# review: new
+inspect-no-problems = Keine Probleme
+# review: new
+inspect-problem-count = { $count ->
+    [one] { $count } Problem
+   *[other] { $count } Probleme
+}
+# review: new
+inspect-problem-long-line = Eine Zeile mit { $length } Zeichen, länger als die 998, die E-Mail erlaubt
+# review: new
+inspect-problem-no-boundary = Ein Multipart ohne Begrenzung (boundary): Seine Teile lassen sich nicht unterscheiden
+# review: new
+inspect-problem-no-closing-boundary = Die abschließende Begrenzung fehlt: Der letzte Teil reicht bis zum Ende
+# review: new
+inspect-problem-no-parts = Ein Multipart ohne Teile
+# review: new
+inspect-problem-eight-bit = 8-bit-Daten in einem als 7bit gekennzeichneten Teil
+# review: new
+inspect-problem-bad-base64 = Zeichen, die base64 nicht verwendet
+# review: new
+inspect-problem-no-charset = Text ohne Zeichensatz
+# review: new
+inspect-problem-cid-missing = cid:{ $id } ist nicht die Content-ID eines Teils
+# review: new
+inspect-problem-html-only = HTML ohne Alternative als reiner Text
+# review: new
+inspect-problem-unused-cid = Kein Teil verweist auf diese Content-ID
+# review: new
+inspect-problem-inline-without-cid = Ein Bild in einem multipart/related ohne Content-ID: Nichts kann es anzeigen
+# review: new
+inspect-problem-too-many = Mehr Teile oder tiefere Verschachtelung als gelesen werden: Der Rest wird als ein Teil angezeigt
+# review: new
+inspect-problem-server-missing = Die BODYSTRUCTURE des Servers enthält diesen Teil nicht
+# review: new
+inspect-problem-server-differs = Laut BODYSTRUCTURE des Servers: { $server }
+# review: new
+inspect-problem-server-extra = Die BODYSTRUCTURE des Servers enthält Teile, die diese Kopie nicht hat: { $sections }
+
+## Message Properties, its General tab: what Outlook Express showed of a message
+
+# review: new
+properties-type = Typ
+# review: new
+properties-type-message = E-Mail-Nachricht
+# review: new
+properties-from = Von
+# review: new
+properties-location = Ordner
+# review: new
+properties-location-value = { $folder } in { $account }
+# review: new
+properties-size = Größe
+# review: new
+properties-attachments = Anlagen
+# review: new
+properties-attachments-none = Keine
+# review: new
+properties-attachments-count = { $count ->
+    [one] { $count } Datei
+   *[other] { $count } Dateien
+}
+# review: new
+properties-security = Sicherheit
+# review: new
+properties-security-none = Weder signiert noch verschlüsselt
+# review: new
+properties-security-signed = Signiert
+# review: new
+properties-security-encrypted = Verschlüsselt
+# review: new
+properties-sent = Gesendet
+# review: new
+properties-received = Empfangen
 
 ## Printing and quoting
 

@@ -12,7 +12,7 @@ mod entities;
 mod filename;
 
 /// A name to save a file under: no path, no control or direction characters, no name Windows reserves
-pub use filename::{is_direction_mark, safe_filename};
+pub use filename::{extension_for, is_direction_mark, safe_filename};
 mod node;
 mod strings;
 mod text;
@@ -22,7 +22,7 @@ use std::fmt;
 
 pub use address::{ParsedAddress, parse_addresses};
 pub(crate) use node::parse_structured_header;
-pub use node::{Header, HeaderLine, StructuredHeader};
+pub use node::{Header, HeaderLine, StructuredHeader, decode_transfer};
 pub use text::{escape_html, html_to_text, text_addresses, text_to_html};
 
 use crate::Address;

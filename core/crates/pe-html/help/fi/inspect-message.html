@@ -1,0 +1,20 @@
+<!--review-->
+<h1>Viestin osien tarkastelu</h1>
+<p class="summary">Näe, miten viesti on rakennettu: sen osat, palvelimen BODYSTRUCTURE-tiedot, otsakkeet ja lähdekoodi sekä se, mikä niissä on vialla.</p>
+<p>Voit tarkastella valittua viestiä valitsemalla <b data-text="menu-message"></b> &gt; <b data-text="menu-advanced"></b> &gt; <b data-text="cmd-inspect-message"></b> (<kbd data-command="inspect_message"></kbd>). Sama alivalikko on myös viestin pikavalikossa. Viestitarkastin avautuu, ja siinä on kolme välilehteä:</p>
+<ul>
+    <li><b data-text="ui-inspector-structure"></b>: jokainen osa puuna, ja kustakin sen IMAP-osanumero, tyyppi, koodaus, koko, tiedostonimi ja Content-ID. <b data-text="ui-inspector-outline"></b> näyttää tällä tietokoneella olevan kopion osat; liitetyt viestit avataan myös. <b data-text="ui-inspector-wire"></b> näyttää palvelimen omat BODYSTRUCTURE-tiedot, yhden osan rivillään. <b data-text="ui-inspector-hints"></b> nimeää jokaisen kentän; <b data-text="ui-inspector-copy-bodystructure"></b> kopioi tiedot ilman nimiä.</li>
+    <li><b data-text="ui-inspector-headers"></b>: valitun osan otsakkeet, kukin rivinumeronsa kanssa.</li>
+    <li><b data-text="ui-inspector-source"></b>: koko viesti, valitun osan rivit korostettuina. <b data-text="menu-view"></b> &gt; <b data-text="cmd-view-source"></b> avaa tämän välilehden.</li>
+</ul>
+<p>Kun valitset osan millä tahansa välilehdellä, se valitaan kaikilla. Välilehtien alta voit kopioida valitun osan IMAP-nimet ja valmiin <code>UID FETCH</code>-komennon. <b data-text="ui-inspector-raw"></b> näyttää osan sisällön lähetetyssä muodossa, <b data-text="ui-inspector-decoded"></b> purettuna: tekstin sen omalla merkistöllä, kaiken muun heksadesimaalina. Mitään ei näytetä verkkosivuna. <b data-text="ui-inspector-save-part"></b> tallentaa puretun osan tiedostoksi.</p>
+<h2>Ongelmat</h2>
+<p>Osa, jossa on ongelma, on merkitty jäsennykseen, ja sen yläpuolella oleva ongelmapainike luettelee ne kaikki. Viestitarkastin ilmoittaa riveistä, jotka ovat pidempiä kuin sähköpostin sallimat 998 merkkiä, puuttuvasta rajasta (boundary), 8-bit-tiedosta, joka on merkitty 7bit-muotoiseksi, <code>cid:</code>-linkeistä, joita mikään osa ei vastaa, sekä osista, joissa palvelimen BODYSTRUCTURE-tiedot poikkeavat tämän tietokoneen kopiosta. Huomautus on hyvä tietää, mutta se ei ole virhe.</p>
+<h2>Muut lisätoiminnot</h2>
+<table>
+    <tr><th>Komento</th><th>Toiminto</th></tr>
+    <tr><td><b data-text="cmd-copy-bodystructure"></b></td><td>Kopioi viestin BODYSTRUCTURE-tiedot palvelimelta yhtenä rivinä</td></tr>
+    <tr><td><b data-text="cmd-copy-message-location"></b></td><td>Kopioi viestin sijainnin palvelimella IMAP-URL-osoitteena (RFC 5092)</td></tr>
+    <tr><td><b data-text="cmd-download-again"></b></td><td>Korvaa tämän tietokoneen kopion uudella kopiolla palvelimelta</td></tr>
+</table>
+<nav class="related"><a href="topic:save-print-import"></a> <a href="topic:message-not-shown"></a> <a href="topic:data-storage"></a></nav><!--/review-->

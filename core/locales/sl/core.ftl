@@ -58,8 +58,103 @@ reader-failed-security = Povezave s poštnim strežnikom ni bilo mogoče zavarov
 reader-failed-other = Poštni strežnik je odgovoril: { $reason }.
 reader-retry-note = Poskus se bo ponovil, ko se račun znova poveže.
 reader-unreadable = Tega sporočila ni mogoče prikazati: { $error }
-message-source-title = Izvorna koda sporočila: { $subject }
-message-source-untitled = Izvorna koda sporočila
+
+## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
+## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept
+## as they are
+
+# review: new
+inspect-title = Pregledovalnik sporočila: { $subject }
+# review: new
+inspect-title-untitled = Pregledovalnik sporočila
+# review: new
+inspect-wire-fetching = Pridobivanje BODYSTRUCTURE s strežnika…
+# review: new
+inspect-wire-failed = BODYSTRUCTURE s strežnika ni bilo mogoče pridobiti: { $reason }
+# under the content of the selected part: { $fetch } is how IMAP names it (BODY[1.2]), { $size } its size
+# review: new
+inspect-content-raw = { $fetch }, { $size }, kot je bilo poslano
+# review: new
+inspect-content-decoded = { $fetch }, { $size }, dekodirano, { $type }
+# review: new
+inspect-content-more = [Še { $size } ni prikazanih. »Shrani del kot« shrani vse.]
+# review: new
+inspect-no-problems = Ni težav
+# review: new
+inspect-problem-count = { $count ->
+    [one] { $count } težava
+    [two] { $count } težavi
+    [few] { $count } težave
+   *[other] { $count } težav
+}
+# review: new
+inspect-problem-long-line = Predolga vrstica (znakov: { $length }), pošta dovoljuje največ 998
+# review: new
+inspect-problem-no-boundary = Del multipart brez meje (boundary): njegovih delov ni mogoče ločiti
+# review: new
+inspect-problem-no-closing-boundary = Manjka zaključna meja: zadnji del sega do konca
+# review: new
+inspect-problem-no-parts = Del multipart brez delov
+# review: new
+inspect-problem-eight-bit = Podatki 8-bit v delu, označenem kot 7bit
+# review: new
+inspect-problem-bad-base64 = Znaki, ki jih base64 ne uporablja
+# review: new
+inspect-problem-no-charset = Besedilo brez nabora znakov (charset)
+# review: new
+inspect-problem-cid-missing = cid:{ $id } ni Content-ID nobenega dela
+# review: new
+inspect-problem-html-only = HTML brez različice z navadnim besedilom
+# review: new
+inspect-problem-unused-cid = Noben del se ne sklicuje na ta Content-ID
+# review: new
+inspect-problem-inline-without-cid = Slika v delu multipart/related brez Content-ID: nič je ne more prikazati
+# review: new
+inspect-problem-too-many = Več delov ali globlje gnezdenje, kot jih program prebere: preostanek je prikazan kot en del
+# review: new
+inspect-problem-server-missing = BODYSTRUCTURE s strežnika nima takega dela
+# review: new
+inspect-problem-server-differs = BODYSTRUCTURE s strežnika navaja: { $server }
+# review: new
+inspect-problem-server-extra = BODYSTRUCTURE s strežnika ima dele, ki jih ta kopija nima: { $sections }
+
+## Message Properties, its General tab: what Outlook Express showed of a message
+
+# review: new
+properties-type = Vrsta
+# review: new
+properties-type-message = E-poštno sporočilo
+# review: new
+properties-from = Od
+# review: new
+properties-location = Mapa
+# review: new
+properties-location-value = { $folder } v računu { $account }
+# review: new
+properties-size = Velikost
+# review: new
+properties-attachments = Priponke
+# review: new
+properties-attachments-none = Brez
+# review: new
+properties-attachments-count = { $count ->
+    [one] { $count } datoteka
+    [two] { $count } datoteki
+    [few] { $count } datoteke
+   *[other] { $count } datotek
+}
+# review: new
+properties-security = Varnost
+# review: new
+properties-security-none = Ni podpisano in ni šifrirano
+# review: new
+properties-security-signed = Podpisano
+# review: new
+properties-security-encrypted = Šifrirano
+# review: new
+properties-sent = Poslano
+# review: new
+properties-received = Prejeto
 
 ## Printing a message, and the header of a message quoted in a reply or forward
 

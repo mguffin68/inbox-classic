@@ -323,10 +323,10 @@ func wrappingLabel(_ text: String) -> NSTextField {
 
 // ---- a text to read ----
 
-/// A window with `text` to read and copy, and OK (Message Properties)
+/// A window with `text` to read and copy, and OK (Connect an AI agent's setup)
 @MainActor
-func textDialog(title: String, intro: String?, text: String, ok: String = Text.uiOk.text, id: String = "text",
-                size: NSSize = NSSize(width: 640, height: 440), action: ButtonAction? = nil) {
+func textDialog(title: String, intro: String?, text: String, id: String = "text",
+                size: NSSize = NSSize(width: 640, height: 440)) {
     let window = TextDialogWindow(contentRect: NSRect(origin: .zero, size: size), styleMask: [.titled, .resizable],
                                   backing: .buffered, defer: true)
     window.autorecalculatesKeyViewLoop = true
@@ -340,10 +340,10 @@ func textDialog(title: String, intro: String?, text: String, ok: String = Text.u
     view.textContainer?.lineFragmentPadding = 0
     view.string = text
     view.setAccessibilityIdentifier("text.body")
-    let ok = NSButton(title: ok, target: NSApp, action: #selector(NSApplication.stopModal as (NSApplication) -> () -> Void))
+    let ok = NSButton(title: Text.uiOk.text, target: NSApp,
+                      action: #selector(NSApplication.stopModal as (NSApplication) -> () -> Void))
     ok.keyEquivalent = "\r"
-    // a button that does not close the window on the left, the one that does on the right
-    let buttons = NSStackView(views: (action.map { [$0.button] } ?? []) + [NSView(), ok])
+    let buttons = NSStackView(views: [NSView(), ok])
     buttons.orientation = .horizontal
     let stack = NSStackView(views: (intro.map { [NSTextField(labelWithString: $0)] } ?? []) + [scroll, buttons])
     stack.orientation = .vertical
@@ -364,26 +364,6 @@ func textDialog(title: String, intro: String?, text: String, ok: String = Text.u
 final class TextDialogWindow: NSWindow {
     override func cancelOperation(_ sender: Any?) {
         NSApp.stopModal()
-    }
-}
-
-/// A button that runs a closure, for a dialog's own action (Save As in View Source)
-@MainActor
-final class ButtonAction: NSObject {
-    let button: NSButton
-    private let run: () -> Void
-
-    init(_ title: String, id: String, run: @escaping () -> Void) {
-        self.run = run
-        button = NSButton(title: title, target: nil, action: nil)
-        super.init()
-        button.target = self
-        button.action = #selector(press)
-        button.setAccessibilityIdentifier(id)
-    }
-
-    @objc private func press() {
-        run()
     }
 }
 

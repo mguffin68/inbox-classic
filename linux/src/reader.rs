@@ -945,6 +945,17 @@ impl Reader {
         self.conversation.set(on);
     }
 
+    /// Message > Advanced > Download Message Again: the copy of the message shown forgotten and downloaded again, the
+    /// pane showing the download as for any message opened
+    pub fn download_again(&self) {
+        let (folder, uid) = (self.folder.get(), self.uid.get());
+        if uid == 0 || shell().core.download_again(folder, uid).is_err() {
+            return;
+        }
+        let info = shell().core.message(folder, uid).ok().flatten().map(|m| m.info);
+        self.open(self.account.get(), folder, uid, info.as_ref());
+    }
+
     /// The message `uid` of `folder` (of `account`) asked for: its header from the list at once when there is `info`,
     /// the message once the core has it ([`Reader::on_event`]); tried again when it could not be downloaded and the
     /// account syncs again

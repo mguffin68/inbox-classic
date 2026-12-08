@@ -12,6 +12,8 @@ menu-layout = Pai&gutus
 menu-sort-by = Sor&teeri
 menu-text-size = Teksti &suurus
 menu-folder = K&aust
+# review: new
+menu-advanced = &Täpsemad
 menu-insert = &Lisa
 
 ## The commands
@@ -121,6 +123,14 @@ cmd-notify = Teavita &uuest postist
 cmd-open = &Ava Inbox Classic
 cmd-default-app = Määra &vaikimisi meiliprogrammiks...
 cmd-view-source = Kirja lä&htekood
+# review: new
+cmd-inspect-message = &Uuri kirja
+# review: new
+cmd-copy-bodystructure = Kopeeri &BODYSTRUCTURE
+# review: new
+cmd-copy-message-location = Kopeeri kirja &asukoht
+# review: new
+cmd-download-again = &Laadi kiri uuesti alla
 cmd-ai-agents = &Tehisintellekti agendid...
 cmd-options = &Seaded...
 cmd-message-rules = Kirjade &reeglid...
@@ -323,6 +333,43 @@ ui-folder-not-deleted = Kausta ei saanud kustutada.
 ui-rename-folder-intro = Sisestage kausta „{ $folder }“ uus nimi.
 ui-properties-of = { $subject }: atribuudid
 ui-internet-headers = Selle kirja Interneti-päised:
+# review: new
+ui-properties-general = Üldine
+# review: new
+ui-properties-details = Üksikasjad
+# review: new
+ui-properties-source-button = Kirja lä&htekood...
+# the Message Inspector (Message > Advanced > Inspect Message, and View > Message Source): its tabs, the two views of
+# its Structure tab, and the buttons of the strip under them that tells about the selected part
+# review: new
+ui-inspector-structure = Struktuur
+# review: new
+ui-inspector-headers = Päised
+# review: new
+ui-inspector-source = Lähtekood
+# review: new
+ui-inspector-outline = Liigendus
+# review: new
+ui-inspector-wire = Server
+# shows the names of the BODYSTRUCTURE's fields in Wire (not part of what the server sent)
+# review: new
+ui-inspector-hints = Vihjed
+# review: new
+ui-inspector-copy-bodystructure = Kopeeri BODYSTRUCTURE
+# review: new
+ui-inspector-raw = Toores
+# review: new
+ui-inspector-decoded = Dekodeeritud
+# review: new
+ui-inspector-save-part = Salvesta osa nimega…
+# review: new
+ui-inspector-copy = Kopeeri
+# review: new
+ui-inspector-copied = Kopeeritud
+# review: new
+ui-inspector-parts = Osad
+# review: new
+ui-inspector-content = Valitud osa sisu
 ui-save-messages-in = Salvesta kirjad kausta
 ui-save-message-as = Salvesta kiri nimega
 ui-import-choose-folder = Valige kõigepealt kaust, kuhu kirjad importida.

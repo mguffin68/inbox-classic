@@ -1,0 +1,20 @@
+<!--review-->
+<h1>Дослідження частин повідомлення</h1>
+<p class="summary">Подивіться, як побудовано повідомлення: його частини, BODYSTRUCTURE сервера, заголовки й вихідний текст, а також що з ними не так.</p>
+<p>Щоб дослідити виділене повідомлення, виберіть <b data-text="menu-message"></b> &gt; <b data-text="menu-advanced"></b> &gt; <b data-text="cmd-inspect-message"></b> (<kbd data-command="inspect_message"></kbd>). Це саме підменю є в контекстному меню повідомлення. Відкриється вікно «Інспектор повідомлень» із трьома вкладками:</p>
+<ul>
+    <li><b data-text="ui-inspector-structure"></b>: усі частини у вигляді дерева, з номером частини в IMAP, типом, кодуванням, розміром, назвою файлу й Content-ID. <b data-text="ui-inspector-outline"></b> показує частини копії на цьому комп’ютері; вкладені повідомлення теж розкриваються. <b data-text="ui-inspector-wire"></b> показує власну BODYSTRUCTURE сервера, по одній частині в рядку. Кнопка <b data-text="ui-inspector-hints"></b> підписує кожне поле; кнопка <b data-text="ui-inspector-copy-bodystructure"></b> копіює її без підписів.</li>
+    <li><b data-text="ui-inspector-headers"></b>: заголовки вибраної частини, кожен із номером свого рядка в повідомленні.</li>
+    <li><b data-text="ui-inspector-source"></b>: усе повідомлення з виділеними рядками вибраної частини. Команда <b data-text="menu-view"></b> &gt; <b data-text="cmd-view-source"></b> відкриває цю вкладку.</li>
+</ul>
+<p>Частина, вибрана на будь-якій вкладці, вибирається й на інших. Під вкладками можна скопіювати IMAP-назви вибраної частини й готову команду <code>UID FETCH</code>. Кнопка <b data-text="ui-inspector-raw"></b> показує її вміст у надісланому вигляді, кнопка <b data-text="ui-inspector-decoded"></b> у декодованому: текст у його кодуванні, усе інше в шістнадцятковому вигляді. Ніщо не показується як вебсторінка. Кнопка <b data-text="ui-inspector-save-part"></b> зберігає декодовану частину як файл.</p>
+<h2>Проблеми</h2>
+<p>Частину з проблемою позначено в дереві, а кнопка проблем над ним перелічує їх усі. Інспектор повідомлень знаходить рядки, довші за допустимі в пошті 998 символів, відсутній роздільник (boundary), дані 8-bit із позначкою 7bit, посилання <code>cid:</code>, яким не відповідає жодна частина, і частини, у яких BODYSTRUCTURE сервера розходиться з копією на цьому комп’ютері. Зауваження варто знати, але це не помилка.</p>
+<h2>Інші додаткові команди</h2>
+<table>
+    <tr><th>Команда</th><th>Дія</th></tr>
+    <tr><td><b data-text="cmd-copy-bodystructure"></b></td><td>Копіює BODYSTRUCTURE повідомлення із сервера одним рядком</td></tr>
+    <tr><td><b data-text="cmd-copy-message-location"></b></td><td>Копіює розташування повідомлення на сервері як IMAP URL (RFC 5092)</td></tr>
+    <tr><td><b data-text="cmd-download-again"></b></td><td>Замінює копію на цьому комп’ютері новою копією із сервера</td></tr>
+</table>
+<nav class="related"><a href="topic:save-print-import"></a> <a href="topic:message-not-shown"></a> <a href="topic:data-storage"></a></nav><!--/review-->

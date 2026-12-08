@@ -25,6 +25,7 @@ use crate::ui::FILE_ANSWERS;
 
 /// The steps after organizing: lists, invitations, logos, dragging, junk, folders, links, completion, signatures
 pub mod deep;
+mod inspector;
 mod steps;
 
 /// Step 39a: the Address Book
@@ -1256,6 +1257,7 @@ macro_rules! scenario_steps {
 
 scenario_steps! {
     "reading" => reading;
+    "inspector" => inspector::inspector;
     "account-status" => account_status::account_status;
     "writing" => writing;
     "not-downloaded" => steps::not_downloaded;
@@ -1642,6 +1644,31 @@ async fn reading(d: &Driver) {
     command(Command::Properties);
     match wait_dialog(10, "properties-dialog").await {
         Some(dialog) => {
+            let general = named_in(dialog.upcast_ref(), "properties-general");
+            let rows: Vec<String> = general
+                .as_ref()
+                .map(|g| {
+                    descendants::<adw::ActionRow>(g)
+                        .iter()
+                        .map(|r| format!("{}: {}", r.title(), r.subtitle().unwrap_or_default()))
+                        .collect()
+                })
+                .unwrap_or_default();
+            d.check(
+                rows.iter().any(|r| r.starts_with(&format!("{}: ", t!(PropertiesSize))))
+                    && rows
+                        .iter()
+                        .any(|r| r == &format!("{}: {}", t!(PropertiesSecurity), t!(PropertiesSecurityNone)))
+                    && rows
+                        .iter()
+                        .any(|r| r.starts_with(&format!("{}: Trail Notes", t!(PropertiesFrom)))),
+                &format!("File > Properties opens on General: the message's size, sender and security ({rows:?})"),
+            );
+            d.shot(&dialog, "read-7-properties").await;
+            if let Some(tabs) = named_in(dialog.upcast_ref(), "properties-tabs").and_downcast::<adw::ViewStack>() {
+                tabs.set_visible_child_name("details");
+            }
+            pause(300).await;
             let text = named_in(dialog.upcast_ref(), "properties-text")
                 .and_downcast::<gtk::TextView>()
                 .map(|v| {
@@ -1651,12 +1678,26 @@ async fn reading(d: &Driver) {
                 .unwrap_or_default();
             d.check(
                 text.contains("Subject: October newsletter") && !text.contains("larches are turning"),
-                "File > Properties opens the headers of the message, without the body",
+                "its Details tab has the headers of the message, without the body",
             );
-            d.shot(&dialog, "read-7-properties").await;
+            d.shot(&dialog, "read-7b-properties-details").await;
+            d.check(
+                click(dialog.upcast_ref(), "properties-source"),
+                "and a Message Source button",
+            );
+            let opened = wait_for(10, || crate::inspector::windows().into_iter().next()).await;
+            d.check(
+                opened
+                    .as_ref()
+                    .is_some_and(|w| w.tabs.visible_child_name().as_deref() == Some("source")),
+                "which opens the Message Inspector on its Source tab",
+            );
+            if let Some(window) = opened {
+                window.window.close();
+            }
             dialog.close();
         }
-        None => d.check(false, "File > Properties opens the headers of the message"),
+        None => d.check(false, "File > Properties opens the message's properties"),
     }
 
     d.step("the message list menu and the message source");
@@ -1687,42 +1728,49 @@ async fn reading(d: &Driver) {
     if let Some(popover) = mailbox.message_popover.borrow().as_ref() {
         popover.popdown();
     }
+    wait_until(10, || crate::inspector::windows().is_empty()).await;
     let _ = list_view.activate_action("message.viewsource", None);
-    match wait_dialog(10, "source-dialog").await {
-        Some(dialog) => {
-            let text = named_in(dialog.upcast_ref(), "properties-text")
-                .and_downcast::<gtk::TextView>()
-                .map(|v| {
-                    let buffer = v.buffer();
-                    buffer.text(&buffer.start_iter(), &buffer.end_iter(), false).to_string()
+    match wait_for(10, || crate::inspector::windows().into_iter().next()).await {
+        Some(inspector) => {
+            d.check(
+                wait_until(10, || {
+                    !crate::inspector::Inspector::text(&inspector.source_view).is_empty()
                 })
-                .unwrap_or_default();
-            d.check(true, "View Source opens the whole message");
+                .await,
+                "View Source opens the Message Inspector with the whole message",
+            );
+            let text = crate::inspector::Inspector::text(&inspector.source_view);
+            d.check(
+                inspector.tabs.visible_child_name().as_deref() == Some("source"),
+                "on its Source tab",
+            );
             d.check(
                 text.contains("Subject: October newsletter")
                     && text.contains("Content-Type: multipart")
                     && text.contains("larches are turning"),
                 "with its header and every part, as the server has it",
             );
+            let title = inspector.window.title().unwrap_or_default();
             d.check(
-                dialog.title() == "Message Source: October newsletter",
-                &format!("the window names the message ({})", dialog.title()),
+                title == "Message Inspector: October newsletter",
+                &format!("the window names the message ({title})"),
             );
-            d.shot(&dialog, "read-15-source").await;
+            d.shot(&inspector.window, "read-15-source").await;
             let eml = d.out.join("source-saved.eml");
             let _ = std::fs::remove_file(&eml);
             FILE_ANSWERS.with(|a| a.borrow_mut().push_back(vec![eml.clone()]));
-            if let Some(save) = named_in(dialog.upcast_ref(), "source-save").and_downcast::<gtk::Button>() {
-                save.emit_clicked();
-            }
+            click(inspector.window.upcast_ref(), "source-save");
             let saved = wait_until(10, || {
                 std::fs::read_to_string(&eml).is_ok_and(|t| t.contains("larches are turning"))
             })
             .await;
             d.check(saved, "Save As in it saves the message as it came");
-            d.check(dialog_named("source-dialog").is_some(), "and the source stays open");
-            dialog.close();
-            d.check(wait_gone(10, "source-dialog").await, "Close closes it");
+            d.check(!crate::inspector::windows().is_empty(), "and the inspector stays open");
+            inspector.window.close();
+            d.check(
+                wait_until(10, || crate::inspector::windows().is_empty()).await,
+                "Close closes it",
+            );
         }
         None => d.check(false, "View Source opens the whole message"),
     }
