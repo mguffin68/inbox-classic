@@ -60,95 +60,56 @@ reader-unreadable = Acest mesaj nu poate fi afișat: { $error }
 ## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept
 ## as they are
 
-# review: new
 inspect-title = Inspector de mesaje: { $subject }
-# review: new
 inspect-title-untitled = Inspector de mesaje
-# review: new
 inspect-wire-fetching = Se preia BODYSTRUCTURE de la server…
-# review: new
 inspect-wire-failed = BODYSTRUCTURE de la server nu a putut fi preluat: { $reason }
 # under the content of the selected part: { $fetch } is how IMAP names it (BODY[1.2]), { $size } its size
-# review: new
 inspect-content-raw = { $fetch }, { $size }, așa cum a fost trimis
-# review: new
 inspect-content-decoded = { $fetch }, { $size }, decodificat, { $type }
-# review: new
 inspect-content-more = [Restul de { $size } nu este afișat. „Salvare parte ca” salvează tot.]
-# review: new
 inspect-no-problems = Nicio problemă
-# review: new
 inspect-problem-count = { $count ->
     [one] { $count } problemă
     [few] { $count } probleme
    *[other] { $count } de probleme
 }
-# review: new
-inspect-problem-long-line = Linie prea lungă (caractere: { $length }), e-mailul permite cel mult 998
-# review: new
+inspect-problem-long-line = Linie prea lungă (număr de octeți: { $length }; limită: 998)
 inspect-problem-no-boundary = Multipart fără delimitator (boundary): părțile sale nu pot fi deosebite
-# review: new
 inspect-problem-no-closing-boundary = Lipsește delimitatorul final: ultima parte continuă până la sfârșit
-# review: new
 inspect-problem-no-parts = Multipart fără părți
-# review: new
 inspect-problem-eight-bit = Date 8-bit într-o parte marcată 7bit
-# review: new
 inspect-problem-bad-base64 = Caractere pe care base64 nu le folosește
-# review: new
-inspect-problem-no-charset = Text fără set de caractere (charset)
-# review: new
+inspect-problem-no-charset = Text fără un set de caractere specificat (charset)
 inspect-problem-cid-missing = cid:{ $id } nu este Content-ID-ul niciunei părți
-# review: new
 inspect-problem-html-only = HTML fără alternativă în text simplu
-# review: new
-inspect-problem-unused-cid = Nicio parte nu face referire la acest Content-ID
-# review: new
-inspect-problem-inline-without-cid = Imagine dintr-un multipart/related fără Content-ID: nimic nu o poate afișa
-# review: new
-inspect-problem-too-many = Mai multe părți sau imbricare mai adâncă decât se citește: restul este afișat ca o singură parte
-# review: new
+inspect-problem-unused-cid = Nicio parte HTML nu face referire la acest Content-ID
+inspect-problem-inline-without-cid = O imagine din multipart/related nu are Content-ID, deci legăturile cid: nu pot face referire la ea
+inspect-problem-too-many = S-a atins limita numărului de părți sau a adâncimii de imbricare; unele părți pot fi omise sau combinate
 inspect-problem-server-missing = BODYSTRUCTURE de la server nu are această parte
-# review: new
 inspect-problem-server-differs = BODYSTRUCTURE de la server indică: { $server }
-# review: new
 inspect-problem-server-extra = BODYSTRUCTURE de la server are părți pe care această copie nu le are: { $sections }
 
 ## Message Properties, its General tab: what Outlook Express showed of a message
 
-# review: new
 properties-type = Tip
-# review: new
 properties-type-message = Mesaj de e-mail
-# review: new
 properties-from = De la
-# review: new
 properties-location = Folder
-# review: new
 properties-location-value = { $folder } din contul { $account }
-# review: new
 properties-size = Mărime
-# review: new
 properties-attachments = Atașări
-# review: new
 properties-attachments-none = Niciuna
-# review: new
 properties-attachments-count = { $count ->
     [one] { $count } fișier
     [few] { $count } fișiere
    *[other] { $count } de fișiere
 }
-# review: new
 properties-security = Securitate
-# review: new
 properties-security-none = Nesemnat și necriptat
-# review: new
 properties-security-signed = Semnat
-# review: new
 properties-security-encrypted = Criptat
-# review: new
 properties-sent = Trimis
-# review: new
 properties-received = Primit
 
 ## Printing a message, and the header of a message quoted in a reply or forward

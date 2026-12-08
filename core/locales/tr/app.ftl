@@ -14,7 +14,6 @@ menu-layout = &Yerleşim
 menu-sort-by = &Sıralama Ölçütü
 menu-text-size = &Metin Boyutu
 menu-folder = K&lasör
-# review: new
 menu-advanced = Geli&şmiş
 menu-insert = &Ekle
 
@@ -124,13 +123,9 @@ cmd-notify = Yeni &Postayı Bildir
 cmd-open = Inbox Classic'i &Aç
 cmd-default-app = &Varsayılan Posta Uygulaması Yap...
 cmd-view-source = İleti &Kaynağı
-# review: new
 cmd-inspect-message = İletiyi İn&cele
-# review: new
 cmd-copy-bodystructure = &BODYSTRUCTURE Bilgisini Kopyala
-# review: new
 cmd-copy-message-location = İleti &Konumunu Kopyala
-# review: new
 cmd-download-again = İletiyi Yeniden İn&dir
 cmd-ai-agents = &Yapay Zeka Aracıları...
 cmd-options = &Seçenekler...
@@ -337,42 +332,25 @@ ui-folder-not-deleted = Klasör silinemedi.
 ui-rename-folder-intro = “{ $folder }” klasörü için yeni bir ad girin.
 ui-properties-of = Özellikler: { $subject }
 ui-internet-headers = Bu iletinin internet üst bilgileri:
-# review: new
 ui-properties-general = Genel
-# review: new
 ui-properties-details = Ayrıntılar
-# review: new
 ui-properties-source-button = İleti &Kaynağı...
 # the Message Inspector (Message > Advanced > Inspect Message, and View > Message Source): its tabs, the two views of
 # its Structure tab, and the buttons of the strip under them that tells about the selected part
-# review: new
 ui-inspector-structure = Yapı
-# review: new
 ui-inspector-headers = Üst Bilgiler
-# review: new
 ui-inspector-source = Kaynak
-# review: new
 ui-inspector-outline = Anahat
-# review: new
 ui-inspector-wire = Sunucu
 # shows the names of the BODYSTRUCTURE's fields in Wire (not part of what the server sent)
-# review: new
 ui-inspector-hints = İpuçları
-# review: new
 ui-inspector-copy-bodystructure = BODYSTRUCTURE Bilgisini Kopyala
-# review: new
 ui-inspector-raw = Ham
-# review: new
 ui-inspector-decoded = Kodu Çözülmüş
-# review: new
 ui-inspector-save-part = Bölümü Farklı Kaydet…
-# review: new
 ui-inspector-copy = Kopyala
-# review: new
 ui-inspector-copied = Kopyalandı
-# review: new
 ui-inspector-parts = Bölümler
-# review: new
 ui-inspector-content = Seçili bölümün içeriği
 ui-save-messages-in = İletilerin Kaydedileceği Klasör
 ui-save-message-as = İletiyi Farklı Kaydet

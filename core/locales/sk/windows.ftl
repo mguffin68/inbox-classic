@@ -75,17 +75,11 @@ win-messages-not-forwarded = Správy sa nepodarilo preposlať.
 ## The Message Inspector (Message > Advanced > Inspect Message): the headings of its outline's columns, and the
 ## words in its Source tab's find box before anything is typed
 
-# review: new
 win-inspector-column-part = Časť
-# review: new
 win-inspector-column-type = Typ
-# review: new
 win-inspector-column-encoding = Kódovanie
-# review: new
 win-inspector-column-size = Veľkosť
-# review: new
 win-inspector-column-details = Podrobnosti
-# review: new
 win-inspector-find-cue = Nájsť v zdroji
 
 ## Accounts

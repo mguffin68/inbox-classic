@@ -1,20 +1,19 @@
-<!--review-->
 <h1>Laiško dalių tyrimas</h1>
-<p class="summary">Pažiūrėkite, kaip sudarytas laiškas: jo dalys, serverio BODYSTRUCTURE, antraštės ir šaltinis, ir kas juose negerai.</p>
+<p class="summary">Ištirkite laiško dalis, antraštes, šaltinį ir serverio nurodytą struktūrą bei patikrinkite, ar nėra problemų.</p>
 <p>Norėdami ištirti pasirinktą laišką, pasirinkite <b data-text="menu-message"></b> &gt; <b data-text="menu-advanced"></b> &gt; <b data-text="cmd-inspect-message"></b> (<kbd data-command="inspect_message"></kbd>). Tas pats submeniu yra ir laiško kontekstiniame meniu. Laiško inspektorius atsidaro su trimis kortelėmis:</p>
 <ul>
-    <li>„<b data-text="ui-inspector-structure"></b>“: visos dalys medžio pavidalu su IMAP dalies numeriu, tipu, koduote, dydžiu, failo vardu ir Content-ID. Rodinys „<b data-text="ui-inspector-outline"></b>“ parodo šiame kompiuteryje esančios kopijos dalis; atveriami ir prisegti laiškai. Rodinys „<b data-text="ui-inspector-wire"></b>“ parodo paties serverio BODYSTRUCTURE, po vieną dalį eilutėje. Parinktis „<b data-text="ui-inspector-hints"></b>“ įvardija kiekvieną lauką; mygtukas „<b data-text="ui-inspector-copy-bodystructure"></b>“ nukopijuoja ją be pavadinimų.</li>
+    <li>„<b data-text="ui-inspector-structure"></b>“: visos dalys medžio pavidalu su IMAP dalies numeriu, tipu, koduote, dydžiu, failo vardu ir Content-ID. Rodinys „<b data-text="ui-inspector-outline"></b>“ parodo šiame kompiuteryje esančios kopijos dalis; galima išskleisti ir nekoduotus prisegtus laiškus. Rodinys „<b data-text="ui-inspector-wire"></b>“ parodo paties serverio BODYSTRUCTURE, po vieną dalį eilutėje. Parinktis „<b data-text="ui-inspector-hints"></b>“ įvardija kiekvieną lauką; mygtukas „<b data-text="ui-inspector-copy-bodystructure"></b>“ nukopijuoja ją be pavadinimų.</li>
     <li>„<b data-text="ui-inspector-headers"></b>“: pasirinktos dalies antraštės, kiekviena su savo eilutės numeriu laiške.</li>
-    <li>„<b data-text="ui-inspector-source"></b>“: visas laiškas, pasirinktos dalies eilutės paryškintos. Komanda <b data-text="menu-view"></b> &gt; <b data-text="cmd-view-source"></b> atveria šią kortelę.</li>
+    <li>„<b data-text="ui-inspector-source"></b>“: laiško šaltinis, ne daugiau kaip 4 MiB, su paryškintomis matomomis pasirinktos dalies eilutėmis. Komanda <b data-text="menu-view"></b> &gt; <b data-text="cmd-view-source"></b> atveria šią kortelę.</li>
 </ul>
-<p>Dalis, pasirinkta vienoje kortelėje, pažymima visose. Po kortelėmis galite nukopijuoti pasirinktos dalies IMAP pavadinimus ir paruoštą komandą <code>UID FETCH</code>. Mygtukas „<b data-text="ui-inspector-raw"></b>“ parodo dalies turinį taip, kaip jis išsiųstas, „<b data-text="ui-inspector-decoded"></b>“ iškodavus: tekstą jo koduote, visa kita šešioliktaine forma. Niekas nerodoma kaip tinklalapis. Komanda „<b data-text="ui-inspector-save-part"></b>“ įrašo iškoduotą dalį kaip failą.</p>
+<p>Dalis, pasirinkta vienoje kortelėje, pažymima visose. Po kortelėmis galite nukopijuoti pasirinktos dalies IMAP pavadinimus ir paruoštą komandą <code>UID FETCH</code>. Mygtukas „<b data-text="ui-inspector-raw"></b>“ parodo dalies turinį taip, kaip jis išsiųstas, „<b data-text="ui-inspector-decoded"></b>“ iškodavus: tekstą jo koduote, visa kita šešioliktaine forma. Niekas nerodoma kaip tinklalapis. Komanda „<b data-text="ui-inspector-save-part"></b>“ įrašo visą dalį kaip failą, prireikus pašalindama perdavimo kodavimą.</p>
 <h2>Problemos</h2>
-<p>Dalis su problema pažymima medyje, o problemų mygtukas virš jo išvardija jas visas. Laiško inspektorius praneša apie eilutes, ilgesnes nei pašte leidžiami 998 simboliai, trūkstamą ribą, 8-bit duomenis dalyje, pažymėtoje 7bit, <code>cid:</code> nuorodas, kurių neatitinka jokia dalis, ir dalis, apie kurias serverio BODYSTRUCTURE nurodo ką kita nei šiame kompiuteryje esanti kopija. Pastabą verta žinoti, bet tai nėra klaida.</p>
+<p>Dalis su problema pažymima medyje, o problemų mygtukas virš jo išvardija jas visas. Laiško inspektorius praneša apie eilutes, viršijančias 998 baitų ribą, trūkstamą ribą, 8-bit duomenis dalyje, pažymėtoje 7bit, <code>cid:</code> nuorodas, kurių neatitinka jokia dalis, ir dalis, apie kurias serverio BODYSTRUCTURE nurodo ką kita nei šiame kompiuteryje esanti kopija. Pastabą verta žinoti, bet tai nėra klaida.</p>
 <h2>Kitos išplėstinės komandos</h2>
 <table>
     <tr><th>Komanda</th><th>Veiksmas</th></tr>
     <tr><td><b data-text="cmd-copy-bodystructure"></b></td><td>Nukopijuoja serverio laiško BODYSTRUCTURE viena eilute</td></tr>
     <tr><td><b data-text="cmd-copy-message-location"></b></td><td>Nukopijuoja laiško vietą serveryje kaip IMAP URL (RFC 5092)</td></tr>
-    <tr><td><b data-text="cmd-download-again"></b></td><td>Pakeičia šiame kompiuteryje esančią kopiją nauja kopija iš serverio</td></tr>
+    <tr><td><b data-text="cmd-download-again"></b></td><td>Pašalina vietinę kopiją ir paprašo iš naujo atsisiųsti laišką iš serverio</td></tr>
 </table>
-<nav class="related"><a href="topic:save-print-import"></a> <a href="topic:message-not-shown"></a> <a href="topic:data-storage"></a></nav><!--/review-->
+<nav class="related"><a href="topic:save-print-import"></a> <a href="topic:message-not-shown"></a> <a href="topic:data-storage"></a></nav>

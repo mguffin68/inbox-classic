@@ -267,6 +267,41 @@ These current placements supersede earlier shortcut notes for the same labels.
 
 Use the established Address Book name in lookup prose: Danish Adressekartotek (Adressekartoteket in a sentence) and Finnish Osoitekirja.
 
+## Message inspector and properties
+
+The inspector compares the locally stored source with the server’s BODYSTRUCTURE. “Wire” is the server’s
+structure view, not a cable or a network log; “Hints” names its fields. Raw/Decoded refer to transfer encoding,
+not decryption. Save Part As saves the full selected part, decoding transfer encoding where applicable;
+containers and message bodies can remain raw. The Source display is capped at 4 MiB, not the saved message.
+Only unencoded attached messages can be expanded. Long-line diagnostics count bytes, excluding the line break.
+A missing Content-ID prevents a cid: reference, not every possible way of displaying an image. An unused
+Content-ID means no inspected HTML part refers to it. Part/nesting limits may omit or combine parts.
+Download Message Again discards the cached source and requests a download; it does not guarantee success.
+Message Properties identifies security from the outer content type, without validating a signature or identity.
+Keep arbitrary folder/account names uninflected in properties-location-value, using labels if needed.
+
+The Advanced submenu shares its parent scopes with all main Message and message-list context menu items,
+including alternate read/unread, junk/not-junk and draft/unsubscribe variants. Its four commands form their
+own scope. Message Properties pairs ui-properties-source-button with the shared ui-ok; its other labels
+are plain text. The inspector’s own controls have no access keys in English.
+
+Round 20 access keys: English Advanced uses A and Archive H. The shared label must fit both the main
+Message menu and every applicable message-list context variant. Junk is neither Drafts nor an unsubscribe scope.
+
+Natural expanded Advanced labels avoid collisions: Finnish `Dia&gnostiikka`, Italian `Opzioni e&xtra`,
+Bokmål `Avanserte &handlinger`, Estonian `Lisa&funktsioonid`, Latvian `Papildu &funkcijas`,
+Slovak `Rozšírené nástro&je` and Ukrainian `Роз&ширені дії`.
+Indonesian `Tingkat Lanjut (&X)` deliberately uses an appended key: only Q/W/X/Y/Z remain free across
+its actual scopes, and none occurs in the established wording. Vietnamese `Nâng cao (&F)` follows
+its existing appended-key convention; only F/J/W/Z remain free. Preserve these narrow exceptions
+instead of changing established neighboring terms to force a key into a word.
+Japanese, Korean, both Chinese scripts and Serbian Latin use Advanced A / Archive H.
+Russian Add Sender uses Я in `отправителя`, freeing Д for Advanced.
+Vietnamese inspector decoding uses `giải mã truyền tải`, and Encoding uses `Mã hóa truyền tải`,
+to distinguish transfer decoding from cryptographic decryption. Norwegian headers use `Meldingshoder`.
+The new counted problem/file labels in Catalan, Spanish, French, Italian and both Portuguese variants
+use the same plural noun for `many` as for `other`; falling back to counted `other` is intentional.
+
 ## Message details
 
 The recipient/date line opens details whenever they are available, even when the line is not truncated. Show Details

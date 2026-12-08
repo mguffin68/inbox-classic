@@ -57,93 +57,54 @@ reader-unreadable = Aquest missatge no es pot mostrar: { $error }
 ## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept
 ## as they are
 
-# review: new
 inspect-title = Inspector de missatges: { $subject }
-# review: new
 inspect-title-untitled = Inspector de missatges
-# review: new
 inspect-wire-fetching = S’està obtenint la BODYSTRUCTURE del servidor…
-# review: new
 inspect-wire-failed = No s’ha pogut obtenir la BODYSTRUCTURE del servidor: { $reason }
 # under the content of the selected part: { $fetch } is how IMAP names it (BODY[1.2]), { $size } its size
-# review: new
 inspect-content-raw = { $fetch }, { $size } tal com es va enviar
-# review: new
 inspect-content-decoded = { $fetch }, { $size } descodificat, { $type }
-# review: new
 inspect-content-more = [No es mostren { $size } més. «Desa la part com a» ho conserva tot.]
-# review: new
 inspect-no-problems = Cap problema
-# review: new
 inspect-problem-count = { $count ->
     [one] 1 problema
    *[other] { $count } problemes
 }
-# review: new
-inspect-problem-long-line = Una línia de { $length } caràcters, més llarga que els 998 que permet el correu
-# review: new
+inspect-problem-long-line = Una línia té { $length } bytes i supera el límit de 998 bytes
 inspect-problem-no-boundary = Un multipart sense delimitador: no es poden distingir les seves parts
-# review: new
 inspect-problem-no-closing-boundary = Falta el delimitador de tancament: l’última part arriba fins al final
-# review: new
 inspect-problem-no-parts = Un multipart sense cap part
-# review: new
 inspect-problem-eight-bit = Dades 8-bit en una part marcada com a 7bit
-# review: new
 inspect-problem-bad-base64 = Caràcters que base64 no fa servir
-# review: new
-inspect-problem-no-charset = Text sense joc de caràcters
-# review: new
+inspect-problem-no-charset = Text sense joc de caràcters especificat
 inspect-problem-cid-missing = cid:{ $id } no és el Content-ID de cap part
-# review: new
 inspect-problem-html-only = HTML sense alternativa de text pla
-# review: new
-inspect-problem-unused-cid = Cap part no fa referència a aquest Content-ID
-# review: new
-inspect-problem-inline-without-cid = Una imatge d’un multipart/related sense Content-ID: res no la pot mostrar
-# review: new
-inspect-problem-too-many = Més parts o més nivells d’imbricació dels que es llegeixen: la resta es mostra com una sola part
-# review: new
+inspect-problem-unused-cid = Cap part HTML no fa referència a aquest Content-ID
+inspect-problem-inline-without-cid = Una imatge de multipart/related no té Content-ID, de manera que els enllaços cid: no hi poden fer referència
+inspect-problem-too-many = S’ha arribat al límit de parts o d’imbricació; algunes parts es poden ometre o combinar
 inspect-problem-server-missing = La BODYSTRUCTURE del servidor no té aquesta part
-# review: new
 inspect-problem-server-differs = La BODYSTRUCTURE del servidor diu { $server }
-# review: new
 inspect-problem-server-extra = La BODYSTRUCTURE del servidor té parts que aquesta còpia no té: { $sections }
 
 ## Message Properties, its General tab: what Outlook Express showed of a message
 
-# review: new
 properties-type = Tipus
-# review: new
 properties-type-message = Missatge de correu electrònic
-# review: new
 properties-from = De
-# review: new
 properties-location = Carpeta
-# review: new
 properties-location-value = { $folder } al compte { $account }
-# review: new
 properties-size = Mida
-# review: new
 properties-attachments = Fitxers adjunts
-# review: new
 properties-attachments-none = Cap
-# review: new
 properties-attachments-count = { $count ->
     [one] 1 fitxer
    *[other] { $count } fitxers
 }
-# review: new
 properties-security = Seguretat
-# review: new
 properties-security-none = Ni signat ni xifrat
-# review: new
 properties-security-signed = Signat
-# review: new
 properties-security-encrypted = Xifrat
-# review: new
 properties-sent = Enviat
-# review: new
 properties-received = Rebut
 
 ## Imprimir un missatge, i la capçalera d’un missatge citat en una resposta o un reenviament

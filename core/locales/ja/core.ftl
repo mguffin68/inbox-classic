@@ -44,87 +44,48 @@ reader-unreadable = このメッセージを表示できません：{ $error }
 ## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept
 ## as they are
 
-# review: new
 inspect-title = メッセージ インスペクター：{ $subject }
-# review: new
 inspect-title-untitled = メッセージ インスペクター
-# review: new
 inspect-wire-fetching = サーバーのBODYSTRUCTUREを取得しています…
-# review: new
 inspect-wire-failed = サーバーのBODYSTRUCTUREを取得できませんでした：{ $reason }
 # under the content of the selected part: { $fetch } is how IMAP names it (BODY[1.2]), { $size } its size
-# review: new
 inspect-content-raw = { $fetch }、送信時の形式で{ $size }
-# review: new
 inspect-content-decoded = { $fetch }、デコード後{ $size }、{ $type }
-# review: new
 inspect-content-more = ［残りの{ $size }は表示されていません。「名前を付けてパートを保存」ですべて保存できます。］
-# review: new
 inspect-no-problems = 問題なし
-# review: new
 inspect-problem-count = { $count }件の問題
-# review: new
-inspect-problem-long-line = メールで許される998文字を超える{ $length }文字の行
-# review: new
+inspect-problem-long-line = 行の長さが{ $length }バイトで、998バイトの上限を超えています
 inspect-problem-no-boundary = 境界文字列のないマルチパート：パートを区別できません
-# review: new
 inspect-problem-no-closing-boundary = 終わりの境界文字列がありません：最後のパートが末尾まで続いています
-# review: new
 inspect-problem-no-parts = パートのないマルチパート
-# review: new
 inspect-problem-eight-bit = 7bitと指定されたパート内の8-bitデータ
-# review: new
 inspect-problem-bad-base64 = base64で使われない文字
-# review: new
 inspect-problem-no-charset = 文字セットの指定がないテキスト
-# review: new
 inspect-problem-cid-missing = cid:{ $id }は、どのパートのContent-IDでもありません
-# review: new
 inspect-problem-html-only = プレーン テキストの代替がないHTML
-# review: new
-inspect-problem-unused-cid = このContent-IDを参照しているパートはありません
-# review: new
-inspect-problem-inline-without-cid = Content-IDのないmultipart/relatedの画像：表示する方法がありません
-# review: new
-inspect-problem-too-many = 読み取る上限を超えるパート数または入れ子の深さ：残りは1つのパートとして表示されます
-# review: new
+inspect-problem-unused-cid = このContent-IDを参照しているHTMLパートはありません
+inspect-problem-inline-without-cid = multipart/related内の画像にContent-IDがないため、cid:リンクでは参照できません
+inspect-problem-too-many = パート数または入れ子の深さの上限に達しました。一部のパートが省略または結合されている可能性があります
 inspect-problem-server-missing = サーバーのBODYSTRUCTUREにはこのパートがありません
-# review: new
 inspect-problem-server-differs = サーバーのBODYSTRUCTUREでは{ $server }です
-# review: new
 inspect-problem-server-extra = サーバーのBODYSTRUCTUREには、このコピーにないパートがあります：{ $sections }
 
 ## Message Properties, its General tab: what Outlook Express showed of a message
 
-# review: new
 properties-type = 種類
-# review: new
 properties-type-message = メール メッセージ
-# review: new
 properties-from = 差出人
-# review: new
 properties-location = フォルダー
-# review: new
 properties-location-value = { $account }の{ $folder }
-# review: new
 properties-size = サイズ
-# review: new
 properties-attachments = 添付ファイル
-# review: new
 properties-attachments-none = なし
-# review: new
 properties-attachments-count = { $count }個のファイル
-# review: new
 properties-security = セキュリティ
-# review: new
 properties-security-none = 署名も暗号化もされていません
-# review: new
 properties-security-signed = 署名済み
-# review: new
 properties-security-encrypted = 暗号化済み
-# review: new
 properties-sent = 送信日時
-# review: new
 properties-received = 受信日時
 
 ## Printing a message, and the header of a message quoted in a reply or forward

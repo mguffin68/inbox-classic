@@ -22,7 +22,7 @@ win-list-loading = Wird geladen...
 
 win-delete-button = &Löschen
 win-find-label = &Suchen:
-win-save-as-button = Speichern un&ter...
+win-save-as-button = S&peichern unter...
 win-too-many-files = Zu viele Dateien auf einmal: Wählen Sie weniger aus.
 
 ## Das Fenster zum Schreiben
@@ -72,17 +72,11 @@ win-messages-not-forwarded = Die Nachrichten konnten nicht weitergeleitet werden
 ## The Message Inspector (Message > Advanced > Inspect Message): the headings of its outline's columns, and the
 ## words in its Source tab's find box before anything is typed
 
-# review: new
 win-inspector-column-part = Teil
-# review: new
 win-inspector-column-type = Typ
-# review: new
 win-inspector-column-encoding = Kodierung
-# review: new
 win-inspector-column-size = Größe
-# review: new
 win-inspector-column-details = Details
-# review: new
 win-inspector-find-cue = Im Quelltext suchen
 
 ## Konten

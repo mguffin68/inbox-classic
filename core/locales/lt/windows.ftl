@@ -75,17 +75,11 @@ win-messages-not-forwarded = Laiškų persiųsti nepavyko.
 ## The Message Inspector (Message > Advanced > Inspect Message): the headings of its outline's columns, and the
 ## words in its Source tab's find box before anything is typed
 
-# review: new
 win-inspector-column-part = Dalis
-# review: new
 win-inspector-column-type = Tipas
-# review: new
 win-inspector-column-encoding = Koduotė
-# review: new
 win-inspector-column-size = Dydis
-# review: new
 win-inspector-column-details = Išsami informacija
-# review: new
 win-inspector-find-cue = Ieškoti šaltinyje
 
 ## Accounts

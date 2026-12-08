@@ -56,95 +56,56 @@ reader-unreadable = Tuto zprávu nelze zobrazit: { $error }
 ## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept
 ## as they are
 
-# review: new
 inspect-title = Inspektor zpráv: { $subject }
-# review: new
 inspect-title-untitled = Inspektor zpráv
-# review: new
 inspect-wire-fetching = Načítání BODYSTRUCTURE ze serveru…
-# review: new
 inspect-wire-failed = BODYSTRUCTURE ze serveru se nepodařilo načíst: { $reason }
 # under the content of the selected part: { $fetch } is how IMAP names it (BODY[1.2]), { $size } its size
-# review: new
 inspect-content-raw = { $fetch }, { $size } v odeslané podobě
-# review: new
 inspect-content-decoded = { $fetch }, { $size } po dekódování, { $type }
-# review: new
 inspect-content-more = [Nezobrazený zbytek: { $size }. „Uložit část jako“ uloží vše.]
-# review: new
 inspect-no-problems = Žádné problémy
-# review: new
 inspect-problem-count = { $count ->
     [one] 1 problém
     [few] { $count } problémy
    *[other] { $count } problémů
 }
-# review: new
-inspect-problem-long-line = Řádek delší než 998 znaků povolených v poště (délka: { $length })
-# review: new
+inspect-problem-long-line = Řádek má délku { $length } bajtů a překračuje limit 998 bajtů
 inspect-problem-no-boundary = Část multipart bez oddělovače (boundary): její části nelze od sebe rozlišit
-# review: new
 inspect-problem-no-closing-boundary = Chybí koncový oddělovač: poslední část pokračuje až do konce
-# review: new
 inspect-problem-no-parts = Část multipart bez částí
-# review: new
 inspect-problem-eight-bit = Data 8-bit v části označené jako 7bit
-# review: new
 inspect-problem-bad-base64 = Znaky, které base64 nepoužívá
-# review: new
 inspect-problem-no-charset = Text bez znakové sady (charset)
-# review: new
 inspect-problem-cid-missing = cid:{ $id } není Content-ID žádné části
-# review: new
 inspect-problem-html-only = HTML bez alternativy v prostém textu
-# review: new
-inspect-problem-unused-cid = Na tento Content-ID neodkazuje žádná část
-# review: new
-inspect-problem-inline-without-cid = Obrázek v multipart/related bez Content-ID: nic ho nemůže zobrazit
-# review: new
-inspect-problem-too-many = Více částí nebo hlubší vnoření, než se načítá: zbytek se zobrazuje jako jedna část
-# review: new
+inspect-problem-unused-cid = Na tento Content-ID neodkazuje žádná část HTML
+inspect-problem-inline-without-cid = Obrázek v multipart/related nemá Content-ID, takže na něj odkazy cid: nemohou odkazovat
+inspect-problem-too-many = Byl dosažen limit počtu částí nebo hloubky vnoření; některé části mohou být vynechány nebo sloučeny
 inspect-problem-server-missing = BODYSTRUCTURE serveru takovou část nemá
-# review: new
 inspect-problem-server-differs = BODYSTRUCTURE serveru uvádí: { $server }
-# review: new
 inspect-problem-server-extra = BODYSTRUCTURE serveru má části, které tato kopie nemá: { $sections }
 
 ## Message Properties, its General tab: what Outlook Express showed of a message
 
-# review: new
 properties-type = Typ
-# review: new
 properties-type-message = E-mailová zpráva
-# review: new
 properties-from = Od
-# review: new
 properties-location = Složka
-# review: new
 properties-location-value = { $folder } ({ $account })
-# review: new
 properties-size = Velikost
-# review: new
 properties-attachments = Přílohy
-# review: new
 properties-attachments-none = Žádné
-# review: new
 properties-attachments-count = { $count ->
     [one] 1 soubor
     [few] { $count } soubory
    *[other] { $count } souborů
 }
-# review: new
 properties-security = Zabezpečení
-# review: new
 properties-security-none = Bez digitálního podpisu a šifrování
-# review: new
 properties-security-signed = Podepsaná
-# review: new
 properties-security-encrypted = Šifrovaná
-# review: new
 properties-sent = Odesláno
-# review: new
 properties-received = Přijato
 
 ## Printing and quoting

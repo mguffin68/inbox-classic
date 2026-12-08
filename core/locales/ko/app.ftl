@@ -15,8 +15,7 @@ menu-layout = 레이아웃(&L)
 menu-sort-by = 정렬 기준(&B)
 menu-text-size = 텍스트 크기(&T)
 menu-folder = 폴더(&O)
-# review: new
-menu-advanced = 고급(&D)
+menu-advanced = 고급(&A)
 menu-insert = 삽입(&I)
 
 ## 메뉴, 도구 모음, 알림 영역의 명령 (core/commands.toml)
@@ -52,7 +51,7 @@ cmd-properties = 속성(&R)
 cmd-mark-all-read = 모두 읽은 상태로 표시(&A)
 cmd-junk = 정크 메일로 표시(&J)
 cmd-not-junk = 정크 메일 아님으로 표시(&O)
-cmd-archive = 보관(&A)
+cmd-archive = 보관(&H)
 cmd-watch-conversation = 대화 지켜보기(&W)
 cmd-ignore-conversation = 대화 무시(&I)
 cmd-next-message = 다음 메시지(&N)
@@ -116,13 +115,9 @@ cmd-notify = 새 메일 알림(&N)
 cmd-open = Inbox Classic 열기(&O)
 cmd-default-app = 기본 메일 앱으로 지정(&D)...
 cmd-view-source = 메시지 원본(&S)
-# review: new
 cmd-inspect-message = 메시지 검사(&I)
-# review: new
 cmd-copy-bodystructure = BODYSTRUCTURE 복사(&B)
-# review: new
 cmd-copy-message-location = 메시지 위치 복사(&L)
-# review: new
 cmd-download-again = 메시지 다시 다운로드(&D)
 cmd-ai-agents = AI 에이전트(&A)...
 cmd-options = 옵션(&P)...
@@ -327,42 +322,25 @@ ui-folder-not-deleted = 폴더를 삭제할 수 없습니다.
 ui-rename-folder-intro = “{ $folder }” 폴더의 새 이름을 입력하십시오.
 ui-properties-of = { $subject } 속성
 ui-internet-headers = 이 메시지의 인터넷 헤더:
-# review: new
 ui-properties-general = 일반
-# review: new
 ui-properties-details = 자세히
-# review: new
 ui-properties-source-button = 메시지 원본(&S)...
 # the Message Inspector (Message > Advanced > Inspect Message, and View > Message Source): its tabs, the two views of
 # its Structure tab, and the buttons of the strip under them that tells about the selected part
-# review: new
 ui-inspector-structure = 구조
-# review: new
 ui-inspector-headers = 머리글
-# review: new
 ui-inspector-source = 원본
-# review: new
 ui-inspector-outline = 개요
-# review: new
 ui-inspector-wire = 서버
 # shows the names of the BODYSTRUCTURE's fields in Wire (not part of what the server sent)
-# review: new
 ui-inspector-hints = 힌트
-# review: new
 ui-inspector-copy-bodystructure = BODYSTRUCTURE 복사
-# review: new
 ui-inspector-raw = 원시
-# review: new
 ui-inspector-decoded = 디코딩됨
-# review: new
 ui-inspector-save-part = 부분을 다른 이름으로 저장…
-# review: new
 ui-inspector-copy = 복사
-# review: new
 ui-inspector-copied = 복사됨
-# review: new
 ui-inspector-parts = 부분
-# review: new
 ui-inspector-content = 선택한 부분의 내용
 ui-save-messages-in = 메시지 저장 위치
 ui-save-message-as = 메시지를 다른 이름으로 저장

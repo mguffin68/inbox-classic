@@ -79,17 +79,11 @@ win-messages-not-forwarded = Ziņojumus nevarēja pārsūtīt.
 ## The Message Inspector (Message > Advanced > Inspect Message): the headings of its outline's columns, and the
 ## words in its Source tab's find box before anything is typed
 
-# review: new
 win-inspector-column-part = Daļa
-# review: new
 win-inspector-column-type = Tips
-# review: new
 win-inspector-column-encoding = Kodējums
-# review: new
 win-inspector-column-size = Lielums
-# review: new
 win-inspector-column-details = Detaļas
-# review: new
 win-inspector-find-cue = Meklēt pirmkodā
 
 ## Accounts

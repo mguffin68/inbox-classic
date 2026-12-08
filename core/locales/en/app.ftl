@@ -14,7 +14,7 @@ menu-layout = &Layout
 menu-sort-by = Sort &By
 menu-text-size = &Text Size
 menu-folder = F&older
-menu-advanced = A&dvanced
+menu-advanced = &Advanced
 menu-insert = &Insert
 
 ## The commands of the menus, the toolbar and the tray (core/commands.toml)
@@ -51,7 +51,7 @@ cmd-properties = P&roperties
 cmd-mark-all-read = Mark &All Read
 cmd-junk = Mark as &Junk
 cmd-not-junk = Mark as N&ot Junk
-cmd-archive = &Archive
+cmd-archive = Arc&hive
 cmd-watch-conversation = &Watch Conversation
 cmd-ignore-conversation = &Ignore Conversation
 cmd-next-message = &Next Message

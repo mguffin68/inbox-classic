@@ -1,20 +1,19 @@
-<!--review-->
 <h1>Ispezionare le parti di un messaggio</h1>
-<p class="summary">Scopri come è costruito un messaggio: le sue parti, la BODYSTRUCTURE del server, le intestazioni e l’origine, e che cosa non va.</p>
+<p class="summary">Esamina le parti, le intestazioni, l’origine e la struttura del server di un messaggio e verifica se ci sono problemi.</p>
 <p>Per ispezionare il messaggio selezionato, scegli <b data-text="menu-message"></b> &gt; <b data-text="menu-advanced"></b> &gt; <b data-text="cmd-inspect-message"></b> (<kbd data-command="inspect_message"></kbd>). Lo stesso sottomenu si trova nel menu del clic destro sul messaggio. L’Ispettore messaggi si apre con tre schede:</p>
 <ul>
-    <li><b data-text="ui-inspector-structure"></b>: tutte le parti in forma di albero, con numero di parte IMAP, tipo, codifica, dimensione, nome file e Content-ID. <b data-text="ui-inspector-outline"></b> mostra le parti della copia su questo computer; vengono aperti anche i messaggi allegati. <b data-text="ui-inspector-wire"></b> mostra la BODYSTRUCTURE del server stesso, una parte per riga. <b data-text="ui-inspector-hints"></b> dà un nome a ogni campo; <b data-text="ui-inspector-copy-bodystructure"></b> la copia senza i nomi.</li>
+    <li><b data-text="ui-inspector-structure"></b>: tutte le parti in forma di albero, con numero di parte IMAP, tipo, codifica, dimensione, nome file e Content-ID. <b data-text="ui-inspector-outline"></b> mostra le parti della copia su questo computer; si possono espandere anche i messaggi allegati senza codifica di trasferimento. <b data-text="ui-inspector-wire"></b> mostra la BODYSTRUCTURE del server stesso, una parte per riga. <b data-text="ui-inspector-hints"></b> dà un nome a ogni campo; <b data-text="ui-inspector-copy-bodystructure"></b> la copia senza i nomi.</li>
     <li><b data-text="ui-inspector-headers"></b>: le intestazioni della parte selezionata, ognuna con il suo numero di riga nel messaggio.</li>
-    <li><b data-text="ui-inspector-source"></b>: l’intero messaggio, con le righe della parte selezionata evidenziate. <b data-text="menu-view"></b> &gt; <b data-text="cmd-view-source"></b> apre questa scheda.</li>
+    <li><b data-text="ui-inspector-source"></b>: l’origine del messaggio, fino a 4 MiB, con le righe visibili della parte selezionata evidenziate. <b data-text="menu-view"></b> &gt; <b data-text="cmd-view-source"></b> apre questa scheda.</li>
 </ul>
-<p>Se scegli una parte in una scheda, viene selezionata in tutte. Sotto le schede puoi copiare i nomi IMAP della parte selezionata e un comando <code>UID FETCH</code> pronto all’uso. <b data-text="ui-inspector-raw"></b> mostra il contenuto così come è stato inviato, <b data-text="ui-inspector-decoded"></b> decodificato: il testo nel suo set di caratteri, tutto il resto in esadecimale. Niente viene mostrato come pagina web. <b data-text="ui-inspector-save-part"></b> salva la parte decodificata come file.</p>
+<p>Se scegli una parte in una scheda, viene selezionata in tutte. Sotto le schede puoi copiare i nomi IMAP della parte selezionata e un comando <code>UID FETCH</code> pronto all’uso. <b data-text="ui-inspector-raw"></b> mostra il contenuto così come è stato inviato, <b data-text="ui-inspector-decoded"></b> decodificato: il testo nel suo set di caratteri, tutto il resto in esadecimale. Niente viene mostrato come pagina web. <b data-text="ui-inspector-save-part"></b> salva l’intera parte come file, decodificando la codifica di trasferimento dove applicabile.</p>
 <h2>Problemi</h2>
-<p>Una parte con un problema è segnalata nello schema, e il pulsante dei problemi sopra di esso li elenca tutti. L’Ispettore messaggi segnala le righe più lunghe dei 998 caratteri consentiti per la posta, un delimitatore mancante, dati 8-bit indicati come 7bit, collegamenti <code>cid:</code> a cui nessuna parte risponde e parti in cui la BODYSTRUCTURE del server non corrisponde alla copia su questo computer. Una nota è utile da sapere, ma non è un errore.</p>
+<p>Una parte con un problema è segnalata nello schema, e il pulsante dei problemi sopra di esso li elenca tutti. L’Ispettore messaggi segnala le righe che superano il limite di 998 byte, i delimitatori mancanti, dati 8-bit indicati come 7bit, collegamenti <code>cid:</code> senza una parte corrispondente e parti in cui la BODYSTRUCTURE del server non corrisponde alla copia su questo computer. Una nota fornisce informazioni utili, ma non indica un errore.</p>
 <h2>Altri comandi avanzati</h2>
 <table>
     <tr><th>Comando</th><th>Effetto</th></tr>
     <tr><td><b data-text="cmd-copy-bodystructure"></b></td><td>Copia su una sola riga la BODYSTRUCTURE del messaggio fornita dal server</td></tr>
     <tr><td><b data-text="cmd-copy-message-location"></b></td><td>Copia la posizione del messaggio sul suo server, come URL IMAP (RFC 5092)</td></tr>
-    <tr><td><b data-text="cmd-download-again"></b></td><td>Sostituisce la copia su questo computer con una nuova scaricata dal server</td></tr>
+    <tr><td><b data-text="cmd-download-again"></b></td><td>Elimina la copia locale e richiede un nuovo download dal server</td></tr>
 </table>
-<nav class="related"><a href="topic:save-print-import"></a> <a href="topic:message-not-shown"></a> <a href="topic:data-storage"></a></nav><!--/review-->
+<nav class="related"><a href="topic:save-print-import"></a> <a href="topic:message-not-shown"></a> <a href="topic:data-storage"></a></nav>

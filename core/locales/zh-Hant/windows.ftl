@@ -59,17 +59,11 @@ win-messages-not-forwarded = 無法轉寄郵件。
 ## The Message Inspector (Message > Advanced > Inspect Message): the headings of its outline's columns, and the
 ## words in its Source tab's find box before anything is typed
 
-# review: new
 win-inspector-column-part = 部分
-# review: new
 win-inspector-column-type = 類型
-# review: new
 win-inspector-column-encoding = 編碼
-# review: new
 win-inspector-column-size = 大小
-# review: new
 win-inspector-column-details = 詳細資料
-# review: new
 win-inspector-find-cue = 在原始碼中尋找
 
 ## 帳戶

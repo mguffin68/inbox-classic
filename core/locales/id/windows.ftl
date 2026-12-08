@@ -59,17 +59,11 @@ win-messages-not-forwarded = Pesan tidak dapat diteruskan.
 ## The Message Inspector (Message > Advanced > Inspect Message): the headings of its outline's columns, and the
 ## words in its Source tab's find box before anything is typed
 
-# review: new
 win-inspector-column-part = Bagian
-# review: new
 win-inspector-column-type = Jenis
-# review: new
 win-inspector-column-encoding = Pengodean
-# review: new
 win-inspector-column-size = Ukuran
-# review: new
 win-inspector-column-details = Detail
-# review: new
 win-inspector-find-cue = Cari di sumber
 
 ## Accounts

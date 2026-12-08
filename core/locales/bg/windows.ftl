@@ -73,17 +73,11 @@ win-messages-not-forwarded = Съобщенията не можаха да бъ�
 ## The Message Inspector (Message > Advanced > Inspect Message): the headings of its outline's columns, and the
 ## words in its Source tab's find box before anything is typed
 
-# review: new
 win-inspector-column-part = Част
-# review: new
 win-inspector-column-type = Тип
-# review: new
 win-inspector-column-encoding = Кодиране
-# review: new
 win-inspector-column-size = Размер
-# review: new
 win-inspector-column-details = Подробности
-# review: new
 win-inspector-find-cue = Търсене в изходния текст
 
 ## Accounts

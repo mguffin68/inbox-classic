@@ -62,95 +62,56 @@ reader-unreadable = Šo ziņojumu nevar parādīt: { $error }
 ## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept
 ## as they are
 
-# review: new
 inspect-title = Ziņojuma inspektors: { $subject }
-# review: new
 inspect-title-untitled = Ziņojuma inspektors
-# review: new
 inspect-wire-fetching = Notiek servera BODYSTRUCTURE ielāde…
-# review: new
 inspect-wire-failed = Neizdevās ielādēt servera BODYSTRUCTURE: { $reason }
 # under the content of the selected part: { $fetch } is how IMAP names it (BODY[1.2]), { $size } its size
-# review: new
 inspect-content-raw = { $fetch }, { $size }, kā nosūtīts
-# review: new
 inspect-content-decoded = { $fetch }, { $size } pēc dekodēšanas, { $type }
-# review: new
-inspect-content-more = [Vēl { $size } nav parādīts. „Saglabāt daļu kā” saglabā visu.]
-# review: new
+inspect-content-more = [Neparādītais atlikums: { $size }. „Saglabāt daļu kā” saglabā visu.]
 inspect-no-problems = Problēmu nav
-# review: new
 inspect-problem-count = { $count ->
     [zero] { $count } problēmu
     [one] { $count } problēma
    *[other] { $count } problēmas
 }
-# review: new
-inspect-problem-long-line = Pārāk gara rinda (rakstzīmju skaits: { $length }), pastā atļautas 998
-# review: new
+inspect-problem-long-line = Pārāk gara rinda (baitu skaits: { $length }; ierobežojums: 998)
 inspect-problem-no-boundary = Multipart bez robežas: tā daļas nevar atšķirt
-# review: new
 inspect-problem-no-closing-boundary = Trūkst noslēdzošās robežas: pēdējā daļa turpinās līdz beigām
-# review: new
 inspect-problem-no-parts = Multipart bez daļām
-# review: new
 inspect-problem-eight-bit = 8-bit dati daļā, kas atzīmēta kā 7bit
-# review: new
 inspect-problem-bad-base64 = Rakstzīmes, ko base64 neizmanto
-# review: new
-inspect-problem-no-charset = Teksts bez rakstzīmju kopas
-# review: new
+inspect-problem-no-charset = Teksts bez norādītas rakstzīmju kopas
 inspect-problem-cid-missing = cid:{ $id } nav nevienas daļas Content-ID
-# review: new
 inspect-problem-html-only = HTML bez vienkārša teksta alternatīvas
-# review: new
-inspect-problem-unused-cid = Neviena daļa neatsaucas uz šo Content-ID
-# review: new
-inspect-problem-inline-without-cid = Attēls daļā multipart/related bez Content-ID: to nekas nevar parādīt
-# review: new
-inspect-problem-too-many = Vairāk daļu vai dziļāka ligzdošana, nekā tiek nolasīts: atlikums parādīts kā viena daļa
-# review: new
+inspect-problem-unused-cid = Neviena HTML daļa neatsaucas uz šo Content-ID
+inspect-problem-inline-without-cid = Attēlam daļā multipart/related nav Content-ID, tāpēc cid: saites nevar uz to norādīt
+inspect-problem-too-many = Sasniegts daļu skaita vai ligzdošanas dziļuma ierobežojums; dažas daļas var būt izlaistas vai apvienotas
 inspect-problem-server-missing = Servera BODYSTRUCTURE nav šādas daļas
-# review: new
 inspect-problem-server-differs = Servera BODYSTRUCTURE norāda: { $server }
-# review: new
 inspect-problem-server-extra = Servera BODYSTRUCTURE ir daļas, kuru šajā kopijā nav: { $sections }
 
 ## Message Properties, its General tab: what Outlook Express showed of a message
 
-# review: new
 properties-type = Tips
-# review: new
 properties-type-message = E-pasta ziņojums
-# review: new
 properties-from = Sūtītājs
-# review: new
 properties-location = Mape
-# review: new
 properties-location-value = { $folder }, konts „{ $account }”
-# review: new
 properties-size = Lielums
-# review: new
 properties-attachments = Pielikumi
-# review: new
 properties-attachments-none = Nav
-# review: new
 properties-attachments-count = { $count ->
     [zero] { $count } failu
     [one] { $count } fails
    *[other] { $count } faili
 }
-# review: new
 properties-security = Drošība
-# review: new
-properties-security-none = Nav parakstīts vai šifrēts
-# review: new
+properties-security-none = Nav ne parakstīts, ne šifrēts
 properties-security-signed = Parakstīts
-# review: new
 properties-security-encrypted = Šifrēts
-# review: new
 properties-sent = Nosūtīts
-# review: new
 properties-received = Saņemts
 
 ## Printing a message, and the header of a message quoted in a reply or forward

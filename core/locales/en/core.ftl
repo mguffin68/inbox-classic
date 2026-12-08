@@ -75,18 +75,18 @@ inspect-problem-count = { $count ->
     [one] 1 problem
    *[other] { $count } problems
 }
-inspect-problem-long-line = A line of { $length } characters, longer than the 998 that mail allows
-inspect-problem-no-boundary = A multipart without a boundary: its parts can not be told apart
+inspect-problem-long-line = A line is { $length } bytes long, exceeding the 998-byte limit
+inspect-problem-no-boundary = A multipart has no boundary, so its parts cannot be separated
 inspect-problem-no-closing-boundary = The closing boundary is missing: the last part runs to the end
 inspect-problem-no-parts = A multipart with no parts
 inspect-problem-eight-bit = 8-bit data in a part marked 7bit
 inspect-problem-bad-base64 = Characters that base64 does not use
-inspect-problem-no-charset = Text without a charset
+inspect-problem-no-charset = Text without a specified character set
 inspect-problem-cid-missing = cid:{ $id } is not the Content-ID of any part
 inspect-problem-html-only = HTML with no plain text alternative
-inspect-problem-unused-cid = No part refers to this Content-ID
-inspect-problem-inline-without-cid = A picture of a multipart/related without a Content-ID: nothing can show it
-inspect-problem-too-many = More parts or deeper nesting than are read: the rest is shown as one part
+inspect-problem-unused-cid = No HTML part refers to this Content-ID
+inspect-problem-inline-without-cid = An image in multipart/related has no Content-ID, so cid: links cannot refer to it
+inspect-problem-too-many = The part count or nesting limit was reached; some parts may be omitted or combined
 inspect-problem-server-missing = The server’s BODYSTRUCTURE has no such part
 inspect-problem-server-differs = The server’s BODYSTRUCTURE says { $server }
 inspect-problem-server-extra = The server’s BODYSTRUCTURE has parts this copy does not have: { $sections }

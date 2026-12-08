@@ -12,7 +12,6 @@ menu-layout = &Layout
 menu-sort-by = &Sortieren nach
 menu-text-size = Schri&ftgröße
 menu-folder = &Ordner
-# review: new
 menu-advanced = Erwei&tert
 menu-insert = &Einfügen
 
@@ -122,13 +121,9 @@ cmd-notify = Bei neuer E-Mail be&nachrichtigen
 cmd-open = Inbox Classic ö&ffnen
 cmd-default-app = Als &Standard-E-Mail-Programm festlegen...
 cmd-view-source = Nachrichten-&Quelltext
-# review: new
 cmd-inspect-message = Nachricht &untersuchen
-# review: new
 cmd-copy-bodystructure = &BODYSTRUCTURE kopieren
-# review: new
 cmd-copy-message-location = Speicher&ort der Nachricht kopieren
-# review: new
 cmd-download-again = Nachricht erneut &herunterladen
 cmd-ai-agents = &KI-Agenten...
 cmd-options = &Optionen...
@@ -332,42 +327,25 @@ ui-folder-not-deleted = Der Ordner konnte nicht gelöscht werden.
 ui-rename-folder-intro = Geben Sie einen neuen Namen für den Ordner „{ $folder }“ ein.
 ui-properties-of = Eigenschaften von { $subject }
 ui-internet-headers = Internetkopfzeilen dieser Nachricht:
-# review: new
 ui-properties-general = Allgemein
-# review: new
 ui-properties-details = Details
-# review: new
 ui-properties-source-button = Nachrichten-&Quelltext...
 # the Message Inspector (Message > Advanced > Inspect Message, and View > Message Source): its tabs, the two views of
 # its Structure tab, and the buttons of the strip under them that tells about the selected part
-# review: new
 ui-inspector-structure = Struktur
-# review: new
 ui-inspector-headers = Kopfzeilen
-# review: new
 ui-inspector-source = Quelltext
-# review: new
 ui-inspector-outline = Gliederung
-# review: new
 ui-inspector-wire = Server
 # shows the names of the BODYSTRUCTURE's fields in Wire (not part of what the server sent)
-# review: new
 ui-inspector-hints = Feldnamen
-# review: new
 ui-inspector-copy-bodystructure = BODYSTRUCTURE kopieren
-# review: new
 ui-inspector-raw = Roh
-# review: new
 ui-inspector-decoded = Dekodiert
-# review: new
 ui-inspector-save-part = Teil speichern unter…
-# review: new
 ui-inspector-copy = Kopieren
-# review: new
 ui-inspector-copied = Kopiert
-# review: new
 ui-inspector-parts = Teile
-# review: new
 ui-inspector-content = Inhalt des ausgewählten Teils
 ui-save-messages-in = Zielordner für gespeicherte Nachrichten
 ui-save-message-as = Nachricht speichern unter

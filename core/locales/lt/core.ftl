@@ -59,95 +59,56 @@ reader-unreadable = Šio laiško parodyti negalima: { $error }
 ## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept
 ## as they are
 
-# review: new
 inspect-title = Laiško inspektorius: { $subject }
-# review: new
 inspect-title-untitled = Laiško inspektorius
-# review: new
 inspect-wire-fetching = Iš serverio gaunama BODYSTRUCTURE informacija…
-# review: new
 inspect-wire-failed = Nepavyko gauti serverio BODYSTRUCTURE informacijos: { $reason }
 # under the content of the selected part: { $fetch } is how IMAP names it (BODY[1.2]), { $size } its size
-# review: new
 inspect-content-raw = { $fetch }, { $size }, kaip išsiųsta
-# review: new
 inspect-content-decoded = { $fetch }, { $size } iškodavus, { $type }
-# review: new
 inspect-content-more = [Dar { $size } nerodoma. Komanda „Įrašyti dalį kaip“ įrašo viską.]
-# review: new
 inspect-no-problems = Problemų nėra
-# review: new
 inspect-problem-count = { $count ->
     [one] { $count } problema
     [few] { $count } problemos
    *[other] { $count } problemų
 }
-# review: new
-inspect-problem-long-line = Per ilga eilutė (simbolių: { $length }), pašte leidžiama 998
-# review: new
+inspect-problem-long-line = Per ilga eilutė (baitų skaičius: { $length }; riba: 998)
 inspect-problem-no-boundary = Multipart be ribos: jos dalių neįmanoma atskirti
-# review: new
 inspect-problem-no-closing-boundary = Trūksta baigiamosios ribos: paskutinė dalis tęsiasi iki pabaigos
-# review: new
 inspect-problem-no-parts = Multipart be dalių
-# review: new
 inspect-problem-eight-bit = 8-bit duomenys dalyje, pažymėtoje 7bit
-# review: new
 inspect-problem-bad-base64 = Simboliai, kurių base64 nenaudoja
-# review: new
-inspect-problem-no-charset = Tekstas be koduotės
-# review: new
+inspect-problem-no-charset = Tekstas be nurodytos koduotės
 inspect-problem-cid-missing = cid:{ $id } nėra jokios dalies Content-ID
-# review: new
 inspect-problem-html-only = HTML be grynojo teksto alternatyvos
-# review: new
-inspect-problem-unused-cid = Jokia dalis nenurodo šio Content-ID
-# review: new
-inspect-problem-inline-without-cid = Paveikslėlis dalyje multipart/related be Content-ID: jo niekas negali parodyti
-# review: new
-inspect-problem-too-many = Daugiau dalių arba gilesnis įdėjimas, nei skaitoma: likusi dalis rodoma kaip viena dalis
-# review: new
+inspect-problem-unused-cid = Jokia HTML dalis nenurodo šio Content-ID
+inspect-problem-inline-without-cid = Paveikslėlis dalyje multipart/related neturi Content-ID, todėl cid: nuorodos negali į jį nukreipti
+inspect-problem-too-many = Pasiekta dalių skaičiaus arba įdėjimo gylio riba; kai kurios dalys gali būti praleistos arba sujungtos
 inspect-problem-server-missing = Serverio BODYSTRUCTURE tokios dalies nėra
-# review: new
 inspect-problem-server-differs = Serverio BODYSTRUCTURE nurodo: { $server }
-# review: new
 inspect-problem-server-extra = Serverio BODYSTRUCTURE yra dalių, kurių šioje kopijoje nėra: { $sections }
 
 ## Message Properties, its General tab: what Outlook Express showed of a message
 
-# review: new
 properties-type = Tipas
-# review: new
 properties-type-message = El. laiškas
-# review: new
 properties-from = Siuntėjas
-# review: new
 properties-location = Aplankas
-# review: new
 properties-location-value = { $folder } (paskyra: { $account })
-# review: new
 properties-size = Dydis
-# review: new
 properties-attachments = Priedai
-# review: new
 properties-attachments-none = Nėra
-# review: new
 properties-attachments-count = { $count ->
     [one] { $count } failas
     [few] { $count } failai
    *[other] { $count } failų
 }
-# review: new
 properties-security = Sauga
-# review: new
 properties-security-none = Nepasirašytas ir nešifruotas
-# review: new
 properties-security-signed = Pasirašytas
-# review: new
 properties-security-encrypted = Šifruotas
-# review: new
 properties-sent = Išsiųsta
-# review: new
 properties-received = Gauta
 
 ## Printing a message, and the header of a message quoted in a reply or forward

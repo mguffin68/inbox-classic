@@ -73,93 +73,54 @@ reader-unreadable = Meddelelsen kan ikke vises: { $error }
 ## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept
 ## as they are
 
-# review: new
 inspect-title = Meddelelsesinspektør: { $subject }
-# review: new
 inspect-title-untitled = Meddelelsesinspektør
-# review: new
 inspect-wire-fetching = Henter serverens BODYSTRUCTURE…
-# review: new
 inspect-wire-failed = Serverens BODYSTRUCTURE kunne ikke hentes: { $reason }
 # under the content of the selected part: { $fetch } is how IMAP names it (BODY[1.2]), { $size } its size
-# review: new
 inspect-content-raw = { $fetch }, { $size } som sendt
-# review: new
 inspect-content-decoded = { $fetch }, { $size } afkodet, { $type }
-# review: new
 inspect-content-more = [Yderligere { $size } vises ikke. »Gem del som« gemmer det hele.]
-# review: new
 inspect-no-problems = Ingen problemer
-# review: new
 inspect-problem-count = { $count ->
     [one] { $count } problem
    *[other] { $count } problemer
 }
-# review: new
-inspect-problem-long-line = En linje på { $length } tegn, længere end de 998, som mail tillader
-# review: new
-inspect-problem-no-boundary = En multipart uden boundary: dens dele kan ikke skelnes fra hinanden
-# review: new
-inspect-problem-no-closing-boundary = Den afsluttende boundary mangler: den sidste del fortsætter til slutningen
-# review: new
+inspect-problem-long-line = En linje er { $length } byte lang og overskrider grænsen på 998 byte
+inspect-problem-no-boundary = En multipart mangler en afgrænser, så dens dele ikke kan adskilles
+inspect-problem-no-closing-boundary = Den afsluttende afgrænser mangler: den sidste del fortsætter til slutningen
 inspect-problem-no-parts = En multipart uden dele
-# review: new
 inspect-problem-eight-bit = 8-bit-data i en del, der er markeret som 7bit
-# review: new
 inspect-problem-bad-base64 = Tegn, som base64 ikke bruger
-# review: new
-inspect-problem-no-charset = Tekst uden tegnsæt
-# review: new
+inspect-problem-no-charset = Tekst uden et angivet tegnsæt
 inspect-problem-cid-missing = cid:{ $id } er ikke Content-ID for nogen del
-# review: new
 inspect-problem-html-only = HTML uden et alternativ i ren tekst
-# review: new
-inspect-problem-unused-cid = Ingen del henviser til dette Content-ID
-# review: new
-inspect-problem-inline-without-cid = Et billede i en multipart/related uden Content-ID: intet kan vise det
-# review: new
-inspect-problem-too-many = Flere dele eller dybere indlejring, end der læses: resten vises som én del
-# review: new
+inspect-problem-unused-cid = Ingen HTML-del henviser til dette Content-ID
+inspect-problem-inline-without-cid = Et billede i multipart/related har intet Content-ID, så cid:-links kan ikke henvise til det
+inspect-problem-too-many = Grænsen for antal dele eller indlejring er nået; nogle dele kan være udeladt eller slået sammen
 inspect-problem-server-missing = Serverens BODYSTRUCTURE har ingen sådan del
-# review: new
 inspect-problem-server-differs = Ifølge serverens BODYSTRUCTURE: { $server }
-# review: new
 inspect-problem-server-extra = Serverens BODYSTRUCTURE har dele, som denne kopi ikke har: { $sections }
 
 ## Message Properties, its General tab: what Outlook Express showed of a message
 
-# review: new
 properties-type = Type
-# review: new
 properties-type-message = Mailmeddelelse
-# review: new
 properties-from = Fra
-# review: new
 properties-location = Mappe
-# review: new
 properties-location-value = { $folder } i { $account }
-# review: new
 properties-size = Størrelse
-# review: new
 properties-attachments = Vedhæftede filer
-# review: new
 properties-attachments-none = Ingen
-# review: new
 properties-attachments-count = { $count ->
     [one] { $count } fil
    *[other] { $count } filer
 }
-# review: new
 properties-security = Sikkerhed
-# review: new
 properties-security-none = Hverken digitalt signeret eller krypteret
-# review: new
 properties-security-signed = Digitalt signeret
-# review: new
 properties-security-encrypted = Krypteret
-# review: new
 properties-sent = Sendt
-# review: new
 properties-received = Modtaget
 
 ## Printing a message, and the header of a message quoted in a reply or forward

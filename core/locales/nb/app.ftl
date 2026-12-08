@@ -15,8 +15,7 @@ menu-layout = &Oppsett
 menu-sort-by = Sorter &etter
 menu-text-size = &Tekststørrelse
 menu-folder = &Mappe
-# review: new
-menu-advanced = Avan&sert
+menu-advanced = Avanserte &handlinger
 menu-insert = &Sett inn
 
 ## The commands of the menus, the toolbar and the tray (core/commands.toml)
@@ -126,13 +125,9 @@ cmd-notify = &Varsle om ny e-post
 cmd-open = Å&pne Inbox Classic
 cmd-default-app = Gjør til stan&dard e-postprogram...
 cmd-view-source = Meldings&kilde
-# review: new
 cmd-inspect-message = &Undersøk melding
-# review: new
 cmd-copy-bodystructure = Kopier &BODYSTRUCTURE
-# review: new
 cmd-copy-message-location = Kopier &plasseringen til meldingen
-# review: new
 cmd-download-again = Last ned meldingen på &nytt
 cmd-ai-agents = &KI-agenter...
 cmd-options = &Alternativer...
@@ -339,42 +334,25 @@ ui-folder-not-deleted = Mappen kunne ikke slettes.
 ui-rename-folder-intro = Skriv inn et nytt navn på mappen «{ $folder }».
 ui-properties-of = Egenskaper for { $subject }
 ui-internet-headers = Internett-hoder for denne meldingen:
-# review: new
 ui-properties-general = Generelt
-# review: new
 ui-properties-details = Detaljer
-# review: new
 ui-properties-source-button = Meldings&kilde...
 # the Message Inspector (Message > Advanced > Inspect Message, and View > Message Source): its tabs, the two views of
 # its Structure tab, and the buttons of the strip under them that tells about the selected part
-# review: new
 ui-inspector-structure = Struktur
-# review: new
-ui-inspector-headers = Hoder
-# review: new
+ui-inspector-headers = Meldingshoder
 ui-inspector-source = Kilde
-# review: new
 ui-inspector-outline = Oversikt
-# review: new
 ui-inspector-wire = Server
 # shows the names of the BODYSTRUCTURE's fields in Wire (not part of what the server sent)
-# review: new
 ui-inspector-hints = Feltnavn
-# review: new
 ui-inspector-copy-bodystructure = Kopier BODYSTRUCTURE
-# review: new
 ui-inspector-raw = Rå
-# review: new
 ui-inspector-decoded = Dekodet
-# review: new
 ui-inspector-save-part = Lagre del som…
-# review: new
 ui-inspector-copy = Kopier
-# review: new
 ui-inspector-copied = Kopiert
-# review: new
 ui-inspector-parts = Deler
-# review: new
 ui-inspector-content = Innholdet i den valgte delen
 ui-save-messages-in = Lagre meldinger i
 ui-save-message-as = Lagre melding som

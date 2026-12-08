@@ -57,93 +57,54 @@ reader-unreadable = Bu ileti gösterilemiyor: { $error }
 ## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept
 ## as they are
 
-# review: new
 inspect-title = İleti Denetçisi: { $subject }
-# review: new
 inspect-title-untitled = İleti Denetçisi
-# review: new
 inspect-wire-fetching = Sunucunun BODYSTRUCTURE bilgisi alınıyor…
-# review: new
 inspect-wire-failed = Sunucunun BODYSTRUCTURE bilgisi alınamadı: { $reason }
 # under the content of the selected part: { $fetch } is how IMAP names it (BODY[1.2]), { $size } its size
-# review: new
 inspect-content-raw = { $fetch }, { $size }, gönderildiği gibi
-# review: new
 inspect-content-decoded = { $fetch }, { $size }, kodu çözülmüş, { $type }
-# review: new
 inspect-content-more = [Gösterilmeyen kısım: { $size }. “Bölümü Farklı Kaydet” tamamını kaydeder.]
-# review: new
 inspect-no-problems = Sorun yok
-# review: new
 inspect-problem-count = { $count ->
     [one] 1 sorun
    *[other] { $count } sorun
 }
-# review: new
-inspect-problem-long-line = Satır uzunluğu: { $length } karakter. Postada en fazla 998 karaktere izin verilir
-# review: new
+inspect-problem-long-line = Satır uzunluğu { $length } bayt; 998 bayt sınırını aşıyor
 inspect-problem-no-boundary = Sınırı olmayan bir multipart: bölümleri birbirinden ayırt edilemez
-# review: new
 inspect-problem-no-closing-boundary = Kapanış sınırı eksik: son bölüm sona kadar uzanıyor
-# review: new
 inspect-problem-no-parts = Bölümü olmayan bir multipart
-# review: new
 inspect-problem-eight-bit = 7bit olarak işaretlenmiş bir bölümde 8-bit veri
-# review: new
 inspect-problem-bad-base64 = base64 tarafından kullanılmayan karakterler
-# review: new
 inspect-problem-no-charset = Karakter kümesi belirtilmemiş metin
-# review: new
 inspect-problem-cid-missing = cid:{ $id } hiçbir bölümün Content-ID değeri değil
-# review: new
 inspect-problem-html-only = Düz metin alternatifi olmayan HTML
-# review: new
-inspect-problem-unused-cid = Hiçbir bölüm bu Content-ID değerine başvurmuyor
-# review: new
-inspect-problem-inline-without-cid = Bir multipart/related içinde Content-ID değeri olmayan resim: hiçbir şey onu gösteremez
-# review: new
-inspect-problem-too-many = Okunandan fazla bölüm veya daha derin iç içe yerleştirme: kalanı tek bölüm olarak gösteriliyor
-# review: new
+inspect-problem-unused-cid = Hiçbir HTML bölümü bu Content-ID değerine başvurmuyor
+inspect-problem-inline-without-cid = multipart/related içindeki resimde Content-ID yok, bu nedenle cid: bağlantıları resme başvuramaz
+inspect-problem-too-many = Bölüm sayısı veya iç içe yerleştirme sınırına ulaşıldı; bazı bölümler atlanmış veya birleştirilmiş olabilir
 inspect-problem-server-missing = Sunucunun BODYSTRUCTURE bilgisinde böyle bir bölüm yok
-# review: new
 inspect-problem-server-differs = Sunucunun BODYSTRUCTURE bilgisine göre: { $server }
-# review: new
 inspect-problem-server-extra = Sunucunun BODYSTRUCTURE bilgisinde bu kopyada olmayan bölümler var: { $sections }
 
 ## Message Properties, its General tab: what Outlook Express showed of a message
 
-# review: new
 properties-type = Tür
-# review: new
 properties-type-message = E-posta iletisi
-# review: new
 properties-from = Kimden
-# review: new
 properties-location = Klasör
-# review: new
 properties-location-value = { $folder } ({ $account } hesabı)
-# review: new
 properties-size = Boyut
-# review: new
 properties-attachments = Ekler
-# review: new
 properties-attachments-none = Yok
-# review: new
 properties-attachments-count = { $count ->
     [one] 1 dosya
    *[other] { $count } dosya
 }
-# review: new
 properties-security = Güvenlik
-# review: new
 properties-security-none = İmzalı veya şifreli değil
-# review: new
 properties-security-signed = İmzalı
-# review: new
 properties-security-encrypted = Şifreli
-# review: new
 properties-sent = Gönderildi
-# review: new
 properties-received = Alındı
 
 ## Bir iletiyi yazdırma ve yanıtta ya da iletmede alıntılanan iletinin üst bilgisi

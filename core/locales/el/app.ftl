@@ -14,8 +14,7 @@ menu-layout = &Διάταξη
 menu-sort-by = &Ταξινόμηση κατά
 menu-text-size = Μέγε&θος κειμένου
 menu-folder = &Φάκελος
-# review: new
-menu-advanced = Για π&ροχωρημένους
+menu-advanced = Για πρ&οχωρημένους
 menu-insert = Ει&σαγωγή
 
 ## The commands of the menus, the toolbar and the tray (core/commands.toml)
@@ -125,13 +124,9 @@ cmd-notify = &Ειδοποίηση για νέα αλληλογραφία
 cmd-open = Ά&νοιγμα του Inbox Classic
 cmd-default-app = Ορισμός ως &προεπιλεγμένης εφαρμογής αλληλογραφίας...
 cmd-view-source = &Κώδικας μηνύματος
-# review: new
 cmd-inspect-message = &Επιθεώρηση μηνύματος
-# review: new
 cmd-copy-bodystructure = Α&ντιγραφή BODYSTRUCTURE
-# review: new
 cmd-copy-message-location = Αντιγραφή &θέσης μηνύματος
-# review: new
 cmd-download-again = &Λήψη μηνύματος ξανά
 cmd-ai-agents = Πράκτορες &ΤΝ...
 cmd-options = Επιλο&γές...
@@ -338,42 +333,25 @@ ui-folder-not-deleted = Δεν ήταν δυνατή η διαγραφή του 
 ui-rename-folder-intro = Πληκτρολογήστε ένα νέο όνομα για τον φάκελο «{ $folder }».
 ui-properties-of = Ιδιότητες: { $subject }
 ui-internet-headers = Κεφαλίδες Internet αυτού του μηνύματος:
-# review: new
 ui-properties-general = Γενικά
-# review: new
 ui-properties-details = Λεπτομέρειες
-# review: new
 ui-properties-source-button = &Κώδικας μηνύματος...
 # the Message Inspector (Message > Advanced > Inspect Message, and View > Message Source): its tabs, the two views of
 # its Structure tab, and the buttons of the strip under them that tells about the selected part
-# review: new
 ui-inspector-structure = Δομή
-# review: new
 ui-inspector-headers = Κεφαλίδες
-# review: new
 ui-inspector-source = Κώδικας
-# review: new
 ui-inspector-outline = Δέντρο
-# review: new
 ui-inspector-wire = Διακομιστής
 # shows the names of the BODYSTRUCTURE's fields in Wire (not part of what the server sent)
-# review: new
 ui-inspector-hints = Ετικέτες
-# review: new
 ui-inspector-copy-bodystructure = Αντιγραφή BODYSTRUCTURE
-# review: new
 ui-inspector-raw = Ακατέργαστο
-# review: new
 ui-inspector-decoded = Αποκωδικοποιημένο
-# review: new
 ui-inspector-save-part = Αποθήκευση τμήματος ως…
-# review: new
 ui-inspector-copy = Αντιγραφή
-# review: new
 ui-inspector-copied = Αντιγράφηκε
-# review: new
 ui-inspector-parts = Τμήματα
-# review: new
 ui-inspector-content = Περιεχόμενο του επιλεγμένου τμήματος
 ui-save-messages-in = Αποθήκευση μηνυμάτων σε
 ui-save-message-as = Αποθήκευση μηνύματος ως
@@ -577,7 +555,7 @@ ui-account-move-up = Μετακίνηση &πάνω
 ui-account-move-down = Μετακίνηση &κάτω
 ui-menu-open = Ά&νοιγμα
 ui-menu-flag = Σ&ημαία
-ui-menu-view-source = Πρ&οβολή κώδικα
+ui-menu-view-source = Προ&βολή κώδικα
 # Context menu: the same action as cmd-unsubscribe, with its own access key.
 ui-menu-unsubscribe = Διακοπή συ&νδρομής στη λίστα...
 ui-save-attachments = Αποθήκευση συνημμένων

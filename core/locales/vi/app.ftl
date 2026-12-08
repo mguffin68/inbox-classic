@@ -15,8 +15,7 @@ menu-layout = &Bố trí
 menu-sort-by = &Sắp xếp theo
 menu-text-size = &Cỡ chữ
 menu-folder = Thư mụ&c
-# review: new
-menu-advanced = Nâng &cao
+menu-advanced = Nâng cao (&F)
 menu-insert = C&hèn
 
 ## Lệnh của các menu, thanh công cụ và khay hệ thống (core/commands.toml)
@@ -116,13 +115,9 @@ cmd-notify = Thông &báo thư mới
 cmd-open = &Mở Inbox Classic
 cmd-default-app = Đặt làm ứng dụng thư &mặc định...
 cmd-view-source = Ng&uồn thư
-# review: new
 cmd-inspect-message = &Kiểm tra thư
-# review: new
 cmd-copy-bodystructure = Sao chép &BODYSTRUCTURE
-# review: new
 cmd-copy-message-location = Sao chép &vị trí thư
-# review: new
 cmd-download-again = &Tải xuống lại thư
 cmd-ai-agents = Tác nhân &AI...
 cmd-options = Tùy &chọn...
@@ -327,42 +322,25 @@ ui-folder-not-deleted = Không thể xóa thư mục.
 ui-rename-folder-intro = Nhập tên mới cho thư mục “{ $folder }”.
 ui-properties-of = Thuộc tính của { $subject }
 ui-internet-headers = Tiêu đề Internet của thư này:
-# review: new
 ui-properties-general = Chung
-# review: new
 ui-properties-details = Chi tiết
-# review: new
 ui-properties-source-button = Ng&uồn thư...
 # the Message Inspector (Message > Advanced > Inspect Message, and View > Message Source): its tabs, the two views of
 # its Structure tab, and the buttons of the strip under them that tells about the selected part
-# review: new
 ui-inspector-structure = Cấu trúc
-# review: new
 ui-inspector-headers = Tiêu đề
-# review: new
 ui-inspector-source = Nguồn
-# review: new
 ui-inspector-outline = Dạng cây
-# review: new
 ui-inspector-wire = Máy chủ
 # shows the names of the BODYSTRUCTURE's fields in Wire (not part of what the server sent)
-# review: new
 ui-inspector-hints = Gợi ý
-# review: new
 ui-inspector-copy-bodystructure = Sao chép BODYSTRUCTURE
-# review: new
 ui-inspector-raw = Thô
-# review: new
-ui-inspector-decoded = Đã giải mã
-# review: new
+ui-inspector-decoded = Đã giải mã truyền tải
 ui-inspector-save-part = Lưu phần dưới dạng…
-# review: new
 ui-inspector-copy = Sao chép
-# review: new
 ui-inspector-copied = Đã sao chép
-# review: new
 ui-inspector-parts = Các phần
-# review: new
 ui-inspector-content = Nội dung của phần đã chọn
 ui-save-messages-in = Lưu thư vào
 ui-save-message-as = Lưu thư dưới dạng

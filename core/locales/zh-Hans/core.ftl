@@ -51,87 +51,48 @@ reader-unreadable = 无法显示此邮件：{ $error }
 ## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept
 ## as they are
 
-# review: new
 inspect-title = 邮件检查器：{ $subject }
-# review: new
 inspect-title-untitled = 邮件检查器
-# review: new
 inspect-wire-fetching = 正在获取服务器的 BODYSTRUCTURE…
-# review: new
 inspect-wire-failed = 无法获取服务器的 BODYSTRUCTURE：{ $reason }
 # under the content of the selected part: { $fetch } is how IMAP names it (BODY[1.2]), { $size } its size
-# review: new
 inspect-content-raw = { $fetch }，发送时为{ $size }
-# review: new
 inspect-content-decoded = { $fetch }，解码后为{ $size }，{ $type }
-# review: new
-inspect-content-more = [另有{ $size }未显示。“部分另存为”会保存全部内容。]
-# review: new
+inspect-content-more = [另有{ $size }未显示。“将部分另存为”会保存全部内容。]
 inspect-no-problems = 没有问题
-# review: new
 inspect-problem-count = { $count }个问题
-# review: new
-inspect-problem-long-line = 长度为{ $length }个字符的行，超过了邮件允许的 998 个字符
-# review: new
+inspect-problem-long-line = 行长为{ $length }字节，超出 998 字节的限制
 inspect-problem-no-boundary = 没有边界的多部分结构：无法区分其中的各个部分
-# review: new
 inspect-problem-no-closing-boundary = 缺少结束边界：最后一个部分一直延续到末尾
-# review: new
 inspect-problem-no-parts = 没有任何部分的多部分结构
-# review: new
 inspect-problem-eight-bit = 标记为 7bit 的部分中有 8-bit 数据
-# review: new
 inspect-problem-bad-base64 = base64 不使用的字符
-# review: new
 inspect-problem-no-charset = 未指定字符集的文本
-# review: new
 inspect-problem-cid-missing = cid:{ $id }不是任何部分的 Content-ID
-# review: new
 inspect-problem-html-only = 没有纯文本替代版本的 HTML
-# review: new
-inspect-problem-unused-cid = 没有任何部分引用此 Content-ID
-# review: new
-inspect-problem-inline-without-cid = multipart/related 中没有 Content-ID 的图片：无法显示
-# review: new
-inspect-problem-too-many = 部分数量或嵌套深度超出读取范围：其余内容显示为一个部分
-# review: new
+inspect-problem-unused-cid = 没有任何 HTML 部分引用此 Content-ID
+inspect-problem-inline-without-cid = multipart/related 中的图片没有 Content-ID，cid: 链接无法引用它
+inspect-problem-too-many = 已达到部分数量或嵌套深度的限制，某些部分可能被省略或合并
 inspect-problem-server-missing = 服务器的 BODYSTRUCTURE 中没有此部分
-# review: new
 inspect-problem-server-differs = 服务器的 BODYSTRUCTURE 为{ $server }
-# review: new
 inspect-problem-server-extra = 服务器的 BODYSTRUCTURE 中有此副本没有的部分：{ $sections }
 
 ## Message Properties, its General tab: what Outlook Express showed of a message
 
-# review: new
 properties-type = 类型
-# review: new
 properties-type-message = 电子邮件
-# review: new
 properties-from = 发件人
-# review: new
 properties-location = 文件夹
-# review: new
 properties-location-value = { $account }中的{ $folder }
-# review: new
 properties-size = 大小
-# review: new
 properties-attachments = 附件
-# review: new
 properties-attachments-none = 无
-# review: new
 properties-attachments-count = { $count }个文件
-# review: new
 properties-security = 安全
-# review: new
 properties-security-none = 未签名也未加密
-# review: new
 properties-security-signed = 已签名
-# review: new
 properties-security-encrypted = 已加密
-# review: new
 properties-sent = 发送时间
-# review: new
 properties-received = 接收时间
 
 ## 打印邮件，以及答复或转发中引用的邮件标头

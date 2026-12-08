@@ -1,20 +1,19 @@
-<!--review-->
 <h1>Pregled delova poruke</h1>
-<p class="summary">Pogledajte kako je poruka sastavljena: njene delove, BODYSTRUCTURE sa servera, zaglavlja i izvorni kod, kao i šta s njima nije u redu.</p>
+<p class="summary">Pregledajte delove poruke, zaglavlja, izvorni kod i strukturu sa servera i proverite da li ima problema.</p>
 <p>Da biste pregledali izabranu poruku, izaberite <b data-text="menu-message"></b> &gt; <b data-text="menu-advanced"></b> &gt; <b data-text="cmd-inspect-message"></b> (<kbd data-command="inspect_message"></kbd>). Isti podmeni nalazi se i u meniju koji se otvara desnim klikom na poruku. Inspektor poruke se otvara sa tri kartice:</p>
 <ul>
-    <li><b data-text="ui-inspector-structure"></b>: svi delovi kao stablo, sa IMAP brojem dela, tipom, kodiranjem, veličinom, imenom datoteke i zaglavljem Content-ID. <b data-text="ui-inspector-outline"></b> prikazuje delove kopije na ovom računaru; otvaraju se i priložene poruke. <b data-text="ui-inspector-wire"></b> prikazuje BODYSTRUCTURE onako kako ga šalje server, jedan deo po redu. <b data-text="ui-inspector-hints"></b> imenuje svako polje; <b data-text="ui-inspector-copy-bodystructure"></b> ga kopira bez naziva polja.</li>
+    <li><b data-text="ui-inspector-structure"></b>: svi delovi kao stablo, sa IMAP brojem dela, tipom, kodiranjem, veličinom, imenom datoteke i zaglavljem Content-ID. <b data-text="ui-inspector-outline"></b> prikazuje delove kopije na ovom računaru; mogu da se prošire i priložene poruke bez kodiranja prenosa. <b data-text="ui-inspector-wire"></b> prikazuje BODYSTRUCTURE onako kako ga šalje server, jedan deo po redu. Opcija <b data-text="ui-inspector-hints"></b> prikazuje nazive polja; dugme <b data-text="ui-inspector-copy-bodystructure"></b> kopira strukturu bez tih naziva.</li>
     <li><b data-text="ui-inspector-headers"></b>: zaglavlja izabranog dela, svako sa brojem svog reda u poruci.</li>
-    <li><b data-text="ui-inspector-source"></b>: cela poruka, sa istaknutim redovima izabranog dela. <b data-text="menu-view"></b> &gt; <b data-text="cmd-view-source"></b> otvara ovu karticu.</li>
+    <li><b data-text="ui-inspector-source"></b>: izvorni kod poruke do 4 MiB, sa istaknutim vidljivim redovima izabranog dela. Komanda <b data-text="menu-view"></b> &gt; <b data-text="cmd-view-source"></b> otvara ovu karticu.</li>
 </ul>
-<p>Deo izabran na jednoj kartici izabran je na svim karticama. Ispod kartica možete da kopirate IMAP nazive izabranog dela i gotovu komandu <code>UID FETCH</code>. <b data-text="ui-inspector-raw"></b> prikazuje sadržaj onako kako je poslat, a <b data-text="ui-inspector-decoded"></b> dekodiran: tekst u njegovom skupu znakova, sve ostalo heksadecimalno. Ništa se ne prikazuje kao veb-stranica. <b data-text="ui-inspector-save-part"></b> čuva dekodirani deo kao datoteku.</p>
+<p>Deo izabran na jednoj kartici izabran je na svim karticama. Ispod kartica možete da kopirate IMAP nazive izabranog dela i gotovu komandu <code>UID FETCH</code>. Prikaz <b data-text="ui-inspector-raw"></b> prikazuje sadržaj onako kako je poslat, a prikaz <b data-text="ui-inspector-decoded"></b> dekodiran: tekst u njegovom skupu znakova, sve ostalo heksadecimalno. Ništa se ne prikazuje kao veb-stranica. Dugme <b data-text="ui-inspector-save-part"></b> čuva ceo deo kao datoteku, uz dekodiranje prenosa tamo gde je primenljivo.</p>
 <h2>Problemi</h2>
-<p>Deo sa problemom označen je u stablu, a dugme sa problemima iznad njega navodi ih sve. Inspektor poruke prijavljuje redove duže od 998 znakova koliko pošta dozvoljava, granicu koja nedostaje, 8-bit podatke označene kao 7bit, <code>cid:</code> veze kojima ne odgovara nijedan deo i delove za koje se BODYSTRUCTURE sa servera ne slaže sa kopijom na ovom računaru. Napomena je korisna informacija, ali nije greška.</p>
+<p>Deo sa problemom označen je u stablu, a dugme sa problemima iznad njega navodi ih sve. Inspektor poruke prijavljuje redove koji prelaze ograničenje od 998 bajtova, granicu koja nedostaje, 8-bit podatke označene kao 7bit, <code>cid:</code> veze kojima ne odgovara nijedan deo i delove za koje se BODYSTRUCTURE sa servera ne slaže sa kopijom na ovom računaru. Napomena je korisna informacija, ali nije greška.</p>
 <h2>Ostale napredne komande</h2>
 <table>
     <tr><th>Komanda</th><th>Šta radi</th></tr>
     <tr><td><b data-text="cmd-copy-bodystructure"></b></td><td>Kopira BODYSTRUCTURE poruke sa servera kao jedan red</td></tr>
     <tr><td><b data-text="cmd-copy-message-location"></b></td><td>Kopira lokaciju poruke na serveru kao IMAP URL (RFC 5092)</td></tr>
-    <tr><td><b data-text="cmd-download-again"></b></td><td>Zamenjuje kopiju na ovom računaru novom sa servera</td></tr>
+    <tr><td><b data-text="cmd-download-again"></b></td><td>Odbacuje lokalnu kopiju i zahteva ponovno preuzimanje sa servera</td></tr>
 </table>
-<nav class="related"><a href="topic:save-print-import"></a> <a href="topic:message-not-shown"></a> <a href="topic:data-storage"></a></nav><!--/review-->
+<nav class="related"><a href="topic:save-print-import"></a> <a href="topic:message-not-shown"></a> <a href="topic:data-storage"></a></nav>

@@ -1,20 +1,19 @@
-<!--review-->
 <h1>Badanie części wiadomości</h1>
-<p class="summary">Zobacz, jak zbudowana jest wiadomość: jej części, BODYSTRUCTURE serwera, nagłówki i źródło oraz co jest z nimi nie tak.</p>
+<p class="summary">Zbadaj części, nagłówki, źródło i strukturę wiadomości opisaną przez serwer oraz sprawdź, czy występują problemy.</p>
 <p>Aby zbadać zaznaczoną wiadomość, wybierz <b data-text="menu-message"></b> &gt; <b data-text="menu-advanced"></b> &gt; <b data-text="cmd-inspect-message"></b> (<kbd data-command="inspect_message"></kbd>). To samo podmenu jest w menu kontekstowym wiadomości. Otworzy się Inspektor wiadomości z trzema kartami:</p>
 <ul>
-    <li><b data-text="ui-inspector-structure"></b>: wszystkie części w postaci drzewa, z numerem części w IMAP, typem, kodowaniem, rozmiarem, nazwą pliku i Content-ID. <b data-text="ui-inspector-outline"></b> pokazuje części kopii na tym komputerze; załączone wiadomości też są rozwijane. <b data-text="ui-inspector-wire"></b> pokazuje własną BODYSTRUCTURE serwera, po jednej części w wierszu. <b data-text="ui-inspector-hints"></b> opisują każde pole; <b data-text="ui-inspector-copy-bodystructure"></b> kopiuje ją bez opisów.</li>
+    <li><b data-text="ui-inspector-structure"></b>: wszystkie części w postaci drzewa, z numerem części w IMAP, typem, kodowaniem, rozmiarem, nazwą pliku i Content-ID. <b data-text="ui-inspector-outline"></b> pokazuje części kopii na tym komputerze; można też rozwinąć niekodowane załączone wiadomości. <b data-text="ui-inspector-wire"></b> pokazuje własną BODYSTRUCTURE serwera, po jednej części w wierszu. Opcja <b data-text="ui-inspector-hints"></b> pokazuje nazwy poszczególnych pól; <b data-text="ui-inspector-copy-bodystructure"></b> kopiuje ją bez opisów.</li>
     <li><b data-text="ui-inspector-headers"></b>: nagłówki zaznaczonej części, każdy z numerem swojego wiersza w wiadomości.</li>
-    <li><b data-text="ui-inspector-source"></b>: cała wiadomość z wyróżnionymi wierszami zaznaczonej części. <b data-text="menu-view"></b> &gt; <b data-text="cmd-view-source"></b> otwiera tę kartę.</li>
+    <li><b data-text="ui-inspector-source"></b>: źródło wiadomości, do 4 MiB, z wyróżnionymi widocznymi wierszami zaznaczonej części. <b data-text="menu-view"></b> &gt; <b data-text="cmd-view-source"></b> otwiera tę kartę.</li>
 </ul>
-<p>Część wybrana na dowolnej karcie zostaje zaznaczona na wszystkich. Pod kartami możesz skopiować nazwy IMAP zaznaczonej części i gotowe polecenie <code>UID FETCH</code>. <b data-text="ui-inspector-raw"></b> pokazuje jej zawartość tak, jak została wysłana, <b data-text="ui-inspector-decoded"></b> po zdekodowaniu: tekst w jego zestawie znaków, wszystko inne szesnastkowo. Nic nie jest wyświetlane jako strona internetowa. <b data-text="ui-inspector-save-part"></b> zapisuje zdekodowaną część jako plik.</p>
+<p>Część wybrana na dowolnej karcie zostaje zaznaczona na wszystkich. Pod kartami możesz skopiować nazwy IMAP zaznaczonej części i gotowe polecenie <code>UID FETCH</code>. <b data-text="ui-inspector-raw"></b> pokazuje jej zawartość tak, jak została wysłana, <b data-text="ui-inspector-decoded"></b> po zdekodowaniu: tekst w jego zestawie znaków, wszystko inne szesnastkowo. Nic nie jest wyświetlane jako strona internetowa. <b data-text="ui-inspector-save-part"></b> zapisuje całą część jako plik i dekoduje jej kodowanie transportowe, gdy ma ono zastosowanie.</p>
 <h2>Problemy</h2>
-<p>Część z problemem jest oznaczona w drzewie, a przycisk problemów nad nim wymienia je wszystkie. Inspektor wiadomości zgłasza wiersze dłuższe niż dozwolone w poczcie 998 znaków, brak separatora (boundary), dane 8-bit oznaczone jako 7bit, odnośniki <code>cid:</code>, którym nie odpowiada żadna część, oraz części, w których BODYSTRUCTURE serwera nie zgadza się z kopią na tym komputerze. Uwagę warto znać, ale nie jest ona błędem.</p>
+<p>Część z problemem jest oznaczona w drzewie, a przycisk problemów nad nim wymienia je wszystkie. Inspektor wiadomości zgłasza wiersze przekraczające limit 998 bajtów, brak separatora (boundary), dane 8-bit oznaczone jako 7bit, odnośniki <code>cid:</code>, którym nie odpowiada żadna część, oraz części, w których BODYSTRUCTURE serwera nie zgadza się z kopią na tym komputerze. Uwagę warto znać, ale nie jest ona błędem.</p>
 <h2>Inne polecenia zaawansowane</h2>
 <table>
     <tr><th>Polecenie</th><th>Działanie</th></tr>
     <tr><td><b data-text="cmd-copy-bodystructure"></b></td><td>Kopiuje BODYSTRUCTURE wiadomości z serwera jako jeden wiersz</td></tr>
     <tr><td><b data-text="cmd-copy-message-location"></b></td><td>Kopiuje położenie wiadomości na jej serwerze jako adres URL IMAP (RFC 5092)</td></tr>
-    <tr><td><b data-text="cmd-download-again"></b></td><td>Zastępuje kopię na tym komputerze nową kopią z serwera</td></tr>
+    <tr><td><b data-text="cmd-download-again"></b></td><td>Usuwa lokalną kopię i zleca ponowne pobranie z serwera</td></tr>
 </table>
-<nav class="related"><a href="topic:save-print-import"></a> <a href="topic:message-not-shown"></a> <a href="topic:data-storage"></a></nav><!--/review-->
+<nav class="related"><a href="topic:save-print-import"></a> <a href="topic:message-not-shown"></a> <a href="topic:data-storage"></a></nav>

@@ -72,17 +72,11 @@ win-messages-not-forwarded = Az üzeneteket nem sikerült továbbítani.
 ## The Message Inspector (Message > Advanced > Inspect Message): the headings of its outline's columns, and the
 ## words in its Source tab's find box before anything is typed
 
-# review: new
 win-inspector-column-part = Rész
-# review: new
 win-inspector-column-type = Típus
-# review: new
 win-inspector-column-encoding = Kódolás
-# review: new
 win-inspector-column-size = Méret
-# review: new
 win-inspector-column-details = Részletek
-# review: new
 win-inspector-find-cue = Keresés a forrásban
 
 ## Accounts

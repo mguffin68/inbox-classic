@@ -52,87 +52,48 @@ reader-unreadable = Pesan ini tidak dapat ditampilkan: { $error }
 ## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept
 ## as they are
 
-# review: new
 inspect-title = Pemeriksa Pesan: { $subject }
-# review: new
 inspect-title-untitled = Pemeriksa Pesan
-# review: new
 inspect-wire-fetching = Mengambil BODYSTRUCTURE dari server…
-# review: new
 inspect-wire-failed = BODYSTRUCTURE dari server tidak dapat diambil: { $reason }
 # under the content of the selected part: { $fetch } is how IMAP names it (BODY[1.2]), { $size } its size
-# review: new
 inspect-content-raw = { $fetch }, { $size } sesuai yang dikirim
-# review: new
 inspect-content-decoded = { $fetch }, { $size } setelah didekode, { $type }
-# review: new
 inspect-content-more = [{ $size } lagi tidak ditampilkan. Simpan Bagian Sebagai menyimpan seluruhnya.]
-# review: new
 inspect-no-problems = Tidak ada masalah
-# review: new
 inspect-problem-count = { $count } masalah
-# review: new
-inspect-problem-long-line = Baris berisi { $length } karakter, lebih panjang dari 998 yang diizinkan untuk email
-# review: new
+inspect-problem-long-line = Baris sepanjang { $length } byte melebihi batas 998 byte
 inspect-problem-no-boundary = Multipart tanpa batas (boundary): bagian-bagiannya tidak dapat dibedakan
-# review: new
 inspect-problem-no-closing-boundary = Batas penutup tidak ada: bagian terakhir berlanjut sampai akhir
-# review: new
 inspect-problem-no-parts = Multipart tanpa bagian
-# review: new
 inspect-problem-eight-bit = Data 8-bit di bagian yang ditandai 7bit
-# review: new
 inspect-problem-bad-base64 = Karakter yang tidak digunakan base64
-# review: new
-inspect-problem-no-charset = Teks tanpa set karakter
-# review: new
+inspect-problem-no-charset = Teks tanpa set karakter yang ditentukan
 inspect-problem-cid-missing = cid:{ $id } bukan Content-ID dari bagian mana pun
-# review: new
 inspect-problem-html-only = HTML tanpa alternatif teks biasa
-# review: new
-inspect-problem-unused-cid = Tidak ada bagian yang merujuk ke Content-ID ini
-# review: new
-inspect-problem-inline-without-cid = Gambar dalam multipart/related tanpa Content-ID: tidak ada yang dapat menampilkannya
-# review: new
-inspect-problem-too-many = Bagian lebih banyak atau susunan lebih dalam daripada yang dibaca: sisanya ditampilkan sebagai satu bagian
-# review: new
+inspect-problem-unused-cid = Tidak ada bagian HTML yang merujuk ke Content-ID ini
+inspect-problem-inline-without-cid = Gambar dalam multipart/related tidak memiliki Content-ID, sehingga tautan cid: tidak dapat merujuknya
+inspect-problem-too-many = Batas jumlah bagian atau kedalaman susunan tercapai; sebagian bagian mungkin dihilangkan atau digabungkan
 inspect-problem-server-missing = BODYSTRUCTURE dari server tidak memiliki bagian ini
-# review: new
 inspect-problem-server-differs = BODYSTRUCTURE dari server menyatakan { $server }
-# review: new
 inspect-problem-server-extra = BODYSTRUCTURE dari server memiliki bagian yang tidak ada di salinan ini: { $sections }
 
 ## Message Properties, its General tab: what Outlook Express showed of a message
 
-# review: new
 properties-type = Jenis
-# review: new
 properties-type-message = Pesan email
-# review: new
 properties-from = Dari
-# review: new
 properties-location = Folder
-# review: new
 properties-location-value = { $folder } di { $account }
-# review: new
 properties-size = Ukuran
-# review: new
 properties-attachments = Lampiran
-# review: new
 properties-attachments-none = Tidak ada
-# review: new
 properties-attachments-count = { $count } file
-# review: new
 properties-security = Keamanan
-# review: new
 properties-security-none = Tidak ditandatangani atau dienkripsi
-# review: new
 properties-security-signed = Ditandatangani
-# review: new
 properties-security-encrypted = Terenkripsi
-# review: new
 properties-sent = Terkirim
-# review: new
 properties-received = Diterima
 
 ## Printing a message, and the header of a message quoted in a reply or forward

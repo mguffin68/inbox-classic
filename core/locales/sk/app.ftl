@@ -12,8 +12,7 @@ menu-layout = &Rozloženie
 menu-sort-by = Zorad&iť podľa
 menu-text-size = &Veľkosť textu
 menu-folder = P&riečinok
-# review: new
-menu-advanced = &Rozšírené
+menu-advanced = Rozšírené nástro&je
 menu-insert = Vl&ožiť
 
 ## The commands of the menus, the toolbar and the tray (core/commands.toml)
@@ -128,13 +127,9 @@ cmd-notify = Upozorňovať na &novú poštu
 cmd-open = &Otvoriť Inbox Classic
 cmd-default-app = Nastaviť ako pre&dvolenú poštovú aplikáciu...
 cmd-view-source = Zdro&j správy
-# review: new
 cmd-inspect-message = &Preskúmať správu
-# review: new
 cmd-copy-bodystructure = &Kopírovať BODYSTRUCTURE
-# review: new
 cmd-copy-message-location = Kopírovať &umiestnenie správy
-# review: new
 cmd-download-again = &Znova stiahnuť správu
 cmd-ai-agents = &AI agenti...
 cmd-options = &Možnosti...
@@ -343,42 +338,25 @@ ui-folder-not-deleted = Priečinok sa nepodarilo odstrániť.
 ui-rename-folder-intro = Zadajte nový názov priečinka „{ $folder }“.
 ui-properties-of = Vlastnosti: { $subject }
 ui-internet-headers = Internetové hlavičky tejto správy:
-# review: new
 ui-properties-general = Všeobecné
-# review: new
 ui-properties-details = Podrobnosti
-# review: new
 ui-properties-source-button = Zdro&j správy...
 # the Message Inspector (Message > Advanced > Inspect Message, and View > Message Source): its tabs, the two views of
 # its Structure tab, and the buttons of the strip under them that tells about the selected part
-# review: new
 ui-inspector-structure = Štruktúra
-# review: new
 ui-inspector-headers = Hlavičky
-# review: new
 ui-inspector-source = Zdroj
-# review: new
 ui-inspector-outline = Strom
-# review: new
 ui-inspector-wire = Zo servera
 # shows the names of the BODYSTRUCTURE's fields in Wire (not part of what the server sent)
-# review: new
 ui-inspector-hints = Popisy
-# review: new
 ui-inspector-copy-bodystructure = Kopírovať BODYSTRUCTURE
-# review: new
 ui-inspector-raw = Nespracované
-# review: new
 ui-inspector-decoded = Dekódované
-# review: new
 ui-inspector-save-part = Uložiť časť ako…
-# review: new
 ui-inspector-copy = Kopírovať
-# review: new
 ui-inspector-copied = Skopírované
-# review: new
 ui-inspector-parts = Časti
-# review: new
 ui-inspector-content = Obsah vybratej časti
 ui-save-messages-in = Vyberte priečinok na uloženie správ
 ui-save-message-as = Uložiť správu ako

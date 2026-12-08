@@ -73,17 +73,11 @@ win-messages-not-forwarded = Viestejä ei voitu välittää edelleen.
 ## The Message Inspector (Message > Advanced > Inspect Message): the headings of its outline's columns, and the
 ## words in its Source tab's find box before anything is typed
 
-# review: new
 win-inspector-column-part = Osa
-# review: new
 win-inspector-column-type = Tyyppi
-# review: new
 win-inspector-column-encoding = Koodaus
-# review: new
 win-inspector-column-size = Koko
-# review: new
 win-inspector-column-details = Tiedot
-# review: new
 win-inspector-find-cue = Etsi lähdekoodista
 
 ## Accounts

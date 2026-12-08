@@ -14,8 +14,7 @@ menu-layout = &Disposició
 menu-sort-by = Ordena &per
 menu-text-size = &Mida del text
 menu-folder = Carpet&a
-# review: new
-menu-advanced = &Opcions avançades
+menu-advanced = Opcions avan&çades
 menu-insert = I&nsereix
 
 ## Les ordres dels menús, la barra d’eines i la safata del sistema (core/commands.toml)
@@ -125,13 +124,9 @@ cmd-notify = &Notifica el correu nou
 cmd-open = &Obre Inbox Classic
 cmd-default-app = Defineix com a aplicació de correu pre&determinada...
 cmd-view-source = Codi &font del missatge
-# review: new
 cmd-inspect-message = &Inspecciona el missatge
-# review: new
 cmd-copy-bodystructure = Copia la &BODYSTRUCTURE
-# review: new
 cmd-copy-message-location = Copia la &ubicació del missatge
-# review: new
 cmd-download-again = &Torna a baixar el missatge
 cmd-ai-agents = &Agents d’IA...
 cmd-options = O&pcions...
@@ -338,42 +333,25 @@ ui-folder-not-deleted = No s’ha pogut suprimir la carpeta.
 ui-rename-folder-intro = Introduïu un nom nou per a la carpeta «{ $folder }».
 ui-properties-of = Propietats: { $subject }
 ui-internet-headers = Capçaleres d’Internet d’aquest missatge:
-# review: new
 ui-properties-general = General
-# review: new
 ui-properties-details = Detalls
-# review: new
 ui-properties-source-button = Codi &font del missatge...
 # the Message Inspector (Message > Advanced > Inspect Message, and View > Message Source): its tabs, the two views of
 # its Structure tab, and the buttons of the strip under them that tells about the selected part
-# review: new
 ui-inspector-structure = Estructura
-# review: new
 ui-inspector-headers = Capçaleres
-# review: new
 ui-inspector-source = Codi font
-# review: new
 ui-inspector-outline = Esquema
-# review: new
 ui-inspector-wire = Servidor
 # shows the names of the BODYSTRUCTURE's fields in Wire (not part of what the server sent)
-# review: new
 ui-inspector-hints = Anotacions
-# review: new
 ui-inspector-copy-bodystructure = Copia la BODYSTRUCTURE
-# review: new
 ui-inspector-raw = En brut
-# review: new
 ui-inspector-decoded = Descodificat
-# review: new
 ui-inspector-save-part = Desa la part com a…
-# review: new
 ui-inspector-copy = Copia
-# review: new
 ui-inspector-copied = Copiat
-# review: new
 ui-inspector-parts = Parts
-# review: new
 ui-inspector-content = Contingut de la part seleccionada
 ui-save-messages-in = Desa els missatges a
 ui-save-message-as = Desa el missatge com a

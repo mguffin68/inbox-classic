@@ -1,20 +1,19 @@
-<!--review-->
 <h1>Bir iletinin bölümlerini inceleme</h1>
-<p class="summary">Bir iletinin nasıl oluşturulduğunu görün: bölümleri, sunucunun BODYSTRUCTURE bilgisi, üst bilgileri, kaynağı ve bunlardaki sorunlar.</p>
+<p class="summary">İletinin bölümlerini, üst bilgilerini, kaynağını ve sunucudaki yapısını inceleyip sorunları kontrol edin.</p>
 <p>Seçili iletiyi incelemek için <b data-text="menu-message"></b> &gt; <b data-text="menu-advanced"></b> &gt; <b data-text="cmd-inspect-message"></b> (<kbd data-command="inspect_message"></kbd>) komutunu seçin. Aynı alt menü, iletiye sağ tıkladığınızda açılan menüde de bulunur. İleti Denetçisi üç sekmeyle açılır:</p>
 <ul>
-    <li><b data-text="ui-inspector-structure"></b>: tüm bölümler bir ağaç olarak, her biri IMAP bölüm numarası, türü, kodlaması, boyutu, dosya adı ve Content-ID değeriyle. <b data-text="ui-inspector-outline"></b>, bu bilgisayardaki kopyanın bölümlerini gösterir; ekli iletiler de açılır. <b data-text="ui-inspector-wire"></b>, sunucunun kendi BODYSTRUCTURE bilgisini satır başına bir bölüm olacak şekilde gösterir. <b data-text="ui-inspector-hints"></b> her alanı adlandırır; <b data-text="ui-inspector-copy-bodystructure"></b> bilgiyi adlar olmadan kopyalar.</li>
+    <li><b data-text="ui-inspector-structure"></b>: tüm bölümler bir ağaç olarak, her biri IMAP bölüm numarası, türü, kodlaması, boyutu, dosya adı ve Content-ID değeriyle. <b data-text="ui-inspector-outline"></b> görünümü bu bilgisayardaki kopyanın bölümlerini gösterir; aktarım kodlaması uygulanmamış ekli iletiler de genişletilebilir. <b data-text="ui-inspector-wire"></b> görünümü sunucunun kendi BODYSTRUCTURE bilgisini satır başına bir bölüm olacak şekilde gösterir. <b data-text="ui-inspector-hints"></b> seçeneği alan adlarını gösterir; <b data-text="ui-inspector-copy-bodystructure"></b> düğmesi bilgiyi bu adlar olmadan kopyalar.</li>
     <li><b data-text="ui-inspector-headers"></b>: seçili bölümün üst bilgileri, her biri iletideki satır numarasıyla.</li>
-    <li><b data-text="ui-inspector-source"></b>: iletinin tamamı, seçili bölümün satırları vurgulanmış olarak. <b data-text="menu-view"></b> &gt; <b data-text="cmd-view-source"></b> bu sekmeyi açar.</li>
+    <li><b data-text="ui-inspector-source"></b>: ileti kaynağının en fazla 4 MiB boyutundaki kısmı, seçili bölümün görünür satırları vurgulanmış olarak. <b data-text="menu-view"></b> &gt; <b data-text="cmd-view-source"></b> komutu bu sekmeyi açar.</li>
 </ul>
-<p>Herhangi bir sekmede bir bölümü seçtiğinizde, bölüm tüm sekmelerde seçilir. Sekmelerin altında, seçili bölümün IMAP adlarını ve hazır bir <code>UID FETCH</code> komutunu kopyalayabilirsiniz. <b data-text="ui-inspector-raw"></b>, bölümün içeriğini gönderildiği gibi, <b data-text="ui-inspector-decoded"></b> ise kodu çözülmüş olarak gösterir: metni kendi karakter kümesinde, diğer her şeyi onaltılık olarak. Hiçbir şey web sayfası olarak görüntülenmez. <b data-text="ui-inspector-save-part"></b>, kodu çözülmüş bölümü dosya olarak kaydeder.</p>
+<p>Herhangi bir sekmede bir bölümü seçtiğinizde, bölüm tüm sekmelerde seçilir. Sekmelerin altında, seçili bölümün IMAP adlarını ve hazır bir <code>UID FETCH</code> komutunu kopyalayabilirsiniz. <b data-text="ui-inspector-raw"></b> görünümü bölümün içeriğini gönderildiği gibi, <b data-text="ui-inspector-decoded"></b> görünümü ise kodu çözülmüş olarak gösterir: metni kendi karakter kümesinde, diğer her şeyi onaltılık olarak. Hiçbir şey web sayfası olarak görüntülenmez. <b data-text="ui-inspector-save-part"></b> düğmesi bölümün tamamını dosya olarak kaydeder; uygun bölümlerde aktarım kodlamasını çözer.</p>
 <h2>Sorunlar</h2>
-<p>Sorunlu bir bölüm anahatta işaretlenir ve üstündeki sorunlar düğmesi hepsini listeler. İleti Denetçisi, postanın izin verdiği 998 karakterden uzun satırları, eksik sınırı, 7bit olarak işaretlenmiş 8-bit veriyi, hiçbir bölümün karşılamadığı <code>cid:</code> bağlantılarını ve sunucunun BODYSTRUCTURE bilgisinin bu bilgisayardaki kopyayla uyuşmadığı bölümleri bildirir. Bir not bilinmeye değerdir ama hata değildir.</p>
+<p>Sorunlu bir bölüm anahatta işaretlenir ve üstündeki sorunlar düğmesi hepsini listeler. İleti Denetçisi, 998 bayt sınırını aşan satırları, eksik sınırı, 7bit olarak işaretlenmiş 8-bit veriyi, hiçbir bölümün karşılamadığı <code>cid:</code> bağlantılarını ve sunucunun BODYSTRUCTURE bilgisinin bu bilgisayardaki kopyayla uyuşmadığı bölümleri bildirir. Notlar yararlı bilgiler verir, ancak hata değildir.</p>
 <h2>Diğer gelişmiş komutlar</h2>
 <table>
     <tr><th>Komut</th><th>İşlev</th></tr>
     <tr><td><b data-text="cmd-copy-bodystructure"></b></td><td>İletinin sunucudaki BODYSTRUCTURE bilgisini tek satır olarak kopyalar</td></tr>
     <tr><td><b data-text="cmd-copy-message-location"></b></td><td>İletinin sunucudaki konumunu IMAP URL olarak kopyalar (RFC 5092)</td></tr>
-    <tr><td><b data-text="cmd-download-again"></b></td><td>Bu bilgisayardaki kopyayı sunucudan alınan yeni bir kopyayla değiştirir</td></tr>
+    <tr><td><b data-text="cmd-download-again"></b></td><td>Yerel kopyayı siler ve sunucudan yeniden indirme isteği gönderir</td></tr>
 </table>
-<nav class="related"><a href="topic:save-print-import"></a> <a href="topic:message-not-shown"></a> <a href="topic:data-storage"></a></nav><!--/review-->
+<nav class="related"><a href="topic:save-print-import"></a> <a href="topic:message-not-shown"></a> <a href="topic:data-storage"></a></nav>

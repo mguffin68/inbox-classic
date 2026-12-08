@@ -15,8 +15,7 @@ menu-layout = &Asettelu
 menu-sort-by = &Lajittele
 menu-text-size = &Tekstin koko
 menu-folder = &Kansio
-# review: new
-menu-advanced = L&isätoiminnot
+menu-advanced = Dia&gnostiikka
 menu-insert = &Lisää
 
 ## The commands of the menus, the toolbar and the tray (core/commands.toml)
@@ -126,13 +125,9 @@ cmd-notify = &Ilmoita uudesta postista
 cmd-open = &Avaa Inbox Classic
 cmd-default-app = Aseta &oletussähköpostiohjelmaksi...
 cmd-view-source = &Viestin lähdekoodi
-# review: new
 cmd-inspect-message = &Tarkastele viestiä
-# review: new
 cmd-copy-bodystructure = Kopioi &BODYSTRUCTURE
-# review: new
 cmd-copy-message-location = Kopioi viestin &sijainti
-# review: new
 cmd-download-again = &Lataa viesti uudelleen
 cmd-ai-agents = &Tekoälyagentit...
 cmd-options = &Asetukset...
@@ -339,42 +334,25 @@ ui-folder-not-deleted = Kansiota ei voitu poistaa.
 ui-rename-folder-intro = Anna kansiolle ”{ $folder }” uusi nimi.
 ui-properties-of = Ominaisuudet: { $subject }
 ui-internet-headers = Tämän viestin Internet-otsakkeet:
-# review: new
 ui-properties-general = Yleiset
-# review: new
 ui-properties-details = Tiedot
-# review: new
 ui-properties-source-button = &Viestin lähdekoodi...
 # the Message Inspector (Message > Advanced > Inspect Message, and View > Message Source): its tabs, the two views of
 # its Structure tab, and the buttons of the strip under them that tells about the selected part
-# review: new
 ui-inspector-structure = Rakenne
-# review: new
 ui-inspector-headers = Otsakkeet
-# review: new
 ui-inspector-source = Lähdekoodi
-# review: new
 ui-inspector-outline = Jäsennys
-# review: new
 ui-inspector-wire = Palvelin
 # shows the names of the BODYSTRUCTURE's fields in Wire (not part of what the server sent)
-# review: new
 ui-inspector-hints = Kenttien nimet
-# review: new
 ui-inspector-copy-bodystructure = Kopioi BODYSTRUCTURE
-# review: new
 ui-inspector-raw = Raaka
-# review: new
 ui-inspector-decoded = Purettu
-# review: new
 ui-inspector-save-part = Tallenna osa nimellä…
-# review: new
 ui-inspector-copy = Kopioi
-# review: new
 ui-inspector-copied = Kopioitu
-# review: new
 ui-inspector-parts = Osat
-# review: new
 ui-inspector-content = Valitun osan sisältö
 ui-save-messages-in = Tallenna viestit kansioon
 ui-save-message-as = Tallenna viesti nimellä

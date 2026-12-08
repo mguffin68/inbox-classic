@@ -1,20 +1,19 @@
-<!--review-->
 <h1>Üzenet részeinek vizsgálata</h1>
-<p class="summary">Megtekintheti, hogyan épül fel egy üzenet: a részeit, a kiszolgáló BODYSTRUCTURE adatait, a fejléceit és a forrását, valamint azt, hogy mi a hiba velük.</p>
+<p class="summary">Vizsgálja meg az üzenet részeit, fejléceit, forrását és kiszolgálón leírt szerkezetét, és keressen problémákat.</p>
 <p>A kijelölt üzenet vizsgálatához válassza ezt: <b data-text="menu-message"></b> &gt; <b data-text="menu-advanced"></b> &gt; <b data-text="cmd-inspect-message"></b> (<kbd data-command="inspect_message"></kbd>). Ugyanez az almenü az üzenet helyi menüjében (jobb kattintás) is megtalálható. Az Üzenetvizsgáló három lappal nyílik meg:</p>
 <ul>
-    <li><b data-text="ui-inspector-structure"></b>: minden rész faszerkezetben, IMAP-részszámmal, típussal, kódolással, mérettel, fájlnévvel és Content-ID értékkel. A <b data-text="ui-inspector-outline"></b> a számítógépen lévő másolat részeit mutatja; a csatolt üzenetek részei is megjelennek. A <b data-text="ui-inspector-wire"></b> a kiszolgáló saját BODYSTRUCTURE adatait mutatja, soronként egy részt. A <b data-text="ui-inspector-hints"></b> megnevezi az egyes mezőket; a <b data-text="ui-inspector-copy-bodystructure"></b> gomb a nevek nélkül másolja.</li>
+    <li><b data-text="ui-inspector-structure"></b>: minden rész faszerkezetben, IMAP-részszámmal, típussal, kódolással, mérettel, fájlnévvel és Content-ID értékkel. A <b data-text="ui-inspector-outline"></b> a számítógépen lévő másolat részeit mutatja; a kódolatlan csatolt üzenetek is kibonthatók. A <b data-text="ui-inspector-wire"></b> a kiszolgáló saját BODYSTRUCTURE adatait mutatja, soronként egy részt. A <b data-text="ui-inspector-hints"></b> megnevezi az egyes mezőket; a <b data-text="ui-inspector-copy-bodystructure"></b> gomb a nevek nélkül másolja.</li>
     <li><b data-text="ui-inspector-headers"></b>: a kijelölt rész fejlécei, mindegyik a saját sorszámával az üzenetben.</li>
-    <li><b data-text="ui-inspector-source"></b>: a teljes üzenet, a kijelölt rész sorai kiemelve. Ezt a lapot nyitja meg ez is: <b data-text="menu-view"></b> &gt; <b data-text="cmd-view-source"></b>.</li>
+    <li><b data-text="ui-inspector-source"></b>: az üzenet forrása, legfeljebb 4 MiB, a kijelölt rész látható sorai kiemelve. Ezt a lapot nyitja meg ez is: <b data-text="menu-view"></b> &gt; <b data-text="cmd-view-source"></b>.</li>
 </ul>
-<p>Ha bármelyik lapon kijelöl egy részt, az mindegyiken ki lesz jelölve. A lapok alatt kimásolhatja a kijelölt rész IMAP-neveit és egy kész <code>UID FETCH</code> parancsot. A <b data-text="ui-inspector-raw"></b> a tartalmat elküldött formájában mutatja, a <b data-text="ui-inspector-decoded"></b> dekódolva: a szöveget a saját karakterkészletében, minden mást hexadecimálisan. Semmi sem jelenik meg weboldalként. A <b data-text="ui-inspector-save-part"></b> a dekódolt részt fájlba menti.</p>
+<p>Ha bármelyik lapon kijelöl egy részt, az mindegyiken ki lesz jelölve. A lapok alatt kimásolhatja a kijelölt rész IMAP-neveit és egy kész <code>UID FETCH</code> parancsot. A <b data-text="ui-inspector-raw"></b> a tartalmat elküldött formájában mutatja, a <b data-text="ui-inspector-decoded"></b> dekódolva: a szöveget a saját karakterkészletében, minden mást hexadecimálisan. Semmi sem jelenik meg weboldalként. A <b data-text="ui-inspector-save-part"></b> a teljes részt fájlba menti, és ahol alkalmazható, dekódolja az átviteli kódolását.</p>
 <h2>Problémák</h2>
-<p>A problémás rész meg van jelölve a fában, a fölötte lévő problémagomb pedig mindet felsorolja. Az Üzenetvizsgáló jelzi a levelekben megengedett 998 karakternél hosszabb sorokat, a hiányzó határolót, a 7bit jelölésű 8-bit adatokat, azokat a <code>cid:</code> hivatkozásokat, amelyekhez nem tartozik rész, valamint azokat a részeket, amelyeknél a kiszolgáló BODYSTRUCTURE adatai eltérnek a számítógépen lévő másolattól. A megjegyzés hasznos információ, de nem hiba.</p>
+<p>A problémás rész meg van jelölve a fában, a fölötte lévő problémagomb pedig mindet felsorolja. Az Üzenetvizsgáló jelzi a 998 bájtos korlátot meghaladó sorokat, a hiányzó határolót, a 7bit jelölésű 8-bit adatokat, azokat a <code>cid:</code> hivatkozásokat, amelyekhez nem tartozik rész, valamint azokat a részeket, amelyeknél a kiszolgáló BODYSTRUCTURE adatai eltérnek a számítógépen lévő másolattól. A megjegyzés hasznos információ, de nem hiba.</p>
 <h2>További speciális parancsok</h2>
 <table>
     <tr><th>Parancs</th><th>Hatása</th></tr>
     <tr><td><b data-text="cmd-copy-bodystructure"></b></td><td>Egy sorban kimásolja az üzenet BODYSTRUCTURE adatait a kiszolgálóról</td></tr>
     <tr><td><b data-text="cmd-copy-message-location"></b></td><td>Kimásolja az üzenet helyét a kiszolgálón IMAP URL-ként (RFC 5092)</td></tr>
-    <tr><td><b data-text="cmd-download-again"></b></td><td>A számítógépen lévő másolatot a kiszolgálóról letöltött újra cseréli</td></tr>
+    <tr><td><b data-text="cmd-download-again"></b></td><td>Törli a helyi másolatot, és új letöltést kér a kiszolgálóról</td></tr>
 </table>
-<nav class="related"><a href="topic:save-print-import"></a> <a href="topic:message-not-shown"></a> <a href="topic:data-storage"></a></nav><!--/review-->
+<nav class="related"><a href="topic:save-print-import"></a> <a href="topic:message-not-shown"></a> <a href="topic:data-storage"></a></nav>

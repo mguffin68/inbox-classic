@@ -79,93 +79,54 @@ reader-unreadable = Δεν είναι δυνατή η εμφάνιση αυτο�
 ## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept
 ## as they are
 
-# review: new
 inspect-title = Επιθεωρητής μηνύματος: { $subject }
-# review: new
 inspect-title-untitled = Επιθεωρητής μηνύματος
-# review: new
 inspect-wire-fetching = Λήψη του BODYSTRUCTURE από τον διακομιστή…
-# review: new
 inspect-wire-failed = Δεν ήταν δυνατή η λήψη του BODYSTRUCTURE από τον διακομιστή: { $reason }
 # under the content of the selected part: { $fetch } is how IMAP names it (BODY[1.2]), { $size } its size
-# review: new
 inspect-content-raw = { $fetch }, { $size }, όπως στάλθηκε
-# review: new
 inspect-content-decoded = { $fetch }, { $size }, αποκωδικοποιημένο, { $type }
-# review: new
-inspect-content-more = [Δεν εμφανίζονται ακόμη { $size }. Η «Αποθήκευση τμήματος ως» τα αποθηκεύει όλα.]
-# review: new
+inspect-content-more = [Μη εμφανιζόμενο υπόλοιπο: { $size }. Η «Αποθήκευση τμήματος ως» αποθηκεύει ολόκληρο το τμήμα.]
 inspect-no-problems = Κανένα πρόβλημα
-# review: new
 inspect-problem-count = { $count ->
     [one] { $count } πρόβλημα
    *[other] { $count } προβλήματα
 }
-# review: new
-inspect-problem-long-line = Γραμμή { $length } χαρακτήρων, μεγαλύτερη από τους 998 που επιτρέπει η αλληλογραφία
-# review: new
-inspect-problem-no-boundary = Multipart χωρίς όριο (boundary): τα τμήματά του δεν μπορούν να διακριθούν
-# review: new
-inspect-problem-no-closing-boundary = Λείπει το τελικό όριο: το τελευταίο τμήμα φτάνει ως το τέλος
-# review: new
+inspect-problem-long-line = Υπερβολικά μεγάλη γραμμή (μήκος σε byte: { $length }· όριο: 998)
+inspect-problem-no-boundary = Multipart χωρίς διαχωριστικό (boundary): τα τμήματά του δεν μπορούν να διαχωριστούν
+inspect-problem-no-closing-boundary = Λείπει το τελικό διαχωριστικό: το τελευταίο τμήμα φτάνει ως το τέλος
 inspect-problem-no-parts = Multipart χωρίς τμήματα
-# review: new
 inspect-problem-eight-bit = Δεδομένα 8-bit σε τμήμα με σήμανση 7bit
-# review: new
 inspect-problem-bad-base64 = Χαρακτήρες που δεν χρησιμοποιεί το base64
-# review: new
-inspect-problem-no-charset = Κείμενο χωρίς σύνολο χαρακτήρων (charset)
-# review: new
+inspect-problem-no-charset = Κείμενο χωρίς καθορισμένο σύνολο χαρακτήρων (charset)
 inspect-problem-cid-missing = Το cid:{ $id } δεν είναι το Content-ID κανενός τμήματος
-# review: new
 inspect-problem-html-only = HTML χωρίς εναλλακτικό απλό κείμενο
-# review: new
-inspect-problem-unused-cid = Κανένα τμήμα δεν παραπέμπει σε αυτό το Content-ID
-# review: new
-inspect-problem-inline-without-cid = Εικόνα σε multipart/related χωρίς Content-ID: τίποτα δεν μπορεί να την εμφανίσει
-# review: new
-inspect-problem-too-many = Περισσότερα τμήματα ή βαθύτερη ένθεση από όσα διαβάζονται: τα υπόλοιπα εμφανίζονται ως ένα τμήμα
-# review: new
+inspect-problem-unused-cid = Κανένα τμήμα HTML δεν παραπέμπει σε αυτό το Content-ID
+inspect-problem-inline-without-cid = Μια εικόνα σε multipart/related δεν έχει Content-ID, επομένως οι σύνδεσμοι cid: δεν μπορούν να παραπέμπουν σε αυτήν
+inspect-problem-too-many = Συμπληρώθηκε το όριο πλήθους τμημάτων ή βάθους ένθεσης· ορισμένα τμήματα μπορεί να παραλειφθούν ή να συνδυαστούν
 inspect-problem-server-missing = Το BODYSTRUCTURE του διακομιστή δεν έχει τέτοιο τμήμα
-# review: new
 inspect-problem-server-differs = Το BODYSTRUCTURE του διακομιστή αναφέρει: { $server }
-# review: new
 inspect-problem-server-extra = Το BODYSTRUCTURE του διακομιστή έχει τμήματα που δεν υπάρχουν σε αυτό το αντίγραφο: { $sections }
 
 ## Message Properties, its General tab: what Outlook Express showed of a message
 
-# review: new
 properties-type = Τύπος
-# review: new
 properties-type-message = Μήνυμα ηλεκτρονικού ταχυδρομείου
-# review: new
 properties-from = Από
-# review: new
 properties-location = Φάκελος
-# review: new
 properties-location-value = { $folder } (λογαριασμός: { $account })
-# review: new
 properties-size = Μέγεθος
-# review: new
 properties-attachments = Συνημμένα
-# review: new
 properties-attachments-none = Κανένα
-# review: new
 properties-attachments-count = { $count ->
     [one] { $count } αρχείο
    *[other] { $count } αρχεία
 }
-# review: new
 properties-security = Ασφάλεια
-# review: new
 properties-security-none = Χωρίς υπογραφή ή κρυπτογράφηση
-# review: new
 properties-security-signed = Υπογεγραμμένο
-# review: new
 properties-security-encrypted = Κρυπτογραφημένο
-# review: new
 properties-sent = Στάλθηκε
-# review: new
 properties-received = Παραλήφθηκε
 
 ## Printing a message, and the header of a message quoted in a reply or forward

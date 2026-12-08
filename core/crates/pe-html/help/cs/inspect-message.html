@@ -1,20 +1,19 @@
-<!--review-->
 <h1>Prozkoumání částí zprávy</h1>
-<p class="summary">Podívejte se, jak je zpráva sestavená: její části, BODYSTRUCTURE serveru, hlavičky a zdroj a co je na nich špatně.</p>
+<p class="summary">Prozkoumejte části, hlavičky, zdroj a strukturu zprávy na serveru a zkontrolujte případné problémy.</p>
 <p>Chcete-li prozkoumat vybranou zprávu, zvolte <b data-text="menu-message"></b> &gt; <b data-text="menu-advanced"></b> &gt; <b data-text="cmd-inspect-message"></b> (<kbd data-command="inspect_message"></kbd>). Stejná podnabídka je i v místní nabídce zprávy. Otevře se okno Inspektor zpráv se třemi kartami:</p>
 <ul>
-    <li><b data-text="ui-inspector-structure"></b>: všechny části jako strom, s číslem části v IMAP, typem, kódováním, velikostí, názvem souboru a Content-ID. <b data-text="ui-inspector-outline"></b> zobrazí části kopie v tomto počítači; otevřou se i přiložené zprávy. <b data-text="ui-inspector-wire"></b> zobrazí vlastní BODYSTRUCTURE serveru, jednu část na řádek. <b data-text="ui-inspector-hints"></b> pojmenují každé pole; <b data-text="ui-inspector-copy-bodystructure"></b> ji zkopíruje bez názvů.</li>
+    <li><b data-text="ui-inspector-structure"></b>: všechny části jako strom, s číslem části v IMAP, typem, kódováním, velikostí, názvem souboru a Content-ID. <b data-text="ui-inspector-outline"></b> zobrazí části kopie v tomto počítači; rozbalit lze i nekódované přiložené zprávy. <b data-text="ui-inspector-wire"></b> zobrazí vlastní BODYSTRUCTURE serveru, jednu část na řádek. <b data-text="ui-inspector-hints"></b> pojmenují každé pole; <b data-text="ui-inspector-copy-bodystructure"></b> ji zkopíruje bez názvů.</li>
     <li><b data-text="ui-inspector-headers"></b>: hlavičky vybrané části, každá s číslem svého řádku ve zprávě.</li>
-    <li><b data-text="ui-inspector-source"></b>: celá zpráva se zvýrazněnými řádky vybrané části. <b data-text="menu-view"></b> &gt; <b data-text="cmd-view-source"></b> otevře tuto kartu.</li>
+    <li><b data-text="ui-inspector-source"></b>: zdroj zprávy, nejvýše 4 MiB, se zvýrazněnými viditelnými řádky vybrané části. <b data-text="menu-view"></b> &gt; <b data-text="cmd-view-source"></b> otevře tuto kartu.</li>
 </ul>
-<p>Část vybraná na kterékoli kartě se vybere na všech. Pod kartami můžete zkopírovat názvy vybrané části v IMAP a hotový příkaz <code>UID FETCH</code>. <b data-text="ui-inspector-raw"></b> zobrazí její obsah tak, jak byl odeslán, <b data-text="ui-inspector-decoded"></b> po dekódování: text v jeho znakové sadě, vše ostatní šestnáctkově. Nic se nezobrazuje jako webová stránka. <b data-text="ui-inspector-save-part"></b> uloží dekódovanou část jako soubor.</p>
+<p>Část vybraná na kterékoli kartě se vybere na všech. Pod kartami můžete zkopírovat názvy vybrané části v IMAP a hotový příkaz <code>UID FETCH</code>. <b data-text="ui-inspector-raw"></b> zobrazí její obsah tak, jak byl odeslán, <b data-text="ui-inspector-decoded"></b> po dekódování: text v jeho znakové sadě, vše ostatní šestnáctkově. Nic se nezobrazuje jako webová stránka. <b data-text="ui-inspector-save-part"></b> uloží celou část jako soubor a případně dekóduje její přenosové kódování.</p>
 <h2>Problémy</h2>
-<p>Část s problémem je ve stromu označená a tlačítko problémů nad ním je všechny vypíše. Inspektor zpráv hlásí řádky delší než 998 znaků povolených v poště, chybějící oddělovač (boundary), data 8-bit označená jako 7bit, odkazy <code>cid:</code>, kterým neodpovídá žádná část, a části, u nichž BODYSTRUCTURE serveru nesouhlasí s kopií v tomto počítači. Poznámku je dobré znát, ale není to chyba.</p>
+<p>Část s problémem je ve stromu označená a tlačítko problémů nad ním je všechny vypíše. Inspektor zpráv hlásí řádky překračující limit 998 bajtů, chybějící oddělovač (boundary), data 8-bit označená jako 7bit, odkazy <code>cid:</code>, kterým neodpovídá žádná část, a části, u nichž BODYSTRUCTURE serveru nesouhlasí s kopií v tomto počítači. Poznámku je dobré znát, ale není to chyba.</p>
 <h2>Další pokročilé příkazy</h2>
 <table>
     <tr><th>Příkaz</th><th>Účinek</th></tr>
     <tr><td><b data-text="cmd-copy-bodystructure"></b></td><td>Zkopíruje BODYSTRUCTURE zprávy ze serveru jako jeden řádek</td></tr>
     <tr><td><b data-text="cmd-copy-message-location"></b></td><td>Zkopíruje umístění zprávy na jejím serveru jako adresu URL IMAP (RFC 5092)</td></tr>
-    <tr><td><b data-text="cmd-download-again"></b></td><td>Nahradí kopii v tomto počítači novou kopií ze serveru</td></tr>
+    <tr><td><b data-text="cmd-download-again"></b></td><td>Odstraní místní kopii a vyžádá nové stažení ze serveru</td></tr>
 </table>
-<nav class="related"><a href="topic:save-print-import"></a> <a href="topic:message-not-shown"></a> <a href="topic:data-storage"></a></nav><!--/review-->
+<nav class="related"><a href="topic:save-print-import"></a> <a href="topic:message-not-shown"></a> <a href="topic:data-storage"></a></nav>

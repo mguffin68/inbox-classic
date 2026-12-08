@@ -14,8 +14,7 @@ menu-layout = 版面配置(&L)
 menu-sort-by = 排序方式(&B)
 menu-text-size = 文字大小(&T)
 menu-folder = 資料夾(&O)
-# review: new
-menu-advanced = 進階(&D)
+menu-advanced = 進階(&A)
 menu-insert = 插入(&I)
 
 ## 功能表、工具列與系統匣的命令 (core/commands.toml)
@@ -51,7 +50,7 @@ cmd-properties = 內容(&R)
 cmd-mark-all-read = 全部標示為已讀取(&A)
 cmd-junk = 標示為垃圾郵件(&J)
 cmd-not-junk = 標示為非垃圾郵件(&O)
-cmd-archive = 封存(&A)
+cmd-archive = 封存(&H)
 cmd-watch-conversation = 監看交談(&W)
 cmd-ignore-conversation = 忽略交談(&I)
 cmd-next-message = 下一封郵件(&N)
@@ -115,13 +114,9 @@ cmd-notify = 新郵件通知(&N)
 cmd-open = 開啟 Inbox Classic(&O)
 cmd-default-app = 設為預設郵件應用程式(&D)...
 cmd-view-source = 郵件原始碼(&S)
-# review: new
 cmd-inspect-message = 檢查郵件(&I)
-# review: new
 cmd-copy-bodystructure = 複製 BODYSTRUCTURE(&B)
-# review: new
 cmd-copy-message-location = 複製郵件位置(&L)
-# review: new
 cmd-download-again = 重新下載郵件(&D)
 cmd-ai-agents = AI 代理程式(&A)...
 cmd-options = 選項(&P)...
@@ -326,42 +321,25 @@ ui-folder-not-deleted = 無法刪除資料夾。
 ui-rename-folder-intro = 請輸入資料夾「{ $folder }」的新名稱。
 ui-properties-of = { $subject }內容
 ui-internet-headers = 這封郵件的網際網路標頭：
-# review: new
 ui-properties-general = 一般
-# review: new
 ui-properties-details = 詳細資料
-# review: new
 ui-properties-source-button = 郵件原始碼(&S)...
 # the Message Inspector (Message > Advanced > Inspect Message, and View > Message Source): its tabs, the two views of
 # its Structure tab, and the buttons of the strip under them that tells about the selected part
-# review: new
 ui-inspector-structure = 結構
-# review: new
 ui-inspector-headers = 標頭
-# review: new
 ui-inspector-source = 原始碼
-# review: new
 ui-inspector-outline = 大綱
-# review: new
 ui-inspector-wire = 伺服器
 # shows the names of the BODYSTRUCTURE's fields in Wire (not part of what the server sent)
-# review: new
 ui-inspector-hints = 提示
-# review: new
 ui-inspector-copy-bodystructure = 複製 BODYSTRUCTURE
-# review: new
 ui-inspector-raw = 原始
-# review: new
 ui-inspector-decoded = 已解碼
-# review: new
 ui-inspector-save-part = 將部分另存新檔...
-# review: new
 ui-inspector-copy = 複製
-# review: new
 ui-inspector-copied = 已複製
-# review: new
 ui-inspector-parts = 部分
-# review: new
 ui-inspector-content = 所選部分的內容
 ui-save-messages-in = 將郵件儲存在
 ui-save-message-as = 另存郵件

@@ -77,93 +77,54 @@ reader-unreadable = Ce message ne peut pas être affiché : { $error }
 ## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept
 ## as they are
 
-# review: new
 inspect-title = Inspecteur de message : { $subject }
-# review: new
 inspect-title-untitled = Inspecteur de message
-# review: new
 inspect-wire-fetching = Récupération de la BODYSTRUCTURE du serveur…
-# review: new
 inspect-wire-failed = Impossible de récupérer la BODYSTRUCTURE du serveur : { $reason }
 # under the content of the selected part: { $fetch } is how IMAP names it (BODY[1.2]), { $size } its size
-# review: new
 inspect-content-raw = { $fetch }, { $size } tel qu’envoyé
-# review: new
 inspect-content-decoded = { $fetch }, { $size } après décodage, { $type }
-# review: new
 inspect-content-more = [{ $size } de plus non affichés. « Enregistrer la partie sous » conserve tout.]
-# review: new
 inspect-no-problems = Aucun problème
-# review: new
 inspect-problem-count = { $count ->
     [one] { $count } problème
    *[other] { $count } problèmes
 }
-# review: new
-inspect-problem-long-line = Une ligne de { $length } caractères, plus longue que les 998 autorisés pour le courrier
-# review: new
+inspect-problem-long-line = Une ligne mesure { $length } octets et dépasse la limite de 998 octets
 inspect-problem-no-boundary = Un multipart sans délimiteur : ses parties ne peuvent pas être distinguées
-# review: new
 inspect-problem-no-closing-boundary = Le délimiteur de fin manque : la dernière partie s’étend jusqu’à la fin
-# review: new
 inspect-problem-no-parts = Un multipart sans aucune partie
-# review: new
 inspect-problem-eight-bit = Données 8-bit dans une partie marquée 7bit
-# review: new
 inspect-problem-bad-base64 = Caractères que base64 n’utilise pas
-# review: new
-inspect-problem-no-charset = Texte sans jeu de caractères
-# review: new
+inspect-problem-no-charset = Texte sans jeu de caractères spécifié
 inspect-problem-cid-missing = cid:{ $id } n’est le Content-ID d’aucune partie
-# review: new
 inspect-problem-html-only = HTML sans alternative en texte brut
-# review: new
-inspect-problem-unused-cid = Aucune partie ne fait référence à ce Content-ID
-# review: new
-inspect-problem-inline-without-cid = Une image d’un multipart/related sans Content-ID : rien ne peut l’afficher
-# review: new
-inspect-problem-too-many = Plus de parties ou d’imbrication que ce qui est lu : le reste est affiché comme une seule partie
-# review: new
+inspect-problem-unused-cid = Aucune partie HTML ne fait référence à ce Content-ID
+inspect-problem-inline-without-cid = Une image de multipart/related n’a pas de Content-ID, donc les liens cid: ne peuvent pas y faire référence
+inspect-problem-too-many = La limite du nombre de parties ou d’imbrication est atteinte ; certaines parties peuvent être omises ou regroupées
 inspect-problem-server-missing = La BODYSTRUCTURE du serveur n’a pas cette partie
-# review: new
 inspect-problem-server-differs = La BODYSTRUCTURE du serveur indique { $server }
-# review: new
 inspect-problem-server-extra = La BODYSTRUCTURE du serveur contient des parties absentes de cette copie : { $sections }
 
 ## Message Properties, its General tab: what Outlook Express showed of a message
 
-# review: new
 properties-type = Type
-# review: new
 properties-type-message = Message électronique
-# review: new
 properties-from = De
-# review: new
 properties-location = Dossier
-# review: new
 properties-location-value = { $folder } dans { $account }
-# review: new
 properties-size = Taille
-# review: new
 properties-attachments = Pièces jointes
-# review: new
 properties-attachments-none = Aucune
-# review: new
 properties-attachments-count = { $count ->
     [one] { $count } fichier
    *[other] { $count } fichiers
 }
-# review: new
 properties-security = Sécurité
-# review: new
 properties-security-none = Ni signé ni chiffré
-# review: new
 properties-security-signed = Signé
-# review: new
 properties-security-encrypted = Chiffré
-# review: new
 properties-sent = Envoyé
-# review: new
 properties-received = Reçu
 
 ## Printing and quoting

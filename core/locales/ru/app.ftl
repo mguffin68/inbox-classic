@@ -12,7 +12,6 @@ menu-layout = &Макет
 menu-sort-by = &Сортировка
 menu-text-size = &Размер текста
 menu-folder = Пап&ка
-# review: new
 menu-advanced = &Дополнительно
 menu-insert = Вс&тавка
 
@@ -133,13 +132,9 @@ cmd-notify = &Уведомлять о новой почте
 cmd-open = О&ткрыть Inbox Classic
 cmd-default-app = Сделать почтовой программой по умол&чанию...
 cmd-view-source = Ис&ходный текст сообщения
-# review: new
 cmd-inspect-message = &Исследовать сообщение
-# review: new
 cmd-copy-bodystructure = &Копировать BODYSTRUCTURE
-# review: new
 cmd-copy-message-location = Копировать &расположение сообщения
-# review: new
 cmd-download-again = &Загрузить сообщение заново
 cmd-ai-agents = ИИ-а&генты...
 cmd-options = Пара&метры...
@@ -151,7 +146,7 @@ cmd-select-all = В&ыделить все
 cmd-undo = О&тменить
 cmd-copy = &Копировать в папку...
 cmd-address-book = &Адресная книга...
-cmd-add-sender-to-book = &Добавить отправителя в адресную книгу
+cmd-add-sender-to-book = Добавить отправител&я в адресную книгу
 cmd-import-address-book = Импорт адресной кни&ги...
 cmd-export-address-book = &Экспорт адресной книги...
 cmd-export-setup = Экспорт нас&троек и учетных записей...
@@ -347,42 +342,25 @@ ui-folder-not-deleted = Не удалось удалить папку.
 ui-rename-folder-intro = Введите новое имя для папки «{ $folder }».
 ui-properties-of = Свойства: { $subject }
 ui-internet-headers = Служебные заголовки сообщения:
-# review: new
 ui-properties-general = Общие
-# review: new
 ui-properties-details = Подробности
-# review: new
 ui-properties-source-button = Ис&ходный текст сообщения...
 # the Message Inspector (Message > Advanced > Inspect Message, and View > Message Source): its tabs, the two views of
 # its Structure tab, and the buttons of the strip under them that tells about the selected part
-# review: new
 ui-inspector-structure = Структура
-# review: new
 ui-inspector-headers = Заголовки
-# review: new
 ui-inspector-source = Исходный текст
-# review: new
 ui-inspector-outline = Дерево
-# review: new
 ui-inspector-wire = С сервера
 # shows the names of the BODYSTRUCTURE's fields in Wire (not part of what the server sent)
-# review: new
 ui-inspector-hints = Подсказки
-# review: new
 ui-inspector-copy-bodystructure = Копировать BODYSTRUCTURE
-# review: new
 ui-inspector-raw = Как есть
-# review: new
 ui-inspector-decoded = Декодировано
-# review: new
 ui-inspector-save-part = Сохранить часть как…
-# review: new
 ui-inspector-copy = Копировать
-# review: new
 ui-inspector-copied = Скопировано
-# review: new
 ui-inspector-parts = Части
-# review: new
 ui-inspector-content = Содержимое выбранной части
 ui-save-messages-in = Папка для сохранения сообщений
 ui-save-message-as = Сохранить сообщение как

@@ -14,7 +14,6 @@ menu-layout = &Elrendezés
 menu-sort-by = &Rendezés
 menu-text-size = &Betűméret
 menu-folder = &Mappa
-# review: new
 menu-advanced = S&peciális
 menu-insert = &Beszúrás
 
@@ -124,13 +123,9 @@ cmd-notify = É&rtesítés új levélről
 cmd-open = Az Inbox Classic &megnyitása
 cmd-default-app = Beállítás &alapértelmezett levelezőprogramként...
 cmd-view-source = Üzenet &forrása
-# review: new
 cmd-inspect-message = Üzenet &vizsgálata
-# review: new
 cmd-copy-bodystructure = &BODYSTRUCTURE másolása
-# review: new
 cmd-copy-message-location = Üzenet &helyének másolása
-# review: new
 cmd-download-again = Üzenet újbóli &letöltése
 cmd-ai-agents = &MI-ügynökök...
 cmd-options = &Beállítások...
@@ -336,42 +331,25 @@ ui-folder-not-deleted = A mappát nem sikerült törölni.
 ui-rename-folder-intro = Adjon új nevet ennek a mappának: „{ $folder }”.
 ui-properties-of = { $subject } tulajdonságai
 ui-internet-headers = Az üzenet internetes fejlécei:
-# review: new
 ui-properties-general = Általános
-# review: new
 ui-properties-details = Részletek
-# review: new
 ui-properties-source-button = Üzenet &forrása...
 # the Message Inspector (Message > Advanced > Inspect Message, and View > Message Source): its tabs, the two views of
 # its Structure tab, and the buttons of the strip under them that tells about the selected part
-# review: new
 ui-inspector-structure = Szerkezet
-# review: new
 ui-inspector-headers = Fejlécek
-# review: new
 ui-inspector-source = Forrás
-# review: new
 ui-inspector-outline = Fanézet
-# review: new
 ui-inspector-wire = Kiszolgáló
 # shows the names of the BODYSTRUCTURE's fields in Wire (not part of what the server sent)
-# review: new
 ui-inspector-hints = Mezőnevek
-# review: new
 ui-inspector-copy-bodystructure = BODYSTRUCTURE másolása
-# review: new
 ui-inspector-raw = Nyers
-# review: new
 ui-inspector-decoded = Dekódolt
-# review: new
 ui-inspector-save-part = Rész mentése másként…
-# review: new
 ui-inspector-copy = Másolás
-# review: new
 ui-inspector-copied = Másolva
-# review: new
 ui-inspector-parts = Részek
-# review: new
 ui-inspector-content = A kijelölt rész tartalma
 ui-save-messages-in = Üzenetek mentése ide
 ui-save-message-as = Üzenet mentése másként

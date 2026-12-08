@@ -1,20 +1,19 @@
-<!--review-->
 <h1>Inspeccionar las partes de un mensaje</h1>
-<p class="summary">Vea cómo está construido un mensaje: sus partes, la BODYSTRUCTURE del servidor, sus encabezados y su texto original, y qué problemas tienen.</p>
+<p class="summary">Examine las partes, los encabezados, el texto original y la estructura del servidor de un mensaje, y compruebe si hay problemas.</p>
 <p>Para inspeccionar el mensaje seleccionado, elija <b data-text="menu-message"></b> &gt; <b data-text="menu-advanced"></b> &gt; <b data-text="cmd-inspect-message"></b> (<kbd data-command="inspect_message"></kbd>). El mismo submenú está en el menú contextual del mensaje. El Inspector de mensajes se abre con tres pestañas:</p>
 <ul>
-    <li><b data-text="ui-inspector-structure"></b>: todas las partes en forma de árbol, con su número de parte IMAP, tipo, codificación, tamaño, nombre de archivo y Content-ID. <b data-text="ui-inspector-outline"></b> muestra las partes de la copia de este equipo; también se abren los mensajes adjuntos. <b data-text="ui-inspector-wire"></b> muestra la BODYSTRUCTURE del propio servidor, una parte por línea. <b data-text="ui-inspector-hints"></b> da nombre a cada campo; <b data-text="ui-inspector-copy-bodystructure"></b> la copia sin los nombres.</li>
+    <li><b data-text="ui-inspector-structure"></b>: todas las partes en forma de árbol, con su número de parte IMAP, tipo, codificación, tamaño, nombre de archivo y Content-ID. <b data-text="ui-inspector-outline"></b> muestra las partes de la copia de este equipo; también se pueden expandir los mensajes adjuntos sin codificación de transferencia. <b data-text="ui-inspector-wire"></b> muestra la BODYSTRUCTURE del propio servidor, una parte por línea. <b data-text="ui-inspector-hints"></b> da nombre a cada campo; <b data-text="ui-inspector-copy-bodystructure"></b> la copia sin los nombres.</li>
     <li><b data-text="ui-inspector-headers"></b>: los encabezados de la parte seleccionada, cada uno con su número de línea en el mensaje.</li>
-    <li><b data-text="ui-inspector-source"></b>: el mensaje completo, con las líneas de la parte seleccionada resaltadas. <b data-text="menu-view"></b> &gt; <b data-text="cmd-view-source"></b> abre esta pestaña.</li>
+    <li><b data-text="ui-inspector-source"></b>: el texto original del mensaje, hasta 4 MiB, con las líneas visibles de la parte seleccionada resaltadas. <b data-text="menu-view"></b> &gt; <b data-text="cmd-view-source"></b> abre esta pestaña.</li>
 </ul>
-<p>Al elegir una parte en cualquier pestaña, queda seleccionada en todas. Bajo las pestañas puede copiar los nombres IMAP de la parte seleccionada y un comando <code>UID FETCH</code> listo para usar. <b data-text="ui-inspector-raw"></b> muestra su contenido tal como se envió, <b data-text="ui-inspector-decoded"></b> decodificado: el texto en su juego de caracteres y todo lo demás en hexadecimal. Nada se muestra como página web. <b data-text="ui-inspector-save-part"></b> guarda la parte decodificada como archivo.</p>
+<p>Al elegir una parte en cualquier pestaña, queda seleccionada en todas. Bajo las pestañas puede copiar los nombres IMAP de la parte seleccionada y un comando <code>UID FETCH</code> listo para usar. <b data-text="ui-inspector-raw"></b> muestra su contenido tal como se envió, <b data-text="ui-inspector-decoded"></b> decodificado: el texto en su juego de caracteres y todo lo demás en hexadecimal. Nada se muestra como página web. <b data-text="ui-inspector-save-part"></b> guarda la parte completa como archivo y decodifica su codificación de transferencia cuando corresponde.</p>
 <h2>Problemas</h2>
-<p>Una parte con un problema aparece marcada en el esquema, y el botón de problemas que hay encima los enumera todos. El Inspector de mensajes avisa de las líneas de más de los 998 caracteres que permite el correo, los delimitadores que faltan, los datos 8-bit marcados como 7bit, los vínculos <code>cid:</code> a los que no responde ninguna parte y las partes en las que la BODYSTRUCTURE del servidor no coincide con la copia de este equipo. Una nota es información útil, pero no es un error.</p>
+<p>Una parte con un problema aparece marcada en el esquema, y el botón de problemas que hay encima los enumera todos. El Inspector de mensajes avisa de las líneas que superan el límite de 998 bytes, los delimitadores que faltan, los datos 8-bit marcados como 7bit, los vínculos <code>cid:</code> sin ninguna parte correspondiente y las partes en las que la BODYSTRUCTURE del servidor no coincide con la copia de este equipo. Una nota es información útil, pero no es un error.</p>
 <h2>Otros comandos avanzados</h2>
 <table>
     <tr><th>Comando</th><th>Función</th></tr>
     <tr><td><b data-text="cmd-copy-bodystructure"></b></td><td>Copia en una sola línea la BODYSTRUCTURE del mensaje que da el servidor</td></tr>
     <tr><td><b data-text="cmd-copy-message-location"></b></td><td>Copia dónde está el mensaje en su servidor, como URL IMAP (RFC 5092)</td></tr>
-    <tr><td><b data-text="cmd-download-again"></b></td><td>Sustituye la copia de este equipo por una nueva descargada del servidor</td></tr>
+    <tr><td><b data-text="cmd-download-again"></b></td><td>Descarta la copia local y solicita una nueva descarga del servidor</td></tr>
 </table>
-<nav class="related"><a href="topic:save-print-import"></a> <a href="topic:message-not-shown"></a> <a href="topic:data-storage"></a></nav><!--/review-->
+<nav class="related"><a href="topic:save-print-import"></a> <a href="topic:message-not-shown"></a> <a href="topic:data-storage"></a></nav>

@@ -15,8 +15,7 @@ menu-layout = &Tata Letak
 menu-sort-by = &Urutkan Menurut
 menu-text-size = Ukuran Te&ks
 menu-folder = &Folder
-# review: new
-menu-advanced = Tin&gkat Lanjut
+menu-advanced = Tingkat Lanjut (&X)
 menu-insert = &Sisipkan
 
 ## The commands of the menus, the toolbar and the tray (core/commands.toml)
@@ -116,13 +115,9 @@ cmd-notify = Beri Tahu Saat Ada Pesa&n Baru
 cmd-open = &Buka Inbox Classic
 cmd-default-app = Jadikan Aplikasi Email &Default...
 cmd-view-source = Su&mber Pesan
-# review: new
 cmd-inspect-message = &Periksa Pesan
-# review: new
 cmd-copy-bodystructure = Salin &BODYSTRUCTURE
-# review: new
 cmd-copy-message-location = Salin &Lokasi Pesan
-# review: new
 cmd-download-again = &Unduh Ulang Pesan
 cmd-ai-agents = A&gen AI...
 cmd-options = &Opsi...
@@ -327,42 +322,25 @@ ui-folder-not-deleted = Folder tidak dapat dihapus.
 ui-rename-folder-intro = Masukkan nama baru untuk folder “{ $folder }”.
 ui-properties-of = Properti { $subject }
 ui-internet-headers = Header internet untuk pesan ini:
-# review: new
 ui-properties-general = Umum
-# review: new
 ui-properties-details = Detail
-# review: new
 ui-properties-source-button = Su&mber Pesan...
 # the Message Inspector (Message > Advanced > Inspect Message, and View > Message Source): its tabs, the two views of
 # its Structure tab, and the buttons of the strip under them that tells about the selected part
-# review: new
 ui-inspector-structure = Struktur
-# review: new
 ui-inspector-headers = Header
-# review: new
 ui-inspector-source = Sumber
-# review: new
 ui-inspector-outline = Kerangka
-# review: new
 ui-inspector-wire = Server
 # shows the names of the BODYSTRUCTURE's fields in Wire (not part of what the server sent)
-# review: new
 ui-inspector-hints = Petunjuk
-# review: new
 ui-inspector-copy-bodystructure = Salin BODYSTRUCTURE
-# review: new
 ui-inspector-raw = Mentah
-# review: new
 ui-inspector-decoded = Didekode
-# review: new
 ui-inspector-save-part = Simpan Bagian Sebagai…
-# review: new
 ui-inspector-copy = Salin
-# review: new
 ui-inspector-copied = Disalin
-# review: new
 ui-inspector-parts = Bagian
-# review: new
 ui-inspector-content = Isi bagian yang dipilih
 ui-save-messages-in = Simpan Pesan di
 ui-save-message-as = Simpan Pesan Sebagai

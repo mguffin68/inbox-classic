@@ -12,8 +12,7 @@ menu-layout = レイアウト(&L)
 menu-sort-by = 並べ替え(&B)
 menu-text-size = 文字のサイズ(&T)
 menu-folder = フォルダー(&O)
-# review: new
-menu-advanced = 高度な操作(&D)
+menu-advanced = 高度な操作(&A)
 menu-insert = 挿入(&I)
 
 ## The commands of the menus, the toolbar and the tray (core/commands.toml)
@@ -49,7 +48,7 @@ cmd-properties = プロパティ(&R)
 cmd-mark-all-read = すべて既読にする(&A)
 cmd-junk = 迷惑メールとしてマーク(&J)
 cmd-not-junk = 迷惑メールではないとしてマーク(&O)
-cmd-archive = アーカイブ(&A)
+cmd-archive = アーカイブ(&H)
 cmd-watch-conversation = スレッドをウォッチ(&W)
 cmd-ignore-conversation = スレッドを無視(&I)
 cmd-next-message = 次のメッセージ(&N)
@@ -113,13 +112,9 @@ cmd-notify = 新着メールを通知(&N)
 cmd-open = Inbox Classicを開く(&O)
 cmd-default-app = 既定のメール アプリにする(&D)...
 cmd-view-source = メッセージのソース(&S)
-# review: new
 cmd-inspect-message = メッセージを検査(&I)
-# review: new
 cmd-copy-bodystructure = BODYSTRUCTUREをコピー(&B)
-# review: new
 cmd-copy-message-location = メッセージの場所をコピー(&L)
-# review: new
 cmd-download-again = メッセージを再ダウンロード(&D)
 cmd-ai-agents = AIエージェント(&A)...
 cmd-options = オプション(&P)...
@@ -317,42 +312,25 @@ ui-folder-not-deleted = フォルダーを削除できませんでした。
 ui-rename-folder-intro = フォルダー「{ $folder }」の新しい名前を入力してください。
 ui-properties-of = { $subject }のプロパティ
 ui-internet-headers = このメッセージのインターネット ヘッダー:
-# review: new
 ui-properties-general = 全般
-# review: new
 ui-properties-details = 詳細
-# review: new
 ui-properties-source-button = メッセージのソース(&S)...
 # the Message Inspector (Message > Advanced > Inspect Message, and View > Message Source): its tabs, the two views of
 # its Structure tab, and the buttons of the strip under them that tells about the selected part
-# review: new
 ui-inspector-structure = 構造
-# review: new
 ui-inspector-headers = ヘッダー
-# review: new
 ui-inspector-source = ソース
-# review: new
 ui-inspector-outline = アウトライン
-# review: new
 ui-inspector-wire = サーバー
 # shows the names of the BODYSTRUCTURE's fields in Wire (not part of what the server sent)
-# review: new
 ui-inspector-hints = ヒント
-# review: new
 ui-inspector-copy-bodystructure = BODYSTRUCTUREをコピー
-# review: new
 ui-inspector-raw = 送信時の形式
-# review: new
 ui-inspector-decoded = デコード済み
-# review: new
 ui-inspector-save-part = 名前を付けてパートを保存…
-# review: new
 ui-inspector-copy = コピー
-# review: new
 ui-inspector-copied = コピーしました
-# review: new
 ui-inspector-parts = パート
-# review: new
 ui-inspector-content = 選択したパートの内容
 ui-save-messages-in = メッセージの保存先
 ui-save-message-as = 名前を付けてメッセージを保存

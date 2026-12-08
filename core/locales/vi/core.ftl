@@ -49,87 +49,48 @@ reader-unreadable = Không thể hiển thị thư này: { $error }
 ## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept
 ## as they are
 
-# review: new
 inspect-title = Trình kiểm tra thư: { $subject }
-# review: new
 inspect-title-untitled = Trình kiểm tra thư
-# review: new
 inspect-wire-fetching = Đang lấy BODYSTRUCTURE từ máy chủ…
-# review: new
 inspect-wire-failed = Không lấy được BODYSTRUCTURE từ máy chủ: { $reason }
 # under the content of the selected part: { $fetch } is how IMAP names it (BODY[1.2]), { $size } its size
-# review: new
 inspect-content-raw = { $fetch }, { $size } như khi gửi
-# review: new
-inspect-content-decoded = { $fetch }, { $size } sau khi giải mã, { $type }
-# review: new
+inspect-content-decoded = { $fetch }, { $size } sau khi giải mã truyền tải, { $type }
 inspect-content-more = [Còn { $size } chưa hiện. Lưu phần dưới dạng sẽ lưu toàn bộ.]
-# review: new
 inspect-no-problems = Không có vấn đề
-# review: new
 inspect-problem-count = { $count } vấn đề
-# review: new
-inspect-problem-long-line = Một dòng dài { $length } ký tự, vượt quá 998 ký tự mà thư cho phép
-# review: new
+inspect-problem-long-line = Dòng dài { $length } byte, vượt quá giới hạn 998 byte
 inspect-problem-no-boundary = Multipart không có ranh giới (boundary): không thể tách các phần của nó
-# review: new
 inspect-problem-no-closing-boundary = Thiếu ranh giới đóng: phần cuối kéo dài đến hết thư
-# review: new
 inspect-problem-no-parts = Multipart không có phần nào
-# review: new
 inspect-problem-eight-bit = Dữ liệu 8-bit trong phần được đánh dấu 7bit
-# review: new
 inspect-problem-bad-base64 = Ký tự mà base64 không dùng
-# review: new
-inspect-problem-no-charset = Văn bản không có bộ ký tự
-# review: new
+inspect-problem-no-charset = Văn bản không được chỉ định bộ ký tự
 inspect-problem-cid-missing = cid:{ $id } không phải là Content-ID của phần nào
-# review: new
 inspect-problem-html-only = HTML không có phương án văn bản thuần
-# review: new
-inspect-problem-unused-cid = Không phần nào tham chiếu đến Content-ID này
-# review: new
-inspect-problem-inline-without-cid = Ảnh trong multipart/related không có Content-ID: không gì có thể hiện ảnh này
-# review: new
-inspect-problem-too-many = Nhiều phần hơn hoặc lồng sâu hơn mức được đọc: phần còn lại hiện như một phần
-# review: new
+inspect-problem-unused-cid = Không phần HTML nào tham chiếu đến Content-ID này
+inspect-problem-inline-without-cid = Ảnh trong multipart/related không có Content-ID nên liên kết cid: không thể tham chiếu đến ảnh này
+inspect-problem-too-many = Đã đạt giới hạn số phần hoặc độ sâu lồng nhau; một số phần có thể bị bỏ qua hoặc gộp lại
 inspect-problem-server-missing = BODYSTRUCTURE của máy chủ không có phần này
-# review: new
 inspect-problem-server-differs = BODYSTRUCTURE của máy chủ ghi { $server }
-# review: new
 inspect-problem-server-extra = BODYSTRUCTURE của máy chủ có các phần mà bản sao này không có: { $sections }
 
 ## Message Properties, its General tab: what Outlook Express showed of a message
 
-# review: new
 properties-type = Loại
-# review: new
 properties-type-message = Thư email
-# review: new
 properties-from = Từ
-# review: new
 properties-location = Thư mục
-# review: new
 properties-location-value = { $folder } trong { $account }
-# review: new
 properties-size = Kích thước
-# review: new
 properties-attachments = Tệp đính kèm
-# review: new
 properties-attachments-none = Không có
-# review: new
 properties-attachments-count = { $count } tệp
-# review: new
 properties-security = Bảo mật
-# review: new
 properties-security-none = Không được ký hoặc mã hóa
-# review: new
 properties-security-signed = Đã ký
-# review: new
 properties-security-encrypted = Đã mã hóa
-# review: new
 properties-sent = Đã gửi
-# review: new
 properties-received = Đã nhận
 
 ## In thư, và phần đầu của thư được trích dẫn trong thư trả lời hoặc chuyển tiếp

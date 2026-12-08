@@ -12,7 +12,6 @@ menu-layout = &Układ
 menu-sort-by = &Sortuj według
 menu-text-size = &Rozmiar tekstu
 menu-folder = &Folder
-# review: new
 menu-advanced = Zaa&wansowane
 menu-insert = Ws&taw
 
@@ -133,13 +132,9 @@ cmd-notify = &Powiadamiaj o nowej poczcie
 cmd-open = &Otwórz Inbox Classic
 cmd-default-app = Ustaw jako &domyślny program pocztowy...
 cmd-view-source = Źródło &wiadomości
-# review: new
 cmd-inspect-message = &Zbadaj wiadomość
-# review: new
 cmd-copy-bodystructure = &Kopiuj BODYSTRUCTURE
-# review: new
 cmd-copy-message-location = Kopiuj &lokalizację wiadomości
-# review: new
 cmd-download-again = &Pobierz wiadomość ponownie
 cmd-ai-agents = &Agenci AI...
 cmd-options = &Opcje...
@@ -151,7 +146,7 @@ cmd-select-all = Zaznacz &wszystko
 cmd-undo = &Cofnij
 cmd-copy = &Kopiuj do folderu...
 cmd-address-book = &Książka adresowa...
-cmd-add-sender-to-book = Dodaj nada&wcę do książki adresowej
+cmd-add-sender-to-book = Dodaj nadawc&ę do książki adresowej
 cmd-import-address-book = Importuj książkę &adresową...
 cmd-export-address-book = &Eksportuj książkę adresową...
 cmd-export-setup = Eksportuj u&stawienia i konta...
@@ -349,42 +344,25 @@ ui-folder-not-deleted = Nie udało się usunąć folderu.
 ui-rename-folder-intro = Wpisz nową nazwę folderu „{ $folder }”.
 ui-properties-of = Właściwości: { $subject }
 ui-internet-headers = Nagłówki internetowe tej wiadomości:
-# review: new
 ui-properties-general = Ogólne
-# review: new
 ui-properties-details = Szczegóły
-# review: new
 ui-properties-source-button = Źródło &wiadomości...
 # the Message Inspector (Message > Advanced > Inspect Message, and View > Message Source): its tabs, the two views of
 # its Structure tab, and the buttons of the strip under them that tells about the selected part
-# review: new
 ui-inspector-structure = Struktura
-# review: new
 ui-inspector-headers = Nagłówki
-# review: new
 ui-inspector-source = Źródło
-# review: new
 ui-inspector-outline = Drzewo
-# review: new
 ui-inspector-wire = Z serwera
 # shows the names of the BODYSTRUCTURE's fields in Wire (not part of what the server sent)
-# review: new
-ui-inspector-hints = Podpowiedzi
-# review: new
+ui-inspector-hints = Nazwy pól
 ui-inspector-copy-bodystructure = Kopiuj BODYSTRUCTURE
-# review: new
 ui-inspector-raw = Surowe
-# review: new
 ui-inspector-decoded = Zdekodowane
-# review: new
 ui-inspector-save-part = Zapisz część jako…
-# review: new
 ui-inspector-copy = Kopiuj
-# review: new
 ui-inspector-copied = Skopiowano
-# review: new
 ui-inspector-parts = Części
-# review: new
 ui-inspector-content = Zawartość zaznaczonej części
 ui-save-messages-in = Wybierz folder do zapisu wiadomości
 ui-save-message-as = Zapisz wiadomość jako

@@ -20,7 +20,7 @@ win-list-loading = Laden...
 
 ## Buttons and words used in many windows
 
-win-delete-button = &Verwijderen
+win-delete-button = Verwi&jderen
 win-find-label = &Zoeken:
 win-save-as-button = Opslaan &als...
 win-too-many-files = Te veel bestanden tegelijk: kies er minder.
@@ -72,17 +72,11 @@ win-messages-not-forwarded = De berichten konden niet worden doorgestuurd.
 ## The Message Inspector (Message > Advanced > Inspect Message): the headings of its outline's columns, and the
 ## words in its Source tab's find box before anything is typed
 
-# review: new
 win-inspector-column-part = Onderdeel
-# review: new
 win-inspector-column-type = Type
-# review: new
 win-inspector-column-encoding = Codering
-# review: new
 win-inspector-column-size = Grootte
-# review: new
 win-inspector-column-details = Details
-# review: new
 win-inspector-find-cue = Zoeken in de bron
 
 ## Accounts

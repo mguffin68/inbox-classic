@@ -1,19 +1,19 @@
 <h1>Inspect a message’s parts</h1>
-<p class="summary">See how a message is built: its parts, the server’s BODYSTRUCTURE, its headers and its source, and what is wrong with them.</p>
+<p class="summary">Examine a message’s parts, headers, source and server structure, and check for problems.</p>
 <p>To inspect the selected message, choose <b data-text="menu-message"></b> &gt; <b data-text="menu-advanced"></b> &gt; <b data-text="cmd-inspect-message"></b> (<kbd data-command="inspect_message"></kbd>). The same submenu is on the message’s right-click menu. The Message Inspector opens with three tabs:</p>
 <ul>
-    <li><b data-text="ui-inspector-structure"></b>: every part as a tree, with its IMAP part number, type, encoding, size, file name and Content-ID. <b data-text="ui-inspector-outline"></b> shows the parts of the copy on this computer; attached messages are opened too. <b data-text="ui-inspector-wire"></b> shows the server’s own BODYSTRUCTURE, a part a line. <b data-text="ui-inspector-hints"></b> names each field; <b data-text="ui-inspector-copy-bodystructure"></b> copies it without the names.</li>
+    <li><b data-text="ui-inspector-structure"></b>: every part as a tree, with its IMAP part number, type, encoding, size, file name and Content-ID. <b data-text="ui-inspector-outline"></b> shows the parts of the copy on this computer; unencoded attached messages can be expanded too. <b data-text="ui-inspector-wire"></b> shows the server’s own BODYSTRUCTURE, one part per line. <b data-text="ui-inspector-hints"></b> names each field; <b data-text="ui-inspector-copy-bodystructure"></b> copies it without the names.</li>
     <li><b data-text="ui-inspector-headers"></b>: the selected part’s headers, each with its line number in the message.</li>
-    <li><b data-text="ui-inspector-source"></b>: the whole message, the selected part’s lines highlighted. <b data-text="menu-view"></b> &gt; <b data-text="cmd-view-source"></b> opens this tab.</li>
+    <li><b data-text="ui-inspector-source"></b>: the message source, up to 4 MiB, with the selected part’s visible lines highlighted. <b data-text="menu-view"></b> &gt; <b data-text="cmd-view-source"></b> opens this tab.</li>
 </ul>
-<p>Choosing a part in any tab selects it in all of them. Under the tabs, the selected part’s IMAP names and a ready <code>UID FETCH</code> command can be copied. <b data-text="ui-inspector-raw"></b> shows its content as sent, <b data-text="ui-inspector-decoded"></b> as decoded: text in its character set, anything else as hexadecimal. Nothing is displayed as a web page. <b data-text="ui-inspector-save-part"></b> saves the decoded part as a file.</p>
+<p>Choosing a part in any tab selects it in all of them. Under the tabs, the selected part’s IMAP names and a <code>UID FETCH</code> command can be copied. <b data-text="ui-inspector-raw"></b> shows its content as sent, <b data-text="ui-inspector-decoded"></b> as decoded: text in its character set, anything else as hexadecimal. Nothing is displayed as a web page. <b data-text="ui-inspector-save-part"></b> saves the full part as a file, decoding its transfer encoding where applicable.</p>
 <h2>Problems</h2>
-<p>A part with a problem is marked in the outline, and the problems button above it lists them all. The Message Inspector reports lines longer than the 998 characters mail allows, a missing boundary, 8-bit data marked 7bit, <code>cid:</code> links that no part answers, and parts where the server’s BODYSTRUCTURE disagrees with the copy on this computer. A note is worth knowing but is not an error.</p>
+<p>A part with a problem is marked in the outline, and the problems button above it lists them all. The Message Inspector reports lines exceeding the 998-byte limit, missing boundaries, 8-bit data marked 7bit, <code>cid:</code> links with no matching part, and parts where the server’s BODYSTRUCTURE disagrees with the copy on this computer. A note is worth knowing but is not an error.</p>
 <h2>Other advanced commands</h2>
 <table>
     <tr><th>Command</th><th>Does</th></tr>
     <tr><td><b data-text="cmd-copy-bodystructure"></b></td><td>Copies the server’s BODYSTRUCTURE of the message as one line</td></tr>
     <tr><td><b data-text="cmd-copy-message-location"></b></td><td>Copies where the message is on its server, as an IMAP URL (RFC 5092)</td></tr>
-    <tr><td><b data-text="cmd-download-again"></b></td><td>Replaces the copy on this computer with a new one from the server</td></tr>
+    <tr><td><b data-text="cmd-download-again"></b></td><td>Discards the local copy and requests another download from the server</td></tr>
 </table>
 <nav class="related"><a href="topic:save-print-import"></a> <a href="topic:message-not-shown"></a> <a href="topic:data-storage"></a></nav>

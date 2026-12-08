@@ -15,8 +15,7 @@ menu-layout = &Esquema
 menu-sort-by = &Ordenar por
 menu-text-size = &Tamanho do texto
 menu-folder = &Pasta
-# review: new
-menu-advanced = &Avançado
+menu-advanced = Avan&çado
 menu-insert = &Inserir
 
 ## The commands of the menus, the toolbar and the tray (core/commands.toml)
@@ -126,13 +125,9 @@ cmd-notify = &Notificar a chegada de correio
 cmd-open = &Abrir o Inbox Classic
 cmd-default-app = Definir como aplicação de correio &predefinida...
 cmd-view-source = &Código-fonte da mensagem
-# review: new
 cmd-inspect-message = &Inspecionar mensagem
-# review: new
 cmd-copy-bodystructure = Copiar &BODYSTRUCTURE
-# review: new
 cmd-copy-message-location = Copiar &localização da mensagem
-# review: new
 cmd-download-again = &Transferir novamente a mensagem
 cmd-ai-agents = &Agentes de IA...
 cmd-options = &Opções...
@@ -339,42 +334,25 @@ ui-folder-not-deleted = Não foi possível eliminar a pasta.
 ui-rename-folder-intro = Introduza um novo nome para a pasta «{ $folder }».
 ui-properties-of = Propriedades de { $subject }
 ui-internet-headers = Cabeçalhos da Internet desta mensagem:
-# review: new
 ui-properties-general = Geral
-# review: new
 ui-properties-details = Detalhes
-# review: new
 ui-properties-source-button = &Código-fonte da mensagem...
 # the Message Inspector (Message > Advanced > Inspect Message, and View > Message Source): its tabs, the two views of
 # its Structure tab, and the buttons of the strip under them that tells about the selected part
-# review: new
 ui-inspector-structure = Estrutura
-# review: new
 ui-inspector-headers = Cabeçalhos
-# review: new
 ui-inspector-source = Código-fonte
-# review: new
 ui-inspector-outline = Árvore
-# review: new
 ui-inspector-wire = Servidor
 # shows the names of the BODYSTRUCTURE's fields in Wire (not part of what the server sent)
-# review: new
 ui-inspector-hints = Anotações
-# review: new
 ui-inspector-copy-bodystructure = Copiar BODYSTRUCTURE
-# review: new
 ui-inspector-raw = Em bruto
-# review: new
 ui-inspector-decoded = Descodificado
-# review: new
 ui-inspector-save-part = Guardar parte como…
-# review: new
 ui-inspector-copy = Copiar
-# review: new
 ui-inspector-copied = Copiado
-# review: new
 ui-inspector-parts = Partes
-# review: new
 ui-inspector-content = Conteúdo da parte selecionada
 ui-save-messages-in = Guardar mensagens em
 ui-save-message-as = Guardar mensagem como

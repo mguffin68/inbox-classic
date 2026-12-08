@@ -80,17 +80,11 @@ win-messages-not-forwarded = Poruke nije moguće proslediti.
 ## The Message Inspector (Message > Advanced > Inspect Message): the headings of its outline's columns, and the
 ## words in its Source tab's find box before anything is typed
 
-# review: new
 win-inspector-column-part = Deo
-# review: new
 win-inspector-column-type = Tip
-# review: new
 win-inspector-column-encoding = Kodiranje
-# review: new
 win-inspector-column-size = Veličina
-# review: new
 win-inspector-column-details = Detalji
-# review: new
 win-inspector-find-cue = Pronađi u izvornom kodu
 
 ## Accounts

@@ -13,8 +13,7 @@ menu-layout = Pos&tavitev
 menu-sort-by = Razvrsti p&o
 menu-text-size = &Velikost besedila
 menu-folder = &Mapa
-# review: new
-menu-advanced = Doda&tno
+menu-advanced = D&odatno
 menu-insert = &Vstavi
 
 ## The commands of the menus, the toolbar and the tray (core/commands.toml)
@@ -27,7 +26,7 @@ cmd-mark-unread = Označi kot &neprebrano
 cmd-pictures = Prenesi s&like
 cmd-about = &O programu Inbox Classic
 cmd-new-mail = &Novo sporočilo
-cmd-reply = &Odgovori pošiljatelju
+cmd-reply = Od&govori pošiljatelju
 cmd-reply-all = Odgovori &vsem
 cmd-forward = &Posreduj
 cmd-help = &Vsebina
@@ -134,13 +133,9 @@ cmd-notify = O&bvesti o novi pošti
 cmd-open = &Odpri Inbox Classic
 cmd-default-app = Nastavi kot pri&vzeti poštni program...
 cmd-view-source = &Izvorna koda sporočila
-# review: new
 cmd-inspect-message = &Preglej sporočilo
-# review: new
 cmd-copy-bodystructure = Kopiraj &BODYSTRUCTURE
-# review: new
 cmd-copy-message-location = Kopiraj &lokacijo sporočila
-# review: new
 cmd-download-again = &Znova prenesi sporočilo
 cmd-ai-agents = &Agenti UI...
 cmd-options = &Možnosti...
@@ -351,42 +346,25 @@ ui-folder-not-deleted = Mape ni bilo mogoče izbrisati.
 ui-rename-folder-intro = Vnesite novo ime za mapo »{ $folder }«.
 ui-properties-of = Lastnosti: { $subject }
 ui-internet-headers = Internetne glave tega sporočila:
-# review: new
 ui-properties-general = Splošno
-# review: new
 ui-properties-details = Podrobnosti
-# review: new
 ui-properties-source-button = &Izvorna koda sporočila...
 # the Message Inspector (Message > Advanced > Inspect Message, and View > Message Source): its tabs, the two views of
 # its Structure tab, and the buttons of the strip under them that tells about the selected part
-# review: new
 ui-inspector-structure = Zgradba
-# review: new
 ui-inspector-headers = Glave
-# review: new
 ui-inspector-source = Izvorna koda
-# review: new
 ui-inspector-outline = Drevo
-# review: new
 ui-inspector-wire = Strežnik
 # shows the names of the BODYSTRUCTURE's fields in Wire (not part of what the server sent)
-# review: new
 ui-inspector-hints = Oznake
-# review: new
 ui-inspector-copy-bodystructure = Kopiraj BODYSTRUCTURE
-# review: new
 ui-inspector-raw = Izvirno
-# review: new
 ui-inspector-decoded = Dekodirano
-# review: new
 ui-inspector-save-part = Shrani del kot…
-# review: new
 ui-inspector-copy = Kopiraj
-# review: new
 ui-inspector-copied = Kopirano
-# review: new
 ui-inspector-parts = Deli
-# review: new
 ui-inspector-content = Vsebina izbranega dela
 ui-save-messages-in = Mapa za shranjevanje sporočil
 ui-save-message-as = Shrani sporočilo kot

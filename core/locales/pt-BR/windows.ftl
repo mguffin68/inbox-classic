@@ -73,17 +73,11 @@ win-messages-not-forwarded = Não foi possível encaminhar as mensagens.
 ## The Message Inspector (Message > Advanced > Inspect Message): the headings of its outline's columns, and the
 ## words in its Source tab's find box before anything is typed
 
-# review: new
 win-inspector-column-part = Parte
-# review: new
 win-inspector-column-type = Tipo
-# review: new
 win-inspector-column-encoding = Codificação
-# review: new
 win-inspector-column-size = Tamanho
-# review: new
 win-inspector-column-details = Detalhes
-# review: new
 win-inspector-find-cue = Localizar no código-fonte
 
 ## Accounts

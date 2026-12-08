@@ -1,20 +1,19 @@
-<!--review-->
 <h1>메시지 부분 검사</h1>
-<p class="summary">메시지의 구성을 확인합니다. 부분, 서버의 BODYSTRUCTURE, 머리글, 원본과 그 안의 문제를 볼 수 있습니다.</p>
+<p class="summary">메시지의 부분, 머리글, 원본, 서버 구조를 살펴보고 문제를 확인합니다.</p>
 <p>선택한 메시지를 검사하려면 <b data-text="menu-message"></b> &gt; <b data-text="menu-advanced"></b> &gt; <b data-text="cmd-inspect-message"></b>를 선택합니다(<kbd data-command="inspect_message"></kbd>). 메시지를 마우스 오른쪽 단추로 클릭할 때 나타나는 메뉴에도 같은 하위 메뉴가 있습니다. 메시지 검사기가 열리고 탭 세 개가 표시됩니다.</p>
 <ul>
-    <li><b data-text="ui-inspector-structure"></b>: 모든 부분을 트리로 표시하고, 각 부분의 IMAP 부분 번호, 형식, 인코딩, 크기, 파일 이름, Content-ID를 보여 줍니다. <b data-text="ui-inspector-outline"></b>는 이 컴퓨터에 있는 사본의 부분을 표시하며, 첨부된 메시지도 펼쳐서 보여 줍니다. <b data-text="ui-inspector-wire"></b>는 서버 자체의 BODYSTRUCTURE를 한 줄에 한 부분씩 표시합니다. <b data-text="ui-inspector-hints"></b>는 각 필드의 이름을 표시하고, <b data-text="ui-inspector-copy-bodystructure"></b>는 이름 없이 복사합니다.</li>
+    <li><b data-text="ui-inspector-structure"></b>: 모든 부분을 트리로 표시하고, 각 부분의 IMAP 부분 번호, 형식, 인코딩, 크기, 파일 이름, Content-ID를 보여 줍니다. <b data-text="ui-inspector-outline"></b>는 이 컴퓨터에 있는 사본의 부분을 표시하며, 인코딩되지 않은 첨부 메시지도 펼쳐서 볼 수 있습니다. <b data-text="ui-inspector-wire"></b>는 서버 자체의 BODYSTRUCTURE를 한 줄에 한 부분씩 표시합니다. <b data-text="ui-inspector-hints"></b>는 각 필드의 이름을 표시하고, <b data-text="ui-inspector-copy-bodystructure"></b>는 이름 없이 복사합니다.</li>
     <li><b data-text="ui-inspector-headers"></b>: 선택한 부분의 머리글을 메시지 안에서의 줄 번호와 함께 표시합니다.</li>
-    <li><b data-text="ui-inspector-source"></b>: 메시지 전체를 표시하고, 선택한 부분의 줄을 강조 표시합니다. <b data-text="menu-view"></b> &gt; <b data-text="cmd-view-source"></b>을 선택하면 이 탭이 열립니다.</li>
+    <li><b data-text="ui-inspector-source"></b>: 메시지 원본을 4MiB까지 표시하고, 선택한 부분 중 표시 범위 안의 줄을 강조 표시합니다. <b data-text="menu-view"></b> &gt; <b data-text="cmd-view-source"></b>을 선택하면 이 탭이 열립니다.</li>
 </ul>
-<p>어느 탭에서든 부분을 선택하면 모든 탭에서 그 부분이 선택됩니다. 탭 아래에서는 선택한 부분의 IMAP 이름과 바로 쓸 수 있는 <code>UID FETCH</code> 명령을 복사할 수 있습니다. <b data-text="ui-inspector-raw"></b>는 내용을 보낸 그대로 표시하고, <b data-text="ui-inspector-decoded"></b>은 디코딩하여 표시합니다. 텍스트는 해당 문자 집합으로, 그 밖의 내용은 16진수로 표시합니다. 어떤 내용도 웹 페이지로 표시되지 않습니다. <b data-text="ui-inspector-save-part"></b>은 디코딩한 부분을 파일로 저장합니다.</p>
+<p>어느 탭에서든 부분을 선택하면 모든 탭에서 그 부분이 선택됩니다. 탭 아래에서는 선택한 부분의 IMAP 이름과 바로 쓸 수 있는 <code>UID FETCH</code> 명령을 복사할 수 있습니다. <b data-text="ui-inspector-raw"></b>는 내용을 보낸 그대로 표시하고, <b data-text="ui-inspector-decoded"></b>은 디코딩하여 표시합니다. 텍스트는 해당 문자 집합으로, 그 밖의 내용은 16진수로 표시합니다. 어떤 내용도 웹 페이지로 표시되지 않습니다. <b data-text="ui-inspector-save-part"></b>은 부분 전체를 파일로 저장하며, 필요한 경우 전송 인코딩을 디코딩합니다.</p>
 <h2>문제</h2>
-<p>문제가 있는 부분은 개요에 표시되고, 그 위의 문제 단추를 누르면 모든 문제가 나열됩니다. 메시지 검사기는 메일에서 허용하는 998자를 넘는 줄, 누락된 경계, 7bit로 표시된 8-bit 데이터, 어느 부분과도 연결되지 않는 <code>cid:</code> 링크, 서버의 BODYSTRUCTURE가 이 컴퓨터의 사본과 다른 부분을 알려 줍니다. 참고 사항은 알아 두면 좋은 정보이며 오류는 아닙니다.</p>
+<p>문제가 있는 부분은 개요에 표시되고, 그 위의 문제 단추를 누르면 모든 문제가 나열됩니다. 메시지 검사기는 998바이트 제한을 초과하는 줄, 누락된 경계, 7bit로 표시된 8-bit 데이터, 어느 부분과도 연결되지 않는 <code>cid:</code> 링크, 서버의 BODYSTRUCTURE가 이 컴퓨터의 사본과 다른 부분을 알려 줍니다. 참고 사항은 알아 두면 좋은 정보이며 오류는 아닙니다.</p>
 <h2>기타 고급 명령</h2>
 <table>
     <tr><th>명령</th><th>기능</th></tr>
     <tr><td><b data-text="cmd-copy-bodystructure"></b></td><td>서버에 있는 메시지의 BODYSTRUCTURE를 한 줄로 복사합니다</td></tr>
     <tr><td><b data-text="cmd-copy-message-location"></b></td><td>서버에서 메시지가 있는 위치를 IMAP URL(RFC 5092)로 복사합니다</td></tr>
-    <tr><td><b data-text="cmd-download-again"></b></td><td>이 컴퓨터에 있는 사본을 서버에서 새로 받은 사본으로 바꿉니다</td></tr>
+    <tr><td><b data-text="cmd-download-again"></b></td><td>로컬 사본을 버리고 서버에 다시 다운로드를 요청합니다</td></tr>
 </table>
-<nav class="related"><a href="topic:save-print-import"></a> <a href="topic:message-not-shown"></a> <a href="topic:data-storage"></a></nav><!--/review-->
+<nav class="related"><a href="topic:save-print-import"></a> <a href="topic:message-not-shown"></a> <a href="topic:data-storage"></a></nav>

@@ -15,8 +15,7 @@ menu-layout = &Оформление
 menu-sort-by = &Сортиране по
 menu-text-size = &Размер на текста
 menu-folder = &Папка
-# review: new
-menu-advanced = &Допълнителни
+menu-advanced = Допъ&лнителни
 menu-insert = &Вмъкване
 
 ## The commands of the menus, the toolbar and the tray (core/commands.toml)
@@ -126,13 +125,9 @@ cmd-notify = &Уведомяване за нова поща
 cmd-open = &Отваряне на Inbox Classic
 cmd-default-app = &Задаване като пощенска програма по подразбиране...
 cmd-view-source = Източни&к на съобщението
-# review: new
 cmd-inspect-message = &Инспектиране на съобщението
-# review: new
 cmd-copy-bodystructure = &Копиране на BODYSTRUCTURE
-# review: new
 cmd-copy-message-location = Копиране на &местоположението на съобщението
-# review: new
 cmd-download-again = &Повторно изтегляне на съобщението
 cmd-ai-agents = ИИ а&генти...
 cmd-options = &Опции...
@@ -339,42 +334,25 @@ ui-folder-not-deleted = Папката не можа да бъде изтрит�
 ui-rename-folder-intro = Въведете ново име за папката „{ $folder }“.
 ui-properties-of = Свойства на { $subject }
 ui-internet-headers = Интернет заглавки на това съобщение:
-# review: new
 ui-properties-general = Общи
-# review: new
 ui-properties-details = Подробности
-# review: new
 ui-properties-source-button = Източни&к на съобщението...
 # the Message Inspector (Message > Advanced > Inspect Message, and View > Message Source): its tabs, the two views of
 # its Structure tab, and the buttons of the strip under them that tells about the selected part
-# review: new
 ui-inspector-structure = Структура
-# review: new
 ui-inspector-headers = Заглавки
-# review: new
 ui-inspector-source = Източник
-# review: new
 ui-inspector-outline = Дърво
-# review: new
 ui-inspector-wire = От сървъра
 # shows the names of the BODYSTRUCTURE's fields in Wire (not part of what the server sent)
-# review: new
-ui-inspector-hints = Подсказки
-# review: new
+ui-inspector-hints = Имена на полетата
 ui-inspector-copy-bodystructure = Копиране на BODYSTRUCTURE
-# review: new
 ui-inspector-raw = Необработено
-# review: new
 ui-inspector-decoded = Декодирано
-# review: new
 ui-inspector-save-part = Запазване на частта като…
-# review: new
 ui-inspector-copy = Копиране
-# review: new
 ui-inspector-copied = Копирано
-# review: new
 ui-inspector-parts = Части
-# review: new
 ui-inspector-content = Съдържание на избраната част
 ui-save-messages-in = Папка за запазване на съобщенията
 ui-save-message-as = Запазване на съобщението като

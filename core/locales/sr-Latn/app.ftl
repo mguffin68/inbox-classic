@@ -16,8 +16,7 @@ menu-layout = &Raspored
 menu-sort-by = &Sortiraj po
 menu-text-size = &Veličina teksta
 menu-folder = &Fascikla
-# review: new
-menu-advanced = Nap&redno
+menu-advanced = N&apredno
 menu-insert = Um&etni
 
 ## The commands of the menus, the toolbar and the tray (core/commands.toml)
@@ -53,7 +52,7 @@ cmd-properties = Svo&jstva
 cmd-mark-all-read = Označi &sve kao pročitano
 cmd-junk = Ozna&či kao neželjenu poštu
 cmd-not-junk = Označi kao po&željnu poštu
-cmd-archive = &Arhiviraj
+cmd-archive = Ar&hiviraj
 cmd-watch-conversation = Pra&ti razgovor
 cmd-ignore-conversation = Zan&emari razgovor
 cmd-next-message = Sledeća por&uka
@@ -133,13 +132,9 @@ cmd-notify = O&baveštenja o novoj pošti
 cmd-open = &Otvori Inbox Classic
 cmd-default-app = Postavi kao podra&zumevanu aplikaciju za poštu...
 cmd-view-source = Izvorni &kod poruke
-# review: new
 cmd-inspect-message = &Pregledaj poruku
-# review: new
 cmd-copy-bodystructure = Kopiraj &BODYSTRUCTURE
-# review: new
 cmd-copy-message-location = Kopiraj &lokaciju poruke
-# review: new
 cmd-download-again = P&onovo preuzmi poruku
 cmd-ai-agents = &AI agenti...
 cmd-options = &Opcije...
@@ -348,42 +343,25 @@ ui-folder-not-deleted = Fasciklu nije moguće izbrisati.
 ui-rename-folder-intro = Unesite novi naziv za fasciklu „{ $folder }“.
 ui-properties-of = Svojstva: { $subject }
 ui-internet-headers = Internet zaglavlja ove poruke:
-# review: new
 ui-properties-general = Opšte
-# review: new
 ui-properties-details = Detalji
-# review: new
 ui-properties-source-button = Izvorni &kod poruke...
 # the Message Inspector (Message > Advanced > Inspect Message, and View > Message Source): its tabs, the two views of
 # its Structure tab, and the buttons of the strip under them that tells about the selected part
-# review: new
 ui-inspector-structure = Struktura
-# review: new
 ui-inspector-headers = Zaglavlja
-# review: new
 ui-inspector-source = Izvorni kod
-# review: new
 ui-inspector-outline = Stablo
-# review: new
 ui-inspector-wire = Server
 # shows the names of the BODYSTRUCTURE's fields in Wire (not part of what the server sent)
-# review: new
 ui-inspector-hints = Oznake
-# review: new
 ui-inspector-copy-bodystructure = Kopiraj BODYSTRUCTURE
-# review: new
 ui-inspector-raw = Izvorno
-# review: new
 ui-inspector-decoded = Dekodirano
-# review: new
 ui-inspector-save-part = Sačuvaj deo kao…
-# review: new
 ui-inspector-copy = Kopiraj
-# review: new
 ui-inspector-copied = Kopirano
-# review: new
 ui-inspector-parts = Delovi
-# review: new
 ui-inspector-content = Sadržaj izabranog dela
 ui-save-messages-in = Sačuvaj poruke u
 ui-save-message-as = Sačuvaj poruku kao

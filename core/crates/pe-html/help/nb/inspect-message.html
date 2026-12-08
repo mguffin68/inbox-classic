@@ -1,20 +1,19 @@
-<!--review-->
 <h1>Undersøk delene i en melding</h1>
-<p class="summary">Se hvordan en melding er bygd opp: delene, BODYSTRUCTURE fra serveren, hodene og kilden, og hva som er feil med dem.</p>
+<p class="summary">Undersøk delene, meldingshodene, kilden og serverstrukturen til en melding, og se etter problemer.</p>
 <p>Velg <b data-text="menu-message"></b> &gt; <b data-text="menu-advanced"></b> &gt; <b data-text="cmd-inspect-message"></b> (<kbd data-command="inspect_message"></kbd>) for å undersøke den valgte meldingen. Den samme undermenyen finnes på høyreklikkmenyen til meldingen. Meldingsinspektøren åpnes med tre faner:</p>
 <ul>
-    <li><b data-text="ui-inspector-structure"></b>: hver del som et tre, med IMAP-delnummer, type, koding, størrelse, filnavn og Content-ID. <b data-text="ui-inspector-outline"></b> viser delene i kopien på denne datamaskinen; vedlagte meldinger åpnes også. <b data-text="ui-inspector-wire"></b> viser serverens egen BODYSTRUCTURE, én del per linje. <b data-text="ui-inspector-hints"></b> gir hvert felt et navn; <b data-text="ui-inspector-copy-bodystructure"></b> kopierer den uten navnene.</li>
-    <li><b data-text="ui-inspector-headers"></b>: hodene til den valgte delen, hvert med sitt linjenummer i meldingen.</li>
-    <li><b data-text="ui-inspector-source"></b>: hele meldingen, med linjene til den valgte delen uthevet. <b data-text="menu-view"></b> &gt; <b data-text="cmd-view-source"></b> åpner denne fanen.</li>
+    <li><b data-text="ui-inspector-structure"></b>: alle delene i en trestruktur, med IMAP-delnummer, type, koding, størrelse, filnavn og Content-ID. <b data-text="ui-inspector-outline"></b> viser delene i kopien på denne datamaskinen; vedlagte meldinger uten overføringskoding kan også utvides. <b data-text="ui-inspector-wire"></b> viser serverens egen BODYSTRUCTURE, én del per linje. <b data-text="ui-inspector-hints"></b> gir hvert felt et navn; <b data-text="ui-inspector-copy-bodystructure"></b> kopierer den uten navnene.</li>
+    <li><b data-text="ui-inspector-headers"></b>: hodefeltene til den valgte delen, hvert med sitt linjenummer i meldingen.</li>
+    <li><b data-text="ui-inspector-source"></b>: meldingskilden, opptil 4 MiB, med de synlige linjene til den valgte delen uthevet. <b data-text="menu-view"></b> &gt; <b data-text="cmd-view-source"></b> åpner denne fanen.</li>
 </ul>
-<p>Når du velger en del på en fane, velges den på alle fanene. Under fanene kan du kopiere IMAP-navnene til den valgte delen og en ferdig <code>UID FETCH</code>-kommando. <b data-text="ui-inspector-raw"></b> viser innholdet slik det ble sendt, <b data-text="ui-inspector-decoded"></b> dekodet: tekst i sitt tegnsett, alt annet heksadesimalt. Ingenting vises som en nettside. <b data-text="ui-inspector-save-part"></b> lagrer den dekodede delen som en fil.</p>
+<p>Når du velger en del på en fane, velges den på alle fanene. Under fanene kan du kopiere IMAP-navnene til den valgte delen og en ferdig <code>UID FETCH</code>-kommando. <b data-text="ui-inspector-raw"></b> viser innholdet slik det ble sendt, <b data-text="ui-inspector-decoded"></b> dekodet: tekst i sitt tegnsett, alt annet heksadesimalt. Ingenting vises som en nettside. <b data-text="ui-inspector-save-part"></b> lagrer hele delen som en fil og dekoder overføringskodingen der det er aktuelt.</p>
 <h2>Problemer</h2>
-<p>En del med et problem er merket i oversikten, og problemknappen over den viser alle sammen. Meldingsinspektøren melder fra om linjer som er lengre enn de 998 tegnene e-post tillater, en manglende boundary, 8-bit-data merket 7bit, <code>cid:</code>-lenker som ingen del svarer til, og deler der BODYSTRUCTURE fra serveren ikke stemmer med kopien på denne datamaskinen. En merknad er verdt å vite om, men er ikke en feil.</p>
+<p>En del med et problem er merket i oversikten, og problemknappen over den viser alle sammen. Meldingsinspektøren melder fra om linjer som overskrider grensen på 998 byte, manglende skilletegn (boundary), 8-bit-data merket 7bit, <code>cid:</code>-lenker som ingen del svarer til, og deler der BODYSTRUCTURE fra serveren ikke stemmer med kopien på denne datamaskinen. En merknad er verdt å vite om, men er ikke en feil.</p>
 <h2>Andre avanserte kommandoer</h2>
 <table>
     <tr><th>Kommando</th><th>Gjør</th></tr>
     <tr><td><b data-text="cmd-copy-bodystructure"></b></td><td>Kopierer BODYSTRUCTURE for meldingen fra serveren som én linje</td></tr>
     <tr><td><b data-text="cmd-copy-message-location"></b></td><td>Kopierer hvor meldingen ligger på serveren, som en IMAP-URL (RFC 5092)</td></tr>
-    <tr><td><b data-text="cmd-download-again"></b></td><td>Erstatter kopien på denne datamaskinen med en ny fra serveren</td></tr>
+    <tr><td><b data-text="cmd-download-again"></b></td><td>Forkaster den lokale kopien og ber om en ny nedlasting fra serveren</td></tr>
 </table>
-<nav class="related"><a href="topic:save-print-import"></a> <a href="topic:message-not-shown"></a> <a href="topic:data-storage"></a></nav><!--/review-->
+<nav class="related"><a href="topic:save-print-import"></a> <a href="topic:message-not-shown"></a> <a href="topic:data-storage"></a></nav>

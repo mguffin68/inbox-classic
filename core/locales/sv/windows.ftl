@@ -71,17 +71,11 @@ win-messages-not-forwarded = Det gick inte att vidarebefordra meddelandena.
 ## The Message Inspector (Message > Advanced > Inspect Message): the headings of its outline's columns, and the
 ## words in its Source tab's find box before anything is typed
 
-# review: new
 win-inspector-column-part = Del
-# review: new
 win-inspector-column-type = Typ
-# review: new
 win-inspector-column-encoding = Kodning
-# review: new
 win-inspector-column-size = Storlek
-# review: new
 win-inspector-column-details = Detaljer
-# review: new
 win-inspector-find-cue = Sök i källkoden
 
 ## Accounts
