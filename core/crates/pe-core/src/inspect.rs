@@ -375,7 +375,7 @@ impl Inspection {
                 self.wire_fetching = true;
             }
             Wire::Failed(reason) => {
-                self.wire_state = tr_args(Text::InspectWireFailed, &[("reason", reason.as_str().into())])
+                self.wire_state = tr_args(Text::InspectWireFailed, &[("reason", shown(reason).as_str().into())])
             }
         }
         self.sort_problems();

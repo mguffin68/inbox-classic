@@ -981,8 +981,11 @@ void ProblemsMenu(Inspector& state) {
     GetWindowRect(state.problems, &button);
     UINT chosen = TrackPopupMenu(menu, TPM_RETURNCMD | TPM_RIGHTALIGN | TPM_TOPALIGN, button.right, button.bottom, 0, state.hwnd, nullptr);
     DestroyMenu(menu);
-    if (chosen >= kProblemItem && chosen < kProblemItem + count) {
-        const PeProblem* problem = pe_inspection_problem(state.inspection.get(), chosen - kProblemItem);
+    // the inspection may have been refreshed while the menu was open: its problems are read again
+    const PeProblem* problem = chosen >= kProblemItem && state.inspection
+                                   ? pe_inspection_problem(state.inspection.get(), chosen - kProblemItem)
+                                   : nullptr;
+    if (problem) {
         Select(state, problem->part);
         SetFocus(state.wire ? state.wireView : state.list);
     }
