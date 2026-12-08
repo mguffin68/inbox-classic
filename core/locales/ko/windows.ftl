@@ -57,6 +57,22 @@ win-rename = 이름 바꾸기(&R)...
 win-messages-not-saved = 메시지를 저장할 수 없습니다.
 win-messages-not-forwarded = 메시지를 전달할 수 없습니다.
 
+## The Message Inspector (Message > Advanced > Inspect Message): the headings of its outline's columns, and the
+## words in its Source tab's find box before anything is typed
+
+# review: new
+win-inspector-column-part = 부분
+# review: new
+win-inspector-column-type = 유형
+# review: new
+win-inspector-column-encoding = 인코딩
+# review: new
+win-inspector-column-size = 크기
+# review: new
+win-inspector-column-details = 세부 정보
+# review: new
+win-inspector-find-cue = 원본에서 찾기
+
 ## 계정
 
 win-sign-in-google = Google 계정으로 로그인

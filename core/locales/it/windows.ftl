@@ -69,6 +69,22 @@ win-rename = &Rinomina...
 win-messages-not-saved = Non è stato possibile salvare i messaggi.
 win-messages-not-forwarded = Non è stato possibile inoltrare i messaggi.
 
+## The Message Inspector (Message > Advanced > Inspect Message): the headings of its outline's columns, and the
+## words in its Source tab's find box before anything is typed
+
+# review: new
+win-inspector-column-part = Parte
+# review: new
+win-inspector-column-type = Tipo
+# review: new
+win-inspector-column-encoding = Codifica
+# review: new
+win-inspector-column-size = Dimensione
+# review: new
+win-inspector-column-details = Dettagli
+# review: new
+win-inspector-find-cue = Trova nell’origine
+
 ## Accounts
 
 win-sign-in-google = Accedi con Google

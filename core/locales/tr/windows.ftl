@@ -69,6 +69,22 @@ win-rename = Yeniden &Adlandır...
 win-messages-not-saved = İletiler kaydedilemedi.
 win-messages-not-forwarded = İletiler iletilemedi.
 
+## The Message Inspector (Message > Advanced > Inspect Message): the headings of its outline's columns, and the
+## words in its Source tab's find box before anything is typed
+
+# review: new
+win-inspector-column-part = Bölüm
+# review: new
+win-inspector-column-type = Tür
+# review: new
+win-inspector-column-encoding = Kodlama
+# review: new
+win-inspector-column-size = Boyut
+# review: new
+win-inspector-column-details = Ayrıntılar
+# review: new
+win-inspector-find-cue = Kaynakta bul
+
 ## Hesaplar
 
 win-sign-in-google = Google ile oturum açın

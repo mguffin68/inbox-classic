@@ -72,6 +72,22 @@ win-rename = &Přejmenovat...
 win-messages-not-saved = Zprávy nelze uložit.
 win-messages-not-forwarded = Zprávy nelze přeposlat.
 
+## The Message Inspector (Message > Advanced > Inspect Message): the headings of its outline's columns, and the
+## words in its Source tab's find box before anything is typed
+
+# review: new
+win-inspector-column-part = Část
+# review: new
+win-inspector-column-type = Typ
+# review: new
+win-inspector-column-encoding = Kódování
+# review: new
+win-inspector-column-size = Velikost
+# review: new
+win-inspector-column-details = Podrobnosti
+# review: new
+win-inspector-find-cue = Najít ve zdroji
+
 ## Accounts
 
 win-sign-in-google = Přihlásit se přes Google

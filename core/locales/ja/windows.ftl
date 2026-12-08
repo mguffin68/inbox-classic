@@ -54,6 +54,22 @@ win-rename = 名前の変更(&R)...
 win-messages-not-saved = メッセージを保存できませんでした。
 win-messages-not-forwarded = メッセージを転送できませんでした。
 
+## The Message Inspector (Message > Advanced > Inspect Message): the headings of its outline's columns, and the
+## words in its Source tab's find box before anything is typed
+
+# review: new
+win-inspector-column-part = パート
+# review: new
+win-inspector-column-type = 種類
+# review: new
+win-inspector-column-encoding = エンコード
+# review: new
+win-inspector-column-size = サイズ
+# review: new
+win-inspector-column-details = 詳細
+# review: new
+win-inspector-find-cue = ソース内を検索
+
 ## Accounts
 
 win-sign-in-google = Googleでサインイン

@@ -75,6 +75,22 @@ win-rename = &Redenumire...
 win-messages-not-saved = Mesajele nu au putut fi salvate.
 win-messages-not-forwarded = Mesajele nu au putut fi redirecționate.
 
+## The Message Inspector (Message > Advanced > Inspect Message): the headings of its outline's columns, and the
+## words in its Source tab's find box before anything is typed
+
+# review: new
+win-inspector-column-part = Parte
+# review: new
+win-inspector-column-type = Tip
+# review: new
+win-inspector-column-encoding = Codificare
+# review: new
+win-inspector-column-size = Mărime
+# review: new
+win-inspector-column-details = Detalii
+# review: new
+win-inspector-find-cue = Căutare în sursă
+
 ## Accounts
 
 win-sign-in-google = Conectare cu Google

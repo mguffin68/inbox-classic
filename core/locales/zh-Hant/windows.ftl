@@ -56,6 +56,22 @@ win-rename = 重新命名(&R)...
 win-messages-not-saved = 無法儲存郵件。
 win-messages-not-forwarded = 無法轉寄郵件。
 
+## The Message Inspector (Message > Advanced > Inspect Message): the headings of its outline's columns, and the
+## words in its Source tab's find box before anything is typed
+
+# review: new
+win-inspector-column-part = 部分
+# review: new
+win-inspector-column-type = 類型
+# review: new
+win-inspector-column-encoding = 編碼
+# review: new
+win-inspector-column-size = 大小
+# review: new
+win-inspector-column-details = 詳細資料
+# review: new
+win-inspector-find-cue = 在原始碼中尋找
+
 ## 帳戶
 
 win-sign-in-google = 使用 Google 帳戶登入
