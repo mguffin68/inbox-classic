@@ -692,6 +692,7 @@ final class UITest {
         // a step that failed without the whole run
         let steps: [(String, () async throws -> Void)] = [
             ("reading", { try await self.reading() }),
+            ("inspector", { try await self.inspector() }),
             ("messageDetails", { try await self.messageDetails() }),
             ("openingAttachments", { try await self.openingAttachments() }),
             ("previewsInMessages", { try await self.previewsInMessages() }),
@@ -830,13 +831,25 @@ final class UITest {
 
         step("message properties")
         command(.properties)
-        let properties = await waitWindow("text", 10)
-        check(properties != nil, "File > Properties opens the headers of the message")
+        let properties = await waitWindow("properties", 10)
+        check(properties != nil, "File > Properties opens the message's properties")
         if let properties {
-            let box: NSTextView? = find("text.body", in: properties)
-            let headers = box?.string ?? ""
-            check(headers.contains("Subject: October newsletter") && !headers.contains("larches are turning"), "the headers, without the body")
+            let tabs: NSTabView? = find("properties.tabs", in: properties)
+            check(tabs?.selectedTabViewItem?.label == Text.uiPropertiesGeneral.text, "on its General tab")
+            let subject: NSTextField? = find("properties.subject", in: properties)
+            check(subject?.stringValue == "October newsletter", "named by its subject (\(subject?.stringValue ?? ""))")
+            let values = (0..<12).compactMap { (find("properties.value.\($0)", in: properties) as NSTextField?) }
+            let said = values.map { "\($0.accessibilityLabel() ?? ""): \($0.stringValue)" }
+            check(said.contains("\(Text.propertiesAttachments.text): \(Text.propertiesAttachmentsCount.text(["count": 1]))")
+                && said.contains { $0.hasPrefix(Text.propertiesLocation.text + ": Inbox") },
+                  "with its folder and its file (\(said))")
             await shot(properties, "read-7-properties")
+            onMain { tabs?.selectTabViewItem(at: 1) }
+            await pause(0.3)
+            let box: NSTextView? = find("properties.headers", in: properties)
+            let headers = box?.string ?? ""
+            check(headers.contains("Subject: October newsletter") && !headers.contains("larches are turning"), "Details has the headers, without the body")
+            await shot(properties, "read-7b-properties-details")
             NSApp.stopModal()
             check(await waitUntil(10) { !properties.isVisible }, "OK closes it")
         }
@@ -847,17 +860,20 @@ final class UITest {
         check(labels.contains(Command.reply.label) && labels.contains(Command.markUnread.label) && labels.contains(Command.move.label)
             && labels.contains(Text.uiMenuViewSource.text) && labels.contains(Command.properties.label), "the message list has a right-click menu with the message's actions (\(labels.joined(separator: ", ")))")
         check(!labels.contains(Command.markRead.label), "a read message offers Mark as Unread, not Mark as Read")
-        if let messageMenu, let index = labels.firstIndex(of: "View Source") {
+        if let messageMenu, let index = labels.firstIndex(of: Text.uiMenuViewSource.text) {
             onMain { messageMenu.performActionForItem(at: index) }
         }
-        let source = await waitWindow("source", 10)
-        check(source != nil, "View Source opens the whole message")
-        if let source {
-            let box: NSTextView? = find("text.body", in: source)
-            let raw = box?.string ?? ""
+        let source = await waitWindow("inspector", 10)
+        check(source != nil, "View Source opens the Message Inspector")
+        if let source, let inspector = InspectorWindow.open.last {
+            let tabs: NSSegmentedControl? = find("inspector.tabs", in: source)
+            check(tabs?.selectedSegment == 2, "on its Source tab")
+            let raw = inspector.sourceText
             check(raw.contains("Subject: October newsletter") && raw.contains("Content-Type: multipart") && raw.contains("larches are turning"),
                   "with its header and every part, as the server has it")
-            check(source.title == "Message Source: October newsletter", "the window names the message (\(source.title))")
+            check(source.title == "Message Inspector: October newsletter", "the window names the message (\(source.title))")
+            source.setContentSize(NSSize(width: 980, height: 700))
+            await pause(0.5)
             await shot(source, "read-15-source")
             let eml = out.appendingPathComponent("source-saved.eml")
             try? FileManager.default.removeItem(at: eml)
@@ -874,8 +890,8 @@ final class UITest {
                   "and saves the message as it came")
             TestHooks.save = nil
             check(source.isVisible, "and the source stays open")
-            NSApp.stopModal()
-            check(await waitUntil(10) { !source.isVisible }, "Close closes it")
+            source.performClose(nil)
+            check(await waitUntil(10) { !source.isVisible }, "it closes")
         }
 
         step("pictures from the internet")

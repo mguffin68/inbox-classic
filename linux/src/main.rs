@@ -25,6 +25,7 @@ mod folders;
 mod help;
 mod hyprland;
 mod icons;
+mod inspector;
 mod keys;
 mod list_load;
 mod list_selection;

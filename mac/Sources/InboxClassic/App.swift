@@ -522,8 +522,11 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValid
                                           item(for: .forward), separator(), item(for: .flag), flagMenu(), separator(),
                                           item(for: .watchConversation), item(for: .ignoreConversation), separator(),
                                           item(for: .archive), item(for: .junk), item(for: .notJunk), separator(),
-                                          item(for: .createRuleFromMessage), item(for: .unsubscribe)]
-        assert(commands("message").allSatisfy { command in messageItems.contains { $0.tag == command.rawValue } })
+                                          item(for: .createRuleFromMessage), item(for: .unsubscribe), separator(),
+                                          Mailbox.advancedMenu { item(for: $0) }]
+        assert(commands("message").allSatisfy { command in
+            messageItems.contains { $0.tag == command.rawValue || $0.submenu?.items.contains { $0.tag == command.rawValue } == true }
+        })
         _ = submenu(Text.menuMessage.text, messageItems)
         // Settings is in the app's menu, as on every Mac
         let toolItems: [NSMenuItem] = [item(for: .sync), item(for: .signInAgain), item(for: .outbox), separator(), item(for: .addressBook),
@@ -674,6 +677,7 @@ public final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValid
         case .open: main.show()
         case .defaultApp: main.makeDefaultMailApp()
         case .viewSource: main.mailbox.showSource()
+        case .inspectMessage, .copyBodystructure, .copyMessageLocation, .downloadAgain: main.mailbox.advanced(command)
         case .aiAgents: AgentsWindow.open(core: core)
         case .selectAll: main.mailbox.selectAllMessages()
         case .undo: main.mailbox.undo()

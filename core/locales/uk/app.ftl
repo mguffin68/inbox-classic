@@ -13,6 +13,8 @@ menu-layout = &Макет
 menu-sort-by = &Сортувати за
 menu-text-size = Розмір &тексту
 menu-folder = &Папка
+# review: new
+menu-advanced = &Додатково
 menu-insert = Вс&тавлення
 
 ## The commands of the menus, the toolbar and the tray (core/commands.toml)
@@ -133,6 +135,14 @@ cmd-notify = &Сповіщати про нову пошту
 cmd-open = &Відкрити Inbox Classic
 cmd-default-app = Зробити &типовою поштовою програмою...
 cmd-view-source = Ви&хідний текст повідомлення
+# review: new
+cmd-inspect-message = &Дослідити повідомлення
+# review: new
+cmd-copy-bodystructure = &Копіювати BODYSTRUCTURE
+# review: new
+cmd-copy-message-location = Копіювати &розташування повідомлення
+# review: new
+cmd-download-again = &Завантажити повідомлення знову
 cmd-ai-agents = &ШІ-агенти...
 cmd-options = Пара&метри...
 cmd-message-rules = &Правила для повідомлень...
@@ -340,6 +350,43 @@ ui-folder-not-deleted = Не вдалося видалити папку.
 ui-rename-folder-intro = Введіть нову назву для папки «{ $folder }».
 ui-properties-of = Властивості: { $subject }
 ui-internet-headers = Заголовки цього повідомлення:
+# review: new
+ui-properties-general = Загальні
+# review: new
+ui-properties-details = Докладно
+# review: new
+ui-properties-source-button = Ви&хідний текст повідомлення...
+# the Message Inspector (Message > Advanced > Inspect Message, and View > Message Source): its tabs, the two views of
+# its Structure tab, and the buttons of the strip under them that tells about the selected part
+# review: new
+ui-inspector-structure = Структура
+# review: new
+ui-inspector-headers = Заголовки
+# review: new
+ui-inspector-source = Вихідний текст
+# review: new
+ui-inspector-outline = Дерево
+# review: new
+ui-inspector-wire = Із сервера
+# shows the names of the BODYSTRUCTURE's fields in Wire (not part of what the server sent)
+# review: new
+ui-inspector-hints = Підказки
+# review: new
+ui-inspector-copy-bodystructure = Копіювати BODYSTRUCTURE
+# review: new
+ui-inspector-raw = Як є
+# review: new
+ui-inspector-decoded = Декодовано
+# review: new
+ui-inspector-save-part = Зберегти частину як…
+# review: new
+ui-inspector-copy = Копіювати
+# review: new
+ui-inspector-copied = Скопійовано
+# review: new
+ui-inspector-parts = Частини
+# review: new
+ui-inspector-content = Вміст вибраної частини
 ui-save-messages-in = Папка для збереження повідомлень
 ui-save-message-as = Зберегти повідомлення як
 ui-import-choose-folder = Спершу виберіть папку, в яку імпортувати повідомлення.

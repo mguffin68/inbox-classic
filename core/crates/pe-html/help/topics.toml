@@ -59,7 +59,7 @@ topics = ["pictures-tracking", "links-scripts", "data-storage", "connections", "
 
 [[section]]
 id = "advanced"
-topics = ["sign-in-apps", "command-line"]
+topics = ["inspect-message", "sign-in-apps", "command-line"]
 
 # the topic a window's own help (F1 in it, or its help button) opens
 [context]
@@ -77,4 +77,5 @@ message-rules = "message-rules"
 encryption-keys = "encryption-keys"
 verify-key = "verify-a-key"
 protection-details = "encrypted-and-signed-mail"
+inspector = "inspect-message"
 recipient-keys = "sign-and-encrypt"

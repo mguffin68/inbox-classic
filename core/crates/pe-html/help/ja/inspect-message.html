@@ -1,0 +1,20 @@
+<!--review-->
+<h1>メッセージのパートを調べる</h1>
+<p class="summary">メッセージの構成を確認します。パート、サーバーのBODYSTRUCTURE、ヘッダー、ソースと、それらの問題点がわかります。</p>
+<p>選択したメッセージを調べるには、<b data-text="menu-message"></b> &gt; <b data-text="menu-advanced"></b> &gt; <b data-text="cmd-inspect-message"></b>（<kbd data-command="inspect_message"></kbd>）を選択します。同じサブメニューは、メッセージを右クリックしたときのメニューにもあります。メッセージ インスペクターが開き、3つのタブが表示されます。</p>
+<ul>
+    <li><b data-text="ui-inspector-structure"></b>：すべてのパートがツリーで表示され、IMAPのパート番号、種類、エンコード、サイズ、ファイル名、Content-IDがわかります。<b data-text="ui-inspector-outline"></b>には、このコンピューター上のコピーのパートが表示されます。添付されたメッセージも展開されます。<b data-text="ui-inspector-wire"></b>には、サーバー自身のBODYSTRUCTUREが1行に1パートずつ表示されます。<b data-text="ui-inspector-hints"></b>で各フィールドの名前が表示され、<b data-text="ui-inspector-copy-bodystructure"></b>では名前を除いてコピーされます。</li>
+    <li><b data-text="ui-inspector-headers"></b>：選択したパートのヘッダーが、メッセージ内での行番号とともに表示されます。</li>
+    <li><b data-text="ui-inspector-source"></b>：メッセージ全体が表示され、選択したパートの行が強調表示されます。<b data-text="menu-view"></b> &gt; <b data-text="cmd-view-source"></b>を選択すると、このタブが開きます。</li>
+</ul>
+<p>どのタブでパートを選んでも、すべてのタブで同じパートが選択されます。タブの下では、選択したパートのIMAPでの名前と、そのまま使える<code>UID FETCH</code>コマンドをコピーできます。<b data-text="ui-inspector-raw"></b>では内容が送信されたまま表示され、<b data-text="ui-inspector-decoded"></b>ではデコードされて表示されます。テキストはその文字セットで、それ以外は16進数で表示されます。Webページとして表示されることはありません。<b data-text="ui-inspector-save-part"></b>で、デコードしたパートをファイルとして保存できます。</p>
+<h2>問題</h2>
+<p>問題のあるパートにはアウトラインで印が付き、その上の問題のボタンでそれらの一覧を表示できます。メッセージ インスペクターは、メールで許される998文字を超える行、境界文字列の欠落、7bitと指定された8-bitデータ、どのパートにも対応しない<code>cid:</code>リンク、サーバーのBODYSTRUCTUREとこのコンピューター上のコピーが一致しないパートなどを報告します。注意事項は知っておくとよい情報で、エラーではありません。</p>
+<h2>その他の高度な操作</h2>
+<table>
+    <tr><th>コマンド</th><th>動作</th></tr>
+    <tr><td><b data-text="cmd-copy-bodystructure"></b></td><td>サーバーにあるメッセージのBODYSTRUCTUREを1行でコピーします</td></tr>
+    <tr><td><b data-text="cmd-copy-message-location"></b></td><td>サーバー上のメッセージの場所を、IMAP URL（RFC 5092）としてコピーします</td></tr>
+    <tr><td><b data-text="cmd-download-again"></b></td><td>このコンピューター上のコピーを、サーバーから取得し直した新しいコピーに置き換えます</td></tr>
+</table>
+<nav class="related"><a href="topic:save-print-import"></a> <a href="topic:message-not-shown"></a> <a href="topic:data-storage"></a></nav><!--/review-->

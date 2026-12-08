@@ -673,14 +673,23 @@ async fn administrator(d: &Driver, alice: i64, accounts: u64) {
         "the bar offers the administrator's link",
     );
     click(&main_window(), "account-bar-button");
-    let copied = main_window()
-        .clipboard()
-        .read_text_future()
-        .await
-        .ok()
-        .flatten()
-        .map(|t| t.to_string())
-        .unwrap_or_default();
+    // under X the new owner of the clipboard is read once the server has it: what an earlier step copied may answer
+    // a read made at once
+    let mut copied = String::new();
+    for _ in 0..20 {
+        copied = main_window()
+            .clipboard()
+            .read_text_future()
+            .await
+            .ok()
+            .flatten()
+            .map(|t| t.to_string())
+            .unwrap_or_default();
+        if copied == status.admin_link {
+            break;
+        }
+        pause(250).await;
+    }
     d.check(
         !status.admin_link.is_empty() && copied == status.admin_link,
         &format!("its button puts the link on the clipboard ({copied})"),

@@ -51,6 +51,99 @@ reader-unreadable = Seda kirja ei saa kuvada: { $error }
 message-source-title = Kirja lähtekood: { $subject }
 message-source-untitled = Kirja lähtekood
 
+## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
+## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept
+## as they are
+
+# review: new
+inspect-title = Kirja inspektor: { $subject }
+# review: new
+inspect-title-untitled = Kirja inspektor
+# review: new
+inspect-wire-fetching = Serverist laaditakse BODYSTRUCTURE…
+# review: new
+inspect-wire-failed = Serveri BODYSTRUCTURE laadimine ebaõnnestus: { $reason }
+# under the content of the selected part: { $fetch } is how IMAP names it (BODY[1.2]), { $size } its size
+# review: new
+inspect-content-raw = { $fetch }, { $size } saadetud kujul
+# review: new
+inspect-content-decoded = { $fetch }, { $size } dekodeerituna, { $type }
+# review: new
+inspect-content-more = [Veel { $size } on näitamata. „Salvesta osa nimega“ salvestab kõik.]
+# review: new
+inspect-no-problems = Probleeme pole
+# review: new
+inspect-problem-count = { $count ->
+    [one] 1 probleem
+   *[other] { $count } probleemi
+}
+# review: new
+inspect-problem-long-line = Rida pikkusega { $length } märki, pikem kui meilis lubatud 998
+# review: new
+inspect-problem-no-boundary = Piirita multipart: selle osi ei saa üksteisest eristada
+# review: new
+inspect-problem-no-closing-boundary = Lõpetav piir puudub: viimane osa kestab lõpuni
+# review: new
+inspect-problem-no-parts = Osadeta multipart
+# review: new
+inspect-problem-eight-bit = 8-bit andmed osas, mis on märgitud 7bit
+# review: new
+inspect-problem-bad-base64 = Märgid, mida base64 ei kasuta
+# review: new
+inspect-problem-no-charset = Märgistikuta tekst
+# review: new
+inspect-problem-cid-missing = cid:{ $id } ei ole ühegi osa Content-ID
+# review: new
+inspect-problem-html-only = HTML ilma lihttekstivariandita
+# review: new
+inspect-problem-unused-cid = Sellele Content-ID väärtusele ei viita ükski osa
+# review: new
+inspect-problem-inline-without-cid = Pilt osas multipart/related ilma Content-ID väärtuseta: seda ei saa kuskil näidata
+# review: new
+inspect-problem-too-many = Osi on rohkem või pesastus sügavam, kui loetakse: ülejäänu näidatakse ühe osana
+# review: new
+inspect-problem-server-missing = Serveri BODYSTRUCTURE ei sisalda sellist osa
+# review: new
+inspect-problem-server-differs = Serveri BODYSTRUCTURE ütleb: { $server }
+# review: new
+inspect-problem-server-extra = Serveri BODYSTRUCTURE sisaldab osi, mida selles koopias pole: { $sections }
+
+## Message Properties, its General tab: what Outlook Express showed of a message
+
+# review: new
+properties-type = Tüüp
+# review: new
+properties-type-message = E-kiri
+# review: new
+properties-from = Saatja
+# review: new
+properties-location = Kaust
+# review: new
+properties-location-value = { $folder } (konto: { $account })
+# review: new
+properties-size = Suurus
+# review: new
+properties-attachments = Manused
+# review: new
+properties-attachments-none = Pole
+# review: new
+properties-attachments-count = { $count ->
+    [one] 1 fail
+   *[other] { $count } faili
+}
+# review: new
+properties-security = Turvalisus
+# review: new
+properties-security-none = Allkirjastamata ja krüpteerimata
+# review: new
+properties-security-signed = Allkirjastatud
+# review: new
+properties-security-encrypted = Krüpteeritud
+# review: new
+properties-sent = Saadetud
+# review: new
+properties-received = Vastu võetud
+
 ## Printing and quoting
 
 header-from = Saatja

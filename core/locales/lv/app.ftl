@@ -15,6 +15,8 @@ menu-layout = &Izkārtojums
 menu-sort-by = Kārtot pē&c
 menu-text-size = &Teksta lielums
 menu-folder = &Mape
+# review: new
+menu-advanced = Papil&du
 menu-insert = &Ievietot
 
 ## The commands of the menus, the toolbar and the tray (core/commands.toml)
@@ -130,6 +132,14 @@ cmd-notify = &Paziņot par jauniem ziņojumiem
 cmd-open = &Atvērt Inbox Classic
 cmd-default-app = Iestatīt kā &noklusējuma pasta lietotni...
 cmd-view-source = Ziņojuma pirmko&ds
+# review: new
+cmd-inspect-message = &Izpētīt ziņojumu
+# review: new
+cmd-copy-bodystructure = Kopēt &BODYSTRUCTURE
+# review: new
+cmd-copy-message-location = Kopēt ziņojuma &atrašanās vietu
+# review: new
+cmd-download-again = &Lejupielādēt ziņojumu vēlreiz
 cmd-ai-agents = &MI aģenti...
 cmd-options = &Opcijas...
 cmd-message-rules = Ziņojumu &kārtulas...
@@ -337,6 +347,43 @@ ui-folder-not-deleted = Neizdevās izdzēst mapi.
 ui-rename-folder-intro = Ievadiet jaunu nosaukumu mapei „{ $folder }”.
 ui-properties-of = { $subject }: rekvizīti
 ui-internet-headers = Šī ziņojuma galvenes:
+# review: new
+ui-properties-general = Vispārīgi
+# review: new
+ui-properties-details = Detalizēti
+# review: new
+ui-properties-source-button = Ziņojuma pirmko&ds...
+# the Message Inspector (Message > Advanced > Inspect Message, and View > Message Source): its tabs, the two views of
+# its Structure tab, and the buttons of the strip under them that tells about the selected part
+# review: new
+ui-inspector-structure = Struktūra
+# review: new
+ui-inspector-headers = Galvenes
+# review: new
+ui-inspector-source = Pirmkods
+# review: new
+ui-inspector-outline = Koks
+# review: new
+ui-inspector-wire = No servera
+# shows the names of the BODYSTRUCTURE's fields in Wire (not part of what the server sent)
+# review: new
+ui-inspector-hints = Norādes
+# review: new
+ui-inspector-copy-bodystructure = Kopēt BODYSTRUCTURE
+# review: new
+ui-inspector-raw = Neapstrādāts
+# review: new
+ui-inspector-decoded = Dekodēts
+# review: new
+ui-inspector-save-part = Saglabāt daļu kā…
+# review: new
+ui-inspector-copy = Kopēt
+# review: new
+ui-inspector-copied = Nokopēts
+# review: new
+ui-inspector-parts = Daļas
+# review: new
+ui-inspector-content = Atlasītās daļas saturs
 ui-save-messages-in = Izvēlieties mapi ziņojumu saglabāšanai
 ui-save-message-as = Saglabāt ziņojumu kā
 ui-import-choose-folder = Vispirms izvēlieties mapi, kurā importēt ziņojumus.

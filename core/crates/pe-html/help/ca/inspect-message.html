@@ -1,0 +1,20 @@
+<!--review-->
+<h1>Inspeccionar les parts d’un missatge</h1>
+<p class="summary">Vegeu com està construït un missatge: les parts, la BODYSTRUCTURE del servidor, les capçaleres i el codi font, i què hi ha de malament.</p>
+<p>Per inspeccionar el missatge seleccionat, trieu <b data-text="menu-message"></b> &gt; <b data-text="menu-advanced"></b> &gt; <b data-text="cmd-inspect-message"></b> (<kbd data-command="inspect_message"></kbd>). El mateix submenú és al menú del botó dret del missatge. L’Inspector de missatges s’obre amb tres pestanyes:</p>
+<ul>
+    <li><b data-text="ui-inspector-structure"></b>: totes les parts en forma d’arbre, amb el número de part IMAP, el tipus, la codificació, la mida, el nom del fitxer i el Content-ID. <b data-text="ui-inspector-outline"></b> mostra les parts de la còpia d’aquest ordinador; també s’obren els missatges adjunts. <b data-text="ui-inspector-wire"></b> mostra la BODYSTRUCTURE del mateix servidor, una part per línia. <b data-text="ui-inspector-hints"></b> posa nom a cada camp; <b data-text="ui-inspector-copy-bodystructure"></b> la copia sense els noms.</li>
+    <li><b data-text="ui-inspector-headers"></b>: les capçaleres de la part seleccionada, cadascuna amb el seu número de línia dins del missatge.</li>
+    <li><b data-text="ui-inspector-source"></b>: el missatge sencer, amb les línies de la part seleccionada ressaltades. <b data-text="menu-view"></b> &gt; <b data-text="cmd-view-source"></b> obre aquesta pestanya.</li>
+</ul>
+<p>Si trieu una part en qualsevol pestanya, queda seleccionada a totes. Sota les pestanyes podeu copiar els noms IMAP de la part seleccionada i una ordre <code>UID FETCH</code> a punt per fer servir. <b data-text="ui-inspector-raw"></b> en mostra el contingut tal com es va enviar, <b data-text="ui-inspector-decoded"></b> descodificat: el text en el seu joc de caràcters i la resta en hexadecimal. Res no es mostra com una pàgina web. <b data-text="ui-inspector-save-part"></b> desa la part descodificada com a fitxer.</p>
+<h2>Problemes</h2>
+<p>Una part amb un problema queda marcada a l’esquema, i el botó de problemes que hi ha a sobre els llista tots. L’Inspector de missatges informa de les línies més llargues que els 998 caràcters que permet el correu, els delimitadors que falten, les dades 8-bit marcades com a 7bit, els enllaços <code>cid:</code> als quals no respon cap part i les parts en què la BODYSTRUCTURE del servidor no coincideix amb la còpia d’aquest ordinador. Una nota és útil de saber, però no és un error.</p>
+<h2>Altres ordres avançades</h2>
+<table>
+    <tr><th>Ordre</th><th>Què fa</th></tr>
+    <tr><td><b data-text="cmd-copy-bodystructure"></b></td><td>Copia en una sola línia la BODYSTRUCTURE del missatge que dona el servidor</td></tr>
+    <tr><td><b data-text="cmd-copy-message-location"></b></td><td>Copia on és el missatge al seu servidor, com a URL IMAP (RFC 5092)</td></tr>
+    <tr><td><b data-text="cmd-download-again"></b></td><td>Substitueix la còpia d’aquest ordinador per una de nova baixada del servidor</td></tr>
+</table>
+<nav class="related"><a href="topic:save-print-import"></a> <a href="topic:message-not-shown"></a> <a href="topic:data-storage"></a></nav><!--/review-->

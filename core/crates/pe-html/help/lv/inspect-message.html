@@ -1,0 +1,20 @@
+<!--review-->
+<h1>Ziņojuma daļu izpēte</h1>
+<p class="summary">Uzziniet, kā ziņojums ir veidots: tā daļas, servera BODYSTRUCTURE, galvenes un pirmkods, un kas tajos nav kārtībā.</p>
+<p>Lai izpētītu atlasīto ziņojumu, izvēlieties <b data-text="menu-message"></b> &gt; <b data-text="menu-advanced"></b> &gt; <b data-text="cmd-inspect-message"></b> (<kbd data-command="inspect_message"></kbd>). Tā pati apakšizvēlne ir ziņojuma konteksta izvēlnē. Ziņojuma inspektors atveras ar trim cilnēm:</p>
+<ul>
+    <li>„<b data-text="ui-inspector-structure"></b>”: visas daļas koka veidā ar IMAP daļas numuru, tipu, kodējumu, lielumu, faila nosaukumu un Content-ID. Skats „<b data-text="ui-inspector-outline"></b>” parāda šajā datorā esošās kopijas daļas; tiek atvērti arī pievienotie ziņojumi. Skats „<b data-text="ui-inspector-wire"></b>” parāda paša servera BODYSTRUCTURE, katru daļu savā rindā. Opcija „<b data-text="ui-inspector-hints"></b>” nosauc katru lauku; poga „<b data-text="ui-inspector-copy-bodystructure"></b>” to nokopē bez nosaukumiem.</li>
+    <li>„<b data-text="ui-inspector-headers"></b>”: atlasītās daļas galvenes, katra ar savas rindas numuru ziņojumā.</li>
+    <li>„<b data-text="ui-inspector-source"></b>”: viss ziņojums, atlasītās daļas rindas iezīmētas. <b data-text="menu-view"></b> &gt; <b data-text="cmd-view-source"></b> atver šo cilni.</li>
+</ul>
+<p>Daļa, ko izvēlaties vienā cilnē, tiek atlasīta visās. Zem cilnēm var nokopēt atlasītās daļas IMAP nosaukumus un gatavu komandu <code>UID FETCH</code>. „<b data-text="ui-inspector-raw"></b>” parāda daļas saturu, kā tas nosūtīts, „<b data-text="ui-inspector-decoded"></b>” pēc dekodēšanas: tekstu tā rakstzīmju kopā, visu pārējo heksadecimālā veidā. Nekas netiek attēlots kā tīmekļa lapa. „<b data-text="ui-inspector-save-part"></b>” saglabā dekodēto daļu kā failu.</p>
+<h2>Problēmas</h2>
+<p>Daļa ar problēmu kokā ir atzīmēta, un problēmu poga virs tā uzskaita tās visas. Ziņojuma inspektors ziņo par rindām, kas garākas par pastā atļautajām 998 rakstzīmēm, trūkstošu robežu, 8-bit datiem daļā, kas atzīmēta kā 7bit, <code>cid:</code> saitēm, kurām neatbilst neviena daļa, un daļām, par kurām servera BODYSTRUCTURE norāda ko citu nekā šajā datorā esošā kopija. Piezīmi ir vērts zināt, bet tā nav kļūda.</p>
+<h2>Citas papildu komandas</h2>
+<table>
+    <tr><th>Komanda</th><th>Darbība</th></tr>
+    <tr><td><b data-text="cmd-copy-bodystructure"></b></td><td>Nokopē ziņojuma servera BODYSTRUCTURE vienā rindā</td></tr>
+    <tr><td><b data-text="cmd-copy-message-location"></b></td><td>Nokopē ziņojuma atrašanās vietu serverī kā IMAP URL (RFC 5092)</td></tr>
+    <tr><td><b data-text="cmd-download-again"></b></td><td>Aizstāj šajā datorā esošo kopiju ar jaunu kopiju no servera</td></tr>
+</table>
+<nav class="related"><a href="topic:save-print-import"></a> <a href="topic:message-not-shown"></a> <a href="topic:data-storage"></a></nav><!--/review-->

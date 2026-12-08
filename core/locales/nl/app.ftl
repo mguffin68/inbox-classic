@@ -14,6 +14,8 @@ menu-layout = &Indeling
 menu-sort-by = Sor&teren op
 menu-text-size = Te&kstgrootte
 menu-folder = &Map
+# review: new
+menu-advanced = Gea&vanceerd
 menu-insert = &Invoegen
 
 ## The commands of the menus, the toolbar and the tray (core/commands.toml)
@@ -122,6 +124,14 @@ cmd-notify = &Melding bij nieuwe e-mail
 cmd-open = Inbox Classic &openen
 cmd-default-app = Als &standaard-e-mailapp instellen...
 cmd-view-source = &Berichtbron weergeven
+# review: new
+cmd-inspect-message = Bericht &inspecteren
+# review: new
+cmd-copy-bodystructure = &BODYSTRUCTURE kopiëren
+# review: new
+cmd-copy-message-location = Bericht&locatie kopiëren
+# review: new
+cmd-download-again = Bericht opnieuw &downloaden
 cmd-ai-agents = &AI-agents...
 cmd-options = &Opties...
 cmd-message-rules = Berichte&nregels...
@@ -327,6 +337,43 @@ ui-folder-not-deleted = De map kon niet worden verwijderd.
 ui-rename-folder-intro = Typ een nieuwe naam voor de map “{ $folder }”.
 ui-properties-of = Eigenschappen van { $subject }
 ui-internet-headers = Internetheaders van dit bericht:
+# review: new
+ui-properties-general = Algemeen
+# review: new
+ui-properties-details = Details
+# review: new
+ui-properties-source-button = &Berichtbron weergeven...
+# the Message Inspector (Message > Advanced > Inspect Message, and View > Message Source): its tabs, the two views of
+# its Structure tab, and the buttons of the strip under them that tells about the selected part
+# review: new
+ui-inspector-structure = Structuur
+# review: new
+ui-inspector-headers = Headers
+# review: new
+ui-inspector-source = Bron
+# review: new
+ui-inspector-outline = Overzicht
+# review: new
+ui-inspector-wire = Server
+# shows the names of the BODYSTRUCTURE's fields in Wire (not part of what the server sent)
+# review: new
+ui-inspector-hints = Veldnamen
+# review: new
+ui-inspector-copy-bodystructure = BODYSTRUCTURE kopiëren
+# review: new
+ui-inspector-raw = Onbewerkt
+# review: new
+ui-inspector-decoded = Gedecodeerd
+# review: new
+ui-inspector-save-part = Onderdeel opslaan als…
+# review: new
+ui-inspector-copy = Kopiëren
+# review: new
+ui-inspector-copied = Gekopieerd
+# review: new
+ui-inspector-parts = Onderdelen
+# review: new
+ui-inspector-content = Inhoud van het geselecteerde onderdeel
 ui-save-messages-in = Berichten opslaan in
 ui-save-message-as = Bericht opslaan als
 ui-import-choose-folder = Kies eerst de map waarin je de berichten wilt importeren.

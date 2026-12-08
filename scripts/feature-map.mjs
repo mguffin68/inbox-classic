@@ -503,9 +503,16 @@ const sections = [
             {
                 shot: 'read-7-properties',
                 name: 'Message Properties',
-                what: 'The Internet headers of the message, as the Details tab of Outlook Express shows them: who sent it through which servers, its IDs and dates. Shown as text, to read and copy.',
+                what: "What a message is, as Outlook Express's General tab showed it: its subject, sender, folder, size, files, whether it is signed or encrypted, and when it was sent and received.",
                 how: 'File > Properties, or Alt+Enter.',
-                checked: ['The headers are shown, without the body', 'OK closes it']
+                checked: ['General shows the subject and its rows', 'Attachments says 1 file', 'OK closes it']
+            },
+            {
+                shot: 'read-7b-properties-details',
+                name: 'Message Properties: Details',
+                what: 'The Internet headers of the message, as the Details tab of Outlook Express shows them: who sent it through which servers, its IDs and dates. Shown as text, to read and copy, with a Message Source button.',
+                how: 'File > Properties, the Details tab.',
+                checked: ['The headers are shown, without the body', 'Message Source opens the Message Inspector on Source']
             },
             {
                 shot: 'read-14-menu',
@@ -517,9 +524,58 @@ const sections = [
             {
                 shot: 'read-15-source',
                 name: 'View Source',
-                what: 'The whole message as the server keeps it (RFC 822): every header, every part, attachments as their encoded text. Shown as plain text in a window that can be made larger, with control characters made harmless; a message over 4 MB is cut short with a note. Save As in the window saves the whole message as an .eml file, as File > Save As does.',
+                what: 'The whole message as the server keeps it (RFC 822): every header, every part, attachments as their encoded text, on the Message Inspector\'s Source tab. Shown as plain text with control characters made harmless; a message over 4 MB is cut short with a note. Save As saves the whole message as an .eml file, as File > Save As does.',
                 how: 'View > Message Source (Ctrl+U on Windows and Linux), or View Source on the right-click menu.',
-                checked: ['It shows the header and every part', 'The window names the message', 'Save As in it saves the message', 'Close closes it']
+                checked: ['It shows the header and every part', 'The window names the message', 'It opens on the Source tab']
+            },
+            {
+                shot: 'inspect-0-menu',
+                name: 'Message > Advanced',
+                what: 'The tools for a closer look at a message, one level down in the Message menu and the right-click menu: Inspect Message, Copy BODYSTRUCTURE (the server\'s, in one line), Copy Message Location (an IMAP URL, RFC 5092) and Download Message Again (the copy on this computer replaced by a new one from the server).',
+                how: 'Message > Advanced, or Advanced on the right-click menu.',
+                checked: ['The submenu has its four commands']
+            },
+            {
+                shot: 'inspect-1-outline',
+                name: 'Message Inspector: Outline',
+                what: "Every part of a message as a tree: its IMAP part number, its type in its kind's colour, its encoding, its size with a bar, its file name and Content-ID. Attached messages are opened, and parts are numbered as IMAP numbers them. Problems are marked on their parts: lines longer than mail allows, a missing boundary, 8-bit data marked 7bit, cid: links no part answers, and where the server's BODYSTRUCTURE disagrees with the copy.",
+                how: 'Message > Advanced > Inspect Message (Ctrl+Alt+I, \u2325\u2318I on the Mac).',
+                checked: ['The parts are listed with their numbers', 'The problems button lists the newsletter\'s problems']
+            },
+            {
+                shot: 'inspect-2-wire',
+                name: 'Message Inspector: Wire',
+                what: "The server's own BODYSTRUCTURE, a part a line, with each field's name as a hint (Hints turns them off; Copy BODYSTRUCTURE never copies them). Clicking a line selects its part.",
+                how: 'Structure > Wire in the Message Inspector.',
+                checked: ['A line is labelled 1.2']
+            },
+            {
+                shot: 'inspect-3-headers',
+                name: 'Message Inspector: Headers',
+                what: "The selected part's headers: the message's, or a part's MIME header, each line with its line number in the message.",
+                how: 'Headers in the Message Inspector.',
+                checked: ['The PNG part\'s header starts with Content-Type:']
+            },
+            {
+                shot: 'inspect-4-source',
+                name: 'Message Inspector: Source',
+                what: "The whole message, with the selected part's header and body tinted where they lie, so a part can be found in the source at a glance.",
+                how: 'Source in the Message Inspector, or View > Message Source.',
+                checked: ['The PNG part\'s lines are tinted']
+            },
+            {
+                shot: 'inspect-5-decoded',
+                name: 'Message Inspector: a part\'s content',
+                what: "Under every tab, the selected part: its FETCH names and a ready UID FETCH command to copy, its content as sent or decoded (text in its charset, anything else as hex, never rendered), and Save Part As.",
+                how: 'Select a part in the Message Inspector.',
+                checked: ['The PDF part decoded shows as hex', 'Save Part As is offered']
+            },
+            {
+                shot: 'inspect-6-dark',
+                name: 'Message Inspector in dark mode',
+                what: "The Message Inspector follows the system's dark mode, its colours readable on both.",
+                how: 'Turn on dark mode in the system.',
+                checked: ['The Outline is dark']
             },
             {
                 shot: 'pictures-2-trusted',
@@ -2190,6 +2246,7 @@ const notYet = {
         'read-4-save',
         // a menu runs in a tracking loop of its own, which a picture taken from inside the app does not see
         'read-14-menu',
+        'inspect-0-menu',
         'all-inboxes-2-menu',
         'files-1-save-as',
         'files-2-import',

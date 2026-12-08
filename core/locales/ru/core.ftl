@@ -57,6 +57,103 @@ reader-unreadable = Не удалось отобразить сообщение:
 message-source-title = Исходный текст сообщения: { $subject }
 message-source-untitled = Исходный текст сообщения
 
+## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
+## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept
+## as they are
+
+# review: new
+inspect-title = Инспектор сообщений: { $subject }
+# review: new
+inspect-title-untitled = Инспектор сообщений
+# review: new
+inspect-wire-fetching = Получение BODYSTRUCTURE с сервера…
+# review: new
+inspect-wire-failed = Не удалось получить BODYSTRUCTURE с сервера: { $reason }
+# under the content of the selected part: { $fetch } is how IMAP names it (BODY[1.2]), { $size } its size
+# review: new
+inspect-content-raw = { $fetch }, { $size } в отправленном виде
+# review: new
+inspect-content-decoded = { $fetch }, { $size } после декодирования, { $type }
+# review: new
+inspect-content-more = [Еще { $size } не показано. «Сохранить часть как» сохраняет все целиком.]
+# review: new
+inspect-no-problems = Проблем нет
+# review: new
+inspect-problem-count = { $count ->
+    [one] { $count } проблема
+    [few] { $count } проблемы
+    [many] { $count } проблем
+   *[other] { $count } проблемы
+}
+# review: new
+inspect-problem-long-line = Строка длиннее допустимых в почте 998 символов (длина: { $length })
+# review: new
+inspect-problem-no-boundary = Составная часть (multipart) без разделителя (boundary): ее части невозможно отличить друг от друга
+# review: new
+inspect-problem-no-closing-boundary = Нет закрывающего разделителя: последняя часть продолжается до конца
+# review: new
+inspect-problem-no-parts = Составная часть (multipart) без частей
+# review: new
+inspect-problem-eight-bit = Данные 8-bit в части с пометкой 7bit
+# review: new
+inspect-problem-bad-base64 = Символы, которые не используются в base64
+# review: new
+inspect-problem-no-charset = Текст без указания кодировки (charset)
+# review: new
+inspect-problem-cid-missing = cid:{ $id } не совпадает с Content-ID ни одной части
+# review: new
+inspect-problem-html-only = HTML без варианта в виде обычного текста
+# review: new
+inspect-problem-unused-cid = Ни одна часть не ссылается на этот Content-ID
+# review: new
+inspect-problem-inline-without-cid = Изображение в multipart/related без Content-ID: показать его невозможно
+# review: new
+inspect-problem-too-many = Частей больше или вложенность глубже, чем читается: остальное показано одной частью
+# review: new
+inspect-problem-server-missing = В BODYSTRUCTURE сервера нет такой части
+# review: new
+inspect-problem-server-differs = В BODYSTRUCTURE сервера указано: { $server }
+# review: new
+inspect-problem-server-extra = В BODYSTRUCTURE сервера есть части, которых нет в этой копии: { $sections }
+
+## Message Properties, its General tab: what Outlook Express showed of a message
+
+# review: new
+properties-type = Тип
+# review: new
+properties-type-message = Сообщение электронной почты
+# review: new
+properties-from = От
+# review: new
+properties-location = Папка
+# review: new
+properties-location-value = { $folder } ({ $account })
+# review: new
+properties-size = Размер
+# review: new
+properties-attachments = Вложения
+# review: new
+properties-attachments-none = Нет
+# review: new
+properties-attachments-count = { $count ->
+    [one] { $count } файл
+    [few] { $count } файла
+    [many] { $count } файлов
+   *[other] { $count } файла
+}
+# review: new
+properties-security = Безопасность
+# review: new
+properties-security-none = Не подписано и не зашифровано
+# review: new
+properties-security-signed = Подписано
+# review: new
+properties-security-encrypted = Зашифровано
+# review: new
+properties-sent = Отправлено
+# review: new
+properties-received = Получено
+
 ## Printing a message, and the header of a message quoted in a reply or forward
 
 header-from = От

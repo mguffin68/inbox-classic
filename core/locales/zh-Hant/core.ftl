@@ -47,6 +47,93 @@ reader-unreadable = 無法顯示這封郵件：{ $error }
 message-source-title = 郵件原始碼：{ $subject }
 message-source-untitled = 郵件原始碼
 
+## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
+## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept
+## as they are
+
+# review: new
+inspect-title = 郵件檢查器：{ $subject }
+# review: new
+inspect-title-untitled = 郵件檢查器
+# review: new
+inspect-wire-fetching = 正在取得伺服器的 BODYSTRUCTURE...
+# review: new
+inspect-wire-failed = 無法取得伺服器的 BODYSTRUCTURE：{ $reason }
+# under the content of the selected part: { $fetch } is how IMAP names it (BODY[1.2]), { $size } its size
+# review: new
+inspect-content-raw = { $fetch }，傳送時為{ $size }
+# review: new
+inspect-content-decoded = { $fetch }，解碼後為{ $size }，{ $type }
+# review: new
+inspect-content-more = [另有{ $size }未顯示。「將部分另存新檔」會儲存全部內容。]
+# review: new
+inspect-no-problems = 沒有問題
+# review: new
+inspect-problem-count = { $count }個問題
+# review: new
+inspect-problem-long-line = 長度為{ $length }個字元的行，超過郵件允許的 998 個字元
+# review: new
+inspect-problem-no-boundary = 沒有邊界的多部分結構：無法區分其中的各個部分
+# review: new
+inspect-problem-no-closing-boundary = 缺少結束邊界：最後一個部分一直延續到結尾
+# review: new
+inspect-problem-no-parts = 沒有任何部分的多部分結構
+# review: new
+inspect-problem-eight-bit = 標示為 7bit 的部分中有 8-bit 資料
+# review: new
+inspect-problem-bad-base64 = base64 不使用的字元
+# review: new
+inspect-problem-no-charset = 未指定字元集的文字
+# review: new
+inspect-problem-cid-missing = cid:{ $id }不是任何部分的 Content-ID
+# review: new
+inspect-problem-html-only = 沒有純文字替代版本的 HTML
+# review: new
+inspect-problem-unused-cid = 沒有任何部分參照這個 Content-ID
+# review: new
+inspect-problem-inline-without-cid = multipart/related 中沒有 Content-ID 的圖片：無法顯示
+# review: new
+inspect-problem-too-many = 部分數量或巢狀深度超出讀取範圍：其餘內容會顯示為一個部分
+# review: new
+inspect-problem-server-missing = 伺服器的 BODYSTRUCTURE 中沒有這個部分
+# review: new
+inspect-problem-server-differs = 伺服器的 BODYSTRUCTURE 為{ $server }
+# review: new
+inspect-problem-server-extra = 伺服器的 BODYSTRUCTURE 中有這份副本沒有的部分：{ $sections }
+
+## Message Properties, its General tab: what Outlook Express showed of a message
+
+# review: new
+properties-type = 類型
+# review: new
+properties-type-message = 電子郵件
+# review: new
+properties-from = 寄件者
+# review: new
+properties-location = 資料夾
+# review: new
+properties-location-value = { $account }中的{ $folder }
+# review: new
+properties-size = 大小
+# review: new
+properties-attachments = 附件
+# review: new
+properties-attachments-none = 無
+# review: new
+properties-attachments-count = { $count }個檔案
+# review: new
+properties-security = 安全性
+# review: new
+properties-security-none = 未簽署也未加密
+# review: new
+properties-security-signed = 已簽署
+# review: new
+properties-security-encrypted = 已加密
+# review: new
+properties-sent = 寄件日期
+# review: new
+properties-received = 收件日期
+
 ## 列印郵件，以及回覆或轉寄時引用郵件的標頭
 
 header-from = 寄件者

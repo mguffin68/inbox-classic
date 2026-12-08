@@ -1,0 +1,20 @@
+<!--review-->
+<h1>Memeriksa bagian-bagian pesan</h1>
+<p class="summary">Lihat bagaimana pesan disusun: bagian-bagiannya, BODYSTRUCTURE dari server, header dan sumbernya, serta apa yang salah di dalamnya.</p>
+<p>Untuk memeriksa pesan yang dipilih, pilih <b data-text="menu-message"></b> &gt; <b data-text="menu-advanced"></b> &gt; <b data-text="cmd-inspect-message"></b> (<kbd data-command="inspect_message"></kbd>). Submenu yang sama ada di menu klik kanan pesan. Pemeriksa Pesan terbuka dengan tiga tab:</p>
+<ul>
+    <li><b data-text="ui-inspector-structure"></b>: setiap bagian sebagai pohon, dengan nomor bagian IMAP, jenis, pengodean, ukuran, nama file, dan Content-ID. <b data-text="ui-inspector-outline"></b> menampilkan bagian-bagian salinan di komputer ini; pesan yang dilampirkan juga dibuka. <b data-text="ui-inspector-wire"></b> menampilkan BODYSTRUCTURE milik server sendiri, satu bagian per baris. <b data-text="ui-inspector-hints"></b> menamai setiap kolom; <b data-text="ui-inspector-copy-bodystructure"></b> menyalinnya tanpa nama-nama itu.</li>
+    <li><b data-text="ui-inspector-headers"></b>: header bagian yang dipilih, masing-masing dengan nomor barisnya di pesan.</li>
+    <li><b data-text="ui-inspector-source"></b>: seluruh pesan, dengan baris-baris bagian yang dipilih disorot. <b data-text="menu-view"></b> &gt; <b data-text="cmd-view-source"></b> membuka tab ini.</li>
+</ul>
+<p>Memilih bagian di tab mana pun akan memilihnya di semua tab. Di bawah tab, nama IMAP bagian yang dipilih dan perintah <code>UID FETCH</code> yang siap pakai dapat disalin. <b data-text="ui-inspector-raw"></b> menampilkan isinya sesuai yang dikirim, <b data-text="ui-inspector-decoded"></b> setelah didekode: teks dalam set karakternya, selain itu sebagai heksadesimal. Tidak ada yang ditampilkan sebagai halaman web. <b data-text="ui-inspector-save-part"></b> menyimpan bagian yang telah didekode sebagai file.</p>
+<h2>Masalah</h2>
+<p>Bagian yang bermasalah ditandai di kerangka, dan tombol masalah di atasnya mencantumkan semuanya. Pemeriksa Pesan melaporkan baris yang lebih panjang dari 998 karakter yang diizinkan untuk email, batas yang hilang, data 8-bit yang ditandai 7bit, tautan <code>cid:</code> yang tidak dijawab oleh bagian mana pun, dan bagian yang menurut BODYSTRUCTURE dari server berbeda dengan salinan di komputer ini. Catatan perlu diketahui tetapi bukan kesalahan.</p>
+<h2>Perintah tingkat lanjut lainnya</h2>
+<table>
+    <tr><th>Perintah</th><th>Fungsi</th></tr>
+    <tr><td><b data-text="cmd-copy-bodystructure"></b></td><td>Menyalin BODYSTRUCTURE pesan dari server sebagai satu baris</td></tr>
+    <tr><td><b data-text="cmd-copy-message-location"></b></td><td>Menyalin lokasi pesan di servernya sebagai URL IMAP (RFC 5092)</td></tr>
+    <tr><td><b data-text="cmd-download-again"></b></td><td>Mengganti salinan di komputer ini dengan salinan baru dari server</td></tr>
+</table>
+<nav class="related"><a href="topic:save-print-import"></a> <a href="topic:message-not-shown"></a> <a href="topic:data-storage"></a></nav><!--/review-->

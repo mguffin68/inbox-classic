@@ -1959,6 +1959,9 @@ public final class Mailbox: NSObject {
             MessageWindow.open(core: core, mailbox: self, folder: folder, uid: message)
         }
         item(Text.uiMenuViewSource.text) { [weak self] in self?.showSource(folder: folder, uid: message) }
+        menu.addItem(Mailbox.advancedMenu { [weak self] command in
+            ClosureMenuItem(title: command.label) { self?.advanced(command, folder: folder, uid: message) }
+        })
         return menu
     }
 
@@ -2484,46 +2487,50 @@ public final class Mailbox: NSObject {
         showProperties(folder: messageFolder, uid: uid, subject: reader.subject)
     }
 
-    /// the internet headers of the message `uid` of `folder`, whose subject is `subject`
+    /// Message Properties of the message `uid` of `folder`, whose subject is `subject`: General and Details
     func showProperties(folder id: Int64, uid message: UInt64, subject: String) {
-        guard message != 0 else {
-            inform(Text.uiSelectMessageFirst.text)
-            return
-        }
-        guard let headers = taken(pe_message_headers(core.handle, id, message)) else {
-            inform(Text.uiNotDownloaded.text)
-            return
-        }
-        textDialog(title: subject.isEmpty ? Text.uiProperties.text : Text.uiPropertiesOf.text(["subject": subject]),
-                   intro: Text.uiInternetHeaders.text,
-                   text: headers)
+        messagePropertiesDialog(core: core, folder: id, uid: message, subject: subject)
     }
 
-    /// View Source: the whole message as the server has it
+    /// View Source: the Message Inspector on its Source tab
     func showSource() {
         showSource(folder: messageFolder, uid: uid)
     }
 
     /// View Source of the message `uid` of `folder`
     func showSource(folder id: Int64, uid message: UInt64) {
-        guard message != 0 else {
-            inform(Text.uiSelectMessageFirst.text)
-            return
+        InspectorWindow.show(core: core, folder: id, uid: message, tab: .source)
+    }
+
+    /// Message > Advanced: the commands about the message shown
+    func advanced(_ command: Command) {
+        advanced(command, folder: messageFolder, uid: uid)
+    }
+
+    /// Message > Advanced for the message `uid` of `folder`
+    func advanced(_ command: Command, folder id: Int64, uid message: UInt64) {
+        switch command {
+        case .inspectMessage: InspectorWindow.show(core: core, folder: id, uid: message, tab: .structure)
+        case .copyBodystructure: InspectorWindow.copyBodyStructure(core: core, folder: id, uid: message)
+        case .copyMessageLocation: InspectorWindow.copyLocation(core: core, folder: id, uid: message)
+        case .downloadAgain: InspectorWindow.downloadAgain(core: core, folder: id, uid: message)
+        default: break
         }
-        var title: UnsafeMutablePointer<CChar>?
-        let source = taken(pe_message_source_text(core.handle, id, message, &title))
-        let name = taken(title) ?? Text.messageSourceUntitled.text
-        guard let source else {
-            inform(Text.uiNotDownloaded.text)
-            return
+    }
+
+    /// The Advanced submenu, of the Message menu and of the message's right-click menus
+    static func advancedMenu(item: (Command) -> NSMenuItem) -> NSMenuItem {
+        let menu = NSMenu(title: Text.menuAdvanced.text)
+        for command in [Command.inspectMessage, .copyBodystructure, .copyMessageLocation, .downloadAgain] {
+            menu.addItem(item(command))
+            if command == .inspectMessage {
+                menu.addItem(.separator())
+            }
         }
-        // Save As from here saves the message shown, as File > Save As does
-        let save = ButtonAction(Command.saveAs.label, id: "source.save") { [weak self] in self?.saveMessageAs(folder: id, uid: message) }
-        // the key of File > Save As
-        save.button.keyEquivalent = "s"
-        save.button.keyEquivalentModifierMask = [.command, .shift]
-        textDialog(title: name, intro: nil, text: source, ok: Text.uiClose.text, id: "source", size: NSSize(width: 760, height: 560),
-                   action: save)
+        let holder = NSMenuItem(title: Text.menuAdvanced.text, action: nil, keyEquivalent: "")
+        holder.submenu = menu
+        holder.setAccessibilityIdentifier("menu.advanced")
+        return holder
     }
 
     /// the right-click menu of the message list: the actions on the message, as Outlook Express has them, with the
@@ -2574,6 +2581,15 @@ public final class Mailbox: NSObject {
         add(.print)
         menu.addItem(.separator())
         add(.viewSource, Text.uiMenuViewSource.text)
+        if message != nil {
+            menu.addItem(Mailbox.advancedMenu { command in
+                let item = NSMenuItem(title: command.label, action: #selector(AppDelegate.runCommand(_:)), keyEquivalent: "")
+                item.tag = command.rawValue
+                item.target = AppDelegate.shared
+                item.setAccessibilityIdentifier("menu.\(command)")
+                return item
+            })
+        }
         add(.properties)
         if message != nil {
             menu.addItem(.separator())

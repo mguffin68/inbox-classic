@@ -61,6 +61,101 @@ reader-unreadable = Ova poruka ne može da se prikaže: { $error }
 message-source-title = Izvorni kod poruke: { $subject }
 message-source-untitled = Izvorni kod poruke
 
+## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
+## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept
+## as they are
+
+# review: new
+inspect-title = Inspektor poruke: { $subject }
+# review: new
+inspect-title-untitled = Inspektor poruke
+# review: new
+inspect-wire-fetching = Preuzimanje BODYSTRUCTURE sa servera…
+# review: new
+inspect-wire-failed = Nije moguće preuzeti BODYSTRUCTURE sa servera: { $reason }
+# under the content of the selected part: { $fetch } is how IMAP names it (BODY[1.2]), { $size } its size
+# review: new
+inspect-content-raw = { $fetch }, { $size }, kako je poslato
+# review: new
+inspect-content-decoded = { $fetch }, { $size }, dekodirano, { $type }
+# review: new
+inspect-content-more = [Još { $size } nije prikazano. „Sačuvaj deo kao“ čuva sve.]
+# review: new
+inspect-no-problems = Nema problema
+# review: new
+inspect-problem-count = { $count ->
+    [one] { $count } problem
+    [few] { $count } problema
+   *[other] { $count } problema
+}
+# review: new
+inspect-problem-long-line = Predugačak red (broj znakova: { $length }), pošta dozvoljava najviše 998
+# review: new
+inspect-problem-no-boundary = Multipart bez granice (boundary): njegovi delovi ne mogu da se razlikuju
+# review: new
+inspect-problem-no-closing-boundary = Nedostaje završna granica: poslednji deo se proteže do kraja
+# review: new
+inspect-problem-no-parts = Multipart bez delova
+# review: new
+inspect-problem-eight-bit = 8-bit podaci u delu označenom kao 7bit
+# review: new
+inspect-problem-bad-base64 = Znakovi koje base64 ne koristi
+# review: new
+inspect-problem-no-charset = Tekst bez skupa znakova (charset)
+# review: new
+inspect-problem-cid-missing = cid:{ $id } nije Content-ID nijednog dela
+# review: new
+inspect-problem-html-only = HTML bez verzije u običnom tekstu
+# review: new
+inspect-problem-unused-cid = Nijedan deo ne upućuje na ovaj Content-ID
+# review: new
+inspect-problem-inline-without-cid = Slika iz multipart/related bez zaglavlja Content-ID: ništa ne može da je prikaže
+# review: new
+inspect-problem-too-many = Više delova ili dublje ugnežđivanje nego što se čita: ostatak je prikazan kao jedan deo
+# review: new
+inspect-problem-server-missing = BODYSTRUCTURE sa servera nema takav deo
+# review: new
+inspect-problem-server-differs = BODYSTRUCTURE sa servera navodi: { $server }
+# review: new
+inspect-problem-server-extra = BODYSTRUCTURE sa servera ima delove kojih nema u ovoj kopiji: { $sections }
+
+## Message Properties, its General tab: what Outlook Express showed of a message
+
+# review: new
+properties-type = Tip
+# review: new
+properties-type-message = Poruka e-pošte
+# review: new
+properties-from = Od
+# review: new
+properties-location = Fascikla
+# review: new
+properties-location-value = { $folder } (nalog: { $account })
+# review: new
+properties-size = Veličina
+# review: new
+properties-attachments = Prilozi
+# review: new
+properties-attachments-none = Nema
+# review: new
+properties-attachments-count = { $count ->
+    [one] { $count } datoteka
+    [few] { $count } datoteke
+   *[other] { $count } datoteka
+}
+# review: new
+properties-security = Bezbednost
+# review: new
+properties-security-none = Nije potpisano ni šifrovano
+# review: new
+properties-security-signed = Potpisano
+# review: new
+properties-security-encrypted = Šifrovano
+# review: new
+properties-sent = Poslato
+# review: new
+properties-received = Primljeno
+
 ## Printing a message, and the header of a message quoted in a reply or forward
 
 header-from = Od

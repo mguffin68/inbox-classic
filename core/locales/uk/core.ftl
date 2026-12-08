@@ -60,6 +60,103 @@ reader-retry-note = Спробу буде повторено, коли облі�
 reader-unreadable = Це повідомлення неможливо показати: { $error }
 message-source-title = Вихідний текст повідомлення: { $subject }
 message-source-untitled = Вихідний текст повідомлення
+
+## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
+## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept
+## as they are
+
+# review: new
+inspect-title = Інспектор повідомлень: { $subject }
+# review: new
+inspect-title-untitled = Інспектор повідомлень
+# review: new
+inspect-wire-fetching = Отримання BODYSTRUCTURE із сервера…
+# review: new
+inspect-wire-failed = Не вдалося отримати BODYSTRUCTURE із сервера: { $reason }
+# under the content of the selected part: { $fetch } is how IMAP names it (BODY[1.2]), { $size } its size
+# review: new
+inspect-content-raw = { $fetch }, { $size } у надісланому вигляді
+# review: new
+inspect-content-decoded = { $fetch }, { $size } після декодування, { $type }
+# review: new
+inspect-content-more = [Ще { $size } не показано. «Зберегти частину як» зберігає все повністю.]
+# review: new
+inspect-no-problems = Проблем немає
+# review: new
+inspect-problem-count = { $count ->
+    [one] { $count } проблема
+    [few] { $count } проблеми
+    [many] { $count } проблем
+   *[other] { $count } проблеми
+}
+# review: new
+inspect-problem-long-line = Рядок, довший за допустимі в пошті 998 символів (довжина: { $length })
+# review: new
+inspect-problem-no-boundary = Складова частина (multipart) без роздільника (boundary): її частини неможливо відрізнити одну від одної
+# review: new
+inspect-problem-no-closing-boundary = Немає завершального роздільника: остання частина триває до кінця
+# review: new
+inspect-problem-no-parts = Складова частина (multipart) без частин
+# review: new
+inspect-problem-eight-bit = Дані 8-bit у частині з позначкою 7bit
+# review: new
+inspect-problem-bad-base64 = Символи, яких не використовує base64
+# review: new
+inspect-problem-no-charset = Текст без зазначеного кодування (charset)
+# review: new
+inspect-problem-cid-missing = cid:{ $id } не збігається з Content-ID жодної частини
+# review: new
+inspect-problem-html-only = HTML без варіанта звичайним текстом
+# review: new
+inspect-problem-unused-cid = Жодна частина не посилається на цей Content-ID
+# review: new
+inspect-problem-inline-without-cid = Зображення в multipart/related без Content-ID: показати його неможливо
+# review: new
+inspect-problem-too-many = Частин більше або вкладеність глибша, ніж читається: решту показано однією частиною
+# review: new
+inspect-problem-server-missing = У BODYSTRUCTURE сервера немає такої частини
+# review: new
+inspect-problem-server-differs = У BODYSTRUCTURE сервера вказано: { $server }
+# review: new
+inspect-problem-server-extra = У BODYSTRUCTURE сервера є частини, яких немає в цій копії: { $sections }
+
+## Message Properties, its General tab: what Outlook Express showed of a message
+
+# review: new
+properties-type = Тип
+# review: new
+properties-type-message = Повідомлення електронної пошти
+# review: new
+properties-from = Від
+# review: new
+properties-location = Папка
+# review: new
+properties-location-value = { $folder } ({ $account })
+# review: new
+properties-size = Розмір
+# review: new
+properties-attachments = Вкладення
+# review: new
+properties-attachments-none = Немає
+# review: new
+properties-attachments-count = { $count ->
+    [one] { $count } файл
+    [few] { $count } файли
+    [many] { $count } файлів
+   *[other] { $count } файлу
+}
+# review: new
+properties-security = Безпека
+# review: new
+properties-security-none = Не підписано й не зашифровано
+# review: new
+properties-security-signed = Підписано
+# review: new
+properties-security-encrypted = Зашифровано
+# review: new
+properties-sent = Надіслано
+# review: new
+properties-received = Отримано
 ## Printing a message, and the header of a message quoted in a reply or forward
 
 header-from = Від

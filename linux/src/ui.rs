@@ -152,7 +152,7 @@ pub fn set_class(widget: &impl IsA<gtk::Widget>, class: &str, on: bool) {
 
 pub fn load_style() {
     let provider = gtk::CssProvider::new();
-    provider.load_from_string(STYLE);
+    provider.load_from_string(&format!("{STYLE}{}", crate::inspector::STYLE));
     if let Some(display) = gdk::Display::default() {
         gtk::style_context_add_provider_for_display(&display, &provider, gtk::STYLE_PROVIDER_PRIORITY_APPLICATION);
         // the icons of the gresource (ic-*-symbolic) beside the theme's

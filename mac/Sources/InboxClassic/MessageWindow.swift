@@ -259,6 +259,7 @@ final class MessageWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSTool
         .delete, .archive, .junk, .notJunk, .markRead, .markUnread, .flag, .watchConversation, .ignoreConversation,
         .nextMessage, .previousMessage, .nextUnread, .properties, .viewSource, .addSenderToBook, .move, .copy, .selectAll,
         .unsubscribe, .nextInConversation, .previousInConversation, .openAllMessages, .foldAllMessages,
+        .inspectMessage, .copyBodystructure, .copyMessageLocation, .downloadAgain,
     ]
 
     /// what the menus do with this window in front; false for a command that is not about the message
@@ -288,6 +289,8 @@ final class MessageWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSTool
         case .saveAs: mailbox?.saveMessageAs(folder: folder, uid: uid)
         case .properties: mailbox?.showProperties(folder: folder, uid: uid, subject: reader.subject)
         case .viewSource: mailbox?.showSource(folder: folder, uid: uid)
+        case .inspectMessage, .copyBodystructure, .copyMessageLocation, .downloadAgain:
+            mailbox?.advanced(command, folder: folder, uid: uid)
         case .addSenderToBook:
             addSenderToAddressBook(core: core, folder: folder, uid: uid, on: window) { [weak mailbox] in mailbox?.status($0) }
         case .unsubscribe: reader.unsubscribeList()
@@ -331,7 +334,8 @@ final class MessageWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSTool
         switch command {
         case .reply, .replyAll, .forward, .print: return shown
         case .delete, .markRead, .markUnread, .flag, .saveAs, .properties, .viewSource, .addSenderToBook,
-             .watchConversation, .ignoreConversation: return true
+             .watchConversation, .ignoreConversation, .inspectMessage, .copyBodystructure, .copyMessageLocation,
+             .downloadAgain: return true
         case .archive: return summary.archivable
         case .junk: return !summary.in_junk
         case .notJunk: return summary.in_junk

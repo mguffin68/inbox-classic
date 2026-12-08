@@ -55,6 +55,99 @@ reader-unreadable = Dit bericht kan niet worden getoond: { $error }
 message-source-title = Berichtbron: { $subject }
 message-source-untitled = Berichtbron
 
+## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
+## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept
+## as they are
+
+# review: new
+inspect-title = Berichtinspector: { $subject }
+# review: new
+inspect-title-untitled = Berichtinspector
+# review: new
+inspect-wire-fetching = BODYSTRUCTURE van de server ophalen…
+# review: new
+inspect-wire-failed = De BODYSTRUCTURE van de server kon niet worden opgehaald: { $reason }
+# under the content of the selected part: { $fetch } is how IMAP names it (BODY[1.2]), { $size } its size
+# review: new
+inspect-content-raw = { $fetch }, { $size } zoals verzonden
+# review: new
+inspect-content-decoded = { $fetch }, { $size } gedecodeerd, { $type }
+# review: new
+inspect-content-more = [Nog { $size } niet getoond. ‘Onderdeel opslaan als’ bewaart alles.]
+# review: new
+inspect-no-problems = Geen problemen
+# review: new
+inspect-problem-count = { $count ->
+    [one] { $count } probleem
+   *[other] { $count } problemen
+}
+# review: new
+inspect-problem-long-line = Een regel van { $length } tekens, langer dan de 998 die e-mail toestaat
+# review: new
+inspect-problem-no-boundary = Een multipart zonder boundary: de onderdelen zijn niet van elkaar te onderscheiden
+# review: new
+inspect-problem-no-closing-boundary = De afsluitende boundary ontbreekt: het laatste onderdeel loopt door tot het einde
+# review: new
+inspect-problem-no-parts = Een multipart zonder onderdelen
+# review: new
+inspect-problem-eight-bit = 8-bit-gegevens in een onderdeel dat als 7bit is gemarkeerd
+# review: new
+inspect-problem-bad-base64 = Tekens die base64 niet gebruikt
+# review: new
+inspect-problem-no-charset = Tekst zonder tekenset
+# review: new
+inspect-problem-cid-missing = cid:{ $id } is niet de Content-ID van een onderdeel
+# review: new
+inspect-problem-html-only = HTML zonder alternatief in platte tekst
+# review: new
+inspect-problem-unused-cid = Geen onderdeel verwijst naar deze Content-ID
+# review: new
+inspect-problem-inline-without-cid = Een afbeelding in een multipart/related zonder Content-ID: niets kan deze tonen
+# review: new
+inspect-problem-too-many = Meer onderdelen of diepere nesting dan er worden gelezen: de rest wordt als één onderdeel getoond
+# review: new
+inspect-problem-server-missing = De BODYSTRUCTURE van de server heeft zo’n onderdeel niet
+# review: new
+inspect-problem-server-differs = Volgens de BODYSTRUCTURE van de server: { $server }
+# review: new
+inspect-problem-server-extra = De BODYSTRUCTURE van de server heeft onderdelen die deze kopie niet heeft: { $sections }
+
+## Message Properties, its General tab: what Outlook Express showed of a message
+
+# review: new
+properties-type = Type
+# review: new
+properties-type-message = E-mailbericht
+# review: new
+properties-from = Van
+# review: new
+properties-location = Map
+# review: new
+properties-location-value = { $folder } in { $account }
+# review: new
+properties-size = Grootte
+# review: new
+properties-attachments = Bijlagen
+# review: new
+properties-attachments-none = Geen
+# review: new
+properties-attachments-count = { $count ->
+    [one] { $count } bestand
+   *[other] { $count } bestanden
+}
+# review: new
+properties-security = Beveiliging
+# review: new
+properties-security-none = Niet ondertekend of versleuteld
+# review: new
+properties-security-signed = Ondertekend
+# review: new
+properties-security-encrypted = Versleuteld
+# review: new
+properties-sent = Verzonden
+# review: new
+properties-received = Ontvangen
+
 ## Printing a message, and the header of a message quoted in a reply or forward
 
 header-from = Van

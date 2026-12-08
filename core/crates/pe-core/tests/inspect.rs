@@ -283,3 +283,29 @@ fn values_from_mail_are_made_safe() {
         "{details:?}"
     );
 }
+
+#[test]
+fn a_long_line_is_the_problem_of_its_own_part_only() {
+    let line = "A".repeat(1200);
+    let raw = format!(
+        "Content-Type: multipart/mixed; boundary=\"m\"\r\n\r\n--m\r\nContent-Type: multipart/related; boundary=\"r\"\r\n\r\n\
+         --r\r\nContent-Type: image/png\r\nContent-Transfer-Encoding: base64\r\n\r\n{line}\r\n--r--\r\n--m--\r\n"
+    );
+    let inspection = inspect::inspect(raw.clone().into_bytes(), raw.len(), 1, "s", &Wire::None);
+    let warned: Vec<&str> = inspection
+        .problems
+        .iter()
+        .filter(|p| p.level == Level::Warning)
+        .map(|p| inspection.parts[p.part].section.as_str())
+        .collect();
+    assert_eq!(warned, ["1.1"], "{:?}", inspection.problems);
+}
+
+#[test]
+fn a_message_of_one_part_is_decoded_as_its_part() {
+    let raw = b"From: a@example.com\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Transfer-Encoding: base64\r\n\r\nSGVsbG8=\r\n";
+    let inspection = inspect::inspect(raw.to_vec(), raw.len(), 1, "s", &Wire::None);
+    let (text, note) = inspection.content(0, true);
+    assert_eq!(text.trim_end(), "Hello", "{note}");
+    assert!(note.contains("BINARY[1]"), "{note}");
+}

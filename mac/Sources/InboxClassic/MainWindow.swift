@@ -397,6 +397,8 @@ public final class MainWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NS
         mailbox.onEvent(event)
         // the messages open in windows of their own
         MessageWindow.onEvent(event)
+        // the Message Inspectors: their message here, its BODYSTRUCTURE here, a Copy BODYSTRUCTURE waiting
+        InspectorWindow.onEvent(event)
         // the compose windows: the recipients' keys looked up, or changed
         ComposeWindow.onEvent(event)
         // keys looked up, and learned by the core: a contact window's Find Key says what it found; when keys were

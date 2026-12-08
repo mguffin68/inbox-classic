@@ -49,6 +49,93 @@ reader-unreadable = 이 메시지를 표시할 수 없습니다: { $error }
 message-source-title = 메시지 원본: { $subject }
 message-source-untitled = 메시지 원본
 
+## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
+## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept
+## as they are
+
+# review: new
+inspect-title = 메시지 검사기: { $subject }
+# review: new
+inspect-title-untitled = 메시지 검사기
+# review: new
+inspect-wire-fetching = 서버의 BODYSTRUCTURE를 가져오는 중…
+# review: new
+inspect-wire-failed = 서버의 BODYSTRUCTURE를 가져올 수 없습니다: { $reason }
+# under the content of the selected part: { $fetch } is how IMAP names it (BODY[1.2]), { $size } its size
+# review: new
+inspect-content-raw = { $fetch }, 보낸 그대로 { $size }
+# review: new
+inspect-content-decoded = { $fetch }, 디코딩 후 { $size }, { $type }
+# review: new
+inspect-content-more = [나머지 { $size }는 표시되지 않습니다. 부분을 다른 이름으로 저장하면 전체가 저장됩니다.]
+# review: new
+inspect-no-problems = 문제 없음
+# review: new
+inspect-problem-count = 문제 { $count }개
+# review: new
+inspect-problem-long-line = 메일에서 허용하는 998자보다 긴 { $length }자 줄
+# review: new
+inspect-problem-no-boundary = 경계가 없는 멀티파트: 부분을 서로 구분할 수 없습니다
+# review: new
+inspect-problem-no-closing-boundary = 닫는 경계가 없습니다: 마지막 부분이 끝까지 이어집니다
+# review: new
+inspect-problem-no-parts = 부분이 없는 멀티파트
+# review: new
+inspect-problem-eight-bit = 7bit로 표시된 부분의 8-bit 데이터
+# review: new
+inspect-problem-bad-base64 = base64에서 사용하지 않는 문자
+# review: new
+inspect-problem-no-charset = 문자 집합이 지정되지 않은 텍스트
+# review: new
+inspect-problem-cid-missing = cid:{ $id }와 일치하는 Content-ID를 가진 부분이 없습니다
+# review: new
+inspect-problem-html-only = 일반 텍스트 대체 버전이 없는 HTML
+# review: new
+inspect-problem-unused-cid = 이 Content-ID를 참조하는 부분이 없습니다
+# review: new
+inspect-problem-inline-without-cid = Content-ID가 없는 multipart/related의 그림: 표시할 방법이 없습니다
+# review: new
+inspect-problem-too-many = 읽을 수 있는 것보다 부분이 많거나 중첩이 깊습니다: 나머지는 한 부분으로 표시됩니다
+# review: new
+inspect-problem-server-missing = 서버의 BODYSTRUCTURE에는 이 부분이 없습니다
+# review: new
+inspect-problem-server-differs = 서버의 BODYSTRUCTURE 값: { $server }
+# review: new
+inspect-problem-server-extra = 서버의 BODYSTRUCTURE에 이 사본에 없는 부분이 있습니다: { $sections }
+
+## Message Properties, its General tab: what Outlook Express showed of a message
+
+# review: new
+properties-type = 유형
+# review: new
+properties-type-message = 전자 메일 메시지
+# review: new
+properties-from = 보낸 사람
+# review: new
+properties-location = 폴더
+# review: new
+properties-location-value = { $account }의 { $folder }
+# review: new
+properties-size = 크기
+# review: new
+properties-attachments = 첨부 파일
+# review: new
+properties-attachments-none = 없음
+# review: new
+properties-attachments-count = 파일 { $count }개
+# review: new
+properties-security = 보안
+# review: new
+properties-security-none = 서명 및 암호화 안 됨
+# review: new
+properties-security-signed = 서명됨
+# review: new
+properties-security-encrypted = 암호화됨
+# review: new
+properties-sent = 보낸 날짜
+# review: new
+properties-received = 받은 날짜
+
 ## 메시지 인쇄, 회신 또는 전달에 인용된 메시지의 헤더
 
 header-from = 보낸 사람

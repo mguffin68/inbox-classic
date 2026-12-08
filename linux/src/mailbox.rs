@@ -3217,13 +3217,19 @@ impl Mailbox {
         }
     }
 
-    /// File > Properties: the Internet headers of the message shown
+    /// File > Properties: the message shown, as Outlook Express told of it: General (what it is, where, how large,
+    /// its files, whether it is signed or encrypted, when it was sent and received) and Details (its Internet headers,
+    /// and Message Source, which opens the Message Inspector on its source)
     pub async fn show_properties(&self) {
-        if self.reader.uid() == 0 {
+        let (folder, uid) = (self.reader.folder(), self.reader.uid());
+        if uid == 0 {
             ui::alert(&self.window, TITLE, &t!(UiSelectMessageFirst)).await;
             return;
         }
-        let Ok(Some(headers)) = shell().core.message_headers(self.reader.folder(), self.reader.uid()) else {
+        let core = &shell().core;
+        let (Ok(Some(headers)), Ok(Some(rows))) =
+            (core.message_headers(folder, uid), core.message_properties(folder, uid))
+        else {
             ui::alert(&self.window, TITLE, &t!(UiNotDownloaded)).await;
             return;
         };
@@ -3233,43 +3239,50 @@ impl Mailbox {
         } else {
             t!(UiPropertiesOf, subject = &subject)
         };
-        let dialog = ui::text_dialog(
+        properties_dialog(
             &self.window,
             &title,
-            &t!(UiInternetHeaders),
+            &subject,
+            &rows,
             &headers.replace("\r\n", "\n"),
+            folder,
+            uid,
         );
-        dialog.set_widget_name("properties-dialog");
     }
 
-    /// View Source: the whole message as the server has it
-    pub async fn show_source(&self) {
-        if self.reader.uid() == 0 {
-            ui::alert(&self.window, TITLE, &t!(UiSelectMessageFirst)).await;
+    /// The Message Inspector of the message shown, on `tab` (Message > Advanced > Inspect Message, View > Message
+    /// Source)
+    pub fn inspect(&self, tab: crate::inspector::Tab) {
+        let (folder, uid) = (self.reader.folder(), self.reader.uid());
+        if uid == 0 {
+            let window = self.window.clone();
+            spawn(async move { ui::alert(&window, TITLE, &t!(UiSelectMessageFirst)).await });
             return;
         }
-        let Ok(Some((title, text))) = shell()
-            .core
-            .message_source_text(self.reader.folder(), self.reader.uid())
-        else {
-            ui::alert(&self.window, TITLE, &t!(UiNotDownloaded)).await;
+        crate::inspector::open(folder, uid, tab);
+    }
+
+    /// Message > Advanced > Copy BODYSTRUCTURE: the server's, of the message shown
+    pub fn copy_body_structure(&self) {
+        let (folder, uid) = (self.reader.folder(), self.reader.uid());
+        if uid != 0 {
+            crate::inspector::copy_body_structure(folder, uid, self.window.upcast_ref());
+        }
+    }
+
+    /// Message > Advanced > Copy Message Location: where the message shown is on its server, an IMAP URL
+    pub fn copy_message_location(&self) {
+        let (folder, uid) = (self.reader.folder(), self.reader.uid());
+        if uid == 0 {
             return;
-        };
-        // Save As from here saves the message shown, as File > Save As does
-        let save = gtk::Button::with_label(Command::SaveAs.label());
-        save.set_widget_name("source-save");
-        save.connect_clicked(|_| run_command(Command::SaveAs));
-        let text = text.replace("\r\n", "\n");
-        let dialog = ui::text_dialog_sized(
-            &self.window,
-            &title,
-            "",
-            &text,
-            (820, 600),
-            false,
-            Some(save.upcast_ref()),
-        );
-        dialog.set_widget_name("source-dialog");
+        }
+        match shell().core.message_location(folder, uid) {
+            Ok(url) => {
+                self.window.clipboard().set_text(&url);
+                self.set_status(&t!(UiInspectorCopied));
+            }
+            Err(_) => WidgetExt::display(&self.window).beep(),
+        }
     }
 
     /// The right-click menu of the message list: the actions on the message, as Outlook Express has them, with the
@@ -3286,6 +3299,12 @@ impl Mailbox {
     #[cfg(feature = "e2e")]
     pub fn command_menu_at(&self, id: &str, widget: &gtk::Widget, x: f64, y: f64) {
         *self.message_popover.borrow_mut() = Some(popup_menu(widget, &command_menu(id), x, y));
+    }
+
+    /// Message > Advanced on its own at `x`, `y` of `widget`, for the UI test's picture, as [`Mailbox::flag_menu_at`]
+    #[cfg(feature = "e2e")]
+    pub fn advanced_menu_at(&self, widget: &gtk::Widget, x: f64, y: f64) {
+        *self.message_popover.borrow_mut() = Some(popup_menu(widget, &submenu_model("advanced"), x, y));
     }
 
     pub fn message_menu(self: &Rc<Self>, widget: &gtk::Widget, x: f64, y: f64) {
@@ -3386,6 +3405,12 @@ impl Mailbox {
             Command::ViewSource,
             Some(&crate::words::plain(crate::words::Text::UiMenuViewSource)),
         );
+        // Message > Advanced, as the primary menu has it
+        let advanced = gio::Menu::new();
+        for command in Command::ALL.iter().filter(|c| c.submenu() == Some("advanced")) {
+            add(&advanced, *command, None);
+        }
+        details.append_submenu(Some(&crate::words::plain(crate::words::Text::MenuAdvanced)), &advanced);
         add(&details, Command::Properties, None);
         menu.append_section(None, &details);
         widget.insert_action_group("message", Some(&group));
@@ -4109,7 +4134,14 @@ fn command_menu(id: &str) -> gio::Menu {
         // the commands of a submenu (View > Layout) in it, where its first one would be
         if let Some(group) = command.submenu() {
             if !grouped.contains(&group) {
-                submenu.append_submenu(Some(&submenu_label(group)), &submenu_model(group));
+                if group == "advanced" {
+                    // Message > Advanced: last, set apart
+                    let apart = gio::Menu::new();
+                    apart.append_submenu(Some(&submenu_label(group)), &submenu_model(group));
+                    submenu.append_section(None, &apart);
+                } else {
+                    submenu.append_submenu(Some(&submenu_label(group)), &submenu_model(group));
+                }
                 grouped.push(group);
             }
             continue;
@@ -4214,6 +4246,7 @@ fn submenu_label(submenu: &str) -> String {
         "layout" => plain(Text::MenuLayout),
         "sort_by" => plain(Text::MenuSortBy),
         "text_size" => plain(Text::MenuTextSize),
+        "advanced" => plain(Text::MenuAdvanced),
         other => unreachable!("the catalog has no label for the submenu {other}"),
     }
 }
@@ -4364,6 +4397,101 @@ fn status_bar() -> (gtk::Box, gtk::Label, gtk::Label, gtk::Button, gtk::Label) {
 /// The title of Import's windows: the command's name without its dots
 fn import_title() -> String {
     crate::words::title(crate::words::Text::CmdImport)
+}
+
+/// Message Properties: General and Details as tabs of a dialog, named `properties-dialog`
+fn properties_dialog(
+    parent: &impl IsA<gtk::Widget>,
+    title: &str,
+    subject: &str,
+    rows: &[pe_core::details::DetailRow],
+    headers: &str,
+    folder: i64,
+    uid: u64,
+) {
+    // General: the subject, then a row each
+    let heading = gtk::Label::new(Some(subject));
+    heading.add_css_class("title-2");
+    heading.set_wrap(true);
+    heading.set_wrap_mode(gtk::pango::WrapMode::WordChar);
+    heading.set_xalign(0.0);
+    heading.set_selectable(true);
+    heading.set_visible(!subject.is_empty());
+    let group = adw::PreferencesGroup::new();
+    for row in rows {
+        let line = adw::ActionRow::builder()
+            .title(glib::markup_escape_text(&row.label))
+            .subtitle(glib::markup_escape_text(&row.value))
+            .subtitle_selectable(true)
+            .build();
+        line.add_css_class("property");
+        group.add(&line);
+    }
+    let general = gtk::Box::new(gtk::Orientation::Vertical, 18);
+    general.set_margin_top(12);
+    general.set_margin_bottom(18);
+    general.set_margin_start(18);
+    general.set_margin_end(18);
+    general.append(&heading);
+    general.append(&group);
+    general.set_widget_name("properties-general");
+    let general = gtk::ScrolledWindow::builder()
+        .child(&general)
+        .hscrollbar_policy(gtk::PolicyType::Never)
+        .vexpand(true)
+        .build();
+    // Details: the headers as text, and Message Source
+    let view = gtk::TextView::new();
+    view.set_editable(false);
+    view.set_cursor_visible(false);
+    view.set_monospace(true);
+    view.set_wrap_mode(gtk::WrapMode::WordChar);
+    view.buffer().set_text(headers);
+    view.set_widget_name("properties-text");
+    view.set_top_margin(8);
+    view.set_bottom_margin(8);
+    view.set_left_margin(10);
+    view.set_right_margin(10);
+    let text = gtk::ScrolledWindow::builder().child(&view).vexpand(true).build();
+    text.add_css_class("card");
+    let source = gtk::Button::with_label(&crate::words::plain(crate::words::Text::UiPropertiesSourceButton));
+    source.set_halign(gtk::Align::End);
+    source.set_widget_name("properties-source");
+    source.connect_clicked(move |_| crate::inspector::open(folder, uid, crate::inspector::Tab::Source));
+    let details = gtk::Box::new(gtk::Orientation::Vertical, 8);
+    details.set_margin_top(12);
+    details.set_margin_bottom(18);
+    details.set_margin_start(18);
+    details.set_margin_end(18);
+    details.append(&ui::wrapped_label(&t!(UiInternetHeaders)));
+    details.append(&text);
+    details.append(&source);
+    let stack = adw::ViewStack::new();
+    stack.add_titled_with_icon(&general, Some("general"), &t!(UiPropertiesGeneral), "ic-mail-symbolic");
+    stack.add_titled_with_icon(
+        &details,
+        Some("details"),
+        &t!(UiPropertiesDetails),
+        "ic-document-text-symbolic",
+    );
+    stack.set_widget_name("properties-tabs");
+    let switcher = adw::ViewSwitcher::builder()
+        .stack(&stack)
+        .policy(adw::ViewSwitcherPolicy::Wide)
+        .build();
+    let header = adw::HeaderBar::new();
+    header.set_title_widget(Some(&switcher));
+    let toolbar = adw::ToolbarView::new();
+    toolbar.add_top_bar(&header);
+    toolbar.set_content(Some(&stack));
+    let dialog = adw::Dialog::builder()
+        .title(title)
+        .content_width(560)
+        .content_height(600)
+        .child(&toolbar)
+        .build();
+    dialog.set_widget_name("properties-dialog");
+    dialog.present(Some(parent.as_ref()));
 }
 
 #[cfg(test)]

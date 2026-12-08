@@ -14,6 +14,8 @@ menu-layout = &Layout
 menu-sort-by = &Sorter efter
 menu-text-size = &Tekststørrelse
 menu-folder = &Mappe
+# review: new
+menu-advanced = Avan&ceret
 menu-insert = &Indsæt
 
 ## The commands of the menus, the toolbar and the tray (core/commands.toml)
@@ -123,6 +125,14 @@ cmd-notify = &Giv besked om ny mail
 cmd-open = &Åbn Inbox Classic
 cmd-default-app = Gør til &standardmailprogram...
 cmd-view-source = Meddelelses&kilde
+# review: new
+cmd-inspect-message = &Undersøg meddelelse
+# review: new
+cmd-copy-bodystructure = Kopier &BODYSTRUCTURE
+# review: new
+cmd-copy-message-location = Kopier meddelelsens &placering
+# review: new
+cmd-download-again = &Hent meddelelse igen
 cmd-ai-agents = AI-age&nter...
 cmd-options = &Indstillinger...
 cmd-message-rules = Meddelelses&regler...
@@ -328,6 +338,43 @@ ui-folder-not-deleted = Mappen kunne ikke slettes.
 ui-rename-folder-intro = Angiv et nyt navn til mappen »{ $folder }«.
 ui-properties-of = Egenskaber for { $subject }
 ui-internet-headers = Internetheadere for denne meddelelse:
+# review: new
+ui-properties-general = Generelt
+# review: new
+ui-properties-details = Detaljer
+# review: new
+ui-properties-source-button = Meddelelses&kilde...
+# the Message Inspector (Message > Advanced > Inspect Message, and View > Message Source): its tabs, the two views of
+# its Structure tab, and the buttons of the strip under them that tells about the selected part
+# review: new
+ui-inspector-structure = Struktur
+# review: new
+ui-inspector-headers = Headere
+# review: new
+ui-inspector-source = Kilde
+# review: new
+ui-inspector-outline = Oversigt
+# review: new
+ui-inspector-wire = Server
+# shows the names of the BODYSTRUCTURE's fields in Wire (not part of what the server sent)
+# review: new
+ui-inspector-hints = Feltnavne
+# review: new
+ui-inspector-copy-bodystructure = Kopier BODYSTRUCTURE
+# review: new
+ui-inspector-raw = Rå
+# review: new
+ui-inspector-decoded = Afkodet
+# review: new
+ui-inspector-save-part = Gem del som…
+# review: new
+ui-inspector-copy = Kopier
+# review: new
+ui-inspector-copied = Kopieret
+# review: new
+ui-inspector-parts = Dele
+# review: new
+ui-inspector-content = Indholdet af den valgte del
 ui-save-messages-in = Gem meddelelser i
 ui-save-message-as = Gem meddelelse som
 ui-import-choose-folder = Vælg først den mappe, meddelelserne skal importeres til.

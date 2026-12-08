@@ -261,7 +261,7 @@ impl Inspection {
             return Default::default();
         };
         let body = &source[part.body.min(source.len())..part.end.min(source.len())];
-        if !decoded || part.message || part.kind == Some(PartKind::Multipart) {
+        if !decoded || matches!(part.kind, Some(PartKind::Message | PartKind::Multipart)) {
             let note = tr_args(
                 Text::InspectContentRaw,
                 &[
@@ -633,8 +633,9 @@ fn problems_of(source: &[u8], parts: &[InspectPart]) -> Vec<Problem> {
         .iter()
         .any(|p| p.content_type == "text/plain" && p.disposition != "attachment");
     for (index, part) in parts.iter().enumerate() {
+        // a multipart's or an attached message's lines are its parts': the part that has the long line says so
         let whole = &source[part.start..part.end.min(source.len())];
-        if let Some(length) = longest_line(whole).filter(|&l| l > MAX_LINE) {
+        if let Some(length) = longest_line(whole).filter(|&l| l > MAX_LINE && part.children.is_empty()) {
             add(
                 index,
                 Level::Warning,

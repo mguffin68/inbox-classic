@@ -1,0 +1,20 @@
+<!--review-->
+<h1>Undersøg en meddelelses dele</h1>
+<p class="summary">Se, hvordan en meddelelse er opbygget: dens dele, serverens BODYSTRUCTURE, dens headere og dens kilde, og hvad der er galt med dem.</p>
+<p>Vælg <b data-text="menu-message"></b> &gt; <b data-text="menu-advanced"></b> &gt; <b data-text="cmd-inspect-message"></b> (<kbd data-command="inspect_message"></kbd>) for at undersøge den valgte meddelelse. Den samme undermenu findes i meddelelsens højrekliksmenu. Meddelelsesinspektøren åbner med tre faner:</p>
+<ul>
+    <li><b data-text="ui-inspector-structure"></b>: hver del som et træ med dens IMAP-delnummer, type, kodning, størrelse, filnavn og Content-ID. <b data-text="ui-inspector-outline"></b> viser delene af kopien på denne computer; vedhæftede meddelelser åbnes også. <b data-text="ui-inspector-wire"></b> viser serverens egen BODYSTRUCTURE, én del pr. linje. <b data-text="ui-inspector-hints"></b> navngiver hvert felt; <b data-text="ui-inspector-copy-bodystructure"></b> kopierer den uden navnene.</li>
+    <li><b data-text="ui-inspector-headers"></b>: den valgte dels headere, hver med sit linjenummer i meddelelsen.</li>
+    <li><b data-text="ui-inspector-source"></b>: hele meddelelsen med den valgte dels linjer fremhævet. <b data-text="menu-view"></b> &gt; <b data-text="cmd-view-source"></b> åbner denne fane.</li>
+</ul>
+<p>Når du vælger en del på en fane, vælges den på dem alle. Under fanerne kan du kopiere den valgte dels IMAP-navne og en færdig <code>UID FETCH</code>-kommando. <b data-text="ui-inspector-raw"></b> viser dens indhold, som det blev sendt, <b data-text="ui-inspector-decoded"></b> som afkodet: tekst i dens tegnsæt, alt andet hexadecimalt. Intet vises som en webside. <b data-text="ui-inspector-save-part"></b> gemmer den afkodede del som en fil.</p>
+<h2>Problemer</h2>
+<p>En del med et problem er markeret i oversigten, og problemknappen over den viser dem alle. Meddelelsesinspektøren rapporterer linjer, der er længere end de 998 tegn, som mail tillader, en manglende boundary, 8-bit-data markeret som 7bit, <code>cid:</code>-links, som ingen del svarer til, og dele, hvor serverens BODYSTRUCTURE ikke stemmer overens med kopien på denne computer. En note er værd at kende, men er ikke en fejl.</p>
+<h2>Andre avancerede kommandoer</h2>
+<table>
+    <tr><th>Kommando</th><th>Funktion</th></tr>
+    <tr><td><b data-text="cmd-copy-bodystructure"></b></td><td>Kopierer serverens BODYSTRUCTURE for meddelelsen som én linje</td></tr>
+    <tr><td><b data-text="cmd-copy-message-location"></b></td><td>Kopierer, hvor meddelelsen ligger på serveren, som en IMAP-URL (RFC 5092)</td></tr>
+    <tr><td><b data-text="cmd-download-again"></b></td><td>Erstatter kopien på denne computer med en ny fra serveren</td></tr>
+</table>
+<nav class="related"><a href="topic:save-print-import"></a> <a href="topic:message-not-shown"></a> <a href="topic:data-storage"></a></nav><!--/review-->

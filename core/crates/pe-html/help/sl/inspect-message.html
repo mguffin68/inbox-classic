@@ -1,0 +1,20 @@
+<!--review-->
+<h1>Pregled delov sporočila</h1>
+<p class="summary">Oglejte si, kako je sporočilo zgrajeno: njegove dele, BODYSTRUCTURE s strežnika, glave in izvorno kodo ter kaj je z njimi narobe.</p>
+<p>Če želite pregledati izbrano sporočilo, izberite <b data-text="menu-message"></b> &gt; <b data-text="menu-advanced"></b> &gt; <b data-text="cmd-inspect-message"></b> (<kbd data-command="inspect_message"></kbd>). Isti podmeni je tudi v meniju, ki se odpre z desnim klikom na sporočilo. Pregledovalnik sporočila se odpre s tremi zavihki:</p>
+<ul>
+    <li><b data-text="ui-inspector-structure"></b>: vsi deli kot drevo, s številko dela IMAP, vrsto, kodiranjem, velikostjo, imenom datoteke in Content-ID. <b data-text="ui-inspector-outline"></b> prikaže dele kopije v tem računalniku; odprta so tudi priložena sporočila. <b data-text="ui-inspector-wire"></b> prikaže BODYSTRUCTURE, kot ga pošlje strežnik, en del v vrstici. <b data-text="ui-inspector-hints"></b> poimenuje vsako polje; <b data-text="ui-inspector-copy-bodystructure"></b> ga kopira brez imen.</li>
+    <li><b data-text="ui-inspector-headers"></b>: glave izbranega dela, vsaka s številko svoje vrstice v sporočilu.</li>
+    <li><b data-text="ui-inspector-source"></b>: celotno sporočilo, z označenimi vrsticami izbranega dela. Ta zavihek odpre tudi <b data-text="menu-view"></b> &gt; <b data-text="cmd-view-source"></b>.</li>
+</ul>
+<p>Del, ki ga izberete na enem zavihku, je izbran na vseh. Pod zavihki lahko kopirate imena IMAP izbranega dela in pripravljen ukaz <code>UID FETCH</code>. <b data-text="ui-inspector-raw"></b> prikaže vsebino dela, kot je bila poslana, <b data-text="ui-inspector-decoded"></b> pa dekodirano: besedilo v njegovem naboru znakov, vse drugo šestnajstiško. Nič ni prikazano kot spletna stran. <b data-text="ui-inspector-save-part"></b> shrani dekodirani del kot datoteko.</p>
+<h2>Težave</h2>
+<p>Del s težavo je v drevesu označen, gumb s težavami nad njim pa jih navede vse. Pregledovalnik sporočila opozori na vrstice, daljše od 998 znakov, kolikor jih dovoljuje pošta, manjkajočo mejo, podatke 8-bit v delu, označenem kot 7bit, povezave <code>cid:</code>, ki jim ne ustreza noben del, in dele, pri katerih se BODYSTRUCTURE s strežnika ne ujema s kopijo v tem računalniku. Opomba je koristen podatek, ni pa napaka.</p>
+<h2>Drugi napredni ukazi</h2>
+<table>
+    <tr><th>Ukaz</th><th>Kaj naredi</th></tr>
+    <tr><td><b data-text="cmd-copy-bodystructure"></b></td><td>Kopira BODYSTRUCTURE sporočila s strežnika kot eno vrstico</td></tr>
+    <tr><td><b data-text="cmd-copy-message-location"></b></td><td>Kopira lokacijo sporočila na strežniku kot naslov URL IMAP (RFC 5092)</td></tr>
+    <tr><td><b data-text="cmd-download-again"></b></td><td>Kopijo v tem računalniku zamenja z novo s strežnika</td></tr>
+</table>
+<nav class="related"><a href="topic:save-print-import"></a> <a href="topic:message-not-shown"></a> <a href="topic:data-storage"></a></nav><!--/review-->

@@ -1,0 +1,20 @@
+<!--review-->
+<h1>De onderdelen van een bericht inspecteren</h1>
+<p class="summary">Bekijk hoe een bericht is opgebouwd: de onderdelen, de BODYSTRUCTURE van de server, de headers en de bron, en wat daaraan niet klopt.</p>
+<p>Om het geselecteerde bericht te inspecteren, kies je <b data-text="menu-message"></b> &gt; <b data-text="menu-advanced"></b> &gt; <b data-text="cmd-inspect-message"></b> (<kbd data-command="inspect_message"></kbd>). Hetzelfde submenu staat in het snelmenu van het bericht. De Berichtinspector opent met drie tabbladen:</p>
+<ul>
+    <li><b data-text="ui-inspector-structure"></b>: elk onderdeel in een boomstructuur, met het IMAP-onderdeelnummer, type, codering, grootte, bestandsnaam en Content-ID. <b data-text="ui-inspector-outline"></b> toont de onderdelen van de kopie op deze computer; bijgevoegde berichten worden ook geopend. <b data-text="ui-inspector-wire"></b> toont de BODYSTRUCTURE van de server zelf, één onderdeel per regel. <b data-text="ui-inspector-hints"></b> geeft elk veld een naam; <b data-text="ui-inspector-copy-bodystructure"></b> kopieert hem zonder de namen.</li>
+    <li><b data-text="ui-inspector-headers"></b>: de headers van het geselecteerde onderdeel, elk met het regelnummer in het bericht.</li>
+    <li><b data-text="ui-inspector-source"></b>: het hele bericht, met de regels van het geselecteerde onderdeel gemarkeerd. <b data-text="menu-view"></b> &gt; <b data-text="cmd-view-source"></b> opent dit tabblad.</li>
+</ul>
+<p>Als je op een tabblad een onderdeel kiest, wordt het op alle tabbladen geselecteerd. Onder de tabbladen kun je de IMAP-namen van het geselecteerde onderdeel en een kant-en-klare <code>UID FETCH</code>-opdracht kopiëren. <b data-text="ui-inspector-raw"></b> toont de inhoud zoals verzonden, <b data-text="ui-inspector-decoded"></b> zoals gedecodeerd: tekst in de eigen tekenset, al het andere hexadecimaal. Niets wordt als webpagina weergegeven. <b data-text="ui-inspector-save-part"></b> slaat het gedecodeerde onderdeel op als bestand.</p>
+<h2>Problemen</h2>
+<p>Een onderdeel met een probleem is gemarkeerd in het overzicht, en de problemenknop erboven toont ze allemaal. De Berichtinspector meldt regels die langer zijn dan de 998 tekens die e-mail toestaat, een ontbrekende boundary, 8-bit-gegevens die als 7bit zijn gemarkeerd, <code>cid:</code>-links waar geen onderdeel bij hoort, en onderdelen waarbij de BODYSTRUCTURE van de server afwijkt van de kopie op deze computer. Een opmerking is goed om te weten, maar geen fout.</p>
+<h2>Andere geavanceerde opdrachten</h2>
+<table>
+    <tr><th>Opdracht</th><th>Actie</th></tr>
+    <tr><td><b data-text="cmd-copy-bodystructure"></b></td><td>Kopieert de BODYSTRUCTURE van het bericht op de server als één regel</td></tr>
+    <tr><td><b data-text="cmd-copy-message-location"></b></td><td>Kopieert waar het bericht op de server staat, als IMAP-URL (RFC 5092)</td></tr>
+    <tr><td><b data-text="cmd-download-again"></b></td><td>Vervangt de kopie op deze computer door een nieuwe van de server</td></tr>
+</table>
+<nav class="related"><a href="topic:save-print-import"></a> <a href="topic:message-not-shown"></a> <a href="topic:data-storage"></a></nav><!--/review-->

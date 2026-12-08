@@ -1,0 +1,20 @@
+<!--review-->
+<h1>Inspecter les parties d’un message</h1>
+<p class="summary">Voyez comment un message est construit : ses parties, la BODYSTRUCTURE du serveur, ses en-têtes et sa source, et ce qui ne va pas.</p>
+<p>Pour inspecter le message sélectionné, choisissez <b data-text="menu-message"></b> &gt; <b data-text="menu-advanced"></b> &gt; <b data-text="cmd-inspect-message"></b> (<kbd data-command="inspect_message"></kbd>). Le même sous-menu figure dans le menu du clic droit sur le message. L’Inspecteur de message s’ouvre avec trois onglets :</p>
+<ul>
+    <li><b data-text="ui-inspector-structure"></b> : chaque partie sous forme d’arborescence, avec son numéro de partie IMAP, son type, son encodage, sa taille, son nom de fichier et son Content-ID. <b data-text="ui-inspector-outline"></b> affiche les parties de la copie présente sur cet ordinateur ; les messages joints sont ouverts aussi. <b data-text="ui-inspector-wire"></b> affiche la BODYSTRUCTURE propre au serveur, une partie par ligne. <b data-text="ui-inspector-hints"></b> nomme chaque champ ; <b data-text="ui-inspector-copy-bodystructure"></b> la copie sans les noms.</li>
+    <li><b data-text="ui-inspector-headers"></b> : les en-têtes de la partie sélectionnée, chacun avec son numéro de ligne dans le message.</li>
+    <li><b data-text="ui-inspector-source"></b> : le message entier, avec les lignes de la partie sélectionnée en surbrillance. <b data-text="menu-view"></b> &gt; <b data-text="cmd-view-source"></b> ouvre cet onglet.</li>
+</ul>
+<p>Choisir une partie dans un onglet la sélectionne dans tous. Sous les onglets, vous pouvez copier les noms IMAP de la partie sélectionnée et une commande <code>UID FETCH</code> prête à l’emploi. <b data-text="ui-inspector-raw"></b> affiche son contenu tel qu’envoyé, <b data-text="ui-inspector-decoded"></b> après décodage : le texte dans son jeu de caractères, tout le reste en hexadécimal. Rien n’est affiché comme une page web. <b data-text="ui-inspector-save-part"></b> enregistre la partie décodée dans un fichier.</p>
+<h2>Problèmes</h2>
+<p>Une partie qui présente un problème est marquée dans l’arborescence, et le bouton des problèmes au-dessus les liste tous. L’Inspecteur de message signale les lignes plus longues que les 998 caractères autorisés pour le courrier, un délimiteur manquant, des données 8-bit marquées 7bit, des liens <code>cid:</code> auxquels aucune partie ne répond et les parties pour lesquelles la BODYSTRUCTURE du serveur ne correspond pas à la copie de cet ordinateur. Une remarque est bonne à savoir, mais ce n’est pas une erreur.</p>
+<h2>Autres commandes avancées</h2>
+<table>
+    <tr><th>Commande</th><th>Effet</th></tr>
+    <tr><td><b data-text="cmd-copy-bodystructure"></b></td><td>Copie sur une seule ligne la BODYSTRUCTURE du message fournie par le serveur</td></tr>
+    <tr><td><b data-text="cmd-copy-message-location"></b></td><td>Copie l’emplacement du message sur son serveur, sous forme d’URL IMAP (RFC 5092)</td></tr>
+    <tr><td><b data-text="cmd-download-again"></b></td><td>Remplace la copie de cet ordinateur par une nouvelle copie téléchargée depuis le serveur</td></tr>
+</table>
+<nav class="related"><a href="topic:save-print-import"></a> <a href="topic:message-not-shown"></a> <a href="topic:data-storage"></a></nav><!--/review-->
