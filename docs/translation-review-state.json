@@ -1,6 +1,6 @@
 {
   "round": 20,
-  "status": "in_progress",
+  "status": "complete",
   "starting_commit": "4528d86be9efbbc620ee631447a5bf1c3ef579bd",
   "starting_review_baseline": "29e4b1efd454944a59d26733bfefe8711c4644c3",
   "previous_round": 19,
@@ -32061,7 +32061,7 @@
   ],
   "missing": [],
   "evidence_checkpoint": "/Users/andris/Projects/PostalExpress/build/i18n-round20-20261208",
-  "next_batch": "Static validation passed. Commit reviewed content with hooks disabled, set REVIEWED to that concrete commit, require exact zero Node review counts, regenerate ignored HTML, archive round and commit baseline/records separately.",
+  "next_batch": "No pending work. For a future source change, start a new round from the completed REVIEWED baseline and preserve these round 20 archives.",
   "parallel_review": true,
   "created_at": "2026-12-08T03:38:51.960626+00:00",
   "unresolved": [],
@@ -32078,7 +32078,7 @@
       "static_only": true,
       "tests_run": false,
       "builds_run": false,
-      "complete": false
+      "complete": true
     },
     "final_static_validation": {
       "status": "passed",
@@ -32120,6 +32120,21 @@
         "log": "/Users/andris/Projects/PostalExpress/build/i18n-round20-20261208/prebaseline-check.log"
       },
       "scope_update": "Added Advanced to actual main Message and every applicable message-list context variant, its four-child submenu, and Properties Source plus shared OK. Retained existing full dialog/menu and GTK scopes after source comparison."
+    },
+    "final_review_check": {
+      "command": "node scripts/i18n-review.mjs --check",
+      "exit_code": 0,
+      "waiting_messages": 0,
+      "waiting_help_passages": 0,
+      "unmarked_changes": 0,
+      "log": "/Users/andris/Projects/PostalExpress/build/i18n-round20-20261208/final-baseline-check.log",
+      "sha256": "b1c34ba0bdb98083b3495bd5142c475b9a57f7e00a57bfe38fadbde7c1539398"
+    },
+    "review_html": {
+      "path": "/Users/andris/Projects/PostalExpress/build/i18n-round20-20261208/review.html",
+      "sha256": "cf8dd1df29b75994e3713bb33ce072a5ac42b9899fd3d53b9ae4237393629512",
+      "ignored": true,
+      "exit_code": 0
     }
   },
   "publication": {
@@ -32129,7 +32144,7 @@
     "local_commit_authorized": true,
     "hooks_disabled": true
   },
-  "reviewed_baseline": "29e4b1efd454944a59d26733bfefe8711c4644c3",
+  "reviewed_baseline": "f7a105ca30adccf5f010b9df1077db9f6d098a30",
   "late_inventory_additions": [
     {
       "id": "cmd-archive",
@@ -34992,7 +35007,13 @@
       "contained_in_checkout": true
     },
     "late_file_hash_drift": [],
-    "source_context_drift": []
+    "source_context_drift": [],
+    "final_upstream": {
+      "remote": "4528d86be9efbbc620ee631447a5bf1c3ef579bd",
+      "local_tracking": "4528d86be9efbbc620ee631447a5bf1c3ef579bd",
+      "matches_tracking": true,
+      "contained_in_checkout": true
+    }
   },
   "handoff_file": null,
   "initial_counts": {
@@ -35140,6 +35161,13 @@
   "final_audited_source_commits": {
     "application_source_at_invocation": "4528d86be9efbbc620ee631447a5bf1c3ef579bd",
     "origin/master": "4528d86be9efbbc620ee631447a5bf1c3ef579bd",
-    "ls_remote_origin_master": "4528d86be9efbbc620ee631447a5bf1c3ef579bd"
+    "ls_remote_origin_master": "4528d86be9efbbc620ee631447a5bf1c3ef579bd",
+    "reviewed_content": "f7a105ca30adccf5f010b9df1077db9f6d098a30"
+  },
+  "reviewed_content_commit": "f7a105ca30adccf5f010b9df1077db9f6d098a30",
+  "completed_at": "2026-12-08T03:54:35.870078+00:00",
+  "archive": {
+    "state": "docs/translation-review-round20-state.json",
+    "progress": "docs/translation-review-round20-progress.md"
   }
 }
