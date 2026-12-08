@@ -14,14 +14,9 @@ struct ToneColors {
     let words: NSColor
 
     init(_ light: (UInt32, UInt32, UInt32), _ dark: (UInt32, UInt32, UInt32)) {
-        func pair(_ light: UInt32, _ dark: UInt32) -> NSColor {
-            NSColor(name: nil) { appearance in
-                rgb(appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? dark : light)
-            }
-        }
-        border = pair(light.0, dark.0)
-        fill = pair(light.1, dark.1)
-        words = pair(light.2, dark.2)
+        border = .lightDark(light.0, dark.0)
+        fill = .lightDark(light.1, dark.1)
+        words = .lightDark(light.2, dark.2)
     }
 
     static func of(_ tone: PeProtectionTone) -> ToneColors {
@@ -30,6 +25,16 @@ struct ToneColors {
         case PE_PROTECTION_TONE_GOOD: ToneColors((0x1f5fae, 0xe6eefa, 0x174a87), (0x7fb0f0, 0x1f2c40, 0xbcd6f7))
         case PE_PROTECTION_TONE_WARNING: ToneColors((0xb26a00, 0xfff4e0, 0x7a4800), (0xf0b45a, 0x3a2c14, 0xf6d29c))
         default: ToneColors((0x9e9e9e, 0xf2f2f2, 0x444444), (0x777777, 0x2a2a2a, 0xcccccc))
+        }
+    }
+}
+
+extension NSColor {
+    /// A colour of the light theme and of the dark one, as sRGB `0xRRGGBB` (the security bar's tones, the Message
+    /// Inspector's kinds of part)
+    static func lightDark(_ light: UInt32, _ dark: UInt32) -> NSColor {
+        NSColor(name: nil) { appearance in
+            rgb(appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua ? dark : light)
         }
     }
 }

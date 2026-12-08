@@ -2521,7 +2521,7 @@ public final class Mailbox: NSObject {
     /// The Advanced submenu, of the Message menu and of the message's right-click menus
     static func advancedMenu(item: (Command) -> NSMenuItem) -> NSMenuItem {
         let menu = NSMenu(title: Text.menuAdvanced.text)
-        for command in [Command.inspectMessage, .copyBodystructure, .copyMessageLocation, .downloadAgain] {
+        for command in Command.allCases where command.submenu == "advanced" {
             menu.addItem(item(command))
             if command == .inspectMessage {
                 menu.addItem(.separator())

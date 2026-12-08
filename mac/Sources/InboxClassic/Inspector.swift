@@ -24,11 +24,11 @@ final class InspectorFrame: NSWindow {
 enum PartLook {
     static func color(_ kind: PePartKind) -> NSColor {
         switch kind {
-        case PE_PART_KIND_TEXT: return dynamic(0x0B62C4, 0x7AB8FF)
-        case PE_PART_KIND_IMAGE: return dynamic(0x7A3FD1, 0xC59BFF)
-        case PE_PART_KIND_AUDIO, PE_PART_KIND_VIDEO: return dynamic(0x0A7A80, 0x4FD1D9)
-        case PE_PART_KIND_APPLICATION: return dynamic(0xB34700, 0xFFA867)
-        case PE_PART_KIND_MESSAGE: return dynamic(0x1C7C3A, 0x5FD483)
+        case PE_PART_KIND_TEXT: return .lightDark(0x0B62C4, 0x7AB8FF)
+        case PE_PART_KIND_IMAGE: return .lightDark(0x7A3FD1, 0xC59BFF)
+        case PE_PART_KIND_AUDIO, PE_PART_KIND_VIDEO: return .lightDark(0x0A7A80, 0x4FD1D9)
+        case PE_PART_KIND_APPLICATION: return .lightDark(0xB34700, 0xFFA867)
+        case PE_PART_KIND_MESSAGE: return .lightDark(0x1C7C3A, 0x5FD483)
         default: return .secondaryLabelColor
         }
     }
@@ -46,20 +46,11 @@ enum PartLook {
         }
     }
 
-    /// A colour of the light and the dark theme
-    static func dynamic(_ light: UInt32, _ dark: UInt32) -> NSColor {
-        NSColor(name: nil) { appearance in
-            let value = appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? dark : light
-            return NSColor(srgbRed: CGFloat(value >> 16 & 0xFF) / 255, green: CGFloat(value >> 8 & 0xFF) / 255,
-                           blue: CGFloat(value & 0xFF) / 255, alpha: 1)
-        }
-    }
-
     /// The colours of Wire's runs
     static func runColor(_ style: PeRunStyle) -> NSColor {
         switch style {
-        case PE_RUN_STYLE_STRING: return dynamic(0x8A2C00, 0xF0A070)
-        case PE_RUN_STYLE_NUMBER: return dynamic(0x0B5394, 0x9CC8FF)
+        case PE_RUN_STYLE_STRING: return .lightDark(0x8A2C00, 0xF0A070)
+        case PE_RUN_STYLE_NUMBER: return .lightDark(0x0B5394, 0x9CC8FF)
         case PE_RUN_STYLE_NIL, PE_RUN_STYLE_PUNCTUATION, PE_RUN_STYLE_HINT: return .secondaryLabelColor
         default: return .labelColor
         }
@@ -226,8 +217,6 @@ final class InspectorWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSOu
 
     /// the inspectors open now, one a message
     private(set) static var open: [InspectorWindow] = []
-    /// a Copy BODYSTRUCTURE waiting for the server's answer
-    private static var pendingCopy: (folder: Int64, uid: UInt64)?
 
     let core: Core
     let folder: Int64
@@ -240,8 +229,11 @@ final class InspectorWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSOu
     private var tab: Tab = .structure
     private var wireMode = false
     private var decoded = true
-    private var structureAsked = false
     private var failed: String?
+    /// an inspection being built off the main thread
+    private var building = false
+    /// Wire's text being set: its selection moves by itself, not by a click
+    private var fillingWire = false
 
     // the parts
     private let tabs = NSSegmentedControl()
@@ -263,7 +255,9 @@ final class InspectorWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSOu
     private let source: NSScrollView
     private let sourceRuler: GutterRuler
     private var sourceStarts: [Int] = []
-    private var wireLines: [(start: Int, part: Int)] = []
+    /// where each line of Wire starts (UTF-16) and the part it belongs to
+    private var wireStarts: [Int] = []
+    private var wireParts: [Int] = []
     private let waiting = NSTextField(labelWithString: Text.readerDownloading.text)
     private let split = NSSplitView()
     // the strip
@@ -314,33 +308,29 @@ final class InspectorWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSOu
     /// the inspector in front
     static var key: InspectorWindow? { open.first { $0.window.isKeyWindow } }
 
-    /// the core's events: the message here, its BODYSTRUCTURE here, a Copy BODYSTRUCTURE waiting for it
+    /// the core's events: the message here, its BODYSTRUCTURE here (and a Copy BODYSTRUCTURE that waited for it)
     static func onEvent(_ event: CoreEvent) {
-        if event.kind == PE_EVENT_KIND_STRUCTURE_FETCHED, let pending = pendingCopy,
-           pending.folder == event.folder && pending.uid == event.uid {
-            pendingCopy = nil
-            let core = AppDelegate.shared.core
-            if let core, let text = taken(pe_message_body_structure(core.handle, event.folder, event.uid)) {
-                copyString(text)
-            } else {
-                NSSound.beep()
-            }
+        if event.kind == PE_EVENT_KIND_STRUCTURE_FETCHED, let core = AppDelegate.shared.core {
+            var failed = false
+            copyOrBeep(taken(pe_message_body_structure_to_copy(core.handle, event.folder, event.uid, &failed)), beep: failed)
         }
         for shown in open where shown.folder == event.folder && shown.uid == event.uid {
             shown.onEvent(event)
         }
     }
 
-    /// Copy BODYSTRUCTURE: the server's, fetched first when it is not here yet
+    /// Copy BODYSTRUCTURE: the server's, now, or once the core has fetched it (`onEvent`)
     static func copyBodyStructure(core: Core, folder: Int64, uid: UInt64) {
         guard uid != 0 else { return }
-        if let text = taken(pe_message_body_structure(core.handle, folder, uid)) {
+        var waiting = false
+        copyOrBeep(taken(pe_message_copy_body_structure(core.handle, folder, uid, &waiting)), beep: !waiting)
+    }
+
+    /// `text` copied; a beep when there is none and `beep` says it will not come
+    private static func copyOrBeep(_ text: String?, beep: Bool) {
+        if let text {
             copyString(text)
-            return
-        }
-        pendingCopy = (folder, uid)
-        if !pe_message_fetch_structure(core.handle, folder, uid) {
-            pendingCopy = nil
+        } else if beep {
             NSSound.beep()
         }
     }
@@ -740,30 +730,45 @@ final class InspectorWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSOu
 
     // ---- what it shows ----
 
-    /// the inspection read again (the message here, its BODYSTRUCTURE here), the part selected kept
+    /// the inspection built off the main thread (reading and reading through a large message takes a while); none
+    /// while the message is downloaded for it (MessageReady follows)
     private func build() {
-        let made = pe_inspect(core.handle, folder, uid)
-        guard let made else {
-            if failed == nil {
-                // not in the store: downloaded, MessageReady follows
-                _ = pe_message_open(core.handle, folder, uid)
+        guard !building else { return }
+        building = true
+        let (handle, folder, uid) = (Handed(value: core.handle), folder, uid)
+        inBackground({ Handed(value: pe_inspect(handle.value, folder, uid)) }) { [weak self] made in
+            // closed meanwhile
+            guard let self, Self.open.contains(where: { $0 === self }) else {
+                pe_inspection_free(made.value)
+                return
             }
-            showWaiting(failed ?? Text.readerDownloading.text)
-            return
+            self.building = false
+            guard let made = made.value else {
+                self.showWaiting(self.failed ?? Text.readerDownloading.text)
+                return
+            }
+            if let old = self.inspection {
+                pe_inspection_free(old)
+            }
+            self.inspection = made
+            // what came while it was built (its BODYSTRUCTURE) taken in at once
+            _ = pe_inspection_refresh(self.core.handle, made)
+            self.show(whole: true)
         }
-        if let inspection {
-            pe_inspection_free(inspection)
-        }
-        inspection = made
+    }
+
+    /// what the inspection says, read again: all of it, or (`whole` false) all but the Source text, which is as it was
+    private func show(whole: Bool) {
+        guard let inspection else { return }
         waiting.isHidden = true
         split.isHidden = false
         tabs.isEnabled = true
-        window.title = text(pe_inspection_title(made))
-        let count = pe_inspection_part_count(made)
+        window.title = text(pe_inspection_title(inspection))
+        let count = pe_inspection_part_count(inspection)
         nodes = (0..<count).map { PartNode($0) }
         roots = []
         for index in 0..<count {
-            let parent = pe_inspection_part(made, index).pointee.parent
+            let parent = pe_inspection_part(inspection, index).pointee.parent
             if parent >= 0 && Int(parent) < count {
                 nodes[Int(parent)].children.append(nodes[index])
             } else {
@@ -775,12 +780,10 @@ final class InspectorWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSOu
         outline.expandItem(nil, expandChildren: true)
         fillProblems()
         fillWire()
-        fillSource()
-        selectRow(selected)
-        if !structureAsked {
-            structureAsked = true
-            _ = pe_message_fetch_structure(core.handle, folder, uid)
+        if whole {
+            fillSource()
         }
+        selectRow(selected)
     }
 
     private func showWaiting(_ words: String) {
@@ -792,14 +795,18 @@ final class InspectorWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSOu
 
     private func onEvent(_ event: CoreEvent) {
         switch event.kind {
-        case PE_EVENT_KIND_MESSAGE_READY:
-            // here, or here again (Download Message Again): its BODYSTRUCTURE is fetched again for this copy
+        case PE_EVENT_KIND_MESSAGE_READY, PE_EVENT_KIND_STRUCTURE_FETCHED:
             failed = nil
-            structureAsked = false
-            build()
-        case PE_EVENT_KIND_STRUCTURE_FETCHED:
-            if inspection != nil {
+            guard let inspection else {
                 build()
+                return
+            }
+            // the server's BODYSTRUCTURE taken in, or all of it again from a copy downloaded again; nothing for a
+            // MessageReady of the same copy (the message selected in the main window again)
+            switch pe_inspection_refresh(core.handle, inspection) {
+            case PE_REFRESHED_WIRE: show(whole: false)
+            case PE_REFRESHED_WHOLE: show(whole: true)
+            default: break
             }
         case PE_EVENT_KIND_MESSAGE_FAILED:
             if inspection == nil {
@@ -821,8 +828,7 @@ final class InspectorWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSOu
         problems.removeAllItems()
         let count = pe_inspection_problem_count(inspection)
         problems.addItem(withTitle: text(pe_inspection_problems_label(inspection)))
-        let worst = (0..<count).map { pe_inspection_problem(inspection, $0).pointee.level.rawValue }.max() ?? 0
-        problems.item(at: 0)?.image = PartLook.problemImage(PeProblemLevel(rawValue: worst))
+        problems.item(at: 0)?.image = PartLook.problemImage(pe_inspection_problems_level(inspection))
         for index in 0..<count {
             let problem = pe_inspection_problem(inspection, index).pointee
             let section = part(problem.part).map { text($0.section) } ?? ""
@@ -840,12 +846,13 @@ final class InspectorWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSOu
         guard let inspection else { return }
         let view = wire.documentView as! NSTextView
         let count = pe_inspection_wire_count(inspection)
-        let state = text(pe_inspection_wire_state(inspection))
         wire.isHidden = count == 0
         wireState.isHidden = count > 0
-        wireSpinner.isHidden = count > 0 || state != Text.inspectWireFetching.text
+        wireSpinner.isHidden = count > 0 || !pe_inspection_wire_fetching(inspection)
         if count == 0 {
-            wireState.stringValue = state
+            wireStarts = []
+            wireParts = []
+            wireState.stringValue = text(pe_inspection_wire_state(inspection))
             wireSpinner.startAnimation(nil)
             return
         }
@@ -856,12 +863,12 @@ final class InspectorWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSOu
         var labels: [String] = []
         var starts: [Int] = []
         var marks: [Int: NSImage] = [:]
-        wireLines = []
+        wireParts = []
         for index in 0..<count {
             let line = pe_inspection_wire_line(inspection, index).pointee
             starts.append(built.length)
+            wireParts.append(Int(line.part))
             labels.append(text(line.label))
-            wireLines.append((built.length, Int(line.part)))
             if !text(line.label).isEmpty, let part = part(Int(line.part)), let mark = PartLook.problemImage(part.level) {
                 marks[index] = mark
             }
@@ -875,7 +882,10 @@ final class InspectorWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSOu
             }
             built.append(NSAttributedString(string: "\n", attributes: [.font: font]))
         }
+        wireStarts = starts
+        fillingWire = true
         view.textStorage?.setAttributedString(built)
+        fillingWire = false
         wireRuler.set(starts: starts, labels: labels, marks: marks)
     }
 
@@ -889,25 +899,18 @@ final class InspectorWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSOu
         ]))
         // where each line starts (UTF-16, as the text view counts), and its number
         var starts = [0]
-        var offset = 0
-        let units = Array(string.utf16)
-        var at = 0
-        while at < units.count {
-            if units[at] == 0x0A {
-                offset = at + 1
-                starts.append(offset)
-            }
-            at += 1
+        for (at, unit) in string.utf16.enumerated() where unit == 0x0A {
+            starts.append(at + 1)
         }
         sourceStarts = starts
         sourceRuler.set(starts: starts, labels: starts.indices.map { String($0 + 1) })
     }
 
-    /// the UTF-16 range of lines `from` to `to` (not included) of the source
-    private func sourceRange(_ from: Int, _ to: Int) -> NSRange? {
-        guard from < sourceStarts.count else { return nil }
-        let start = sourceStarts[from]
-        let end = to < sourceStarts.count ? sourceStarts[to] : ((source.documentView as? NSTextView)?.string.utf16.count ?? start)
+    /// the UTF-16 range of lines `from` to `to` (not included) of a text view whose lines start at `starts`
+    private func lineRange(_ starts: [Int], _ from: Int, _ to: Int, of view: NSScrollView) -> NSRange? {
+        guard from < starts.count, from < to else { return nil }
+        let start = starts[from]
+        let end = to < starts.count ? starts[to] : ((view.documentView as? NSTextView)?.string.utf16.count ?? start)
         return NSRange(location: start, length: max(0, end - start))
     }
 
@@ -972,10 +975,9 @@ final class InspectorWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSOu
             layout.removeTemporaryAttribute(.backgroundColor, forCharacterRange: whole)
             let tint = NSColor.selectedContentBackgroundColor.withAlphaComponent(0.22)
             let light = NSColor.selectedContentBackgroundColor.withAlphaComponent(0.08)
-            if let head = sourceRange(part.header_line, part.body_line) {
+            if let head = lineRange(sourceStarts, part.header_line, part.body_line, of: source) {
                 layout.addTemporaryAttribute(.backgroundColor, value: tint, forCharacterRange: head)
-                // the message itself: its header only, its body is all the rest
-                if part.parent >= 0, let body = sourceRange(part.body_line, part.end_line) {
+                if part.tint_body, let body = lineRange(sourceStarts, part.body_line, part.end_line, of: source) {
                     layout.addTemporaryAttribute(.backgroundColor, value: light, forCharacterRange: body)
                 }
                 view.scrollRangeToVisible(NSRange(location: head.location, length: 0))
@@ -987,22 +989,17 @@ final class InspectorWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSOu
             let length = view.string.utf16.count
             layout.removeTemporaryAttribute(.backgroundColor, forCharacterRange: NSRange(location: 0, length: length))
             let tint = NSColor.selectedContentBackgroundColor.withAlphaComponent(0.16)
-            var first: Int?
-            for (index, line) in wireLines.enumerated() where line.part == selected {
-                let end = index + 1 < wireLines.count ? wireLines[index + 1].start : length
-                layout.addTemporaryAttribute(.backgroundColor, value: tint, forCharacterRange: NSRange(location: line.start, length: end - line.start))
-                first = first ?? line.start
-            }
-            if let first {
-                view.scrollRangeToVisible(NSRange(location: first, length: 0))
+            if let range = lineRange(wireStarts, part.wire_first, part.wire_end, of: wire) {
+                layout.addTemporaryAttribute(.backgroundColor, value: tint, forCharacterRange: range)
+                view.scrollRangeToVisible(NSRange(location: range.location, length: 0))
             }
         }
     }
 
     private func showContent() {
         guard let inspection, let part = part(selected) else { return }
-        // a multipart and the message itself are shown as they are: nothing to decode
-        let decodable = part.kind != PE_PART_KIND_MULTIPART && part.parent >= 0
+        // a multipart and an attached message are shown as they are: nothing to decode
+        let decodable = part.kind != PE_PART_KIND_MULTIPART && part.kind != PE_PART_KIND_MESSAGE
         rawDecoded.isEnabled = decodable
         rawDecoded.selectedSegment = decodable && decoded ? 1 : 0
         var note: UnsafeMutablePointer<CChar>?
@@ -1124,10 +1121,10 @@ final class InspectorWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSOu
     // ---- Wire's clicks ----
 
     func textViewDidChangeSelection(_ notification: Notification) {
-        guard let view = notification.object as? NSTextView, view === wire.documentView, !wireLines.isEmpty else { return }
+        guard !fillingWire, let view = notification.object as? NSTextView, view === wire.documentView else { return }
         let at = view.selectedRange().location
-        guard let line = wireLines.lastIndex(where: { $0.start <= at }) else { return }
-        let part = wireLines[line].part
+        guard let line = wireStarts.lastIndex(where: { $0 <= at }), line < wireParts.count else { return }
+        let part = wireParts[line]
         if part >= 0 && part != selected {
             selectRow(part)
         }
@@ -1250,7 +1247,9 @@ final class InspectorWindow: NSObject, NSWindowDelegate, NSToolbarDelegate, NSOu
     var selectedSection: String { part(selected).map { text($0.section) } ?? "" }
     var sourceTinted: Bool {
         guard let view = source.documentView as? NSTextView, let layout = view.layoutManager, let part = part(selected),
-              let head = sourceRange(part.header_line, part.body_line), head.length > 0 else { return false }
+              let head = lineRange(sourceStarts, part.header_line, part.body_line, of: source), head.length > 0 else {
+            return false
+        }
         return layout.temporaryAttribute(.backgroundColor, atCharacterIndex: head.location, effectiveRange: nil) != nil
     }
 }
