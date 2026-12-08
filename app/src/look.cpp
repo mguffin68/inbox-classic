@@ -1203,6 +1203,10 @@ LRESULT CALLBACK CreateHook(int code, WPARAM wParam, LPARAM lParam) {
 
 }  // namespace
 
+HFONT Semibold(HFONT font) {
+    return SemiboldOf(font);
+}
+
 void Start() {
     BufferedPaintInit();
     LoadDarkApi();

@@ -11,9 +11,12 @@
 #include <windowsx.h>
 
 #include <algorithm>
+#include <atomic>
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
+#include <thread>
 #include <utility>
 #include <vector>
 
@@ -52,6 +55,8 @@ enum : int {
 
 // a copy button says Copied for a moment (its timer's id is its own)
 constexpr UINT kCopiedMilliseconds = 1200;
+// an inspection built on a worker thread, handed to the window (lParam: the PeInspection, NULL while downloading)
+constexpr UINT WM_INSPECTED = WM_APP + 1;
 // the menu of the problems, items from this id on
 constexpr UINT kProblemItem = 1000;
 
@@ -66,8 +71,9 @@ struct Inspector {
     int64_t folder = 0;
     uint64_t uid = 0;
     Inspection inspection;
-    // waiting for the message to be downloaded (pe_inspect gave nothing yet)
+    // waiting for the message to be downloaded (pe_inspect gave nothing yet), or for the inspection being built
     bool downloading = false;
+    bool building = false;
     InspectorTab tab = InspectorTab::Structure;
     bool wire = false;
     bool hints = true;
@@ -76,7 +82,8 @@ struct Inspector {
     size_t selected = 0;
     std::vector<bool> folded;
     std::vector<size_t> rows;
-    // Wire's lines' parts, line by line, and the lines tinted now in Wire and in Source (-1 for none)
+    // Wire's lines' parts, line by line (a click selects its line's part), and the lines tinted now in Wire and in
+    // Source (-1 for none)
     std::vector<int64_t> wireParts;
     std::pair<int, int> wireTint = {-1, -1};
     std::pair<int, int> sourceTint = {-1, -1};
@@ -85,7 +92,9 @@ struct Inspector {
     int dragFrom = 0;
     HWND tabs = nullptr, outline = nullptr, wireMode = nullptr, hintsBox = nullptr, problems = nullptr, copyStructure = nullptr;
     HWND list = nullptr, wireView = nullptr, whose = nullptr, headers = nullptr, source = nullptr, find = nullptr, save = nullptr;
-    HWND state = nullptr, title = nullptr, copyBody = nullptr, copyHeaders = nullptr, copyFetch = nullptr, raw = nullptr;
+    HWND state = nullptr, title = nullptr, raw = nullptr;
+    // the strip's copy buttons: the part's body, its headers, its FETCH command (IDC_I_COPY_BODY on)
+    HWND copies[3] = {};
     HWND decodedButton = nullptr, savePart = nullptr, content = nullptr, note = nullptr, tip = nullptr;
     HFONT mono = nullptr, bold = nullptr, icons = nullptr;
     HIMAGELIST rowHeight = nullptr;
@@ -95,9 +104,22 @@ struct Inspector {
 };
 
 std::vector<Inspector*> g_inspectors;
-// a Copy BODYSTRUCTURE waiting for StructureFetched: what of, and the window that owns the clipboard then
-std::optional<std::pair<int64_t, uint64_t>> g_pendingCopy;
-HWND g_pendingOwner = nullptr;
+// the inspections being built on worker threads: the core waits for them before it closes (DestroyInspectors)
+std::atomic<int> g_building = 0;
+
+// the open inspector `match` takes, nullptr for none
+Inspector* FindInspector(const std::function<bool(const Inspector&)>& match) {
+    auto found = std::find_if(g_inspectors.begin(), g_inspectors.end(), [&](const Inspector* state) { return match(*state); });
+    return found == g_inspectors.end() ? nullptr : *found;
+}
+
+// the server's BODYSTRUCTURE the core gave (`text`, freed here) on the clipboard, or a beep when there is none
+void CopyOrBeep(HWND owner, char* text) {
+    core::String owned(text);
+    if (!owned || !CopyText(owner, Text(owned.get()))) {
+        MessageBeep(MB_OK);
+    }
+}
 
 Inspector* StateOf(HWND hwnd) {
     return reinterpret_cast<Inspector*>(GetWindowLongPtrW(hwnd, GWLP_USERDATA));
@@ -176,13 +198,6 @@ HFONT IconFont(int height) {
                            CLEARTYPE_QUALITY, DEFAULT_PITCH, L"Segoe MDL2 Assets");
     }
     return font;
-}
-
-HFONT BoldOf(HFONT base) {
-    LOGFONTW font = {};
-    GetObjectW(base, sizeof(font), &font);
-    font.lfWeight = FW_SEMIBOLD;
-    return CreateFontIndirectW(&font);
 }
 
 // WM_SETREDRAW off for a while, and on again only for a control that was shown: WM_SETREDRAW TRUE shows a hidden one
@@ -386,6 +401,13 @@ void ShowLines(HWND edit, const std::vector<const PeLine*>& lines, bool hints, s
 void Layout(Inspector& state);
 void ShowSelection(Inspector& state, bool scroll);
 
+// `each` for every part `index` is in, from its parent up
+void ForParents(const Inspector& state, size_t index, const std::function<void(size_t)>& each) {
+    for (int64_t parent = Part(state, index)->parent; parent >= 0; parent = Part(state, static_cast<size_t>(parent))->parent) {
+        each(static_cast<size_t>(parent));
+    }
+}
+
 // the rows the outline shows: every part whose parents are open
 void BuildRows(Inspector& state) {
     state.rows.clear();
@@ -393,12 +415,7 @@ void BuildRows(Inspector& state) {
     state.folded.resize(count, false);
     for (size_t i = 0; i < count; ++i) {
         bool shown = true;
-        for (int64_t parent = Part(state, i)->parent; parent >= 0; parent = Part(state, static_cast<size_t>(parent))->parent) {
-            if (state.folded[static_cast<size_t>(parent)]) {
-                shown = false;
-                break;
-            }
-        }
+        ForParents(state, i, [&](size_t parent) { shown = shown && !state.folded[parent]; });
         if (shown) {
             state.rows.push_back(i);
         }
@@ -458,10 +475,9 @@ void ShowStrip(Inspector& state) {
     state.copyLabels[0] = part ? Text(part->fetch_body) : L"";
     state.copyLabels[1] = part ? Text(part->fetch_headers) : L"";
     state.copyLabels[2] = part ? Text(part->fetch_command) : L"";
-    HWND buttons[] = {state.copyBody, state.copyHeaders, state.copyFetch};
     for (int i = 0; i < 3; ++i) {
         KillTimer(state.hwnd, IDC_I_COPY_BODY + i);
-        SetWindowTextW(buttons[i], state.copyLabels[i].c_str());
+        SetWindowTextW(state.copies[i], state.copyLabels[i].c_str());
     }
     InvalidateRect(state.title, nullptr, TRUE);
     ShowContent(state);
@@ -500,7 +516,7 @@ void ShowTab(Inspector& state) {
     show(state.source, source && ready);
     SetWindowTextW(state.state, words.c_str());
     show(state.state, !words.empty());
-    for (HWND strip : {state.title, state.copyBody, state.copyHeaders, state.copyFetch, state.raw, state.decodedButton, state.savePart,
+    for (HWND strip : {state.title, state.copies[0], state.copies[1], state.copies[2], state.raw, state.decodedButton, state.savePart,
                        state.content, state.note}) {
         show(strip, ready);
     }
@@ -510,41 +526,44 @@ void ShowTab(Inspector& state) {
     InvalidateRect(state.hwnd, nullptr, TRUE);
 }
 
-// the inspection read again: at first, after the download, after StructureFetched; the selected part and the scroll
-// kept
+// the inspection built on a worker thread (reading and parsing a large message takes a while), posted back as
+// WM_INSPECTED; nothing new while one is under way
 void Build(Inspector& state) {
-    Inspection inspection(pe_inspect(state.core, state.folder, state.uid));
-    if (!inspection) {
-        if (!state.downloading) {
-            state.downloading = true;
-            pe_message_open(state.core, state.folder, state.uid);
-        }
-        SetWindowTextW(state.hwnd, core::T(PE_TEXT_INSPECT_TITLE_UNTITLED).c_str());
-        ShowTab(state);
+    if (state.building) {
         return;
     }
-    bool first = state.inspection == nullptr;
-    state.downloading = false;
+    state.building = true;
+    ++g_building;
+    std::thread([core = state.core, folder = state.folder, uid = state.uid, window = state.hwnd] {
+        PeInspection* found = pe_inspect(core, folder, uid);
+        if (!PostMessageW(window, WM_INSPECTED, 0, reinterpret_cast<LPARAM>(found))) {
+            pe_inspection_free(found);
+        }
+        --g_building;
+    }).detach();
+}
+
+// what the inspection says shown again, the selected part and the scroll kept; with `whole` the source too (a new
+// inspection, or one whose copy was downloaded again), not when only the server's BODYSTRUCTURE came
+void ShowInspection(Inspector& state, bool whole) {
+    PeInspection* found = state.inspection.get();
     int wireTop = static_cast<int>(SendMessageW(state.wireView, EM_GETFIRSTVISIBLELINE, 0, 0));
     int sourceTop = static_cast<int>(SendMessageW(state.source, EM_GETFIRSTVISIBLELINE, 0, 0));
-    state.inspection = std::move(inspection);
-    PeInspection* found = state.inspection.get();
     SetWindowTextW(state.hwnd, Text(pe_inspection_title(found)).c_str());
     size_t count = pe_inspection_part_count(found);
+    bool first = state.folded.empty();
     if (state.selected >= count) {
         state.selected = 0;
     }
-    if (first) {
+    if (whole) {
         state.folded.assign(count, false);
-        // the source, once: it does not change when the BODYSTRUCTURE comes
         NoRedraw quiet(state.source);
         SETTEXTEX set = {ST_DEFAULT, 1200};
         SendMessageW(state.source, EM_SETTEXTEX, reinterpret_cast<WPARAM>(&set),
                      reinterpret_cast<LPARAM>(Text(pe_inspection_source(found)).c_str()));
         state.sourceTint = {-1, -1};
     }
-    std::wstring problems = Text(pe_inspection_problems_label(found));
-    SetWindowTextW(state.problems, problems.c_str());
+    SetWindowTextW(state.problems, Text(pe_inspection_problems_label(found)).c_str());
     EnableWindow(state.problems, pe_inspection_problem_count(found) > 0);
     EnableWindow(state.copyStructure, pe_inspection_body_structure(found) != nullptr);
     BuildRows(state);
@@ -555,6 +574,20 @@ void Build(Inspector& state) {
     }
     ShowSelection(state, first);
     ShowTab(state);
+}
+
+// WM_INSPECTED: the inspection built, or NULL while the message is downloaded (MessageReady builds it again)
+void Inspected(Inspector& state, PeInspection* found) {
+    state.building = false;
+    if (!found) {
+        state.downloading = true;
+        SetWindowTextW(state.hwnd, core::T(PE_TEXT_INSPECT_TITLE_UNTITLED).c_str());
+        ShowTab(state);
+        return;
+    }
+    state.downloading = false;
+    state.inspection.reset(found);
+    ShowInspection(state, true);
 }
 
 // the row of the outline that shows part `index`, -1 when it is folded away
@@ -571,12 +604,10 @@ void ShowSelection(Inspector& state, bool scroll) {
     }
     // its parents open, so its row is there
     bool opened = false;
-    for (int64_t parent = part->parent; parent >= 0; parent = Part(state, static_cast<size_t>(parent))->parent) {
-        if (state.folded[static_cast<size_t>(parent)]) {
-            state.folded[static_cast<size_t>(parent)] = false;
-            opened = true;
-        }
-    }
+    ForParents(state, state.selected, [&](size_t parent) {
+        opened = opened || state.folded[parent];
+        state.folded[parent] = false;
+    });
     if (opened) {
         BuildRows(state);
     }
@@ -587,16 +618,11 @@ void ShowSelection(Inspector& state, bool scroll) {
     }
     COLORREF strong = look::Color(look::Role::Selected);
     COLORREF light = look::Mix(strong, look::Color(look::Role::Window), 140);
-    // Wire: from the part's first line to its last (a multipart's opening to its closing)
+    // Wire: the part's lines (a multipart's opening to its closing), as the core gives them
     TintLines(state.wireView, state.wireTint.first, state.wireTint.second, std::nullopt);
     state.wireTint = {-1, -1};
-    for (size_t i = 0; i < state.wireParts.size(); ++i) {
-        if (state.wireParts[i] == static_cast<int64_t>(state.selected)) {
-            if (state.wireTint.first < 0) {
-                state.wireTint.first = static_cast<int>(i);
-            }
-            state.wireTint.second = static_cast<int>(i) + 1;
-        }
+    if (part->wire_end > part->wire_first) {
+        state.wireTint = {static_cast<int>(part->wire_first), static_cast<int>(part->wire_end)};
     }
     TintLines(state.wireView, state.wireTint.first, state.wireTint.second, strong);
     if (scroll && state.wireTint.first >= 0) {
@@ -606,8 +632,11 @@ void ShowSelection(Inspector& state, bool scroll) {
     TintLines(state.source, state.sourceTint.first, state.sourceTint.second, std::nullopt);
     int head = static_cast<int>(part->header_line), body = static_cast<int>(part->body_line), end = static_cast<int>(part->end_line);
     TintLines(state.source, head, body, strong);
-    TintLines(state.source, body, end, light);
-    state.sourceTint = {head, end};
+    // not the whole message's body, which is all of the rest
+    if (part->tint_body) {
+        TintLines(state.source, body, end, light);
+    }
+    state.sourceTint = {head, part->tint_body ? end : body};
     if (scroll) {
         ScrollToLine(state.source, head);
     }
@@ -678,7 +707,7 @@ void Layout(Inspector& state) {
     place(state.title, pad, top, width - 2 * pad, line);
     top += line + Scale(4);
     int left = pad;
-    HWND copies[] = {state.copyBody, state.copyHeaders, state.copyFetch};
+    const HWND* copies = state.copies;
     HDC dc = GetDC(state.hwnd);
     for (int i = 0; i < 3; ++i) {
         std::wstring words = GetWindowString(copies[i]);
@@ -902,10 +931,7 @@ bool OnDrawItem(Inspector& state, const DRAWITEMSTRUCT& item) {
         return true;
     case IDC_I_PROBLEMS: {
         // the sign of the worst of them: a warning, or a note's
-        PeProblemLevel worst = PE_PROBLEM_LEVEL_NONE;
-        for (size_t i = 0, count = state.inspection ? pe_inspection_problem_count(state.inspection.get()) : 0; i < count; ++i) {
-            worst = std::max(worst, pe_inspection_problem(state.inspection.get(), i)->level);
-        }
+        PeProblemLevel worst = pe_inspection_problems_level(state.inspection.get());
         bool warning = worst == PE_PROBLEM_LEVEL_WARNING;
         DrawIconButton(state, item, worst == PE_PROBLEM_LEVEL_NONE ? nullptr : warning ? kWarningIcon : kNoteIcon,
                        look::Color(warning ? look::Role::WarningFrame : look::Role::GrayText), UiFont());
@@ -1016,22 +1042,15 @@ void SavePart(Inspector& state) {
     size_t length = 0;
     char* name = nullptr;
     uint8_t* data = pe_inspection_part_file(state.inspection.get(), state.selected, &length, &name);
-    core::String safeName(name);
     if (!data) {
+        pe_string_free(name);
         return;
     }
-    std::wstring path = SaveFileDialog(state.hwnd, Text(safeName.get()), core::Plain(PE_TEXT_UI_INSPECTOR_SAVE_PART).c_str());
-    if (!path.empty()) {
-        if (WriteFileBytes(path, data, length)) {
-            MarkFromInternet(path);
-        } else {
-            MessageBoxApp(state.hwnd, core::T(PE_TEXT_UI_NOT_SAVED).c_str(), L"Inbox Classic", MB_OK | MB_ICONERROR);
-        }
-    }
-    pe_bytes_free(data, length);
+    std::wstring title = core::Plain(PE_TEXT_UI_INSPECTOR_SAVE_PART);
+    SaveBytesAs(state.hwnd, data, length, name, PE_TEXT_UI_NOT_SAVED, title.c_str());
 }
 
-void OnCommand(Inspector& state, int id, int code) {
+void OnCommand(Inspector& state, int id) {
     switch (id) {
     case IDC_I_OUTLINE:
         SetWireMode(state, false);
@@ -1058,11 +1077,9 @@ void OnCommand(Inspector& state, int id, int code) {
         return;
     case IDC_I_COPY_BODY:
     case IDC_I_COPY_HEADERS:
-    case IDC_I_COPY_FETCH: {
-        HWND buttons[] = {state.copyBody, state.copyHeaders, state.copyFetch};
-        Copied(state, buttons[id - IDC_I_COPY_BODY], id - IDC_I_COPY_BODY);
+    case IDC_I_COPY_FETCH:
+        Copied(state, state.copies[id - IDC_I_COPY_BODY], id - IDC_I_COPY_BODY);
         return;
-    }
     case IDC_I_RAW:
     case IDC_I_DECODED:
         state.decoded = id == IDC_I_DECODED;
@@ -1072,7 +1089,6 @@ void OnCommand(Inspector& state, int id, int code) {
         SavePart(state);
         return;
     }
-    (void)code;
 }
 
 void OnNotify(Inspector& state, NMHDR* header, LRESULT& result) {
@@ -1180,8 +1196,11 @@ LRESULT CALLBACK InspectorProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lP
         return DefWindowProcW(hwnd, message, wParam, lParam);
     }
     switch (message) {
+    case WM_INSPECTED:
+        Inspected(*state, reinterpret_cast<PeInspection*>(lParam));
+        return 0;
     case WM_COMMAND:
-        OnCommand(*state, LOWORD(wParam), HIWORD(wParam));
+        OnCommand(*state, LOWORD(wParam));
         return 0;
     case WM_NOTIFY: {
         LRESULT result = 0;
@@ -1196,9 +1215,8 @@ LRESULT CALLBACK InspectorProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lP
     case WM_TIMER:
         if (wParam >= IDC_I_COPY_BODY && wParam <= IDC_I_COPY_FETCH) {
             KillTimer(hwnd, wParam);
-            HWND buttons[] = {state->copyBody, state->copyHeaders, state->copyFetch};
             size_t index = wParam - IDC_I_COPY_BODY;
-            SetWindowTextW(buttons[index], state->copyLabels[index].c_str());
+            SetWindowTextW(state->copies[index], state->copyLabels[index].c_str());
         }
         return 0;
     case WM_SIZE:
@@ -1281,7 +1299,6 @@ LRESULT CALLBACK InspectorProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lP
     case WM_NCDESTROY:
         std::erase(g_inspectors, state);
         DeleteObject(state->mono);
-        DeleteObject(state->bold);
         DeleteObject(state->icons);
         ImageList_Destroy(state->rowHeight);
         delete state;
@@ -1342,7 +1359,7 @@ Inspector* CreateInspector(PeCore* core, int64_t folder, uint64_t uid) {
     state->stripHeight = Scale(static_cast<int>(GetPreference(kStripPreference, 240)));
     state->mono = CreateFontW(-Scale(13), 0, 0, 0, FW_NORMAL, FALSE, FALSE, FALSE, DEFAULT_CHARSET, OUT_DEFAULT_PRECIS, CLIP_DEFAULT_PRECIS,
                               CLEARTYPE_QUALITY, FIXED_PITCH | FF_MODERN, L"Consolas");
-    state->bold = BoldOf(UiFont());
+    state->bold = look::Semibold(UiFont());
     state->icons = IconFont(Scale(13));
     SetWindowLongPtrW(hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(state));
     // the tab strip first, sent under its pane's controls once they are made (as Options has it)
@@ -1397,13 +1414,11 @@ Inspector* CreateInspector(PeCore* core, int64_t folder, uint64_t uid) {
     SetAccessibleName(state->source, core::Plain(PE_TEXT_UI_INSPECTOR_SOURCE));
     state->state = CreateChild(hwnd, L"STATIC", L"", SS_CENTER | SS_NOPREFIX, IDC_I_STATE, {});
     state->title = CreateChild(hwnd, L"STATIC", L"", SS_OWNERDRAW, IDC_I_TITLE, {});
-    state->copyBody = CreateChild(hwnd, L"BUTTON", L"", WS_TABSTOP | BS_OWNERDRAW, IDC_I_COPY_BODY, {});
-    state->copyHeaders = CreateChild(hwnd, L"BUTTON", L"", WS_TABSTOP | BS_OWNERDRAW, IDC_I_COPY_HEADERS, {});
-    state->copyFetch = CreateChild(hwnd, L"BUTTON", L"", WS_TABSTOP | BS_OWNERDRAW, IDC_I_COPY_FETCH, {});
     std::wstring copy = core::Plain(PE_TEXT_UI_INSPECTOR_COPY);
-    for (HWND button : {state->copyBody, state->copyHeaders, state->copyFetch}) {
-        look::TrackHover(button);
-        state->tip = AddTip(state->tip, hwnd, button, copy);
+    for (int i = 0; i < 3; ++i) {
+        state->copies[i] = CreateChild(hwnd, L"BUTTON", L"", WS_TABSTOP | BS_OWNERDRAW, IDC_I_COPY_BODY + i, {});
+        look::TrackHover(state->copies[i]);
+        state->tip = AddTip(state->tip, hwnd, state->copies[i], copy);
     }
     state->raw = CreateSegment(hwnd, PE_TEXT_UI_INSPECTOR_RAW, IDC_I_RAW);
     state->decodedButton = CreateSegment(hwnd, PE_TEXT_UI_INSPECTOR_DECODED, IDC_I_DECODED);
@@ -1422,12 +1437,8 @@ Inspector* CreateInspector(PeCore* core, int64_t folder, uint64_t uid) {
 
 Inspector* Front() {
     HWND active = GetForegroundWindow();
-    for (Inspector* state : g_inspectors) {
-        if (state->hwnd == active) {
-            return state;
-        }
-    }
-    return g_inspectors.empty() ? nullptr : g_inspectors.back();
+    Inspector* found = FindInspector([&](const Inspector& state) { return state.hwnd == active; });
+    return found ? found : g_inspectors.empty() ? nullptr : g_inspectors.back();
 }
 
 // ---- Message Properties ----
@@ -1520,46 +1531,29 @@ void SaveMessageAs(HWND owner, PeCore* core, int64_t folder, uint64_t uid) {
     size_t length = 0;
     char* name = nullptr;
     uint8_t* data = pe_message_source(core, folder, uid, &length, &name);
-    core::String safeName(name);
     if (!data) {
+        pe_string_free(name);
         MessageBoxApp(owner, core::T(PE_TEXT_UI_NOT_DOWNLOADED).c_str(), L"Inbox Classic", MB_OK | MB_ICONINFORMATION);
         return;
     }
     std::wstring filter = FileFilter({{core::T(PE_TEXT_UI_FILTER_MESSAGES), L"*.eml"}, {core::T(PE_TEXT_UI_FILTER_ALL), L"*.*"}});
-    std::wstring path = SaveFileDialog(owner, Text(safeName.get()), core::Plain(PE_TEXT_UI_SAVE_MESSAGE_AS).c_str(), filter.c_str(), L"eml");
-    if (!path.empty()) {
-        if (WriteFileBytes(path, data, length)) {
-            MarkFromInternet(path);
-        } else {
-            MessageBoxApp(owner, core::T(PE_TEXT_UI_NOT_SAVED).c_str(), L"Inbox Classic", MB_OK | MB_ICONERROR);
-        }
-    }
-    pe_bytes_free(data, length);
+    std::wstring title = core::Plain(PE_TEXT_UI_SAVE_MESSAGE_AS);
+    SaveBytesAs(owner, data, length, name, PE_TEXT_UI_NOT_SAVED, title.c_str(), filter.c_str(), L"eml");
 }
 
 void OpenInspector(PeCore* core, int64_t folder, uint64_t uid, InspectorTab tab) {
-    Inspector* state = nullptr;
-    for (Inspector* open : g_inspectors) {
-        if (open->folder == folder && open->uid == uid) {
-            state = open;
-        }
-    }
-    bool created = false;
+    Inspector* state = FindInspector([&](const Inspector& open) { return open.folder == folder && open.uid == uid; });
     if (!state) {
         state = CreateInspector(core, folder, uid);
         if (!state) {
             return;
         }
-        created = true;
+        // the core downloads the message and fetches the server's BODYSTRUCTURE for it: MessageReady and
+        // StructureFetched say when
+        Build(*state);
+        ShowWindow(state->hwnd, SW_SHOW);
     }
     SwitchTab(*state, tab);
-    if (created) {
-        Build(*state);
-        // the server's BODYSTRUCTURE for Wire and the comparison: StructureFetched builds it again
-        pe_message_fetch_structure(core, folder, uid);
-        ShowWindow(state->hwnd, SW_SHOW);
-        SwitchTab(*state, tab);
-    }
     if (IsIconic(state->hwnd)) {
         ShowWindow(state->hwnd, SW_RESTORE);
     }
@@ -1570,49 +1564,53 @@ void DestroyInspectors() {
     for (Inspector* state : std::vector<Inspector*>(g_inspectors)) {
         DestroyWindow(state->hwnd);
     }
+    // the core closes next: the inspections being built finish first (their windows are gone, so they are freed)
+    while (g_building > 0) {
+        Sleep(10);
+    }
 }
 
 void CopyBodyStructure(HWND owner, PeCore* core, int64_t folder, uint64_t uid) {
-    core::String text(pe_message_body_structure(core, folder, uid));
-    if (text) {
-        CopyText(owner, Text(text.get()));
-        return;
-    }
-    // fetched first: copied when StructureFetched says it is here
-    g_pendingCopy = {folder, uid};
-    g_pendingOwner = owner;
-    if (!pe_message_fetch_structure(core, folder, uid)) {
-        g_pendingCopy.reset();
-        MessageBeep(MB_OK);
+    bool waiting = false;
+    char* text = pe_message_copy_body_structure(core, folder, uid, &waiting);
+    // fetched first: the core keeps it waiting, StructureFetched copies it
+    if (text || !waiting) {
+        CopyOrBeep(owner, text);
     }
 }
 
 void InspectorsEvent(PeCore* core, const UiEvent& event) {
-    if (event.kind == PE_EVENT_KIND_STRUCTURE_FETCHED && g_pendingCopy && g_pendingCopy->first == event.folder &&
-        g_pendingCopy->second == event.uid) {
-        g_pendingCopy.reset();
-        core::String text(pe_message_body_structure(core, event.folder, event.uid));
-        if (text) {
-            CopyText(g_pendingOwner, Text(text.get()));
-        } else {
-            MessageBeep(MB_OK);
-        }
-    }
     if (event.kind != PE_EVENT_KIND_STRUCTURE_FETCHED && event.kind != PE_EVENT_KIND_MESSAGE_READY) {
         return;
     }
-    for (Inspector* state : std::vector<Inspector*>(g_inspectors)) {
-        if (state->folder != event.folder || state->uid != event.uid) {
-            continue;
+    if (event.kind == PE_EVENT_KIND_STRUCTURE_FETCHED) {
+        // a Copy BODYSTRUCTURE waiting for it
+        bool failed = false;
+        char* text = pe_message_body_structure_to_copy(core, event.folder, event.uid, &failed);
+        if (text || failed) {
+            CopyOrBeep(GetForegroundWindow(), text);
         }
-        if (event.kind == PE_EVENT_KIND_STRUCTURE_FETCHED || state->downloading) {
-            bool fetch = state->downloading;
+    }
+    Inspector* state = FindInspector([&](const Inspector& open) { return open.folder == event.folder && open.uid == event.uid; });
+    if (!state) {
+        return;
+    }
+    if (!state->inspection) {
+        // the download it waited for is here
+        if (state->downloading) {
             Build(*state);
-            if (fetch && state->inspection) {
-                // the BODYSTRUCTURE of the copy now here (Download Message Again forgets the one before)
-                pe_message_fetch_structure(core, state->folder, state->uid);
-            }
         }
+        return;
+    }
+    switch (pe_inspection_refresh(core, state->inspection.get())) {
+    case PE_REFRESHED_NOTHING:
+        break;
+    case PE_REFRESHED_WIRE:
+        ShowInspection(*state, false);
+        break;
+    case PE_REFRESHED_WHOLE:
+        ShowInspection(*state, true);
+        break;
     }
 }
 
@@ -1621,12 +1619,7 @@ bool InspectorKey(const MSG& msg) {
         return false;
     }
     HWND root = GetAncestor(msg.hwnd, GA_ROOT);
-    Inspector* state = nullptr;
-    for (Inspector* open : g_inspectors) {
-        if (open->hwnd == root) {
-            state = open;
-        }
-    }
+    Inspector* state = FindInspector([&](const Inspector& open) { return open.hwnd == root; });
     if (!state) {
         return false;
     }
@@ -1767,7 +1760,7 @@ void MessagePropertiesDialog(HWND owner, PeCore* core, int64_t folder, uint64_t 
     }
     int labelWidth = labels.empty() ? 0 : LabelWidth(labels, 80, 16);
     for (size_t i = 0; i < labels.size(); ++i) {
-        const PeProperty* row = pe_properties_get(rows.get(), i);
+        const PeDetail* row = pe_properties_get(rows.get(), i);
         std::wstring value = Text(row->value);
         SIZE size = MeasureText(value, display.right - display.left - labelWidth, DT_NOPREFIX | DT_WORDBREAK);
         int rowHeight = std::max<int>(Scale(20), size.cy + Scale(2));

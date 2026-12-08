@@ -254,11 +254,16 @@ void SetDefaultButton(HWND dialog, int id);
 // (title and filter those of an attachment when null)
 std::wstring SaveFileDialog(HWND owner, const std::wstring& name, const wchar_t* title = nullptr, const wchar_t* filter = nullptr,
                            const wchar_t* extension = nullptr);
+// bytes the core gave saved where the user says, under `name` (both freed here): the save dialog (`title`, `filter`,
+// `extension` as SaveFileDialog takes them), the file written and marked as from the internet, `notSaved` said when
+// it can not be written
+void SaveBytesAs(HWND owner, uint8_t* data, size_t length, char* name, PeText notSaved, const wchar_t* title = nullptr,
+                 const wchar_t* filter = nullptr, const wchar_t* extension = nullptr);
 // the filter of a file dialog (lpstrFilter): each kind a name and its patterns, "*.eml" or "*.png;*.gif"
 std::wstring FileFilter(std::initializer_list<std::pair<std::wstring, std::wstring>> kinds);
 // `text` with its line breaks as CRLF, as an edit box shows them
 std::wstring WithCrlf(const std::wstring& text);
-// a modal window with `text` to read and copy in a box that can not be edited, and OK (Message Properties)
+// a modal window with `text` to read and copy in a box that can not be edited, and OK (Connect an AI Agent's setup)
 void TextDialog(HWND owner, const std::wstring& title, const std::wstring& intro, const std::wstring& text);
 // a PNG picture of the exe's resources (RCDATA, app.rc) as a bitmap `height` pixels high over `background`, as wide
 // (`width`) as that keeps its proportions; NULL, and `width` left as it was, when it can not be made

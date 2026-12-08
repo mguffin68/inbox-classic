@@ -737,6 +737,20 @@ std::wstring SaveFileDialog(HWND owner, const std::wstring& name, const wchar_t*
     return chosen;
 }
 
+void SaveBytesAs(HWND owner, uint8_t* data, size_t length, char* name, PeText notSaved, const wchar_t* title, const wchar_t* filter,
+                 const wchar_t* extension) {
+    core::String safeName(name);
+    std::wstring path = SaveFileDialog(owner, Text(safeName.get()), title, filter, extension);
+    if (!path.empty()) {
+        if (WriteFileBytes(path, data, length)) {
+            MarkFromInternet(path);
+        } else {
+            MessageBoxApp(owner, core::T(notSaved).c_str(), L"Inbox Classic", MB_OK | MB_ICONERROR);
+        }
+    }
+    pe_bytes_free(data, length);
+}
+
 namespace {
 
 const wchar_t* kTextClass = L"InboxClassicText";
