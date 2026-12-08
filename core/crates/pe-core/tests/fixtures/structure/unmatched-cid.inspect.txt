@@ -1,5 +1,5 @@
 - | 0 | multipart/related |  | 694 | lines 0-7-29 | BODY[TEXT] | BODY[HEADER] | boundary "r" | -
 1 | 1 | text/html | 7bit | 77 | lines 8-10-11 | BODY[1] | BODY[1.MIME] | charset utf-8 | Warning: cid:missing@example.com is not the Content-ID of any part; Note: HTML with no plain text alternative
 2 | 1 | image/png | base64 | 96 | lines 12-16-17 | BODY[2] | BODY[2.MIME] | Content-ID <logo@example.com> | -
-3 | 1 | image/png | base64 | 96 | lines 18-22-23 | BODY[3] | BODY[3.MIME] | Content-ID <unused@example.com> | Note: No part refers to this Content-ID
-4 | 1 | image/png | base64 | 96 | lines 24-27-28 | BODY[4] | BODY[4.MIME] | - | Note: A picture of a multipart/related without a Content-ID: nothing can show it
+3 | 1 | image/png | base64 | 96 | lines 18-22-23 | BODY[3] | BODY[3.MIME] | Content-ID <unused@example.com> | Note: No HTML part refers to this Content-ID
+4 | 1 | image/png | base64 | 96 | lines 24-27-28 | BODY[4] | BODY[4.MIME] | - | Note: An image in multipart/related has no Content-ID, so cid: links cannot refer to it
