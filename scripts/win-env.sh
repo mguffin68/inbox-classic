@@ -15,7 +15,7 @@ win_sync() {
     local archive
     archive=$(mktemp -t inbox-classic-src).tgz
     COPYFILE_DISABLE=1 tar -czf "$archive" --exclude build --exclude dist --exclude .git --exclude core/target \
-        --exclude core/fuzz/target --exclude node_modules .
+        --exclude core/fuzz/target --exclude node_modules --exclude mac/.build .
     scp -q "$archive" "$WIN_HOST:$WIN_DIR_FWD/../$WIN_COPY.tgz"
     rm -f "$archive"
     # from another checkout than last time, the sources it left go first (a crate only it has would join the cargo
