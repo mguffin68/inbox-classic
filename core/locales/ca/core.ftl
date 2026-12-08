@@ -52,8 +52,6 @@ reader-failed-security = No s’ha pogut establir una connexió segura amb el se
 reader-failed-other = El servidor de correu ha respost: { $reason }.
 reader-retry-note = Es tornarà a provar quan el compte es torni a connectar.
 reader-unreadable = Aquest missatge no es pot mostrar: { $error }
-message-source-title = Codi font del missatge: { $subject }
-message-source-untitled = Codi font del missatge
 
 ## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
 ## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept

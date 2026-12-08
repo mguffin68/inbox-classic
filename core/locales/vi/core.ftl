@@ -44,8 +44,6 @@ reader-failed-security = Không thể tạo kết nối bảo mật với máy c
 reader-failed-other = Máy chủ thư trả lời: { $reason }.
 reader-retry-note = Ứng dụng sẽ thử lại khi tài khoản kết nối lại.
 reader-unreadable = Không thể hiển thị thư này: { $error }
-message-source-title = Nguồn thư: { $subject }
-message-source-untitled = Nguồn thư
 
 ## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
 ## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept

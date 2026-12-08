@@ -74,8 +74,6 @@ reader-failed-security = Δεν ήταν δυνατή η ασφαλής σύνδ
 reader-failed-other = Ο διακομιστής αλληλογραφίας απάντησε: { $reason }.
 reader-retry-note = Θα γίνει νέα προσπάθεια όταν ο λογαριασμός συνδεθεί ξανά.
 reader-unreadable = Δεν είναι δυνατή η εμφάνιση αυτού του μηνύματος: { $error }
-message-source-title = Κώδικας μηνύματος: { $subject }
-message-source-untitled = Κώδικας μηνύματος
 
 ## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
 ## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept

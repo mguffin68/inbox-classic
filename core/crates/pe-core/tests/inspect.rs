@@ -127,7 +127,12 @@ fn a_part_lies_where_its_lines_say() {
         (root.fetch_body.as_str(), root.fetch_headers.as_str()),
         ("BODY[TEXT]", "BODY[HEADER]")
     );
-    assert_eq!(inspection.fetch_command(6), "UID FETCH 7 (BODY.PEEK[2])");
+    assert_eq!(inspection.parts[6].fetch_command, "UID FETCH 7 (BODY.PEEK[2])");
+    assert!(!root.tint_body && png.tint_body);
+    assert_eq!(png.size_text, pe_core::format_size(96));
+    assert!(
+        png.size_fraction > 0.0 && png.size_fraction < 1.0 && root.size_text.is_empty() && root.size_fraction == 0.0
+    );
 }
 
 #[test]
@@ -191,7 +196,7 @@ fn the_servers_body_structure_is_shown_and_compared() {
         source.len(),
         7,
         "Sample",
-        &Wire::Fetched(tokens.clone()),
+        &Wire::Fetched(std::sync::Arc::new(tokens.clone())),
     );
     assert!(inspection.problems.is_empty(), "{:?}", inspection.problems);
     assert!(inspection.wire_state.is_empty());
@@ -219,7 +224,7 @@ fn the_servers_body_structure_is_shown_and_compared() {
         source.len(),
         7,
         "Sample",
-        &Wire::Fetched(wire_tokens(&other)),
+        &Wire::Fetched(std::sync::Arc::new(wire_tokens(&other))),
     );
     let png = inspection.parts.iter().position(|p| p.section == "1.2.2").unwrap();
     assert!(
@@ -308,4 +313,60 @@ fn a_message_of_one_part_is_decoded_as_its_part() {
     let (text, note) = inspection.content(0, true);
     assert_eq!(text.trim_end(), "Hello", "{note}");
     assert!(note.contains("BINARY[1]"), "{note}");
+}
+
+#[test]
+fn a_parts_lines_in_wire_and_the_worst_problem() {
+    let source = std::fs::read(fixtures().join("mixed-alternative-related.eml")).unwrap();
+    let inspection = inspect::inspect(
+        source.clone(),
+        source.len(),
+        7,
+        "Sample",
+        &Wire::Fetched(std::sync::Arc::new(wire_tokens(MIXED))),
+    );
+    assert!(!inspection.wire_fetching);
+    assert_eq!(inspection.problems_level(), Level::None);
+    // a multipart's lines in Wire hold its parts' lines
+    let related = inspection.parts.iter().find(|p| p.section == "1.2").unwrap();
+    let png = inspection.parts.iter().find(|p| p.section == "1.2.2").unwrap();
+    let (first, end) = related.wire_lines.unwrap();
+    let (png_first, png_end) = png.wire_lines.unwrap();
+    assert!(
+        first < png_first && png_end < end,
+        "{:?} {:?}",
+        related.wire_lines,
+        png.wire_lines
+    );
+    assert_eq!(inspection.wire[png_first].label, "1.2.2");
+
+    let fetching = inspect::inspect(source.clone(), source.len(), 7, "Sample", &Wire::Fetching);
+    assert!(fetching.wire_fetching && fetching.parts.iter().all(|p| p.wire_lines.is_none()));
+    let (_, broken) = inspect_fixture("missing-boundary");
+    assert_eq!(broken.problems_level(), Level::Warning);
+}
+
+#[test]
+fn a_large_part_is_decoded_only_as_far_as_it_is_shown() {
+    use base64::Engine as _;
+    let data: Vec<u8> = (0..200_000u32).map(|i| (i % 251) as u8).collect();
+    let encoded = base64::engine::general_purpose::STANDARD.encode(&data);
+    let lines: Vec<&str> = encoded
+        .as_bytes()
+        .chunks(76)
+        .map(|c| std::str::from_utf8(c).unwrap())
+        .collect();
+    let raw = format!(
+        "Content-Type: multipart/mixed; boundary=\"b\"\r\n\r\n--b\r\nContent-Type: application/octet-stream\r\n\
+         Content-Transfer-Encoding: base64\r\n\r\n{}\r\n--b--\r\n",
+        lines.join("\r\n")
+    );
+    let inspection = inspect::inspect(raw.clone().into_bytes(), raw.len(), 1, "s", &Wire::None);
+    let (hex, note) = inspection.content(1, true);
+    // the whole part's size, though only its start is shown
+    assert!(note.contains(&pe_core::format_size(200_000)), "{note}");
+    assert!(hex.starts_with("00000000  00 01 02 03"));
+    assert!(hex.lines().count() < 4200, "{}", hex.lines().count());
+    let (_, bytes) = inspection.part_file(1).unwrap();
+    assert_eq!(bytes, data);
 }

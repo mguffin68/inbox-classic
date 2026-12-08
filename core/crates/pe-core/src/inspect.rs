@@ -6,6 +6,7 @@
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
+use std::sync::Arc;
 
 use pe_i18n::{Text, tr, tr_args};
 use pe_imap::{BodyStructure, Token};
@@ -23,7 +24,7 @@ const MAX_LINE: usize = 998;
 const MAX_VALUE: usize = 200;
 
 /// What a part is, for its colour and icon
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum PartKind {
     Multipart,
     Message,
@@ -32,6 +33,7 @@ pub enum PartKind {
     Audio,
     Video,
     Application,
+    #[default]
     Other,
 }
 
@@ -62,7 +64,7 @@ pub enum Level {
 }
 
 /// One part, a row of the outline
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct InspectPart {
     /// Its IMAP part number, "1.2"; empty for a message whose body is a multipart (the whole one, or an attached
     /// one's), which has none of its own
@@ -72,11 +74,15 @@ pub struct InspectPart {
     pub children: Vec<usize>,
     /// `type/subtype`, lower case
     pub content_type: String,
-    pub kind: Option<PartKind>,
+    pub kind: PartKind,
     /// Content-Transfer-Encoding, lower case, `7bit` when it says none
     pub encoding: String,
     /// The bytes of its body in this copy
     pub size: u64,
+    /// Its size as the outline shows it ("12 KB"), empty for a multipart
+    pub size_text: String,
+    /// Its size against the largest part of the message, 0 to 1, for a size bar (0 for a multipart)
+    pub size_fraction: f64,
     /// Its parameters, disposition, file name and Content-ID in a line: `charset utf-8, attachment "a.pdf"`
     pub details: String,
     /// The worst of its problems
@@ -86,10 +92,17 @@ pub struct InspectPart {
     pub header_line: usize,
     pub body_line: usize,
     pub end_line: usize,
+    /// Whether its body's lines are tinted when it is selected: not for the whole message, whose body is all of it
+    pub tint_body: bool,
+    /// Its lines in Wire, first and the one after its last (for a multipart its parts' too); None until the server's
+    /// BODYSTRUCTURE is here, or when it has none there
+    pub wire_lines: Option<(usize, usize)>,
     /// The FETCH names of its body and of its headers: `BODY[1.2]` and `BODY[1.2.MIME]`, `BODY[TEXT]` and
     /// `BODY[HEADER]` for a message
     pub fetch_body: String,
     pub fetch_headers: String,
+    /// The ready command that fetches its body: `UID FETCH 4127 (BODY.PEEK[1.2])`
+    pub fetch_command: String,
     /// What a screen reader says: "1.2, image/png, base64, 12 KB, 1 problem"
     pub spoken: String,
     /// Where it is in the source: its headers, its body, its end (bytes)
@@ -175,7 +188,7 @@ pub enum Wire {
     None,
     Fetching,
     /// The tokens of its list
-    Fetched(Vec<Token>),
+    Fetched(Arc<Vec<Token>>),
     /// Why it could not be fetched
     Failed(String),
 }
@@ -196,10 +209,27 @@ pub struct Inspection {
     /// Where the fetch of the server's BODYSTRUCTURE is: "Fetching the server's BODYSTRUCTURE…" or why it failed;
     /// empty once it is here
     pub wire_state: String,
+    /// The server's BODYSTRUCTURE is being fetched (`wire_state` says so)
+    pub wire_fetching: bool,
     /// The UID FETCH of the message, for its parts' ready commands
     pub uid: u64,
     /// The message
     source: Vec<u8>,
+    /// The problems of the copy, before the server's BODYSTRUCTURE is compared with it
+    own_problems: Vec<Problem>,
+    /// How far the server's BODYSTRUCTURE was when it was taken in
+    pub(crate) wire_taken: Wire,
+}
+
+/// What [`crate::Core::refresh_inspection`] changed
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Refreshed {
+    /// Nothing: the window keeps what it shows
+    Nothing,
+    /// The server's BODYSTRUCTURE: the rows, the problems and Wire, not the source
+    Wire,
+    /// The copy was downloaded again: all of it
+    Whole,
 }
 
 impl Inspection {
@@ -211,13 +241,9 @@ impl Inspection {
         }
     }
 
-    /// The ready command that fetches part `index`'s body: `UID FETCH 4127 (BODY.PEEK[1.2])`
-    pub fn fetch_command(&self, index: usize) -> String {
-        let Some(part) = self.parts.get(index) else {
-            return String::new();
-        };
-        let section = part.fetch_body.trim_start_matches("BODY");
-        format!("UID FETCH {} (BODY.PEEK{section})", self.uid)
+    /// The worst of the problems, for the problems button's mark
+    pub fn problems_level(&self) -> Level {
+        self.problems.iter().map(|p| p.level).max().unwrap_or_default()
     }
 
     /// The header lines of part `index` (a message's header, or a part's MIME header), each with its line number
@@ -226,8 +252,7 @@ impl Inspection {
         let Some(part) = self.parts.get(index) else {
             return Vec::new();
         };
-        let block = &source[part.start.min(source.len())..part.body.min(source.len())];
-        let text = String::from_utf8_lossy(block);
+        let text = String::from_utf8_lossy(slice(source, part.start, part.body));
         let mut lines = Vec::new();
         for (n, raw) in text.split('\n').enumerate() {
             let raw = raw.strip_suffix('\r').unwrap_or(raw);
@@ -260,8 +285,8 @@ impl Inspection {
         let Some(part) = self.parts.get(index) else {
             return Default::default();
         };
-        let body = &source[part.body.min(source.len())..part.end.min(source.len())];
-        if !decoded || matches!(part.kind, Some(PartKind::Message | PartKind::Multipart)) {
+        let body = slice(source, part.body, part.end);
+        if !decoded || matches!(part.kind, PartKind::Message | PartKind::Multipart) {
             let note = tr_args(
                 Text::InspectContentRaw,
                 &[
@@ -271,21 +296,29 @@ impl Inspection {
             );
             return (shown_content(body), note);
         }
-        let bytes = pe_mime::parser::decode_transfer(&part.encoding, body);
+        let text_part = part.kind == PartKind::Text;
+        // only as much is decoded as is shown
+        let limit = if text_part { MAX_CONTENT } else { MAX_HEX };
+        let (bytes, size) = decode_start(&part.encoding, body, limit);
         let note = tr_args(
             Text::InspectContentDecoded,
             &[
                 ("fetch", (&part.fetch_body.replacen("BODY", "BINARY", 1)).into()),
-                ("size", (&crate::format_size(bytes.len() as u64)).into()),
+                ("size", (&crate::format_size(size)).into()),
                 ("type", part.content_type.as_str().into()),
             ],
         );
-        let text = if part.kind == Some(PartKind::Text) {
+        let text = if text_part {
             let charset = param(&part.params, "charset").unwrap_or("utf-8");
             let text = pe_mime::charset::decode(&bytes[..bytes.len().min(MAX_CONTENT)], charset);
-            crate::view::shown_text(&text).replace('\n', "\r\n")
+            let mut text = crate::view::shown_text(&text).replace('\n', "\r\n");
+            if size > MAX_CONTENT as u64 {
+                text.push_str("\r\n");
+                text.push_str(&more(size - MAX_CONTENT as u64));
+            }
+            text
         } else {
-            hex(&bytes)
+            hex(&bytes, size)
         };
         (text, note)
     }
@@ -294,8 +327,8 @@ impl Inspection {
     pub fn part_file(&self, index: usize) -> Option<(String, Vec<u8>)> {
         let source = self.source.as_slice();
         let part = self.parts.get(index)?;
-        let body = &source[part.body.min(source.len())..part.end.min(source.len())];
-        let bytes = if part.message || part.kind == Some(PartKind::Multipart) {
+        let body = slice(source, part.body, part.end);
+        let bytes = if part.message || part.kind == PartKind::Multipart {
             body.to_vec()
         } else {
             pe_mime::parser::decode_transfer(&part.encoding, body)
@@ -320,6 +353,35 @@ impl Inspection {
         Some((with_extension(name, content_type), bytes))
     }
 
+    /// Takes in how far the server's BODYSTRUCTURE is: its lines and text once it is here, and the problems of the copy
+    /// with those of comparing the two; false when it is as it was
+    pub(crate) fn set_wire(&mut self, wire: &Wire) -> bool {
+        if *wire == self.wire_taken {
+            return false;
+        }
+        self.wire_taken = wire.clone();
+        self.problems = self.own_problems.clone();
+        self.wire.clear();
+        self.wire_text = None;
+        self.wire_state.clear();
+        self.wire_fetching = false;
+        for part in &mut self.parts {
+            part.wire_lines = None;
+        }
+        match wire {
+            Wire::Fetched(tokens) => self.add_wire(tokens),
+            Wire::Fetching | Wire::None => {
+                self.wire_state = tr(Text::InspectWireFetching);
+                self.wire_fetching = true;
+            }
+            Wire::Failed(reason) => {
+                self.wire_state = tr_args(Text::InspectWireFailed, &[("reason", reason.as_str().into())])
+            }
+        }
+        self.sort_problems();
+        true
+    }
+
     /// The server's BODYSTRUCTURE taken in: its lines, its text, and where it disagrees with the copy
     fn add_wire(&mut self, tokens: &[Token]) {
         let sections: HashMap<&str, usize> = self
@@ -331,12 +393,16 @@ impl Inspection {
             .collect();
         let mut lines = Vec::new();
         wire_lines(tokens, None, 0, &sections, &mut lines);
+        for (at, line) in lines.iter().enumerate() {
+            if let Some(part) = line.part.and_then(|p| self.parts.get_mut(p)) {
+                part.wire_lines = Some(part.wire_lines.map_or((at, at + 1), |(first, _)| (first, at + 1)));
+            }
+        }
         self.wire = lines;
-        self.wire_text = Some(list_text(tokens));
+        self.wire_text = Some(body_structure_text(tokens));
         let server = pe_imap::parse_body_structure(tokens);
         let mut problems = compare(&self.parts, &server);
         self.problems.append(&mut problems);
-        self.sort_problems();
     }
 
     fn sort_problems(&mut self) {
@@ -358,18 +424,32 @@ impl Inspection {
 /// The inspection of the message `source` (`size` bytes on the server, for View Source's cut), UID `uid`, titled
 /// after `subject`; `wire` is how far the server's BODYSTRUCTURE is
 pub fn inspect(source: Vec<u8>, size: usize, uid: u64, subject: &str, wire: &Wire) -> Inspection {
-    let source_bytes = source;
-    let source = source_bytes.as_slice();
     let mut parts = Vec::new();
-    add_message(source, 0, source.len(), None, None, 0, &mut parts);
-    describe(source, &mut parts);
-    let lines = LineIndex::new(source);
+    add_message(&source, 0, source.len(), None, None, 0, &mut parts);
+    describe(&source, &mut parts);
+    let lines = LineIndex::new(&source);
+    let largest = parts
+        .iter()
+        .filter(|p| p.kind != PartKind::Multipart)
+        .map(|p| p.size)
+        .max()
+        .unwrap_or(0)
+        .max(1);
     for part in &mut parts {
         part.header_line = lines.line_of(part.start);
         part.body_line = lines.line_of(part.body);
         part.end_line = (lines.line_of(part.end.saturating_sub(1).max(part.body)) + 1).max(part.body_line);
+        part.tint_body = part.parent.is_some();
+        part.fetch_command = format!(
+            "UID FETCH {uid} (BODY.PEEK{})",
+            part.fetch_body.trim_start_matches("BODY")
+        );
+        if part.kind != PartKind::Multipart {
+            part.size_text = crate::format_size(part.size);
+            part.size_fraction = part.size as f64 / largest as f64;
+        }
     }
-    let problems = problems_of(source, &parts);
+    let problems = problems_of(&source, &parts);
     let subject = crate::view::header_text(subject.as_bytes());
     let subject = subject.trim_end();
     let title = if subject.is_empty() {
@@ -377,29 +457,21 @@ pub fn inspect(source: Vec<u8>, size: usize, uid: u64, subject: &str, wire: &Wir
     } else {
         tr_args(Text::InspectTitle, &[("subject", subject.into())])
     };
+    let source_text = crate::view::source_text(&source[..source.len().min(crate::view::MAX_SOURCE_TEXT)], size);
     let mut inspection = Inspection {
         title,
         parts,
+        own_problems: problems.clone(),
         problems,
-        source_text: crate::view::source_text(&source[..source.len().min(crate::view::MAX_SOURCE_TEXT)], size),
+        source_text,
         uid,
+        source,
+        // anything else than what `wire` is, so set_wire takes it in
+        wire_taken: Wire::Failed(String::new()),
         ..Default::default()
     };
-    inspection.source = source_bytes;
-    match wire {
-        Wire::Fetched(tokens) => inspection.add_wire(tokens),
-        Wire::Fetching | Wire::None => inspection.wire_state = tr(Text::InspectWireFetching),
-        Wire::Failed(reason) => {
-            inspection.wire_state = tr_args(Text::InspectWireFailed, &[("reason", reason.as_str().into())])
-        }
-    }
-    inspection.sort_problems();
+    inspection.set_wire(wire);
     inspection
-}
-
-/// The server's BODYSTRUCTURE in one line, as Copy BODYSTRUCTURE copies it
-pub fn body_structure_text(tokens: &[Token]) -> String {
-    list_text(tokens)
 }
 
 /// Where each line of a source starts, to tell the line of a byte
@@ -492,8 +564,7 @@ fn add_children(
 
 /// An attached message whose body can be read as it is (one that is encoded is shown as one part)
 fn is_attached_message(part: &Part) -> bool {
-    matches!(part.content_type.as_str(), "message/rfc822" | "message/global")
-        && matches!(part.transfer_encoding.as_str(), "" | "7bit" | "8bit" | "binary")
+    is_message_type(&part.content_type) && matches!(part.transfer_encoding.as_str(), "" | "7bit" | "8bit" | "binary")
 }
 
 /// A row for the outline's `part`, which starts at `offset` in the source
@@ -524,7 +595,7 @@ fn add_part(
         depth,
         parent,
         content_type: shown(&part.content_type),
-        kind: Some(PartKind::of(&part.content_type)),
+        kind: PartKind::of(&part.content_type),
         encoding,
         size: part.end.saturating_sub(part.body) as u64,
         start: offset + part.start,
@@ -550,7 +621,7 @@ fn describe(source: &[u8], parts: &mut [InspectPart]) {
         let summary = parts[index]
             .children
             .first()
-            .filter(|_| matches!(parts[index].content_type.as_str(), "message/rfc822" | "message/global"))
+            .filter(|_| is_message_type(&parts[index].content_type))
             .map(|&inner| {
                 let field = |name: &str| {
                     header_value(source, &parts[inner], name)
@@ -571,6 +642,17 @@ fn describe(source: &[u8], parts: &mut [InspectPart]) {
         part.summary = summary;
         part.details = details(part);
     }
+}
+
+/// An attached message's type
+fn is_message_type(content_type: &str) -> bool {
+    matches!(content_type, "message/rfc822" | "message/global")
+}
+
+/// `source[from..to]`, both ends kept inside it
+fn slice(source: &[u8], from: usize, to: usize) -> &[u8] {
+    let to = to.min(source.len());
+    &source[from.min(to)..to]
 }
 
 fn param<'a>(params: &'a [(String, String)], name: &str) -> Option<&'a str> {
@@ -634,8 +716,13 @@ fn problems_of(source: &[u8], parts: &[InspectPart]) -> Vec<Problem> {
         .any(|p| p.content_type == "text/plain" && p.disposition != "attachment");
     for (index, part) in parts.iter().enumerate() {
         // a multipart's or an attached message's lines are its parts': the part that has the long line says so
-        let whole = &source[part.start..part.end.min(source.len())];
-        if let Some(length) = longest_line(whole).filter(|&l| l > MAX_LINE && part.children.is_empty()) {
+        if let Some(length) = part
+            .children
+            .is_empty()
+            .then(|| longest_line(slice(source, part.start, part.end)))
+            .flatten()
+            .filter(|&l| l > MAX_LINE)
+        {
             add(
                 index,
                 Level::Warning,
@@ -645,8 +732,8 @@ fn problems_of(source: &[u8], parts: &[InspectPart]) -> Vec<Problem> {
                 ),
             );
         }
-        let body = &source[part.body.min(source.len())..part.end.min(source.len())];
-        if part.kind == Some(PartKind::Multipart) {
+        let body = slice(source, part.body, part.end);
+        if part.kind == PartKind::Multipart {
             match param(&part.params, "boundary").filter(|b| !b.is_empty()) {
                 None => add(index, Level::Warning, tr(Text::InspectProblemNoBoundary)),
                 Some(boundary) if !closes(body, boundary) => {
@@ -657,7 +744,7 @@ fn problems_of(source: &[u8], parts: &[InspectPart]) -> Vec<Problem> {
             }
             continue;
         }
-        if part.message && part.kind != Some(PartKind::Text) && !part.children.is_empty() {
+        if part.message && part.kind != PartKind::Text && !part.children.is_empty() {
             continue;
         }
         if matches!(part.encoding.as_str(), "7bit") && body.iter().any(|b| *b >= 0x80) {
@@ -670,7 +757,7 @@ fn problems_of(source: &[u8], parts: &[InspectPart]) -> Vec<Problem> {
         {
             add(index, Level::Warning, tr(Text::InspectProblemBadBase64));
         }
-        if part.kind == Some(PartKind::Text) && param(&part.params, "charset").is_none() {
+        if part.kind == PartKind::Text && param(&part.params, "charset").is_none() {
             add(index, Level::Note, tr(Text::InspectProblemNoCharset));
         }
         if part.content_type == "text/html" {
@@ -696,12 +783,10 @@ fn problems_of(source: &[u8], parts: &[InspectPart]) -> Vec<Problem> {
             .parent
             .is_some_and(|parent| parts[parent].content_type == "multipart/related");
         match &part.content_id {
-            Some(id)
-                if has_html && part.kind == Some(PartKind::Image) && !referred.contains(&id.to_ascii_lowercase()) =>
-            {
+            Some(id) if has_html && part.kind == PartKind::Image && !referred.contains(&id.to_ascii_lowercase()) => {
                 add(index, Level::Note, tr(Text::InspectProblemUnusedCid))
             }
-            None if in_related && part.kind == Some(PartKind::Image) => {
+            None if in_related && part.kind == PartKind::Image => {
                 add(index, Level::Note, tr(Text::InspectProblemInlineWithoutCid))
             }
             _ => {}
@@ -713,30 +798,13 @@ fn problems_of(source: &[u8], parts: &[InspectPart]) -> Vec<Problem> {
     problems
 }
 
-/// The value of header field `name` (lower case) of a part, unfolded
+/// The value of header field `name` (lower case) of a part, unfolded, as the outline reads headers
 fn header_value(source: &[u8], part: &InspectPart, name: &str) -> Option<String> {
-    let block = String::from_utf8_lossy(&source[part.start.min(source.len())..part.body.min(source.len())]);
-    let mut found = None;
-    let mut current: Option<String> = None;
-    for line in block.split('\n') {
-        let line = line.trim_end_matches('\r');
-        if line.starts_with([' ', '\t']) {
-            if let Some(value) = current.as_mut() {
-                value.push(' ');
-                value.push_str(line.trim());
-            }
-            continue;
-        }
-        if let Some(value) = current.take() {
-            found = Some(value);
-        }
-        if let Some((field, value)) = line.split_once(':')
-            && field.trim().eq_ignore_ascii_case(name)
-        {
-            current = Some(value.trim().to_string());
-        }
-    }
-    current.or(found)
+    outline::fields(slice(source, part.start, part.body))
+        .into_iter()
+        .rev()
+        .find(|(field, _)| field == name)
+        .map(|(_, value)| value)
 }
 
 /// The longest line of `bytes`, without its line break
@@ -754,48 +822,23 @@ fn closes(body: &[u8], boundary: &str) -> bool {
         .any(|line| line.trim_ascii_end().starts_with(closing.as_bytes()))
 }
 
-/// The `cid:` links of an HTML body
+/// The `cid:` links of an HTML body, read as the reading pane reads them
 fn cid_references(html: &[u8]) -> Vec<String> {
-    let text = String::from_utf8_lossy(html);
-    let lower = text.to_ascii_lowercase();
     let mut found: Vec<String> = Vec::new();
-    for (at, _) in lower.match_indices("cid:") {
-        let rest = &text[at + 4..];
-        let id: String = rest
-            .chars()
-            .take_while(|c| !c.is_whitespace() && !matches!(c, '"' | '\'' | '>' | ')' | '<'))
-            .collect();
-        let id = percent_decoded(id.trim_start_matches('<').trim_end_matches('>'));
+    let mut at = 0;
+    while let Some(offset) = html[at..].windows(4).position(|w| w.eq_ignore_ascii_case(b"cid:")) {
+        let start = at + offset + 4;
+        let end = html[start..]
+            .iter()
+            .position(|b| b.is_ascii_whitespace() || matches!(b, b'"' | b'\'' | b'>' | b')' | b'<'))
+            .map_or(html.len(), |i| start + i);
+        let id = pe_html::content_id(&String::from_utf8_lossy(&html[start..end]));
         if !id.is_empty() && !found.contains(&id) {
             found.push(id);
         }
+        at = end.max(start);
     }
     found
-}
-
-/// A `cid:` URL's id with its percent-encoding undone (RFC 2392)
-fn percent_decoded(text: &str) -> String {
-    let bytes = text.as_bytes();
-    let mut out = Vec::with_capacity(bytes.len());
-    let mut i = 0;
-    while i < bytes.len() {
-        let hex = |b: u8| (b as char).to_digit(16);
-        match (
-            bytes[i],
-            bytes.get(i + 1).copied().and_then(hex),
-            bytes.get(i + 2).copied().and_then(hex),
-        ) {
-            (b'%', Some(high), Some(low)) => {
-                out.push((high * 16 + low) as u8);
-                i += 3;
-            }
-            (byte, _, _) => {
-                out.push(byte);
-                i += 1;
-            }
-        }
-    }
-    String::from_utf8_lossy(&out).into_owned()
 }
 
 /// Where the server's BODYSTRUCTURE and the copy disagree: a type or encoding, a part one has and the other not
@@ -824,7 +867,7 @@ fn compare(parts: &[InspectPart], server: &BodyStructure) -> Vec<Problem> {
             continue;
         };
         let their_encoding = their.encoding.as_deref().unwrap_or("7bit");
-        let multipart = part.kind == Some(PartKind::Multipart);
+        let multipart = part.kind == PartKind::Multipart;
         let same_type = their.content_type.eq_ignore_ascii_case(&part.content_type);
         let same_encoding = multipart || their_encoding.eq_ignore_ascii_case(&part.encoding);
         if !(same_type && same_encoding) {
@@ -1018,8 +1061,8 @@ fn quoted(value: &[u8]) -> String {
     format!("\"{}\"", text.replace('\\', "\\\\").replace('"', "\\\""))
 }
 
-/// A list in one line, as it goes on the wire
-fn list_text(tokens: &[Token]) -> String {
+/// The server's BODYSTRUCTURE in one line, as it goes on the wire and Copy BODYSTRUCTURE copies it
+pub fn body_structure_text(tokens: &[Token]) -> String {
     let mut line = Line::default();
     push_token(&mut line, &Token::List(tokens.to_vec()));
     line.text(false)
@@ -1032,7 +1075,7 @@ fn spoken(part: &InspectPart, count: usize) -> String {
         words.push(part.section.clone());
     }
     words.push(part.content_type.clone());
-    if part.kind != Some(PartKind::Multipart) {
+    if part.kind != PartKind::Multipart {
         words.push(part.encoding.clone());
         words.push(crate::format_size(part.size));
     }
@@ -1045,8 +1088,16 @@ fn spoken(part: &InspectPart, count: usize) -> String {
     words.join(", ")
 }
 
-/// Bytes as hex, 16 a line with their offset and the printable ones beside, the first [`MAX_HEX`] of them
-fn hex(bytes: &[u8]) -> String {
+/// The line that says how much more there is than is shown
+fn more(size: u64) -> String {
+    tr_args(
+        Text::InspectContentMore,
+        &[("size", (&crate::format_size(size)).into())],
+    )
+}
+
+/// Bytes as hex, 16 a line with their offset and the printable ones beside, the first [`MAX_HEX`] of `size` bytes
+fn hex(bytes: &[u8], size: u64) -> String {
     let shown = &bytes[..bytes.len().min(MAX_HEX)];
     let mut out = String::with_capacity(shown.len() * 4 + 64);
     for (row, chunk) in shown.chunks(16).enumerate() {
@@ -1072,11 +1123,8 @@ fn hex(bytes: &[u8]) -> String {
         }));
         out.push_str("|\r\n");
     }
-    if bytes.len() > MAX_HEX {
-        out.push_str(&tr_args(
-            Text::InspectContentMore,
-            &[("size", (&crate::format_size((bytes.len() - MAX_HEX) as u64)).into())],
-        ));
+    if size > shown.len() as u64 {
+        out.push_str(&more(size - shown.len() as u64));
         out.push_str("\r\n");
     }
     out
@@ -1088,26 +1136,48 @@ fn shown_content(body: &[u8]) -> String {
     let mut text = crate::view::source_text(cut, cut.len());
     if body.len() > MAX_CONTENT {
         text.push_str("\r\n");
-        text.push_str(&tr_args(
-            Text::InspectContentMore,
-            &[("size", (&crate::format_size((body.len() - MAX_CONTENT) as u64)).into())],
-        ));
+        text.push_str(&more((body.len() - MAX_CONTENT) as u64));
     }
     text
 }
 
-/// A file name with the extension of its type when it has none
+/// A file name with the extension of its type when it has none (and the type has one)
 fn with_extension(name: String, content_type: &str) -> String {
-    if name.contains('.') {
-        return name;
+    match pe_mime::parser::extension_for(content_type) {
+        extension if !name.contains('.') && extension != "bin" => format!("{name}.{extension}"),
+        _ => name,
     }
-    let extension = match content_type {
-        "message/rfc822" | "message/global" => "eml",
-        "text/plain" => "txt",
-        "text/html" => "html",
-        _ => return name,
+}
+
+/// The start of a body with its Content-Transfer-Encoding undone, as much as gives about `limit` bytes, and the size of
+/// all of it decoded (exact for base64 and when all of it was decoded, the size as sent otherwise)
+fn decode_start(encoding: &str, body: &[u8], limit: usize) -> (Vec<u8>, u64) {
+    let base64 = encoding.eq_ignore_ascii_case("base64");
+    let read = if base64 {
+        limit / 3 * 4 + limit / 16 + 1024
+    } else if encoding.eq_ignore_ascii_case("quoted-printable") {
+        limit.saturating_mul(3) + 1024
+    } else {
+        limit
     };
-    format!("{name}.{extension}")
+    if body.len() <= read {
+        let bytes = pe_mime::parser::decode_transfer(encoding, body);
+        let size = bytes.len() as u64;
+        return (bytes, size);
+    }
+    // at a line's end, so no encoded unit is cut
+    let cut = body[..read].iter().rposition(|b| *b == b'\n').map_or(read, |i| i + 1);
+    let bytes = pe_mime::parser::decode_transfer(encoding, &body[..cut]);
+    let size = if base64 {
+        let symbols = body
+            .iter()
+            .filter(|b| b.is_ascii_alphanumeric() || matches!(b, b'+' | b'/'))
+            .count();
+        (symbols * 3 / 4) as u64
+    } else {
+        body.len() as u64
+    };
+    (bytes, size)
 }
 
 /// Where a message is on its server as an IMAP URL (RFC 5092): `imap://user@host:port/mailbox;UIDVALIDITY=n/;UID=n`,
@@ -1138,58 +1208,58 @@ fn percent(text: &str, keep: &[u8]) -> String {
     out
 }
 
-/// The rows of Message Properties' General tab
+/// The rows of Message Properties' General tab, from the message's row and the start of its source (its header)
 pub(crate) fn properties(
     info: &pe_store::MessageInfo,
-    source: &[u8],
+    header: &[u8],
     folder: &str,
     account: &str,
-    files: i64,
 ) -> Vec<crate::details::DetailRow> {
-    let row = |label: Text, value: String| crate::details::DetailRow {
-        label: tr(label),
-        value,
-    };
+    use crate::details::row;
     let from = match (info.from_name.trim(), info.from_address.trim()) {
         ("", address) => address.to_string(),
         (name, "") => name.to_string(),
         (name, address) => format!("{name} <{address}>"),
     };
-    let mut rows = vec![row(Text::PropertiesType, tr(Text::PropertiesTypeMessage))];
-    if !from.is_empty() {
-        rows.push(row(Text::PropertiesFrom, shown(&from)));
-    }
-    rows.push(row(
-        Text::PropertiesLocation,
-        tr_args(
-            Text::PropertiesLocationValue,
-            &[("folder", folder.into()), ("account", account.into())],
-        ),
-    ));
-    let size = info.size.unwrap_or(source.len() as u64);
-    rows.push(row(Text::PropertiesSize, crate::format_size(size)));
-    let attachments = if files == 0 {
-        tr(Text::PropertiesAttachmentsNone)
-    } else {
-        tr_args(Text::PropertiesAttachmentsCount, &[("count", files.into())])
+    let attachments = match info.attachment_count {
+        0 => tr(Text::PropertiesAttachmentsNone),
+        files => tr_args(Text::PropertiesAttachmentsCount, &[("count", i64::from(files).into())]),
     };
-    rows.push(row(Text::PropertiesAttachments, attachments));
-    rows.push(row(Text::PropertiesSecurity, security(source)));
-    if let Some(sent) = info.date {
-        rows.push(row(Text::PropertiesSent, crate::calendar::local_date_time(sent)));
-    }
-    if let Some(received) = info.internal_date {
-        rows.push(row(
+    [
+        row(Text::PropertiesType, tr(Text::PropertiesTypeMessage)),
+        row(Text::PropertiesFrom, shown(&from)),
+        row(
+            Text::PropertiesLocation,
+            tr_args(
+                Text::PropertiesLocationValue,
+                &[("folder", folder.into()), ("account", account.into())],
+            ),
+        ),
+        row(
+            Text::PropertiesSize,
+            info.size.map(crate::format_size).unwrap_or_default(),
+        ),
+        row(Text::PropertiesAttachments, attachments),
+        row(Text::PropertiesSecurity, security(header)),
+        row(
+            Text::PropertiesSent,
+            info.date.map(crate::calendar::local_date_time).unwrap_or_default(),
+        ),
+        row(
             Text::PropertiesReceived,
-            crate::calendar::local_date_time(received),
-        ));
-    }
-    rows
+            info.internal_date
+                .map(crate::calendar::local_date_time)
+                .unwrap_or_default(),
+        ),
+    ]
+    .into_iter()
+    .flatten()
+    .collect()
 }
 
-/// Whether a message is signed or encrypted, by its own structure: OpenPGP/MIME or S/MIME
-fn security(source: &[u8]) -> String {
-    let found = outline::outline(source);
+/// Whether a message is signed or encrypted, by its own type (its header is enough): OpenPGP/MIME or S/MIME
+fn security(header: &[u8]) -> String {
+    let found = outline::outline(header);
     let Some(root) = found.root() else {
         return tr(Text::PropertiesSecurityNone);
     };

@@ -52,8 +52,6 @@ reader-failed-security = De verbinding met de mailserver kon niet worden beveili
 reader-failed-other = De mailserver antwoordde: { $reason }.
 reader-retry-note = Het wordt opnieuw geprobeerd wanneer het account weer verbinding maakt.
 reader-unreadable = Dit bericht kan niet worden getoond: { $error }
-message-source-title = Berichtbron: { $subject }
-message-source-untitled = Berichtbron
 
 ## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
 ## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept

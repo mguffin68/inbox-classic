@@ -53,8 +53,6 @@ reader-failed-security = Yhteyttä postipalvelimeen ei voitu suojata ({ $reason 
 reader-failed-other = Postipalvelin vastasi: { $reason }.
 reader-retry-note = Latausta yritetään uudelleen, kun yhteys tiliin palautuu.
 reader-unreadable = Tätä viestiä ei voi näyttää: { $error }
-message-source-title = Viestin lähdekoodi: { $subject }
-message-source-untitled = Viestin lähdekoodi
 
 ## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
 ## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept

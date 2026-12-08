@@ -58,8 +58,6 @@ reader-failed-security = Не вдалося захистити з’єднан�
 reader-failed-other = Відповідь поштового сервера: { $reason }.
 reader-retry-note = Спробу буде повторено, коли обліковий запис знову під’єднається.
 reader-unreadable = Це повідомлення неможливо показати: { $error }
-message-source-title = Вихідний текст повідомлення: { $subject }
-message-source-untitled = Вихідний текст повідомлення
 
 ## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
 ## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept

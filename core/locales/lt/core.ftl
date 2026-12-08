@@ -54,8 +54,6 @@ reader-failed-security = Su pašto serveriu nepavyko užmegzti saugaus ryšio ({
 reader-failed-other = Pašto serveris atsakė: { $reason }.
 reader-retry-note = Bus bandoma dar kartą, kai paskyra vėl prisijungs.
 reader-unreadable = Šio laiško parodyti negalima: { $error }
-message-source-title = Laiško šaltinis: { $subject }
-message-source-untitled = Laiško šaltinis
 
 ## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
 ## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept

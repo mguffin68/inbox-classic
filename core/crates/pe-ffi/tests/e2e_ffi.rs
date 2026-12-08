@@ -452,20 +452,35 @@ fn reads_mail_through_the_c_api() {
         pe_list_view_free(list);
     }
 
-    // View Source: the whole message as text, its window named for it
-    let mut title: *mut c_char = null_mut();
-    let source = unsafe { pe_message_source_text(core, inbox, uid, &mut title) };
-    let shown = text(source);
+    // View Source and the Message Inspector: the whole message as text, its window named for it, its parts, and the
+    // server's BODYSTRUCTURE taken in once it is fetched
+    let inspection = unsafe { pe_inspect(core, inbox, uid) };
+    assert!(!inspection.is_null());
+    let shown = unsafe { CStr::from_ptr(pe_inspection_source(inspection)) }
+        .to_string_lossy()
+        .into_owned();
     assert!(
         shown.contains("Subject: Report\r\n") && shown.contains("<script>x()</script>") && shown.contains("JVBERg==")
     );
-    assert_eq!(text(title), "Message Source: Report");
+    let title = unsafe { CStr::from_ptr(pe_inspection_title(inspection)) }
+        .to_string_lossy()
+        .into_owned();
+    assert!(title.contains("Report"), "{title}");
+    assert!(unsafe { pe_inspection_part_count(inspection) } >= 2);
+    wait(&events, |e| e.kind == PeEventKind::StructureFetched && e.uid == uid);
+    assert_eq!(unsafe { pe_inspection_refresh(core, inspection) }, PeRefreshed::Wire);
+    assert!(unsafe { pe_inspection_wire_count(inspection) } > 0);
+    assert!(!unsafe { pe_inspection_wire_fetching(inspection) });
+    assert!(!unsafe { pe_inspection_body_structure(inspection) }.is_null());
+    let part = unsafe { &*pe_inspection_part(inspection, 1) };
+    assert!(part.wire_end > part.wire_first);
+    let properties = unsafe { pe_message_properties(core, inbox, uid) };
+    assert!(unsafe { pe_properties_count(properties) } >= 5);
     unsafe {
-        pe_string_free(source);
-        pe_string_free(title);
+        pe_properties_free(properties);
+        pe_inspection_free(inspection);
     }
-    assert!(unsafe { pe_message_source_text(core, inbox, uid + 99, &mut title) }.is_null());
-    assert!(unsafe { pe_message_source_text(core, inbox, uid, std::ptr::null_mut()) }.is_null());
+    assert!(unsafe { pe_inspect(core, inbox, uid + 99) }.is_null());
 
     // AI agents: on, none decided about, nothing done yet; the setup an agent's settings take
     assert!(unsafe { pe_agents_enabled(core) });

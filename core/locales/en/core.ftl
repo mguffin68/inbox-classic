@@ -57,8 +57,6 @@ reader-failed-security = The connection to the mail server could not be made sec
 reader-failed-other = The mail server answered: { $reason }.
 reader-retry-note = It will be tried again when the account reconnects.
 reader-unreadable = This message can not be shown: { $error }
-message-source-title = Message Source: { $subject }
-message-source-untitled = Message Source
 
 ## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
 ## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept

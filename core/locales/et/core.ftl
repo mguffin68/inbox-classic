@@ -48,8 +48,6 @@ reader-failed-security = Meiliserveriga ei saanud luua turvalist ühendust ({ $r
 reader-failed-other = Meiliserver vastas: { $reason }.
 reader-retry-note = Allalaadimist proovitakse uuesti, kui ühendus kontoga taastub.
 reader-unreadable = Seda kirja ei saa kuvada: { $error }
-message-source-title = Kirja lähtekood: { $subject }
-message-source-untitled = Kirja lähtekood
 
 ## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
 ## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept

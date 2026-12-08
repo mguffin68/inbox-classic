@@ -308,14 +308,10 @@ impl Worker {
     /// tells it ([`Event::StructureFetched`]); one that can not be fetched is kept with the reason
     pub(super) async fn fetch_structure(&mut self, store: &mut Store, folder: FolderId, uid: u64) {
         let wire = match self.structure_of(store, folder, uid).await {
-            Ok(tokens) => crate::inspect::Wire::Fetched(tokens),
+            Ok(tokens) => crate::inspect::Wire::Fetched(Arc::new(tokens)),
             Err(failure) => crate::inspect::Wire::Failed(failure.message),
         };
-        self.ctx
-            .structures
-            .lock()
-            .unwrap_or_else(|p| p.into_inner())
-            .insert((folder, uid), wire);
+        self.ctx.structures.insert(folder, uid, wire);
         self.emit(Event::StructureFetched { folder, uid });
     }
 

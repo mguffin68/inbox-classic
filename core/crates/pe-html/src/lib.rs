@@ -260,7 +260,7 @@ pub fn render_document(html: &str, options: &RenderOptions) -> String {
 }
 
 /// The value of a `cid:` URL as a Content-ID: angle brackets and percent escapes removed
-fn content_id(value: &str) -> String {
+pub fn content_id(value: &str) -> String {
     let value = value.trim().trim_start_matches('<').trim_end_matches('>');
     let bytes = value.as_bytes();
     let mut out = Vec::with_capacity(bytes.len());

@@ -33,6 +33,7 @@ pub use agents::*;
 pub use book::*;
 pub use compose_keys::PeRecipientKey;
 pub use core::*;
+pub use inspect::*;
 pub use keys::{
     PeContactKey, PeContactKeyList, PeImportOutcome, PeKeySource, pe_contact_address_keys, pe_contact_find_key,
     pe_contact_key_list_count, pe_contact_key_list_free, pe_contact_key_list_get, pe_passphrase_feedback,

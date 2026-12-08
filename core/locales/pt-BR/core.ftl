@@ -58,8 +58,6 @@ reader-failed-security = Não foi possível tornar segura a conexão com o servi
 reader-failed-other = O servidor de e-mail respondeu: { $reason }.
 reader-retry-note = O download será tentado novamente quando a conta se reconectar.
 reader-unreadable = Não é possível mostrar esta mensagem: { $error }
-message-source-title = Código-fonte da mensagem: { $subject }
-message-source-untitled = Código-fonte da mensagem
 
 ## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
 ## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept

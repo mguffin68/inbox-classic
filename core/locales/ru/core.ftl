@@ -54,8 +54,6 @@ reader-failed-security = Не удалось установить защищен
 reader-failed-other = Ответ почтового сервера: { $reason }.
 reader-retry-note = Загрузка повторится после восстановления подключения к учетной записи.
 reader-unreadable = Не удалось отобразить сообщение: { $error }
-message-source-title = Исходный текст сообщения: { $subject }
-message-source-untitled = Исходный текст сообщения
 
 ## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
 ## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept

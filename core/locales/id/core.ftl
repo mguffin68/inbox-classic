@@ -47,8 +47,6 @@ reader-failed-security = Koneksi ke server email tidak dapat diamankan ({ $reaso
 reader-failed-other = Server email menjawab: { $reason }.
 reader-retry-note = Pengunduhan akan dicoba lagi saat akun tersambung kembali.
 reader-unreadable = Pesan ini tidak dapat ditampilkan: { $error }
-message-source-title = Sumber Pesan: { $subject }
-message-source-untitled = Sumber Pesan
 
 ## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
 ## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept

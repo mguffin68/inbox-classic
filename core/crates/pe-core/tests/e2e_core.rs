@@ -5655,18 +5655,21 @@ fn inspects_a_message_and_its_servers_body_structure() {
     s.core.sync(account).unwrap();
     s.wait(|e| *e == Event::SyncFinished { account, failure: None });
     let inbox = folder_at(&s, account, "INBOX");
-    // not downloaded yet: nothing to inspect
-    assert!(s.core.inspect_message(inbox, uid).unwrap().is_none());
+    // not downloaded yet: nothing to inspect, the message is downloaded for it and its BODYSTRUCTURE fetched after
     assert!(s.core.message_properties(inbox, uid).unwrap().is_none());
-    s.core.open_message(inbox, uid).unwrap();
+    assert!(s.core.inspect_message(inbox, uid).unwrap().is_none());
     s.wait(|e| *e == Event::MessageReady { folder: inbox, uid });
-    let before = s.core.inspect_message(inbox, uid).unwrap().unwrap();
-    assert!(before.wire.is_empty() && !before.wire_state.is_empty());
-    assert!(s.core.body_structure_text(inbox, uid).is_none());
-
-    s.core.fetch_structure(inbox, uid).unwrap();
+    // a Copy BODYSTRUCTURE waits for it to be fetched
+    assert_eq!(s.core.copy_body_structure(inbox, uid).unwrap(), None);
+    let mut inspection = s.core.inspect_message(inbox, uid).unwrap().unwrap();
     s.wait(|e| *e == Event::StructureFetched { folder: inbox, uid });
-    let inspection = s.core.inspect_message(inbox, uid).unwrap().unwrap();
+    let copied = s.core.body_structure_to_copy(inbox, uid).unwrap().unwrap();
+    assert!(s.core.body_structure_to_copy(inbox, uid).is_none(), "copied once");
+    s.core.refresh_inspection(inbox, uid, &mut inspection).unwrap();
+    assert_eq!(
+        s.core.refresh_inspection(inbox, uid, &mut inspection).unwrap(),
+        pe_core::inspect::Refreshed::Nothing
+    );
     assert!(inspection.wire_state.is_empty(), "{}", inspection.wire_state);
     assert!(
         inspection.problems.is_empty(),
@@ -5680,9 +5683,9 @@ fn inspects_a_message_and_its_servers_body_structure() {
         .filter(|l| !l.is_empty())
         .collect();
     assert_eq!(labels, ["1", "1.1", "1.2", "1.2.1", "1.2.2", "2"]);
-    let copied = s.core.body_structure_text(inbox, uid).unwrap();
     assert!(copied.starts_with("(((") && copied.contains("\"logo.png\""), "{copied}");
     assert_eq!(inspection.wire_text.as_deref(), Some(copied.as_str()));
+    assert_eq!(s.core.copy_body_structure(inbox, uid).unwrap(), Some(copied.clone()));
 
     let location = s.core.message_location(inbox, uid).unwrap();
     assert!(
@@ -5698,7 +5701,8 @@ fn inspects_a_message_and_its_servers_body_structure() {
     };
     assert_eq!(
         value(Text::PropertiesAttachments),
-        Some(tr_args(Text::PropertiesAttachmentsCount, &[("count", 1.into())]))
+        Some(tr_args(Text::PropertiesAttachmentsCount, &[("count", 1.into())])),
+        "{properties:?}"
     );
     assert_eq!(value(Text::PropertiesSecurity), Some(tr(Text::PropertiesSecurityNone)));
     assert!(
@@ -5706,12 +5710,19 @@ fn inspects_a_message_and_its_servers_body_structure() {
         "{properties:?}"
     );
 
-    // Download Message Again: the copy is gone until the new one is here
+    // Download Message Again: the open inspector is built again from the new copy, then its BODYSTRUCTURE fetched
     s.drain();
     s.core.download_again(inbox, uid).unwrap();
     s.wait(|e| *e == Event::MessageReady { folder: inbox, uid });
-    let again = s.core.inspect_message(inbox, uid).unwrap().unwrap();
-    assert_eq!(again.parts.len(), inspection.parts.len());
-    // its BODYSTRUCTURE is fetched again for the new copy
-    assert!(again.wire.is_empty());
+    assert_eq!(
+        s.core.refresh_inspection(inbox, uid, &mut inspection).unwrap(),
+        pe_core::inspect::Refreshed::Whole
+    );
+    assert!(inspection.wire_fetching);
+    s.wait(|e| *e == Event::StructureFetched { folder: inbox, uid });
+    assert_eq!(
+        s.core.refresh_inspection(inbox, uid, &mut inspection).unwrap(),
+        pe_core::inspect::Refreshed::Wire
+    );
+    assert_eq!(inspection.wire_text.as_deref(), Some(copied.as_str()));
 }

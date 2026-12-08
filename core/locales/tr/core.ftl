@@ -52,8 +52,6 @@ reader-failed-security = Posta sunucusuyla güvenli bağlantı kurulamadı ({ $r
 reader-failed-other = Posta sunucusunun yanıtı: { $reason }.
 reader-retry-note = Hesap yeniden bağlandığında tekrar denenecek.
 reader-unreadable = Bu ileti gösterilemiyor: { $error }
-message-source-title = İleti Kaynağı: { $subject }
-message-source-untitled = İleti Kaynağı
 
 ## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
 ## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept

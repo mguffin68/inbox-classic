@@ -57,8 +57,6 @@ reader-failed-security = Neizdevās izveidot drošu savienojumu ar pasta serveri
 reader-failed-other = Pasta serveris atbildēja: { $reason }.
 reader-retry-note = Tiks mēģināts vēlreiz, kad konts atkal izveidos savienojumu.
 reader-unreadable = Šo ziņojumu nevar parādīt: { $error }
-message-source-title = Ziņojuma pirmkods: { $subject }
-message-source-untitled = Ziņojuma pirmkods
 
 ## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
 ## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept

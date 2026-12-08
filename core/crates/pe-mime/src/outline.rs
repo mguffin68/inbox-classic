@@ -108,7 +108,7 @@ fn memchr(byte: u8, haystack: &[u8]) -> Option<usize> {
 }
 
 /// The header fields of a header block, unfolded, names lower case
-fn fields(block: &[u8]) -> Vec<(String, String)> {
+pub fn fields(block: &[u8]) -> Vec<(String, String)> {
     let text = String::from_utf8_lossy(block);
     let mut out: Vec<(String, String)> = Vec::new();
     for line in text.split('\n') {

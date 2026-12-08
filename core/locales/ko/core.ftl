@@ -46,8 +46,6 @@ reader-failed-security = 메일 서버와 보안 연결을 설정할 수 없습�
 reader-failed-other = 메일 서버의 응답: { $reason }.
 reader-retry-note = 계정이 다시 연결되면 다시 시도합니다.
 reader-unreadable = 이 메시지를 표시할 수 없습니다: { $error }
-message-source-title = 메시지 원본: { $subject }
-message-source-untitled = 메시지 원본
 
 ## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
 ## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept

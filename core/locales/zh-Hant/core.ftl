@@ -44,8 +44,6 @@ reader-failed-security = 無法建立與郵件伺服器的安全連線（{ $reas
 reader-failed-other = 郵件伺服器回應：{ $reason }。
 reader-retry-note = 帳戶重新連線時會再試一次。
 reader-unreadable = 無法顯示這封郵件：{ $error }
-message-source-title = 郵件原始碼：{ $subject }
-message-source-untitled = 郵件原始碼
 
 ## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
 ## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept

@@ -6,9 +6,11 @@
 use std::ffi::c_char;
 use std::ptr::{null, null_mut};
 
-use pe_core::inspect::{Inspection, Level, Line, PartKind, RunStyle};
+use std::ffi::CString;
 
-use crate::core::{PeCore, Rows, Strings, handed, take_back, with};
+use pe_core::inspect::{Inspection, Level, Line, PartKind, Refreshed, RunStyle};
+
+use crate::core::{PeCore, PeDetail, Rows, Strings, handed, take_back, with};
 use crate::into_c_string;
 
 #[repr(C)]
@@ -77,6 +79,13 @@ pub struct PeInspectPart {
     pub header_line: usize,
     pub body_line: usize,
     pub end_line: usize,
+    /// Whether its body's lines are tinted too when it is selected (not for the whole message, whose body is all of
+    /// it)
+    pub tint_body: bool,
+    /// Its lines in Wire (`pe_inspection_wire_line`): the first and the one after its last, a multipart's parts'
+    /// included; both 0 while Wire has none of it
+    pub wire_first: usize,
+    pub wire_end: usize,
     /// The FETCH names of its body and of its headers: `BODY[1.2]`, `BODY[1.2.MIME]`
     pub fetch_body: *const c_char,
     pub fetch_headers: *const c_char,
@@ -168,45 +177,44 @@ fn level(level: Level) -> PeProblemLevel {
     }
 }
 
-fn kind(kind: Option<PartKind>) -> PePartKind {
+fn kind(kind: PartKind) -> PePartKind {
     match kind {
-        Some(PartKind::Multipart) => PePartKind::Multipart,
-        Some(PartKind::Message) => PePartKind::Message,
-        Some(PartKind::Text) => PePartKind::Text,
-        Some(PartKind::Image) => PePartKind::Image,
-        Some(PartKind::Audio) => PePartKind::Audio,
-        Some(PartKind::Video) => PePartKind::Video,
-        Some(PartKind::Application) => PePartKind::Application,
-        Some(PartKind::Other) | None => PePartKind::Other,
+        PartKind::Multipart => PePartKind::Multipart,
+        PartKind::Message => PePartKind::Message,
+        PartKind::Text => PePartKind::Text,
+        PartKind::Image => PePartKind::Image,
+        PartKind::Audio => PePartKind::Audio,
+        PartKind::Video => PePartKind::Video,
+        PartKind::Application => PePartKind::Application,
+        PartKind::Other => PePartKind::Other,
     }
 }
 
 /// What the Message Inspector shows of a message; free with `pe_inspection_free`
 pub struct PeInspection {
+    folder: i64,
+    uid: u64,
     inspection: Inspection,
+    /// The Source text, kept apart: a refresh that takes in the server's BODYSTRUCTURE does not copy it again
+    source: CString,
+    rows: InspectionRows,
+}
+
+/// The rows and strings of an inspection handed to C
+struct InspectionRows {
     parts: Rows<PeInspectPart>,
     problems: Rows<PeProblem>,
     wire: PeLines,
     _strings: Strings,
     title: *const c_char,
-    source: *const c_char,
     wire_state: *const c_char,
     body_structure: *const c_char,
     problems_label: *const c_char,
 }
 
-fn inspection_handle(inspection: Inspection) -> PeInspection {
-    let largest = inspection
-        .parts
-        .iter()
-        .filter(|p| p.kind != Some(PartKind::Multipart))
-        .map(|p| p.size)
-        .max()
-        .unwrap_or(0)
-        .max(1);
+fn rows_of(inspection: &Inspection) -> InspectionRows {
     let parts = Rows::new(&inspection.parts, |p, strings| {
-        let multipart = p.kind == Some(PartKind::Multipart);
-        let index = inspection.parts.iter().position(|q| std::ptr::eq(q, p)).unwrap_or(0);
+        let (wire_first, wire_end) = p.wire_lines.unwrap_or((0, 0));
         PeInspectPart {
             section: strings.add(&p.section),
             depth: p.depth,
@@ -215,20 +223,19 @@ fn inspection_handle(inspection: Inspection) -> PeInspection {
             content_type: strings.add(&p.content_type),
             kind: kind(p.kind),
             encoding: strings.add(&p.encoding),
-            size: strings.add(&if multipart {
-                String::new()
-            } else {
-                pe_core::format_size(p.size)
-            }),
-            size_fraction: if multipart { 0.0 } else { p.size as f64 / largest as f64 },
+            size: strings.add(&p.size_text),
+            size_fraction: p.size_fraction,
             details: strings.add(&p.details),
             level: level(p.level),
             header_line: p.header_line,
             body_line: p.body_line,
             end_line: p.end_line,
+            tint_body: p.tint_body,
+            wire_first,
+            wire_end,
             fetch_body: strings.add(&p.fetch_body),
             fetch_headers: strings.add(&p.fetch_headers),
-            fetch_command: strings.add(&inspection.fetch_command(index)),
+            fetch_command: strings.add(&p.fetch_command),
             spoken: strings.add(&p.spoken),
         }
     });
@@ -237,30 +244,34 @@ fn inspection_handle(inspection: Inspection) -> PeInspection {
         level: level(p.level),
         text: strings.add(&p.text),
     });
-    let wire = lines_of(&inspection.wire);
     let mut strings = Strings::default();
-    let title = strings.add(&inspection.title);
-    let source = strings.add(&inspection.source_text);
-    let wire_state = strings.add(&inspection.wire_state);
-    let body_structure = inspection.wire_text.as_deref().map_or(null(), |t| strings.add(t));
-    let problems_label = strings.add(&inspection.problems_label());
-    PeInspection {
-        inspection,
+    InspectionRows {
         parts,
         problems,
-        wire,
+        wire: lines_of(&inspection.wire),
+        title: strings.add(&inspection.title),
+        wire_state: strings.add(&inspection.wire_state),
+        body_structure: inspection.wire_text.as_deref().map_or(null(), |t| strings.add(t)),
+        problems_label: strings.add(&inspection.problems_label()),
         _strings: strings,
-        title,
-        source,
-        wire_state,
-        body_structure,
-        problems_label,
     }
 }
 
-/// The Message Inspector of `folder`/`uid`: NULL while its source is not in the store (`pe_message_open` downloads
-/// it, `MessageReady` follows). Its Wire is what `pe_message_fetch_structure` fetched so far: build it again after
-/// `StructureFetched`.
+fn inspection_handle(folder: i64, uid: u64, mut inspection: Inspection) -> PeInspection {
+    // moved, not copied: the text can be 4 MB
+    let source = crate::c_string(std::mem::take(&mut inspection.source_text));
+    PeInspection {
+        folder,
+        uid,
+        rows: rows_of(&inspection),
+        inspection,
+        source,
+    }
+}
+
+/// The Message Inspector of `folder`/`uid`: NULL while its source is not in the store (it is downloaded now,
+/// `MessageReady` follows: call it again then). The server's BODYSTRUCTURE is fetched when it was not asked for yet:
+/// at `StructureFetched` (and at `MessageReady`, after Download Message Again) call `pe_inspection_refresh`.
 ///
 /// # Safety
 /// `core` must be live.
@@ -268,7 +279,9 @@ fn inspection_handle(inspection: Inspection) -> PeInspection {
 pub unsafe extern "C" fn pe_inspect(core: *const PeCore, folder: i64, uid: u64) -> *mut PeInspection {
     // SAFETY: as the caller guarantees
     let found = unsafe { with(core, None, |core| core.inspect_message(folder, uid).ok().flatten()) };
-    found.map_or(null_mut(), |inspection| handed(inspection_handle(inspection)))
+    found.map_or(null_mut(), |inspection| {
+        handed(inspection_handle(folder, uid, inspection))
+    })
 }
 
 /// # Safety
@@ -292,7 +305,7 @@ unsafe fn field(inspection: *const PeInspection, get: impl Fn(&PeInspection) -> 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pe_inspection_title(inspection: *const PeInspection) -> *const c_char {
     // SAFETY: as the caller guarantees
-    unsafe { field(inspection, |i| i.title) }
+    unsafe { field(inspection, |i| i.rows.title) }
 }
 
 /// The Source tab: the message as text safe to show (line breaks `\r\n`, cut short past 4 MB); its lines are the
@@ -303,7 +316,7 @@ pub unsafe extern "C" fn pe_inspection_title(inspection: *const PeInspection) ->
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pe_inspection_source(inspection: *const PeInspection) -> *const c_char {
     // SAFETY: as the caller guarantees
-    unsafe { field(inspection, |i| i.source) }
+    unsafe { field(inspection, |i| i.source.as_ptr()) }
 }
 
 /// Where the server's BODYSTRUCTURE is, for Wire while it has no lines: "Fetching the server's BODYSTRUCTURE…" or
@@ -314,7 +327,7 @@ pub unsafe extern "C" fn pe_inspection_source(inspection: *const PeInspection) -
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pe_inspection_wire_state(inspection: *const PeInspection) -> *const c_char {
     // SAFETY: as the caller guarantees
-    unsafe { field(inspection, |i| i.wire_state) }
+    unsafe { field(inspection, |i| i.rows.wire_state) }
 }
 
 /// The server's BODYSTRUCTURE in one line, what Copy BODYSTRUCTURE copies; NULL until it is fetched. Owned by the
@@ -325,7 +338,7 @@ pub unsafe extern "C" fn pe_inspection_wire_state(inspection: *const PeInspectio
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pe_inspection_body_structure(inspection: *const PeInspection) -> *const c_char {
     // SAFETY: as the caller guarantees
-    unsafe { field(inspection, |i| i.body_structure) }
+    unsafe { field(inspection, |i| i.rows.body_structure) }
 }
 
 /// What the problems button says: "No problems", "2 problems". Owned by the inspection.
@@ -335,7 +348,73 @@ pub unsafe extern "C" fn pe_inspection_body_structure(inspection: *const PeInspe
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pe_inspection_problems_label(inspection: *const PeInspection) -> *const c_char {
     // SAFETY: as the caller guarantees
-    unsafe { field(inspection, |i| i.problems_label) }
+    unsafe { field(inspection, |i| i.rows.problems_label) }
+}
+
+/// What `pe_inspection_refresh` changed
+#[repr(C)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PeRefreshed {
+    /// Nothing: the window keeps what it shows
+    Nothing = 0,
+    /// The rows, the problems and Wire (the server's BODYSTRUCTURE came): read them again, the Source text is as it was
+    Wire = 1,
+    /// All of it (the copy was downloaded again): read everything again, the Source text too
+    Whole = 2,
+}
+
+/// An open inspection after `MessageReady` or `StructureFetched` of its message: the server's BODYSTRUCTURE taken in
+/// once it is here, or all of it built again from a copy downloaded again. Unless it says Nothing, every row, line
+/// and string read from the inspection before is gone: read them again.
+///
+/// # Safety
+/// `core` must be live, `inspection` NULL or live.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn pe_inspection_refresh(core: *const PeCore, inspection: *mut PeInspection) -> PeRefreshed {
+    // SAFETY: as the caller guarantees
+    let Some(handle) = (unsafe { inspection.as_mut() }) else {
+        return PeRefreshed::Nothing;
+    };
+    let (folder, uid) = (handle.folder, handle.uid);
+    // SAFETY: as the caller guarantees
+    let refreshed = unsafe {
+        with(core, Refreshed::Nothing, |core| {
+            core.refresh_inspection(folder, uid, &mut handle.inspection)
+                .unwrap_or(Refreshed::Nothing)
+        })
+    };
+    match refreshed {
+        Refreshed::Nothing => PeRefreshed::Nothing,
+        Refreshed::Wire => {
+            handle.rows = rows_of(&handle.inspection);
+            PeRefreshed::Wire
+        }
+        Refreshed::Whole => {
+            let whole = std::mem::take(&mut handle.inspection);
+            *handle = inspection_handle(folder, uid, whole);
+            PeRefreshed::Whole
+        }
+    }
+}
+
+/// The worst of the problems, for the problems button's mark
+///
+/// # Safety
+/// `inspection` must be NULL or live.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn pe_inspection_problems_level(inspection: *const PeInspection) -> PeProblemLevel {
+    // SAFETY: as the caller guarantees
+    unsafe { inspection.as_ref() }.map_or(PeProblemLevel::None, |i| level(i.inspection.problems_level()))
+}
+
+/// Whether the server's BODYSTRUCTURE is being fetched (Wire shows `pe_inspection_wire_state` with a spinner)
+///
+/// # Safety
+/// `inspection` must be NULL or live.
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn pe_inspection_wire_fetching(inspection: *const PeInspection) -> bool {
+    // SAFETY: as the caller guarantees
+    unsafe { inspection.as_ref() }.is_some_and(|i| i.inspection.wire_fetching)
 }
 
 /// # Safety
@@ -343,7 +422,7 @@ pub unsafe extern "C" fn pe_inspection_problems_label(inspection: *const PeInspe
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pe_inspection_part_count(inspection: *const PeInspection) -> usize {
     // SAFETY: as the caller guarantees
-    Rows::count(unsafe { inspection.as_ref() }.map(|i| &i.parts))
+    Rows::count(unsafe { inspection.as_ref() }.map(|i| &i.rows.parts))
 }
 
 /// The row `index` of the outline, in tree order (a part's parts follow it); NULL past the end
@@ -353,7 +432,7 @@ pub unsafe extern "C" fn pe_inspection_part_count(inspection: *const PeInspectio
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pe_inspection_part(inspection: *const PeInspection, index: usize) -> *const PeInspectPart {
     // SAFETY: as the caller guarantees
-    Rows::get(unsafe { inspection.as_ref() }.map(|i| &i.parts), index)
+    Rows::get(unsafe { inspection.as_ref() }.map(|i| &i.rows.parts), index)
 }
 
 /// # Safety
@@ -361,7 +440,7 @@ pub unsafe extern "C" fn pe_inspection_part(inspection: *const PeInspection, ind
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pe_inspection_problem_count(inspection: *const PeInspection) -> usize {
     // SAFETY: as the caller guarantees
-    Rows::count(unsafe { inspection.as_ref() }.map(|i| &i.problems))
+    Rows::count(unsafe { inspection.as_ref() }.map(|i| &i.rows.problems))
 }
 
 /// The problem `index`, by the order of the rows they are about
@@ -371,7 +450,7 @@ pub unsafe extern "C" fn pe_inspection_problem_count(inspection: *const PeInspec
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pe_inspection_problem(inspection: *const PeInspection, index: usize) -> *const PeProblem {
     // SAFETY: as the caller guarantees
-    Rows::get(unsafe { inspection.as_ref() }.map(|i| &i.problems), index)
+    Rows::get(unsafe { inspection.as_ref() }.map(|i| &i.rows.problems), index)
 }
 
 /// How many lines Wire has (0 until the server's BODYSTRUCTURE is fetched)
@@ -381,7 +460,7 @@ pub unsafe extern "C" fn pe_inspection_problem(inspection: *const PeInspection, 
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn pe_inspection_wire_count(inspection: *const PeInspection) -> usize {
     // SAFETY: as the caller guarantees
-    unsafe { inspection.as_ref() }.map_or(0, |i| i.wire.lines.len())
+    unsafe { inspection.as_ref() }.map_or(0, |i| i.rows.wire.lines.len())
 }
 
 /// The line `index` of Wire; NULL past the end
@@ -392,7 +471,7 @@ pub unsafe extern "C" fn pe_inspection_wire_count(inspection: *const PeInspectio
 pub unsafe extern "C" fn pe_inspection_wire_line(inspection: *const PeInspection, index: usize) -> *const PeLine {
     // SAFETY: as the caller guarantees
     unsafe { inspection.as_ref() }
-        .and_then(|i| i.wire.lines.get(index))
+        .and_then(|i| i.rows.wire.lines.get(index))
         .map_or(null(), |line| line)
 }
 
@@ -495,27 +574,50 @@ pub unsafe extern "C" fn pe_inspection_part_file(
     Box::into_raw(bytes).cast()
 }
 
-/// Fetches the server's BODYSTRUCTURE of `folder`/`uid` on the account's reader, for the inspector's Wire and Copy
-/// BODYSTRUCTURE: `StructureFetched` follows. False when the account can not be reached at all.
+/// Copy BODYSTRUCTURE: the server's BODYSTRUCTURE of `folder`/`uid` in one line to copy now (free with
+/// `pe_string_free`). NULL when it is fetched first: then `waiting` is true and at `StructureFetched`
+/// `pe_message_body_structure_to_copy` gives it; with `waiting` false it can not be fetched (beep).
 ///
 /// # Safety
-/// `core` must be live.
+/// `core` must be live, `waiting` a valid pointer.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn pe_message_fetch_structure(core: *const PeCore, folder: i64, uid: u64) -> bool {
+pub unsafe extern "C" fn pe_message_copy_body_structure(
+    core: *const PeCore,
+    folder: i64,
+    uid: u64,
+    waiting: *mut bool,
+) -> *mut c_char {
     // SAFETY: as the caller guarantees
-    unsafe { with(core, false, |core| core.fetch_structure(folder, uid).is_ok()) }
+    let outcome = unsafe { with(core, None, |core| core.copy_body_structure(folder, uid).ok()) };
+    // SAFETY: the caller gave a valid pointer
+    if let Some(waiting) = unsafe { waiting.as_mut() } {
+        *waiting = matches!(outcome, Some(None));
+    }
+    outcome.flatten().map_or(null_mut(), into_c_string)
 }
 
-/// Copy BODYSTRUCTURE: the server's BODYSTRUCTURE of `folder`/`uid` in one line once `pe_message_fetch_structure`
-/// fetched it (after `StructureFetched`); NULL before, or when it could not be. Free with `pe_string_free`.
+/// At `StructureFetched`: the text a waiting Copy BODYSTRUCTURE copies now (free with `pe_string_free`); NULL when
+/// none waited for it, or with `failed` true when it could not be fetched (beep)
 ///
 /// # Safety
-/// `core` must be live.
+/// `core` must be live, `failed` a valid pointer.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn pe_message_body_structure(core: *const PeCore, folder: i64, uid: u64) -> *mut c_char {
+pub unsafe extern "C" fn pe_message_body_structure_to_copy(
+    core: *const PeCore,
+    folder: i64,
+    uid: u64,
+    failed: *mut bool,
+) -> *mut c_char {
     // SAFETY: as the caller guarantees
-    let text = unsafe { with(core, None, |core| core.body_structure_text(folder, uid)) };
-    text.map_or(null_mut(), into_c_string)
+    let outcome = unsafe { with(core, None, |core| core.body_structure_to_copy(folder, uid)) };
+    // SAFETY: the caller gave a valid pointer
+    if let Some(failed) = unsafe { failed.as_mut() } {
+        *failed = matches!(outcome, Some(Err(())));
+    }
+    match outcome {
+        Some(Ok(text)) => into_c_string(text),
+        _ => null_mut(),
+    }
 }
 
 /// Copy Message Location: where `folder`/`uid` is on its server, an IMAP URL (RFC 5092); NULL when there is no
@@ -541,15 +643,9 @@ pub unsafe extern "C" fn pe_message_download_again(core: *const PeCore, folder: 
     unsafe { with(core, false, |core| core.download_again(folder, uid).is_ok()) }
 }
 
-/// One row of Message Properties' General tab: its label ("Size") and its value
-#[repr(C)]
-pub struct PeProperty {
-    pub label: *const c_char,
-    pub value: *const c_char,
-}
-
-/// Free with `pe_properties_free`
-pub struct PeProperties(Rows<PeProperty>);
+/// Message Properties' General tab, its rows as the details of a message (`PeDetail`); free with
+/// `pe_properties_free`
+pub struct PeProperties(Rows<PeDetail>);
 
 /// Message Properties' General tab of `folder`/`uid`: what it is, where, how large, its files, whether it is signed
 /// or encrypted, when it was sent and received; NULL while its source is not in the store
@@ -561,7 +657,7 @@ pub unsafe extern "C" fn pe_message_properties(core: *const PeCore, folder: i64,
     // SAFETY: as the caller guarantees
     let rows = unsafe { with(core, None, |core| core.message_properties(folder, uid).ok().flatten()) };
     rows.map_or(null_mut(), |rows| {
-        handed(PeProperties(Rows::new(&rows, |row, strings| PeProperty {
+        handed(PeProperties(Rows::new(&rows, |row, strings| PeDetail {
             label: strings.add(&row.label),
             value: strings.add(&row.value),
         })))
@@ -579,7 +675,7 @@ pub unsafe extern "C" fn pe_properties_count(list: *const PeProperties) -> usize
 /// # Safety
 /// `list` must be NULL or live.
 #[unsafe(no_mangle)]
-pub unsafe extern "C" fn pe_properties_get(list: *const PeProperties, index: usize) -> *const PeProperty {
+pub unsafe extern "C" fn pe_properties_get(list: *const PeProperties, index: usize) -> *const PeDetail {
     // SAFETY: as the caller guarantees
     Rows::get(unsafe { list.as_ref() }.map(|l| &l.0), index)
 }

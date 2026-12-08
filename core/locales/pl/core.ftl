@@ -56,8 +56,6 @@ reader-failed-security = Nie udało się zabezpieczyć połączenia z serwerem p
 reader-failed-other = Serwer poczty odpowiedział: { $reason }.
 reader-retry-note = Program spróbuje ponownie po nawiązaniu połączenia z kontem.
 reader-unreadable = Nie można wyświetlić tej wiadomości: { $error }
-message-source-title = Źródło wiadomości: { $subject }
-message-source-untitled = Źródło wiadomości
 
 ## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
 ## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept

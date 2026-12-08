@@ -55,8 +55,6 @@ reader-failed-security = Conexiunea cu serverul de e-mail nu a putut fi securiza
 reader-failed-other = Serverul de e-mail a răspuns: { $reason }.
 reader-retry-note = Se va încerca din nou descărcarea după reconectarea contului.
 reader-unreadable = Acest mesaj nu poate fi afișat: { $error }
-message-source-title = Sursa mesajului: { $subject }
-message-source-untitled = Sursa mesajului
 
 ## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
 ## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept

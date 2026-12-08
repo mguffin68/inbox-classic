@@ -51,8 +51,6 @@ reader-failed-security = Vezu s poslužiteljem e-pošte nije moguće zaštititi 
 reader-failed-other = Poslužitelj e-pošte odgovorio je: { $reason }.
 reader-retry-note = Inbox Classic pokušat će ponovno preuzeti poruku kad se račun poveže.
 reader-unreadable = Ova se poruka ne može prikazati: { $error }
-message-source-title = Izvorni kod poruke: { $subject }
-message-source-untitled = Izvorni kod poruke
 
 ## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
 ## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept

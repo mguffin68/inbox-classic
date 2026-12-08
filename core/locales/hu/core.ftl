@@ -52,8 +52,6 @@ reader-failed-security = Nem sikerült biztonságos kapcsolatot létesíteni a l
 reader-failed-other = A levelezőkiszolgáló válasza: { $reason }.
 reader-retry-note = A fiók újbóli csatlakozásakor az alkalmazás ismét megpróbálja letölteni az üzenetet.
 reader-unreadable = Ez az üzenet nem jeleníthető meg: { $error }
-message-source-title = Az üzenet forrása: { $subject }
-message-source-untitled = Az üzenet forrása
 
 ## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
 ## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept

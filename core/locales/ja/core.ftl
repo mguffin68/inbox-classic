@@ -39,8 +39,6 @@ reader-failed-security = メール サーバーとの接続を保護できませ
 reader-failed-other = メール サーバーの応答：{ $reason }。
 reader-retry-note = アカウントが再接続されたときに、もう一度試します。
 reader-unreadable = このメッセージを表示できません：{ $error }
-message-source-title = メッセージのソース：{ $subject }
-message-source-untitled = メッセージのソース
 
 ## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
 ## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept

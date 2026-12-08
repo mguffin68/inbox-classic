@@ -53,8 +53,6 @@ reader-failed-security = Не можа да се установи защитен
 reader-failed-other = Пощенският сървър отговори: { $reason }.
 reader-retry-note = Ще бъде направен нов опит, когато акаунтът се свърже отново.
 reader-unreadable = Това съобщение не може да бъде показано: { $error }
-message-source-title = Източник на съобщението: { $subject }
-message-source-untitled = Източник на съобщението
 
 ## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
 ## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept

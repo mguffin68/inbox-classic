@@ -53,8 +53,6 @@ reader-failed-security = Anslutningen till e-postservern kunde inte göras säke
 reader-failed-other = E-postservern svarade: { $reason }.
 reader-retry-note = Ett nytt försök görs när kontot ansluter igen.
 reader-unreadable = Det här meddelandet kan inte visas: { $error }
-message-source-title = Meddelandets källkod: { $subject }
-message-source-untitled = Meddelandets källkod
 
 ## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
 ## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept

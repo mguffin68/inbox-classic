@@ -51,8 +51,6 @@ reader-failed-security = Nepodařilo se navázat zabezpečené spojení s pošto
 reader-failed-other = Poštovní server odpověděl: { $reason }.
 reader-retry-note = Po obnovení připojení účtu se aplikace pokusí zprávu stáhnout znovu.
 reader-unreadable = Tuto zprávu nelze zobrazit: { $error }
-message-source-title = Zdrojový kód zprávy: { $subject }
-message-source-untitled = Zdrojový kód zprávy
 
 ## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
 ## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept

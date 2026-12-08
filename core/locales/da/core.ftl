@@ -68,8 +68,6 @@ reader-failed-security = Der kunne ikke oprettes en sikker forbindelse til mails
 reader-failed-other = Mailserveren svarede: { $reason }.
 reader-retry-note = Inbox Classic prøver igen, når forbindelsen til kontoen er genoprettet.
 reader-unreadable = Meddelelsen kan ikke vises: { $error }
-message-source-title = Meddelelseskilde: { $subject }
-message-source-untitled = Meddelelseskilde
 
 ## The Message Inspector (Message > Advanced > Inspect Message): a message's parts, the server's BODYSTRUCTURE and
 ## what is wrong with them. BODYSTRUCTURE, base64, cid:, Content-ID, 7bit and 8-bit are terms of the standards, kept
