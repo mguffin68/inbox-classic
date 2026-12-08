@@ -1805,6 +1805,20 @@ try {
             Check $false 'dark: the folder tree has a menu'
         }
 
+        # the Message Inspector of the message selected, dark
+        Command $script:main 185
+        $inspector = WaitShown 'InboxClassicInspector' 10
+        if ($inspector) {
+            [void](WaitFor { [Native.Win]::SendText($script:main, 0x494E5350, 'ready') -eq 11 } 20)
+            [void](WaitFor { [Native.Win]::SendText($script:main, 0x494E5350, 'wire') -gt 10 } 20)
+            Shot $inspector 'inspect-6-dark'
+            CheckDark $inspector (Part $inspector) 'the Message Inspector' -Words
+            [void][Native.Win]::PostMessage($inspector, $WM_CLOSE, [IntPtr]::Zero, [IntPtr]::Zero)
+            [void](WaitFor { -not [Native.Win]::IsWindow($inspector) } 10)
+        } else {
+            Check $false 'dark: Inspect Message opens the Message Inspector'
+        }
+
         # writing: the fields and the editor
         $compose = WaitCompose { Command $script:main $IDM_NEW_MAIL }
         if ($compose) {
@@ -2474,16 +2488,35 @@ try {
     }
 
     Step 'message properties'
+    $kTestInspector = 0x494E5350
+    $IDC_P_SOURCE = 402; $IDC_P_HEADERS = 401
     Command $main $IDM_PROPERTIES
-    $properties = WaitWindow 'InboxClassicText' $null 10
-    Check ($null -ne $properties) 'File > Properties opens the headers of the message'
+    $properties = WaitShown 'InboxClassicProperties' 10
+    Check ($null -ne $properties) 'File > Properties opens the properties of the message'
     if ($properties) {
-        $box = [Native.Win]::FindDescendants($properties, 'Edit') | Select-Object -First 1
-        $headers = if ($box) { WindowText $box } else { '' }
-        Check ($headers -match 'Subject: October newsletter' -and $headers -notmatch 'larches are turning') 'the headers, without the body'
+        # General: what Outlook Express's General tab said, a label and its value a row
+        $texts = @([Native.Win]::FindDescendants($properties, 'Static') | ForEach-Object { WindowText $_ })
+        Check (($texts -contains 'October newsletter') -and ($texts -contains 'Size:') -and ($texts -contains 'Attachments:') -and
+            ($texts -contains 'Received:') -and ($texts -contains 'Not signed or encrypted')) "General names the message, its size, its files, its security and when it came ($($texts -join ' | '))"
         Shot $properties 'read-7-properties'
-        Click $properties 1
-        Check ([bool](WaitFor { -not [Native.Win]::IsWindow($properties) } 10)) 'OK closes it'
+        # Details: the headers, without the body
+        # TCM_SETCURFOCUS: the Details tab chosen as a click would, the window told
+        $tabs = [Native.Win]::FindDescendants($properties, 'SysTabControl32') | Select-Object -First 1
+        [void][Native.Win]::SendMessage($tabs, 0x1330, [IntPtr]1, [IntPtr]::Zero)
+        $box = [Native.Win]::GetDlgItem($properties, $IDC_P_HEADERS)
+        Check ([bool](WaitFor { [Native.Win]::IsWindowVisible($box) } 5)) 'Details shows the Internet headers'
+        $headers = WindowText $box
+        Check ($headers -match 'Subject: October newsletter' -and $headers -notmatch 'larches are turning') 'the headers, without the body'
+        Shot $properties 'read-7b-properties-details'
+        # Message Source... opens the inspector on its Source tab, and Properties closes
+        Click $properties $IDC_P_SOURCE
+        Check ([bool](WaitFor { -not [Native.Win]::IsWindow($properties) } 10)) 'Message Source... closes Properties'
+        $inspector = WaitShown 'InboxClassicInspector' 10
+        Check ($null -ne $inspector -and [bool](WaitFor { [Native.Win]::SendText($main, $kTestInspector, 'current') -eq 12 } 10)) 'and opens the Message Inspector on Source'
+        if ($inspector) {
+            [void][Native.Win]::PostMessage($inspector, $WM_CLOSE, [IntPtr]::Zero, [IntPtr]::Zero)
+            [void](WaitFor { -not [Native.Win]::IsWindow($inspector) } 10)
+        }
     }
 
     Step 'the message list menu and the message source'
@@ -2503,31 +2536,122 @@ try {
         for ($i = 0; $i -le $sourceAt; $i++) { if ($labels[$i]) { Key $menu $VK_DOWN } }
         Key $menu $VK_RETURN
     }
-    $source = WaitShown 'InboxClassicSource' 5
+    $source = WaitShown 'InboxClassicInspector' 5
     if (-not $source) {
         # where the menu does not take posted keys: the command, as the menu would send it
         $menu = [Native.Win]::FindWindow('#32768', [NullString]::Value)
         if ($menu -ne [IntPtr]::Zero) { Key $menu $VK_ESCAPE }
         Command $main $IDM_VIEW_SOURCE
-        $source = WaitShown 'InboxClassicSource' 10
+        $source = WaitShown 'InboxClassicInspector' 10
     }
-    Check ($null -ne $source) 'View Source opens the whole message'
+    Check ($null -ne $source) 'View Source opens the whole message in the Message Inspector'
     if ($source) {
-        $box = [Native.Win]::FindDescendants($source, 'Edit') | Select-Object -First 1
-        $raw = if ($box) { WindowText $box } else { '' }
+        $IDC_I_SOURCE = 110; $IDC_I_SAVE = 112
+        Check ([bool](WaitFor { [Native.Win]::SendText($main, $kTestInspector, 'current') -eq 12 } 10)) 'on its Source tab'
+        $raw = WaitFor { $t = GetText $source $IDC_I_SOURCE; if ($t -match 'larches are turning') { $t } } 10
         Check ($raw -match 'Subject: October newsletter' -and $raw -match 'Content-Type: multipart' -and $raw -match 'larches are turning') 'with its header and every part, as the server has it'
         $sourceTitle = WindowText $source
-        Check ($sourceTitle -eq 'Message Source: October newsletter') "the window names the message ($sourceTitle)"
+        Check ($sourceTitle -eq 'Message Inspector: October newsletter') "the window names the message ($sourceTitle)"
         Shot $source 'read-15-source'
         $sourceEml = Join-Path (Resolve-Path $Out) 'source-saved.eml'
         Remove-Item -Force -ErrorAction SilentlyContinue $sourceEml
-        Click $source $IDM_SAVE_AS
+        Click $source $IDC_I_SAVE
         Check (AnswerFileDialog 'Save Message As' $sourceEml $null '*October newsletter*') 'Save As in it asks where, with the subject as the name'
         Check ([bool](WaitFor { (Test-Path $sourceEml) -and (Get-Content -Raw $sourceEml) -match 'larches are turning' } 10)) 'and saves the message as it came'
-        Check ([Native.Win]::IsWindow($source)) 'and the source stays open'
-        Click $source 1
-        Check ([bool](WaitFor { -not [Native.Win]::IsWindow($source) } 10)) 'Close closes it'
+        Check ([Native.Win]::IsWindow($source)) 'and the inspector stays open'
+        [void][Native.Win]::PostMessage($source, $WM_CLOSE, [IntPtr]::Zero, [IntPtr]::Zero)
+        Check ([bool](WaitFor { -not [Native.Win]::IsWindow($source) } 10)) 'its close box closes it'
     }
+
+    Step 'the message inspector'
+    # Message > Advanced on the message's right-click menu: the submenu open beside it
+    $IDM_INSPECT_MESSAGE = 185; $IDM_COPY_BODYSTRUCTURE = 186; $IDM_COPY_MESSAGE_LOCATION = 187
+    $IDC_I_TABS = 100; $IDC_I_LIST = 106; $IDC_I_WIRE = 107; $IDC_I_HEADERS = 109; $IDC_I_CONTENT = 121; $IDC_I_NOTE = 122
+    [void][Native.Win]::SetForegroundWindow($main)
+    [void][Native.Win]::PostMessage($main, $WM_CONTEXTMENU, $list, [IntPtr](-1))
+    $menu = WaitWindow '#32768' $null 10
+    $inspector = $null
+    if ($menu) {
+        $hmenu = [Native.Win]::SendMessage($menu, 0x01E1, [IntPtr]::Zero, [IntPtr]::Zero)
+        $labels = [Native.Win]::MenuLabels($hmenu)
+        $advancedAt = [array]::IndexOf($labels, 'Advanced')
+        Check ($advancedAt -gt [array]::IndexOf($labels, 'View Source')) "the message's menu has Advanced after View Source ($($labels -join ', '))"
+        for ($i = 0; $i -le $advancedAt; $i++) { if ($labels[$i]) { Key $menu $VK_DOWN } }
+        # Enter on a submenu's item opens it
+        Key $menu $VK_RETURN
+        $sub = WaitFor {
+            $w = [IntPtr]::Zero
+            while (($w = [Native.Win]::FindWindowEx([IntPtr]::Zero, $w, '#32768', [NullString]::Value)) -ne [IntPtr]::Zero) {
+                if ($w -ne $menu -and [Native.Win]::IsWindowVisible($w)) { return $w }
+            }
+        } 5
+        if ($sub) {
+            $subLabels = [Native.Win]::MenuLabels([Native.Win]::SendMessage($sub, 0x01E1, [IntPtr]::Zero, [IntPtr]::Zero))
+            Check (($subLabels -match '^Inspect Message') -and ($subLabels -contains 'Copy BODYSTRUCTURE') -and ($subLabels -contains 'Copy Message Location') -and
+                ($subLabels -contains 'Download Message Again')) "Advanced has the inspector and its commands ($($subLabels -join ', '))"
+            Shot $main 'inspect-0-menu' $sub
+            Key $sub $VK_RETURN
+            $inspector = WaitShown 'InboxClassicInspector' 5
+        } else {
+            Check $false 'Advanced opens its submenu'
+        }
+    }
+    if (-not $inspector) {
+        foreach ($m in 1..2) { $open = [Native.Win]::FindWindow('#32768', [NullString]::Value); if ($open -ne [IntPtr]::Zero) { Key $open $VK_ESCAPE } }
+        Command $main $IDM_INSPECT_MESSAGE
+        $inspector = WaitShown 'InboxClassicInspector' 10
+    }
+    Check ($null -ne $inspector) 'Inspect Message opens the Message Inspector'
+    if ($inspector) {
+        $ask = { param($q) [Native.Win]::SendText($main, $kTestInspector, $q) }
+        Check ([bool](WaitFor { (& $ask 'ready') -eq 11 } 20)) 'with the message read'
+        Check ((& $ask 'current') -eq 10) 'on its Structure tab'
+        # the server's BODYSTRUCTURE fetched (Wire's lines), and the copy agrees with it: the one warning is the PNG's
+        # base64 in one line, the note the HTML without a plain text part
+        Check ([bool](WaitFor { (& $ask 'wire') -gt 10 } 20)) "the server's BODYSTRUCTURE comes ($((& $ask 'wire') - 10) lines)"
+        Check ((& $ask 'parts') -eq 15) "five parts: mixed, related, the HTML, the PNG and the PDF ($((& $ask 'parts') - 10))"
+        # what the copy has (the HTML without a plain text part, here), and nothing the server says otherwise
+        $problemCount = (& $ask 'problems') - 10
+        $problemsLabel = GetText $inspector 104
+        Check ($problemCount -ge 1 -and $problemsLabel -eq $(if ($problemCount -eq 1) { '1 problem' } else { "$problemCount problems" })) "the problems button says how many ($problemsLabel)"
+        Check ((& $ask 'select image/png') -eq 11) 'the PNG chosen'
+        Shot $inspector 'inspect-1-outline'
+        # Wire with its hints, the PNG's line labelled with its part number
+        Check ((& $ask 'mode wire') -eq 11 -and (& $ask 'label 1.2') -eq 11 -and (& $ask 'label 1.2.1') -eq 10) 'Wire labels each part with its number (1.2, the PNG)'
+        $wire = GetText $inspector $IDC_I_WIRE
+        Check ($wire -match 'encoding: "BASE64"' -and $wire -match '"RELATED"') 'and names the fields of the BODYSTRUCTURE'
+        Shot $inspector 'inspect-2-wire'
+        [void](& $ask 'mode outline')
+        # Headers: the PNG's MIME header
+        [void](& $ask 'tab 1')
+        $headers = WaitFor { $t = GetText $inspector $IDC_I_HEADERS; if ($t) { $t } } 5
+        Check ($headers -match '^\s*\d+\s+Content-Type: image/png') "Headers shows the PNG's header lines ($(($headers -split "`r")[0]))"
+        Shot $inspector 'inspect-3-headers'
+        # Source: the PNG's lines tinted
+        [void](& $ask 'tab 2')
+        $line = (& $ask 'line') - 10
+        Check ($line -gt 0 -and (& $ask "tinted $line") -eq 11 -and (& $ask 'tinted 0') -eq 10) "Source tints the PNG's lines, from its header (line $line)"
+        Shot $inspector 'inspect-4-source'
+        # the strip, decoded: the PDF's bytes as hex, and what they are
+        [void](& $ask 'tab 0')
+        $chosen = & $ask 'select application/pdf'
+        [void](& $ask 'decoded 1')
+        $content = GetText $inspector $IDC_I_CONTENT
+        $note = GetText $inspector $IDC_I_NOTE
+        Check ($content -match '^00000000  25 50 44 46' -and $note -match 'BINARY\[2\]' -and $note -match 'application/pdf') "the PDF decoded, as hex ($chosen, $note)"
+        Shot $inspector 'inspect-5-decoded'
+        [void][Native.Win]::PostMessage($inspector, $WM_CLOSE, [IntPtr]::Zero, [IntPtr]::Zero)
+        [void](WaitFor { -not [Native.Win]::IsWindow($inspector) } 10)
+    }
+    # Copy BODYSTRUCTURE and Copy Message Location from the menu: on the clipboard
+    $clipboard = { try { Get-Clipboard -Raw } catch { $null } }
+    try { Set-Clipboard -Value 'nothing yet' } catch { }
+    Command $main $IDM_COPY_BODYSTRUCTURE
+    $copied = WaitFor { $c = & $clipboard; if ($c -match '^\(\(') { $c } } 10
+    Check ($copied -match '"MIXED" \("BOUNDARY" "mixed"\)') "Copy BODYSTRUCTURE copies the server's ($(if ($copied) { $copied.Substring(0, [Math]::Min(60, $copied.Length)) }))"
+    Command $main $IDM_COPY_MESSAGE_LOCATION
+    $location = WaitFor { $c = & $clipboard; if ($c -match '^imap://') { $c } } 10
+    Check ($location -match '/INBOX;UIDVALIDITY=\d+/;UID=\d+$') "Copy Message Location copies its IMAP URL ($location)"
 
     Step 'pictures from the internet'
     # Download Pictures on the information bar: a push button, which Tab reaches

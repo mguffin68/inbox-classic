@@ -69,6 +69,16 @@ win-rename = &Rename...
 win-messages-not-saved = The messages could not be saved.
 win-messages-not-forwarded = The messages could not be forwarded.
 
+## The Message Inspector (Message > Advanced > Inspect Message): the headings of its outline's columns, and the
+## words in its Source tab's find box before anything is typed
+
+win-inspector-column-part = Part
+win-inspector-column-type = Type
+win-inspector-column-encoding = Encoding
+win-inspector-column-size = Size
+win-inspector-column-details = Details
+win-inspector-find-cue = Find in the source
+
 ## Accounts
 
 win-sign-in-google = Sign in with Google

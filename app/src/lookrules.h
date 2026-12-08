@@ -5,6 +5,7 @@
 #include <windows.h>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstdint>
 
@@ -105,6 +106,20 @@ inline COLORREF LinkColor(COLORREF accentDark) {
 inline COLORREF DarkLinkColor(COLORREF accentLight) {
     return Contrast(accentLight, dark::kWindow) >= 4.5 ? accentLight : dark::kAccentLight;
 }
+
+// the Message Inspector's colours, in the order of look::Role from KindText: text, image, audio and video,
+// application, message, multipart and other parts, then Wire's strings and numbers. Each reads on the window and on a
+// selected row of its mode (look_test)
+namespace kinds {
+constexpr std::array<COLORREF, 8> kLight = {
+    RGB(0x0b, 0x5c, 0xb8), RGB(0x74, 0x37, 0xc8), RGB(0x08, 0x6a, 0x70), RGB(0x9c, 0x3e, 0x00),
+    RGB(0x1a, 0x6c, 0x33), RGB(0x55, 0x5e, 0x6a), RGB(0x9e, 0x12, 0x12), RGB(0x08, 0x6c, 0x48),
+};
+constexpr std::array<COLORREF, 8> kDark = {
+    RGB(0x7a, 0xb8, 0xff), RGB(0xc5, 0x9b, 0xff), RGB(0x4f, 0xd1, 0xd9), RGB(0xff, 0xa8, 0x67),
+    RGB(0x5f, 0xd4, 0x83), RGB(0xa6, 0xaf, 0xba), RGB(0xf0, 0xa8, 0x8a), RGB(0xa8, 0xd8, 0x9a),
+};
+}  // namespace kinds
 
 // the taskbar's unread badge: a red rounded square filling the icon, the count white on it
 namespace badge {

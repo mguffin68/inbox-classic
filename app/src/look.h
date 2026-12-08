@@ -51,6 +51,16 @@ enum class Role {
     NeutralFrame,
     NeutralFill,
     NeutralText,
+    // the Message Inspector: each kind of part's colour (its media type, icon and size bar), readable on the window
+    // (WCAG AA) in both modes, and Wire's strings and numbers
+    KindText,
+    KindImage,
+    KindMedia,
+    KindApplication,
+    KindMessage,
+    KindMultipart,
+    CodeString,
+    CodeNumber,
     Count
 };
 

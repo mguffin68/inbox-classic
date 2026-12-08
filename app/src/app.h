@@ -258,9 +258,6 @@ std::wstring SaveFileDialog(HWND owner, const std::wstring& name, const wchar_t*
 std::wstring FileFilter(std::initializer_list<std::pair<std::wstring, std::wstring>> kinds);
 // `text` with its line breaks as CRLF, as an edit box shows them
 std::wstring WithCrlf(const std::wstring& text);
-// a modal window that can be resized with `text` (a message's source) in a fixed-width font to read and copy, Save
-// As (`save`, given the window) and Close
-void SourceDialog(HWND owner, const std::wstring& title, const std::wstring& text, const std::function<void(HWND)>& save);
 // a modal window with `text` to read and copy in a box that can not be edited, and OK (Message Properties)
 void TextDialog(HWND owner, const std::wstring& title, const std::wstring& intro, const std::wstring& text);
 // a PNG picture of the exe's resources (RCDATA, app.rc) as a bitmap `height` pixels high over `background`, as wide
@@ -757,6 +754,31 @@ bool MessageWindowKey(const MSG& msg);
 // the message windows, gone, before the core and the mailbox they use are
 void DestroyMessageWindows();
 
+// ---- inspector.cpp ----
+
+// the tabs of the Message Inspector, in their order
+enum class InspectorTab { Structure, Headers, Source };
+// the Message Inspector of `folder`/`uid` (Message > Advanced > Inspect Message, View > Message Source) on `tab`: a
+// window of its own, brought to the front when it is open already; the message downloaded first when it is not yet
+void OpenInspector(PeCore* core, int64_t folder, uint64_t uid, InspectorTab tab);
+// Message > Advanced > Copy BODYSTRUCTURE: the server's BODYSTRUCTURE of the message on the clipboard, fetched first
+// when it is not here yet (copied at StructureFetched; a beep when it can not be)
+void CopyBodyStructure(HWND owner, PeCore* core, int64_t folder, uint64_t uid);
+// the core's events for the open inspectors: the message downloaded, the server's BODYSTRUCTURE here
+void InspectorsEvent(PeCore* core, const UiEvent& event);
+// a key in an inspector that is one of its shortcuts (Ctrl+1 to Ctrl+3, Ctrl+F, Enter in Find, F3): true when handled
+bool InspectorKey(const MSG& msg);
+// the UI test's look at the inspector in front (kTestInspector): "ready", "parts", "problems", "wire", "label <n>",
+// "select <section or type>", "tab <n>", "mode wire|outline", "decoded 0|1", "line", "tinted <line>"; 0 for none
+LRESULT InspectorTest(const std::wstring& query);
+// the inspectors closed, before the core they hold inspections of is
+void DestroyInspectors();
+// File > Save As of one message: where, then its source written there as an .eml
+void SaveMessageAs(HWND owner, PeCore* core, int64_t folder, uint64_t uid);
+// Message Properties: its General tab (pe_message_properties) and its Details tab (`headers`, with Message Source...)
+void MessagePropertiesDialog(HWND owner, PeCore* core, int64_t folder, uint64_t uid, const std::wstring& subject,
+                             const std::wstring& headers);
+
 // ---- main.cpp ----
 
 // the main window back from the tray (or the taskbar), in front
@@ -885,10 +907,18 @@ public:
     void PrintShown();
     // File > Print Conversation: every message of the shown message's conversation
     void PrintConversation();
-    // File > Properties (Alt+Enter): the Internet headers of the message shown
+    // File > Properties (Alt+Enter): the General and Details tabs of the message shown
     void ShowProperties(HWND owner);
-    // View Source: the whole message as the server has it
+    // View Source: the whole message as the server has it, in the Message Inspector's Source tab
     void ShowSource(HWND owner);
+    // Message > Advanced: the inspector of the message shown, its BODYSTRUCTURE or its place on the server copied, the
+    // copy in the store downloaded again
+    void InspectShown(HWND owner);
+    void CopyShownBodyStructure(HWND owner);
+    void CopyShownLocation(HWND owner);
+    void DownloadShownAgain(HWND owner);
+    // the Advanced submenu, for the Message menu and the message's right-click menu
+    static HMENU AdvancedMenu();
     // Add Sender to Address Book: the sender of the message shown, what was done said in the status bar
     void AddSenderToBook(HWND owner);
     // the message list's right-click menu at `screen`, or at the selected row for (-1, -1) (the menu key)

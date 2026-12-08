@@ -820,6 +820,8 @@ void OnEvent(const UiEvent& event) {
     g_mailbox.OnEvent(event);
     // the messages open in windows of their own: shown once ready, closed once gone
     MessageWindowsEvent(event);
+    // the open Message Inspectors: their message downloaded, the server's BODYSTRUCTURE here
+    InspectorsEvent(g_core.get(), event);
     // the Address Book's key marks, when keys were learned
     if ((event.kind == PE_EVENT_KIND_KEYS_FOUND && event.count > 0) || event.kind == PE_EVENT_KIND_KEYS_CHANGED) {
         AddressBookKeysChanged();
@@ -876,6 +878,9 @@ HMENU BuildMenu() {
     AppendMenuW(compose, MF_SEPARATOR, 0, nullptr);
     AppendMenuW(compose, MF_STRING, IDM_CREATE_RULE_FROM_MESSAGE, MenuItem(PE_TEXT_CMD_CREATE_RULE_FROM_MESSAGE).c_str());
     AppendMenuW(compose, MF_STRING, IDM_UNSUBSCRIBE, MenuItem(PE_TEXT_CMD_UNSUBSCRIBE).c_str());
+    // Message > Advanced: the Message Inspector and what it is for
+    AppendMenuW(compose, MF_SEPARATOR, 0, nullptr);
+    AppendMenuW(compose, MF_POPUP, reinterpret_cast<UINT_PTR>(Mailbox::AdvancedMenu()), MenuItem(PE_TEXT_MENU_ADVANCED).c_str());
     HMENU edit = CreatePopupMenu();
     AppendMenuW(edit, MF_STRING | MF_GRAYED, IDM_UNDO, MenuItem(PE_TEXT_CMD_UNDO, L"Ctrl+Z").c_str());
     AppendMenuW(edit, MF_SEPARATOR, 0, nullptr);
@@ -972,6 +977,7 @@ HACCEL BuildAccelerators() {
         {FVIRTKEY | FCONTROL, 'P', IDM_PRINT},
         {FVIRTKEY | FALT, VK_RETURN, IDM_PROPERTIES},
         {FVIRTKEY | FCONTROL, 'U', IDM_VIEW_SOURCE},
+        {FVIRTKEY | FCONTROL | FALT, 'I', IDM_INSPECT_MESSAGE},
         {FVIRTKEY | FCONTROL, 'A', IDM_SELECT_ALL},
         {FVIRTKEY | FCONTROL, 'Z', IDM_UNDO},
         {FVIRTKEY | FCONTROL, VK_OEM_PERIOD, IDM_NEXT_MESSAGE},
@@ -1787,6 +1793,8 @@ constexpr ULONG_PTR kTestDownloadBar = 0x444C4241;
 constexpr ULONG_PTR kTestTrayAttention = 0x41545454;
 // with --test-hooks only: 11 when the last message opened came from the store (downloaded ahead), 10 when not
 constexpr ULONG_PTR kTestFromStore = 0x53544F52;
+// with --test-hooks only: the inspector in front, as InspectorTest answers the text
+constexpr ULONG_PTR kTestInspector = 0x494E5350;
 // with --test-hooks only: the picture of the list's row of the message whose subject is the text (TestRowPicture)
 constexpr ULONG_PTR kTestRowPicture = 0x50494354;
 // with --test-hooks only: a field of a row, the count beside a conversation's row or the reactions' badge after its
@@ -1945,6 +1953,18 @@ void OnCommand(WORD id, WORD code) {
         return;
     case IDM_VIEW_SOURCE:
         g_mailbox.ShowSource(g_main);
+        return;
+    case IDM_INSPECT_MESSAGE:
+        g_mailbox.InspectShown(g_main);
+        return;
+    case IDM_COPY_BODYSTRUCTURE:
+        g_mailbox.CopyShownBodyStructure(g_main);
+        return;
+    case IDM_COPY_MESSAGE_LOCATION:
+        g_mailbox.CopyShownLocation(g_main);
+        return;
+    case IDM_DOWNLOAD_AGAIN:
+        g_mailbox.DownloadShownAgain(g_main);
         return;
     case IDM_AI_AGENTS:
         AgentsDialog(g_main, g_core.get());
@@ -2338,6 +2358,9 @@ LRESULT CALLBACK MainProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
         if (g_arguments.testHooks && data->dwData == kTestPdfCrashed) {
             return pe_pdf_previews_crashed_for_tests(g_core.get()) ? 1 : 0;
         }
+        if (g_arguments.testHooks && data->dwData == kTestInspector && data->cbData % sizeof(wchar_t) == 0) {
+            return InspectorTest(std::wstring(static_cast<const wchar_t*>(data->lpData), data->cbData / sizeof(wchar_t)));
+        }
         if (g_arguments.testHooks && data->dwData == kTestFromStore) {
             return pe_last_open_from_store(g_core.get()) ? 11 : 10;
         }
@@ -2640,6 +2663,7 @@ LRESULT CALLBACK MainProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam)
         TrayRemove(hwnd);
         DestroyComposeWindows();
         DestroyMessageWindows();
+        DestroyInspectors();
         DestroyAddressBook();
         // the WebView2s go before COM does, the core before its events are dropped
         CloseHelp();
@@ -2796,7 +2820,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int show) {
         if (GetAncestor(msg.hwnd, GA_ROOT) == hwnd && TranslateAcceleratorW(hwnd, g_accelerators, &msg)) {
             continue;
         }
-        if (ComposeKey(msg) || MessageWindowKey(msg)) {
+        if (ComposeKey(msg) || MessageWindowKey(msg) || InspectorKey(msg)) {
             continue;
         }
         // Alt with a letter: a button of the main window's panes that has it (the security bar's Details), which the
