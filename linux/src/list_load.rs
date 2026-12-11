@@ -50,6 +50,9 @@ pub struct ListLoad {
     reading: std::cell::Cell<bool>,
     /// The list is dimmed now
     dimmed: std::cell::Cell<bool>,
+    /// The list had the keyboard when it was dimmed (making it insensitive takes the focus away): the window gives
+    /// it back once the list asked for is drawn
+    focus_kept: std::cell::Cell<bool>,
     note_timer: RefCell<Option<glib::SourceId>>,
     /// What happened in order and when, for the e2e driver: "painted" when the tree drew the row chosen, "loaded" when
     /// the list was read
@@ -76,6 +79,7 @@ impl ListLoad {
             waiting: RefCell::default(),
             reading: Default::default(),
             dimmed: Default::default(),
+            focus_kept: Default::default(),
             note_timer: RefCell::default(),
             #[cfg(feature = "e2e")]
             order: RefCell::default(),
@@ -208,12 +212,35 @@ impl ListLoad {
         }
     }
 
+    /// Whether the list had the keyboard when it was dimmed, taken (so the window gives it back once it has drawn the
+    /// list asked for, which takes the focused row's widget away)
+    pub fn take_focus_kept(&self) -> bool {
+        self.focus_kept.take()
+    }
+
+    /// Whether the keyboard is in the list shown (a row of it), or in the list itself
+    fn had_focus(&self) -> bool {
+        self.list
+            .root()
+            .and_downcast::<gtk::Window>()
+            .and_then(|window| gtk::prelude::GtkWindowExt::focus(&window))
+            .map(|focus| focus == self.list || focus.is_ancestor(&self.list))
+            .unwrap_or(false)
+    }
+
     /// The list dimmed and taking no clicks or keys (`on`), with "Loading..." after a moment, or as it was
     fn dim(self: &Rc<Self>, on: bool) {
         if let Some(timer) = self.note_timer.borrow_mut().take() {
             timer.remove();
         }
         self.dimmed.set(on);
+        if on {
+            // making the list insensitive takes the keyboard from it: remembered for when the list asked for is drawn
+            self.focus_kept.set(self.had_focus());
+        } else {
+            // nothing drawn takes the keyboard back now (a load that failed): the list is left without it
+            self.focus_kept.set(false);
+        }
         self.list.set_sensitive(!on);
         self.list.set_opacity(if on { 1.0 - pe_core::LIST_DIM } else { 1.0 });
         if !on {

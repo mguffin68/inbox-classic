@@ -1210,6 +1210,11 @@ impl Mailbox {
         let reselected = load.reselected;
         self.arrived.set(false);
         self.reloading.set(true);
+        // the list had the keyboard (a row of it) when the reload dimmed it: it keeps it through the drawing, which
+        // takes the focused row's widget away
+        let shown = self.list.shown().upcast_ref::<gtk::Widget>().clone();
+        let had_focus = self.list_load.take_focus_kept()
+            || gtk::prelude::GtkWindowExt::focus(&self.window).is_some_and(|focus| focus.is_ancestor(&shown));
         // the message shown kept is scrolled to only when it was in sight (mail came above it): else the list stays
         // where the user scrolled it
         let reveal = reselected.how != Reselection::Kept || self.kept_in_sight.get();
@@ -1226,6 +1231,9 @@ impl Mailbox {
         self.show_download();
         self.show_counts();
         self.reselected(reselected);
+        if had_focus {
+            self.list.focus();
+        }
         for then in pending.then {
             then(self);
         }
