@@ -901,10 +901,20 @@ fn press_tab(widget: &impl IsA<gtk::Widget>, back: bool) -> bool {
     } else {
         (gdk::Key::Tab, gdk::ModifierType::empty())
     };
+    press_key(widget, key, state).is_some()
+}
+
+/// A `key` with `state` pressed on `widget`'s own key controllers, as the keyboard does when the widget has the focus:
+/// the controller that took it, or None when none did
+fn press_key(
+    widget: &impl IsA<gtk::Widget>,
+    key: gdk::Key,
+    state: gdk::ModifierType,
+) -> Option<gtk::EventControllerKey> {
     let controllers = widget.as_ref().observe_controllers();
     (0..controllers.n_items())
         .filter_map(|i| controllers.item(i).and_downcast::<gtk::EventControllerKey>())
-        .any(|keys| {
+        .find(|keys| {
             keys.emit_by_name::<bool>(
                 "key-pressed",
                 &[&glib::translate::IntoGlib::into_glib(key), &0u32, &state],
@@ -1343,6 +1353,49 @@ scenario_steps! {
     "omarchy-theme" => dark::omarchy_theme;
     "opened-from-store" => steps::opened_from_store;
     "encrypted-list" => encrypted_list::in_the_list_and_the_search;
+    "delete-next" => delete_next;
+}
+
+/// Step: delete a message with the keyboard, the next one selected and the keyboard staying in the list
+async fn delete_next(d: &Driver) {
+    d.step("delete next");
+    let main = shell().main();
+    select_folder("Inbox");
+    wait_until(20, || rows() >= 3).await;
+    select_row(0).await;
+    // the focus in the list, as the user's click on a row leaves it
+    main.list.focus();
+    d.check(
+        has_focus_in(&main.list.shown()),
+        "the focus is in the list before Delete",
+    );
+    let Some((row, one)) = main.list.selected() else {
+        d.check(false, "the Inbox has a message selected");
+        return;
+    };
+    let listed = rows();
+    // Delete pressed as the key on the list is
+    let pressed = press_key(&main.list.shown(), gdk::Key::Delete, gdk::ModifierType::empty());
+    // the message gone from the list, the row that took its place selected, and the keyboard still in the list,
+    // where Delete deletes again
+    let gone = wait_until(10, || rows() == listed - 1).await;
+    let selected = wait_until(5, || main.list.selected_count() == 1).await;
+    let now = main.list.selected().map(|(at, m)| (at, m.info.uid));
+    let last = listed - 1;
+    let next = now.is_some_and(|(at, uid)| at == row.min(last) && uid != one.info.uid);
+    let kept = gone && selected && next && has_focus_in(&main.list.shown());
+    d.check(
+        pressed.is_some() && kept,
+        &format!("Delete takes the message, the row after selected with the focus ({now:?})"),
+    );
+    // Delete again, as the user presses the key once more
+    let again = press_key(&main.list.shown(), gdk::Key::Delete, gdk::ModifierType::empty());
+    let gone_again = wait_until(10, || rows() == listed - 2).await;
+    d.check(
+        again.is_some() && gone_again,
+        &format!("and Delete again takes the next one ({})", rows()),
+    );
+    d.shot(&main_window(), "delete-next").await;
 }
 
 /// Where each part of PE_E2E_PART but the first begins
